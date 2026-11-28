@@ -347,7 +347,9 @@
         "mcp_name": "MCP-connector voor AI-clients",
         "mcp_desc": "Laat een AI-client (Claude, ChatGPT, …) notities zoeken, lezen en schrijven via MCP – alleen notities die met de vrijgavetag voor AI zijn vrijgegeven, niets anders. Vereist een API-token ‘Alleen MCP-connector’. Standaard uit: het geeft notities van de vereniging aan een externe dienst.",
         "processes_name": "Processen",
-        "processes_desc": "Eigen stapsgewijze processen (bijv. overdracht van een tuin of het verwelkomen van een nieuw lid): fasen met eigen velden, voor een tuin, een lid of een kandidaat."
+        "processes_desc": "Eigen stapsgewijze processen (bijv. overdracht van een tuin of het verwelkomen van een nieuw lid): fasen met eigen velden, voor een tuin, een lid of een kandidaat.",
+        "signatures_name": "Handtekeningen",
+        "signatures_desc": "Verstuur documenten voor een elektronische handtekening via een ondertekeningsdienst (DocuSeal) en sla de ondertekende pdf op. Opent een webhook voor de dienst; instellen onder Integraties."
       },
       "region_header": "Regio",
       "region_help": "Bepaalt het getal- en adresformaat (bijv. duizendtalscheidingsteken, volgorde van postcode en plaats). Onafhankelijk van de interfacetaal.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Mappad",
       "processes_folder_header": "Map voor procesbestanden",
       "processes_folder_help": "Bestanden die bij een proces worden geüpload (foto's, rapporten, ondertekende documenten) komen hier terecht, met een submap per proces. Laat leeg om ze in de beveiligde opslag van Parcella te bewaren. Al geüploade bestanden blijven waar ze zijn.",
-      "processes_folder_label": "Mappad"
+      "processes_folder_label": "Mappad",
+      "signatures_title": "Handtekeningen",
+      "signatures_desc": "Verstuur documenten, zoals een e-mailtoestemming of een huurovereenkomst, vooraf ingevuld met ledengegevens, voor een elektronische handtekening en sla de ondertekende pdf automatisch op.",
+      "signatures_docs_link": "Zo werkt het",
+      "signatures_module_off": "Zet eerst de module Handtekeningen aan.",
+      "signatures_module_off_link": "Instellingen → Modules",
+      "signatures_saved": "Opgeslagen.",
+      "signatures_type_none": "Geen",
+      "signatures_type_label": "Ondertekeningsdienst",
+      "signatures_type_hint": "Eén dienst tegelijk.",
+      "signatures_webhook_header": "Webhook-adres",
+      "signatures_webhook_help": "Vul dit adres in als webhook in de ondertekeningsdienst, met de gebeurtenissen voor ondertekende, geweigerde en verlopen documenten.",
+      "signatures_folder_header": "Map voor ondertekende documenten",
+      "signatures_folder_help": "Ondertekende documenten komen in de perceelmap van het lid. Voor leden zonder precies één perceelmap en voor aanmelders komen ze in een submap van deze map. Zonder cloudopslag blijven ze in Parcella.",
+      "signatures_documents_header": "Documenten",
+      "signatures_document_add": "Document toevoegen",
+      "signatures_no_documents": "Nog geen documenten."
     },
     "system": {
       "page_title": "Systeem",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Regel {row}: {message}",
     "csv_existing_updated": " {count} bestaande perceel/percelen kregen waarden in eigen velden.",
     "csv_errors_suffix": " {count} regel(s) met fouten in eigen velden"
+  },
+  "signatures": {
+    "card": {
+      "header": "Handtekeningen",
+      "not_configured": "Er is nog geen ondertekeningsdienst ingesteld.",
+      "set_up": "Instellen onder Integraties",
+      "sent": "Verzonden. De ondertekeningsdienst mailt het document naar de ontvanger.",
+      "document": "Document",
+      "email": "E-mailadres",
+      "send": "Ter ondertekening versturen",
+      "no_email": "Geen e-mailadres – voeg er eerst een toe.",
+      "no_documents": "Nog geen documenten ingesteld. Een systeembeheerder voegt ze toe onder Integraties → Handtekeningen.",
+      "file_document": "Ondertekend document",
+      "file_audit_log": "Auditlog",
+      "filed_in": "Opgeslagen in {folder}",
+      "filing_failed": "Ondertekend, maar het opslaan van de pdf is mislukt: {reason}. Het ondertekende origineel staat nog in de ondertekeningsdienst.",
+      "difference": "{field}: Parcella heeft „{current}”, het ondertekende formulier zegt „{returned}”.",
+      "apply": "Overnemen",
+      "ignore": "Negeren",
+      "pending_header": "Uit ondertekende documenten",
+      "pending_help": "Wordt bij „Perceel toewijzen” in de ledengegevens overgenomen."
+    },
+    "status": {
+      "SENT": "Verzonden",
+      "COMPLETED": "Ondertekend",
+      "DECLINED": "Geweigerd",
+      "EXPIRED": "Verlopen"
+    },
+    "sources": {
+      "first_name": "Voornaam",
+      "last_name": "Achternaam",
+      "full_name": "Volledige naam",
+      "email": "E-mailadres",
+      "phone": "Telefoonnummer",
+      "date_of_birth": "Geboortedatum",
+      "street": "Straat",
+      "postal_code": "Postcode",
+      "city": "Plaats",
+      "plot_numbers": "Perceelnummer(s)"
+    },
+    "audience": {
+      "MEMBER": "Leden",
+      "APPLICANT": "Aanmelders",
+      "BOTH": "Leden en aanmelders"
+    },
+    "errors": {
+      "document_not_found": "Document niet gevonden.",
+      "name_required": "Vul een naam in.",
+      "template_required": "Kies een sjabloon.",
+      "invalid_audience": "Onbekende ontvangersgroep.",
+      "document_not_offered": "Dit document kan niet naar deze persoon worden verstuurd.",
+      "no_email": "Er is geen e-mailadres om naar te versturen.",
+      "send_failed": "De ondertekeningsdienst heeft het document niet aangenomen. Controleer de instellingen onder Integraties → Handtekeningen.",
+      "request_not_found": "Ondertekeningsverzoek niet gevonden.",
+      "applicant_not_found": "Aanmelder niet gevonden.",
+      "difference_not_found": "Voor dit veld is er niets over te nemen.",
+      "invalid_value": "De ondertekende waarde past niet in dit veld.",
+      "file_not_found": "Bestand niet gevonden.",
+      "cloud_not_configured": "Cloudopslag is niet ingesteld.",
+      "cloud_download_failed": "Het bestand kon niet uit de cloudopslag worden geladen.",
+      "not_configured": "Er is geen ondertekeningsdienst ingesteld."
+    },
+    "admin": {
+      "edit_title": "Document: {name}",
+      "new_title": "Nieuw document ter ondertekening",
+      "back": "Terug naar Integraties",
+      "template": "Sjabloon in de ondertekeningsdienst",
+      "choose_template": "Kies een sjabloon",
+      "load_fields": "Velden laden",
+      "template_help": "Maak het document met zijn velden eerst aan in de ondertekeningsdienst; dan verschijnt het hier.",
+      "name": "Naam in Parcella",
+      "audience": "Kan worden verstuurd naar",
+      "mapping_header": "Velden",
+      "mapping_help": "Kies welke Parcella-gegevens elk veld vullen. De ondertekenaar kan ze nog corrigeren, en wat die invult komt terug: lege ledenvelden worden gevuld, andere verschillen krijg je te zien om te beslissen.",
+      "field": "Veld in het sjabloon",
+      "source": "Parcella-gegevens",
+      "not_mapped": "– niet invullen –",
+      "no_fields": "Dit sjabloon heeft geen velden om in te vullen. Voeg ze toe in de ondertekeningsdienst.",
+      "sets_email_consent": "Ondertekenen zet de e-mailtoestemming aan",
+      "sets_email_consent_help": "Voor een toestemmingsformulier: na ondertekening wordt de e-mailtoestemming van het lid aangezet (bij aanmelders: zodra ze lid worden).",
+      "save": "Opslaan",
+      "sets_email_consent_badge": "Zet e-mailtoestemming aan",
+      "archived": "Gearchiveerd",
+      "archive": "Archiveren",
+      "unarchive": "Herstellen"
+    },
+    "handover": {
+      "takeover": "Uit ondertekende documenten:"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, zelf gehost of in de cloud. Gebruik het openbare adres (dat uit de e-mails van DocuSeal). Maak een API-token aan onder Instellingen → API en een webhook onder Instellingen → Webhooks (adres hieronder, gebeurtenis „form.completed”, eventueel ook „form.declined” en „submission.expired”).",
+        "fields": {
+          "base_url": "DocuSeal-adres",
+          "api_token": "API-token",
+          "webhook_secret": "Webhook-geheim"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Instellingen → API.",
+          "webhook_secret": "DocuSeal → Instellingen → Webhooks → je webhook → HMAC-geheim (begint met whsec_)."
+        }
+      }
+    }
   }
 }

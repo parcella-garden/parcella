@@ -452,6 +452,10 @@ Wat er op de lijst staat:
     Leden zonder perceel -- erelid, bijvoorbeeld -- staan niet op de
     lijst. Voeg ze met de hand toe als ze de vergadering mogen bijwonen.
 
+## Handtekeningen {#signatures}
+
+Met de module Handtekeningen heeft de ledenpagina een kaart **Handtekeningen**: kies een document, klik op **Ter ondertekening versturen**, en het lid krijgt het per e-mail, al ingevuld met zijn gegevens. Na ondertekening wordt de pdf opgeslagen en komt wat het lid heeft gewijzigd terug op zijn pagina. Zie [Handtekeningen](../administration/signatures.md) (in het Engels).
+
 ## Gerelateerd {#related}
 
 - [Percelen](parcels.md) -- huren toewijzen en beëindigen

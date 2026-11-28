@@ -445,6 +445,10 @@ Co je na listině:
     Členové, kteří nemají parcelu -- například čestní členové --, na
     listině nejsou. Pokud se smějí zúčastnit, dopište je ručně.
 
+## Podpisy {#signatures}
+
+S modulem Podpisy má stránka člena kartu **Podpisy**: vyberte dokument, klikněte na **Odeslat k podpisu** a člen ho dostane e-mailem, už vyplněný svými údaji. Po podpisu se PDF uloží a to, co člen změnil, se vrátí na jeho stránku. Viz [Podpisy](../administration/signatures.md) (anglicky).
+
 ## Související {#related}
 
 - [Parcely](parcels.md) -- přidělování a ukončování nájmů

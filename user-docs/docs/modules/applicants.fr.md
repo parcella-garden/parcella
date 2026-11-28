@@ -405,6 +405,10 @@ Parcella, au plus une fois par heure.
     ou faites évoluer de temps en temps le statut des candidats qui
     attendent depuis longtemps.
 
+## Signatures {#signatures}
+
+Avec le module Signatures, la page de candidature a une carte **Signatures** pour envoyer un document, comme une demande d'adhésion, à signer. Ce que le candidat remplit (adresse, date de naissance …) apparaît sous **Issu des documents signés** et passe dans les données du membre lors de [Attribuer une parcelle](#assign-a-parcel). Voir [Signatures](../administration/signatures.md) (en anglais).
+
 ## Voir aussi {#related}
 
 - [Parcelles](parcels.md) -- résilier une parcelle avant une remise

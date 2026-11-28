@@ -382,6 +382,10 @@ benutzt wird, höchstens einmal pro Stunde.
     länger ist als die übliche Wartezeit, oder setz den Status lange
     wartender Bewerber ab und zu weiter.
 
+## Unterschriften {#signatures}
+
+Mit dem Modul Unterschriften hat die Bewerbungsseite eine Karte **Unterschriften**, um ein Dokument wie einen Mitgliedsantrag zur Unterschrift zu senden. Was der Bewerber einträgt (Adresse, Geburtsdatum …), steht unter **Aus unterschriebenen Dokumenten** und geht bei [Parzelle zuweisen](#assign-a-parcel) in die Mitgliedsdaten. Siehe [Unterschriften](../administration/signatures.md).
+
 ## Siehe auch {#related}
 
 - [Parzellen](parcels.md) -- eine Parzelle vor der Übergabe kündigen

@@ -347,7 +347,9 @@
         "mcp_name": "Konektor MCP dla klientów AI",
         "mcp_desc": "Pozwala klientowi AI (Claude, ChatGPT, …) wyszukiwać, czytać i zapisywać notatki przez MCP – tylko notatki udostępnione dla AI tagiem udostępnienia, nic więcej. Wymaga tokenu API „Tylko konektor MCP”. Domyślnie wyłączony: przekazuje notatki stowarzyszenia zewnętrznej usłudze.",
         "processes_name": "Procesy",
-        "processes_desc": "Własne procesy krok po kroku (np. przekazanie działki lub przyjęcie nowego członka): etapy z własnymi polami, dla działki, członka lub kandydata."
+        "processes_desc": "Własne procesy krok po kroku (np. przekazanie działki lub przyjęcie nowego członka): etapy z własnymi polami, dla działki, członka lub kandydata.",
+        "signatures_name": "Podpisy",
+        "signatures_desc": "Wysyłaj dokumenty do podpisu elektronicznego przez usługę podpisu (DocuSeal) i zapisuj podpisany PDF. Otwiera webhook dla usługi; konfiguracja w Integracjach."
       },
       "region_header": "Region",
       "region_help": "Określa format liczb i adresu (np. separator tysięcy, kolejność kodu pocztowego i miejscowości). Niezależnie od języka interfejsu.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Ścieżka folderu",
       "processes_folder_header": "Folder na pliki procesów",
       "processes_folder_help": "Pliki dodane do procesu (zdjęcia, wyceny, podpisane dokumenty) trafiają tutaj, w osobnym podfolderze dla każdego procesu. Pozostaw puste, aby przechowywać je w chronionym magazynie Parcelli. Już przesłane pliki pozostają tam, gdzie są.",
-      "processes_folder_label": "Ścieżka folderu"
+      "processes_folder_label": "Ścieżka folderu",
+      "signatures_title": "Podpisy",
+      "signatures_desc": "Wysyłaj dokumenty, np. zgodę na e-mail lub umowę dzierżawy, wstępnie wypełnione danymi członka, do podpisu elektronicznego i automatycznie zapisuj podpisany PDF.",
+      "signatures_docs_link": "Jak to działa",
+      "signatures_module_off": "Najpierw włącz moduł Podpisy.",
+      "signatures_module_off_link": "Ustawienia → Moduły",
+      "signatures_saved": "Zapisano.",
+      "signatures_type_none": "Brak",
+      "signatures_type_label": "Usługa podpisu",
+      "signatures_type_hint": "Jedna usługa naraz.",
+      "signatures_webhook_header": "Adres webhooka",
+      "signatures_webhook_help": "Wpisz ten adres jako webhook w usłudze podpisu, ze zdarzeniami dla podpisanych, odrzuconych i wygasłych dokumentów.",
+      "signatures_folder_header": "Folder na podpisane dokumenty",
+      "signatures_folder_help": "Podpisane dokumenty trafiają do folderu działki członka. Dla członków bez dokładnie jednego folderu działki i dla kandydatów trafiają do podfolderu tego folderu. Bez chmury pozostają w Parcelli.",
+      "signatures_documents_header": "Dokumenty",
+      "signatures_document_add": "Dodaj dokument",
+      "signatures_no_documents": "Brak dokumentów."
     },
     "system": {
       "page_title": "System",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Wiersz {row}: {message}",
     "csv_existing_updated": " {count} istniejących działek otrzymało wartości własnych pól.",
     "csv_errors_suffix": " {count} wierszy z błędami we własnych polach"
+  },
+  "signatures": {
+    "card": {
+      "header": "Podpisy",
+      "not_configured": "Nie skonfigurowano jeszcze usługi podpisu.",
+      "set_up": "Skonfiguruj w Integracjach",
+      "sent": "Wysłano. Usługa podpisu wyśle dokument e-mailem do odbiorcy.",
+      "document": "Dokument",
+      "email": "Adres e-mail",
+      "send": "Wyślij do podpisu",
+      "no_email": "Brak adresu e-mail – najpierw go dodaj.",
+      "no_documents": "Nie skonfigurowano jeszcze dokumentów. Administrator systemu dodaje je w Integracje → Podpisy.",
+      "file_document": "Podpisany dokument",
+      "file_audit_log": "Dziennik audytu",
+      "filed_in": "Zapisano w {folder}",
+      "filing_failed": "Podpisano, ale zapisanie PDF nie powiodło się: {reason}. Podpisany oryginał nadal jest w usłudze podpisu.",
+      "difference": "{field}: w Parcelli jest „{current}”, w podpisanym formularzu „{returned}”.",
+      "apply": "Zastosuj",
+      "ignore": "Pomiń",
+      "pending_header": "Z podpisanych dokumentów",
+      "pending_help": "Zostanie przeniesione do danych członka przy „Przydziel działkę”."
+    },
+    "status": {
+      "SENT": "Wysłano",
+      "COMPLETED": "Podpisano",
+      "DECLINED": "Odrzucono",
+      "EXPIRED": "Wygasło"
+    },
+    "sources": {
+      "first_name": "Imię",
+      "last_name": "Nazwisko",
+      "full_name": "Imię i nazwisko",
+      "email": "Adres e-mail",
+      "phone": "Numer telefonu",
+      "date_of_birth": "Data urodzenia",
+      "street": "Ulica",
+      "postal_code": "Kod pocztowy",
+      "city": "Miejscowość",
+      "plot_numbers": "Numer(y) działki"
+    },
+    "audience": {
+      "MEMBER": "Członkowie",
+      "APPLICANT": "Kandydaci",
+      "BOTH": "Członkowie i kandydaci"
+    },
+    "errors": {
+      "document_not_found": "Nie znaleziono dokumentu.",
+      "name_required": "Wpisz nazwę.",
+      "template_required": "Wybierz szablon.",
+      "invalid_audience": "Nieznana grupa odbiorców.",
+      "document_not_offered": "Tego dokumentu nie można wysłać tej osobie.",
+      "no_email": "Brak adresu e-mail do wysłania.",
+      "send_failed": "Usługa podpisu nie przyjęła dokumentu. Sprawdź ustawienia w Integracje → Podpisy.",
+      "request_not_found": "Nie znaleziono prośby o podpis.",
+      "applicant_not_found": "Nie znaleziono kandydata.",
+      "difference_not_found": "Dla tego pola nie ma nic do zastosowania.",
+      "invalid_value": "Podpisana wartość nie pasuje do tego pola.",
+      "file_not_found": "Nie znaleziono pliku.",
+      "cloud_not_configured": "Chmura nie jest skonfigurowana.",
+      "cloud_download_failed": "Nie udało się pobrać pliku z chmury.",
+      "not_configured": "Nie skonfigurowano usługi podpisu."
+    },
+    "admin": {
+      "edit_title": "Dokument: {name}",
+      "new_title": "Nowy dokument do podpisu",
+      "back": "Powrót do Integracji",
+      "template": "Szablon w usłudze podpisu",
+      "choose_template": "Wybierz szablon",
+      "load_fields": "Wczytaj pola",
+      "template_help": "Najpierw utwórz dokument z polami w usłudze podpisu; wtedy pojawi się tutaj.",
+      "name": "Nazwa w Parcelli",
+      "audience": "Można wysłać do",
+      "mapping_header": "Pola",
+      "mapping_help": "Wybierz, które dane z Parcelli wypełniają każde pole. Osoba podpisująca może je jeszcze poprawić, a to, co wpisze, wraca: puste pola członka są uzupełniane, inne różnice są pokazywane do decyzji.",
+      "field": "Pole w szablonie",
+      "source": "Dane z Parcelli",
+      "not_mapped": "– niewypełniane –",
+      "no_fields": "Ten szablon nie ma pól do wypełnienia. Dodaj je w usłudze podpisu.",
+      "sets_email_consent": "Podpisanie ustawia zgodę na e-mail",
+      "sets_email_consent_help": "Dla formularza zgody: po podpisaniu zgoda członka na e-mail zostaje włączona (u kandydatów – gdy zostaną członkami).",
+      "save": "Zapisz",
+      "sets_email_consent_badge": "Ustawia zgodę na e-mail",
+      "archived": "Zarchiwizowany",
+      "archive": "Archiwizuj",
+      "unarchive": "Przywróć"
+    },
+    "handover": {
+      "takeover": "Z podpisanych dokumentów:"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, na własnym serwerze lub w chmurze. Użyj jego publicznego adresu (tego z e-maili DocuSeal). Utwórz token API w Ustawienia → API oraz webhook w Ustawienia → Webhooks (adres poniżej, zdarzenie „form.completed”, opcjonalnie „form.declined” i „submission.expired”).",
+        "fields": {
+          "base_url": "Adres DocuSeal",
+          "api_token": "Token API",
+          "webhook_secret": "Sekret webhooka"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Ustawienia → API.",
+          "webhook_secret": "DocuSeal → Ustawienia → Webhooks → Twój webhook → sekret HMAC (zaczyna się od whsec_)."
+        }
+      }
+    }
   }
 }

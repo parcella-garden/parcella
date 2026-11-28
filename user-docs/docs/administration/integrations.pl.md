@@ -213,6 +213,10 @@ Nextcloud.
 
 Włącz też moduł **Synchronizacja Nextcloud Deck**.
 
+## Podpisy {#signatures}
+
+Wysyła dokumenty wstępnie wypełnione danymi członka do usługi podpisu (DocuSeal) do podpisu elektronicznego i zapisuje podpisany PDF. Konfiguracja i szczegóły: [Podpisy](signatures.md) (po angielsku).
+
 ## Powiązane {#related}
 
 - [Włączanie i wyłączanie modułów](modules.md)

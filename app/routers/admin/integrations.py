@@ -12,6 +12,10 @@ from app.crypto_utils import encrypt
 from app.provider_registry import InvalidConnectorConfig, ProviderRegistry
 from app.website_connectors import BlogPublishError
 from app.website_connectors.registry import WEBSITE
+from app.module_flags import load_module_flags
+from app.signatures.base import SignatureError
+from app.signatures.registry import SIGNATURES
+from app.services import signatures as signatures_svc
 from app.helpdesk import HELPDESK, HelpdeskError
 from app.cloud_storage import CLOUD_STORAGE, CloudStorageError
 from app.task_sync import (
@@ -156,6 +160,18 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         ),
         "processes_folder_saved": request.query_params.get("processes_folder_saved"),
         "processes_folder_error": request.query_params.get("processes_folder_error"),
+        # Signatures (issue #282, ADR 0149): shown as a teaser while the
+        # module is off, so an admin learns it exists and where to switch it on.
+        "signatures_module_active": (await load_module_flags(db)).get("signatures", False),
+        "signatures": await SIGNATURES.admin_context(db),
+        "signature_documents": await signatures_svc.list_documents(db, include_archived=True),
+        "signatures_folder_path": await db.scalar(
+            select(ClubSetting.value).where(ClubSetting.key == signatures_svc.CLOUD_FOLDER_SETTING)
+        ),
+        "signatures_saved": request.query_params.get("signatures_saved"),
+        "signatures_error": request.query_params.get("signatures_error"),
+        "signatures_test_result": request.query_params.get("signatures_test"),
+        "signatures_test_message": request.query_params.get("signatures_test_message"),
         "helpdesk": await HELPDESK.admin_context(db),
         "helpdesk_saved": request.query_params.get("helpdesk_saved"),
         "helpdesk_error": request.query_params.get("helpdesk_error"),
@@ -450,6 +466,45 @@ async def integrations_print_folder_save(
         ))
     await db.commit()
     return RedirectResponse("/admin/integrations?print_folder_saved=1#integration-card-nextcloud", status_code=303)
+
+
+@router.post("/integrations/signatures")
+async def integrations_signatures_save(request: Request, db: AsyncSession = Depends(get_db)):
+    """The Signatures card (issue #282, ADR 0149)."""
+    return await _save_provider_card(request, db, SIGNATURES, "signatures")
+
+
+@router.post("/integrations/signatures/test")
+async def integrations_signatures_test(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _test_provider_card(request, db, SIGNATURES, "signatures", (SignatureError,))
+
+
+@router.post("/integrations/signatures/folder")
+async def integrations_signatures_folder_save(
+    request: Request, relative_path: str = Form(""), db: AsyncSession = Depends(get_db),
+):
+    """Cloud folder for signed documents of members without a single plot
+    folder, and of applicants (one subfolder each). Blank clears it."""
+    await require_system_admin(request, db)
+    entry = await db.scalar(select(ClubSetting).where(ClubSetting.key == signatures_svc.CLOUD_FOLDER_SETTING))
+    if not relative_path.strip():
+        if entry:
+            await db.delete(entry)
+            await db.commit()
+        return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
+    try:
+        sanitized = sanitize_relative_path(relative_path)
+    except InvalidCloudPathError as e:
+        return RedirectResponse(
+            f"/admin/integrations?signatures_error={urllib.parse.quote(str(e))}#signatures", status_code=303,
+        )
+    if entry:
+        entry.value = sanitized
+    else:
+        db.add(ClubSetting(key=signatures_svc.CLOUD_FOLDER_SETTING, value=sanitized,
+                           description="Cloud folder for signed documents"))
+    await db.commit()
+    return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
 
 
 @router.post("/integrations/helpdesk")

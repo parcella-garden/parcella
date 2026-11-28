@@ -74,6 +74,7 @@ MODULE_FIELDS = [
     ("modul_notes", "admin.settings.modules.notes_name", "admin.settings.modules.notes_desc"),
     ("modul_processes", "admin.settings.modules.processes_name", "admin.settings.modules.processes_desc"),
     ("modul_mcp", "admin.settings.modules.mcp_name", "admin.settings.modules.mcp_desc"),
+    ("modul_signatures", "admin.settings.modules.signatures_name", "admin.settings.modules.signatures_desc"),
     ("modul_public_signup_api", "admin.settings.modules.public_signup_api_name", "admin.settings.modules.public_signup_api_desc"),
     ("modul_public_contact_api", "admin.settings.modules.public_contact_api_name", "admin.settings.modules.public_contact_api_desc"),
     ("modul_public_applicant_api", "admin.settings.modules.public_applicant_api_name", "admin.settings.modules.public_applicant_api_desc"),

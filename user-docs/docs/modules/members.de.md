@@ -478,6 +478,10 @@ Was auf der Liste steht:
     Mitglieder ohne Parzelle -- Ehrenmitglieder zum Beispiel -- stehen nicht
     auf der Liste. Ergänze sie von Hand, wenn sie teilnehmen dürfen.
 
+## Unterschriften {#signatures}
+
+Mit dem Modul Unterschriften hat die Mitgliedsseite eine Karte **Unterschriften**: Wähl ein Dokument, klick **Zur Unterschrift senden**, und das Mitglied bekommt es per E-Mail, schon mit seinen Daten ausgefüllt. Sobald es unterschrieben ist, wird die PDF abgelegt, und was das Mitglied geändert hat, kommt auf seine Seite zurück. Siehe [Unterschriften](../administration/signatures.md).
+
 ## Siehe auch {#related}
 
 - [Parzellen](parcels.md) -- Pacht zuordnen und beenden

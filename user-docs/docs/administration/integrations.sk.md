@@ -212,6 +212,10 @@ Nextcloud.
 
 Zapnite aj modul **Synchronizácia Nextcloud Deck**.
 
+## Podpisy {#signatures}
+
+Posiela dokumenty predvyplnené údajmi člena cez podpisovú službu (DocuSeal) na elektronický podpis a ukladá podpísané PDF. Nastavenie a podrobnosti: [Podpisy](signatures.md) (po anglicky).
+
 ## Súvisiace {#related}
 
 - [Zapínanie a vypínanie modulov](modules.md)

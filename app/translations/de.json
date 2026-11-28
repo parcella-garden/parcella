@@ -347,7 +347,9 @@
         "mcp_name": "MCP-Connector für KI-Clients",
         "mcp_desc": "Ein KI-Client (Claude, ChatGPT, …) kann Notizen über MCP suchen, lesen und schreiben – nur für KI freigegebene Notizen mit dem Freigabe-Tag, nie etwas anderes. Braucht ein API-Token „Nur MCP-Connector“. Standardmäßig aus: Es gibt Vereinsnotizen an einen Drittanbieter.",
         "processes_name": "Vorgänge",
-        "processes_desc": "Eigene Abläufe Schritt für Schritt abbilden (z. B. Parzellenübergabe oder Aufnahme neuer Mitglieder): Stufen mit eigenen Feldern, für eine Parzelle, ein Mitglied oder einen Bewerber."
+        "processes_desc": "Eigene Abläufe Schritt für Schritt abbilden (z. B. Parzellenübergabe oder Aufnahme neuer Mitglieder): Stufen mit eigenen Feldern, für eine Parzelle, ein Mitglied oder einen Bewerber.",
+        "signatures_name": "Unterschriften",
+        "signatures_desc": "Dokumente über einen Signaturdienst (DocuSeal) zur elektronischen Unterschrift senden und die unterschriebene PDF ablegen. Öffnet einen Webhook für den Dienst; Einrichtung unter Integrationen."
       },
       "region_header": "Region",
       "region_help": "Bestimmt Zahlen- und Adressformat (z.B. Tausendertrennzeichen, Reihenfolge von PLZ und Ort). Unabhängig von der Oberflächensprache.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Ordnerpfad",
       "processes_folder_header": "Ordner für Vorgangsdateien",
       "processes_folder_help": "Dateien, die zu einem Vorgang hochgeladen werden (Fotos, Gutachten, unterschriebene Dokumente), landen hier, mit einem Unterordner je Vorgang. Leer lassen, um sie stattdessen im geschützten Speicher von Parcella abzulegen. Bereits hochgeladene Dateien bleiben, wo sie sind.",
-      "processes_folder_label": "Ordnerpfad"
+      "processes_folder_label": "Ordnerpfad",
+      "signatures_title": "Unterschriften",
+      "signatures_desc": "Dokumente wie eine E-Mail-Einwilligung oder einen Pachtvertrag mit Mitgliedsdaten vorausgefüllt zur elektronischen Unterschrift senden und die unterschriebene PDF automatisch ablegen.",
+      "signatures_docs_link": "So funktioniert's",
+      "signatures_module_off": "Schalte zuerst das Modul Unterschriften ein.",
+      "signatures_module_off_link": "Einstellungen → Module",
+      "signatures_saved": "Gespeichert.",
+      "signatures_type_none": "Keiner",
+      "signatures_type_label": "Signaturdienst",
+      "signatures_type_hint": "Ein Dienst zur Zeit.",
+      "signatures_webhook_header": "Webhook-Adresse",
+      "signatures_webhook_help": "Trag diese Adresse im Signaturdienst als Webhook ein, mit den Ereignissen für unterschriebene, abgelehnte und abgelaufene Dokumente.",
+      "signatures_folder_header": "Ordner für unterschriebene Dokumente",
+      "signatures_folder_help": "Unterschriebene Dokumente landen im Parzellenordner des Mitglieds. Für Mitglieder ohne genau einen Parzellenordner und für Bewerber landen sie in einem Unterordner dieses Ordners. Ohne Cloud-Speicher bleiben sie in Parcella.",
+      "signatures_documents_header": "Dokumente",
+      "signatures_document_add": "Dokument hinzufügen",
+      "signatures_no_documents": "Noch keine Dokumente."
     },
     "system": {
       "page_title": "System",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Zeile {row}: {message}",
     "csv_existing_updated": " {count} bestehende Parzelle(n) haben Werte in eigenen Feldern bekommen.",
     "csv_errors_suffix": " {count} Zeile(n) mit Fehlern in eigenen Feldern"
+  },
+  "signatures": {
+    "card": {
+      "header": "Unterschriften",
+      "not_configured": "Es ist noch kein Signaturdienst eingerichtet.",
+      "set_up": "Unter Integrationen einrichten",
+      "sent": "Gesendet. Der Signaturdienst schickt das Dokument per E-Mail an die Person.",
+      "document": "Dokument",
+      "email": "E-Mail-Adresse",
+      "send": "Zur Unterschrift senden",
+      "no_email": "Keine E-Mail-Adresse – trag zuerst eine ein.",
+      "no_documents": "Noch keine Dokumente eingerichtet. Ein Systemadmin legt sie unter Integrationen → Unterschriften an.",
+      "file_document": "Unterschriebenes Dokument",
+      "file_audit_log": "Prüfprotokoll",
+      "filed_in": "Abgelegt in {folder}",
+      "filing_failed": "Unterschrieben, aber das Ablegen der PDF ist fehlgeschlagen: {reason}. Das unterschriebene Original liegt weiter im Signaturdienst.",
+      "difference": "{field}: In Parcella steht „{current}“, im unterschriebenen Formular „{returned}“.",
+      "apply": "Übernehmen",
+      "ignore": "Ignorieren",
+      "pending_header": "Aus unterschriebenen Dokumenten",
+      "pending_help": "Wird bei „Parzelle zuweisen“ in die Mitgliedsdaten übernommen."
+    },
+    "status": {
+      "SENT": "Gesendet",
+      "COMPLETED": "Unterschrieben",
+      "DECLINED": "Abgelehnt",
+      "EXPIRED": "Abgelaufen"
+    },
+    "sources": {
+      "first_name": "Vorname",
+      "last_name": "Nachname",
+      "full_name": "Vollständiger Name",
+      "email": "E-Mail-Adresse",
+      "phone": "Telefonnummer",
+      "date_of_birth": "Geburtsdatum",
+      "street": "Straße",
+      "postal_code": "PLZ",
+      "city": "Ort",
+      "plot_numbers": "Parzellennummer(n)"
+    },
+    "audience": {
+      "MEMBER": "Mitglieder",
+      "APPLICANT": "Bewerber",
+      "BOTH": "Mitglieder und Bewerber"
+    },
+    "errors": {
+      "document_not_found": "Dokument nicht gefunden.",
+      "name_required": "Bitte gib einen Namen ein.",
+      "template_required": "Bitte wähl eine Vorlage.",
+      "invalid_audience": "Unbekannte Empfängergruppe.",
+      "document_not_offered": "Dieses Dokument kann nicht an diese Person gesendet werden.",
+      "no_email": "Es gibt keine E-Mail-Adresse zum Senden.",
+      "send_failed": "Der Signaturdienst hat das Dokument nicht angenommen. Prüf die Einstellungen unter Integrationen → Unterschriften.",
+      "request_not_found": "Unterschriftsanfrage nicht gefunden.",
+      "applicant_not_found": "Bewerbung nicht gefunden.",
+      "difference_not_found": "Für dieses Feld gibt es nichts zu übernehmen.",
+      "invalid_value": "Der unterschriebene Wert passt nicht in dieses Feld.",
+      "file_not_found": "Datei nicht gefunden.",
+      "cloud_not_configured": "Der Cloud-Speicher ist nicht eingerichtet.",
+      "cloud_download_failed": "Die Datei konnte nicht aus dem Cloud-Speicher geladen werden.",
+      "not_configured": "Es ist kein Signaturdienst eingerichtet."
+    },
+    "admin": {
+      "edit_title": "Dokument: {name}",
+      "new_title": "Neues Dokument zur Unterschrift",
+      "back": "Zurück zu Integrationen",
+      "template": "Vorlage im Signaturdienst",
+      "choose_template": "Vorlage wählen",
+      "load_fields": "Felder laden",
+      "template_help": "Leg das Dokument mit seinen Feldern zuerst im Signaturdienst an; dann erscheint es hier.",
+      "name": "Name in Parcella",
+      "audience": "Kann gesendet werden an",
+      "mapping_header": "Felder",
+      "mapping_help": "Wähl, welche Parcella-Daten jedes Feld füllen. Die unterschreibende Person kann sie noch korrigieren, und was sie einträgt, kommt zurück: Leere Mitgliedsfelder werden gefüllt, andere Abweichungen bekommst du zur Entscheidung angezeigt.",
+      "field": "Feld in der Vorlage",
+      "source": "Parcella-Daten",
+      "not_mapped": "– nicht befüllt –",
+      "no_fields": "Diese Vorlage hat keine Felder zum Ausfüllen. Leg sie im Signaturdienst an.",
+      "sets_email_consent": "Die Unterschrift setzt die E-Mail-Einwilligung",
+      "sets_email_consent_help": "Für ein Einwilligungsformular: Nach der Unterschrift wird die E-Mail-Einwilligung des Mitglieds eingeschaltet (bei Bewerbern, sobald sie Mitglied werden).",
+      "save": "Speichern",
+      "sets_email_consent_badge": "Setzt E-Mail-Einwilligung",
+      "archived": "Archiviert",
+      "archive": "Archivieren",
+      "unarchive": "Wiederherstellen"
+    },
+    "handover": {
+      "takeover": "Aus unterschriebenen Dokumenten:"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, selbst gehostet oder in der Cloud. Nimm die öffentliche Adresse (die aus den E-Mails von DocuSeal). Leg unter Einstellungen → API ein API-Token an und unter Einstellungen → Webhooks einen Webhook (Adresse unten, Ereignis „form.completed“, gern auch „form.declined“ und „submission.expired“).",
+        "fields": {
+          "base_url": "DocuSeal-Adresse",
+          "api_token": "API-Token",
+          "webhook_secret": "Webhook-Secret"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Einstellungen → API.",
+          "webhook_secret": "DocuSeal → Einstellungen → Webhooks → dein Webhook → HMAC-Secret (beginnt mit whsec_)."
+        }
+      }
+    }
   }
 }

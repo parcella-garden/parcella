@@ -217,6 +217,10 @@ async def hand_over_parcel(db: AsyncSession, plan: HandoverPlan, *, acting_user:
         else:
             await assign_member(db, plan.parcel.id, member.id, is_invoice_address=True, assigned_from=day)
         new_tenants.append(member)
+        # What the applicant filled in on signed documents (address, birth
+        # date, ...) goes into the member's empty fields (issue #282, ADR 0149).
+        from app.services.signatures import transfer_to_member
+        await transfer_to_member(db, applicant.id, member)
 
         tracker = ChangeTracker(applicant, "Applicant", ["status"])
         if applicant.status != ApplicantStatus.CLOSED:

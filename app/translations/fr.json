@@ -347,7 +347,9 @@
         "mcp_name": "Connecteur MCP pour clients IA",
         "mcp_desc": "Permet à un client IA (Claude, ChatGPT, …) de rechercher, lire et écrire des notes via MCP – uniquement les notes libérées pour l'IA avec l'étiquette de libération, rien d'autre. Nécessite un jeton API « Connecteur MCP uniquement ». Désactivé par défaut : il transmet des notes de l'association à un service tiers.",
         "processes_name": "Procédures",
-        "processes_desc": "Vos propres procédures pas à pas (p. ex. passation d'une parcelle ou accueil d'un nouveau membre) : des étapes avec leurs propres champs, pour une parcelle, un membre ou un candidat."
+        "processes_desc": "Vos propres procédures pas à pas (p. ex. passation d'une parcelle ou accueil d'un nouveau membre) : des étapes avec leurs propres champs, pour une parcelle, un membre ou un candidat.",
+        "signatures_name": "Signatures",
+        "signatures_desc": "Envoyez des documents pour une signature électronique via un service de signature (DocuSeal) et classez le PDF signé. Ouvre un webhook pour le service ; configuration dans Intégrations."
       },
       "region_header": "Région",
       "region_help": "Détermine le format des nombres et de l'adresse (par ex. séparateur de milliers, ordre du code postal et de la ville). Indépendant de la langue de l'interface.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Chemin du dossier",
       "processes_folder_header": "Dossier des fichiers de procédure",
       "processes_folder_help": "Les fichiers ajoutés à une procédure (photos, rapports, documents signés) sont enregistrés ici, avec un sous-dossier par procédure. Laissez vide pour les garder dans le stockage protégé de Parcella. Les fichiers déjà envoyés restent où ils sont.",
-      "processes_folder_label": "Chemin du dossier"
+      "processes_folder_label": "Chemin du dossier",
+      "signatures_title": "Signatures",
+      "signatures_desc": "Envoyez des documents, comme un consentement e-mail ou un bail, pré-remplis avec les données du membre, pour une signature électronique, et classez automatiquement le PDF signé.",
+      "signatures_docs_link": "Comment ça marche",
+      "signatures_module_off": "Activez d'abord le module Signatures.",
+      "signatures_module_off_link": "Paramètres → Modules",
+      "signatures_saved": "Enregistré.",
+      "signatures_type_none": "Aucun",
+      "signatures_type_label": "Service de signature",
+      "signatures_type_hint": "Un service à la fois.",
+      "signatures_webhook_header": "Adresse du webhook",
+      "signatures_webhook_help": "Saisissez cette adresse comme webhook dans le service de signature, avec les événements pour les documents signés, refusés et expirés.",
+      "signatures_folder_header": "Dossier des documents signés",
+      "signatures_folder_help": "Les documents signés vont dans le dossier de la parcelle du membre. Pour les membres sans exactement un dossier de parcelle, et pour les candidats, ils vont dans un sous-dossier de ce dossier. Sans stockage cloud, ils restent dans Parcella.",
+      "signatures_documents_header": "Documents",
+      "signatures_document_add": "Ajouter un document",
+      "signatures_no_documents": "Aucun document pour l'instant."
     },
     "system": {
       "page_title": "Système",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Ligne {row} : {message}",
     "csv_existing_updated": " {count} parcelle(s) existante(s) ont reçu des valeurs de champs personnalisés.",
     "csv_errors_suffix": " {count} ligne(s) avec des erreurs dans les champs personnalisés"
+  },
+  "signatures": {
+    "card": {
+      "header": "Signatures",
+      "not_configured": "Aucun service de signature n'est encore configuré.",
+      "set_up": "Le configurer dans Intégrations",
+      "sent": "Envoyé. Le service de signature envoie le document par e-mail au destinataire.",
+      "document": "Document",
+      "email": "Adresse e-mail",
+      "send": "Envoyer pour signature",
+      "no_email": "Pas d'adresse e-mail – ajoutez-en une d'abord.",
+      "no_documents": "Aucun document configuré. Un administrateur système les ajoute dans Intégrations → Signatures.",
+      "file_document": "Document signé",
+      "file_audit_log": "Journal d'audit",
+      "filed_in": "Classé dans {folder}",
+      "filing_failed": "Signé, mais le classement du PDF a échoué : {reason}. L'original signé reste dans le service de signature.",
+      "difference": "{field} : Parcella a « {current} », le formulaire signé indique « {returned} ».",
+      "apply": "Appliquer",
+      "ignore": "Ignorer",
+      "pending_header": "Issu des documents signés",
+      "pending_help": "Repris dans les données du membre lors de « Attribuer une parcelle »."
+    },
+    "status": {
+      "SENT": "Envoyé",
+      "COMPLETED": "Signé",
+      "DECLINED": "Refusé",
+      "EXPIRED": "Expiré"
+    },
+    "sources": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "full_name": "Nom complet",
+      "email": "Adresse e-mail",
+      "phone": "Numéro de téléphone",
+      "date_of_birth": "Date de naissance",
+      "street": "Rue",
+      "postal_code": "Code postal",
+      "city": "Ville",
+      "plot_numbers": "Numéro(s) de parcelle"
+    },
+    "audience": {
+      "MEMBER": "Membres",
+      "APPLICANT": "Candidats",
+      "BOTH": "Membres et candidats"
+    },
+    "errors": {
+      "document_not_found": "Document introuvable.",
+      "name_required": "Veuillez saisir un nom.",
+      "template_required": "Veuillez choisir un modèle.",
+      "invalid_audience": "Groupe de destinataires inconnu.",
+      "document_not_offered": "Ce document ne peut pas être envoyé à cette personne.",
+      "no_email": "Il n'y a pas d'adresse e-mail à laquelle envoyer.",
+      "send_failed": "Le service de signature n'a pas accepté le document. Vérifiez les réglages dans Intégrations → Signatures.",
+      "request_not_found": "Demande de signature introuvable.",
+      "applicant_not_found": "Candidat introuvable.",
+      "difference_not_found": "Rien à appliquer pour ce champ.",
+      "invalid_value": "La valeur signée ne convient pas à ce champ.",
+      "file_not_found": "Fichier introuvable.",
+      "cloud_not_configured": "Le stockage cloud n'est pas configuré.",
+      "cloud_download_failed": "Le fichier n'a pas pu être chargé depuis le stockage cloud.",
+      "not_configured": "Aucun service de signature n'est configuré."
+    },
+    "admin": {
+      "edit_title": "Document : {name}",
+      "new_title": "Nouveau document à signer",
+      "back": "Retour aux Intégrations",
+      "template": "Modèle dans le service de signature",
+      "choose_template": "Choisir un modèle",
+      "load_fields": "Charger les champs",
+      "template_help": "Créez d'abord le document et ses champs dans le service de signature ; il apparaît alors ici.",
+      "name": "Nom dans Parcella",
+      "audience": "Peut être envoyé à",
+      "mapping_header": "Champs",
+      "mapping_help": "Choisissez quelles données de Parcella remplissent chaque champ. Le signataire peut encore les corriger, et ce qu'il saisit revient : les champs vides du membre sont remplis, les autres différences vous sont présentées pour décision.",
+      "field": "Champ du modèle",
+      "source": "Données de Parcella",
+      "not_mapped": "– non rempli –",
+      "no_fields": "Ce modèle n'a aucun champ à remplir. Ajoutez-les dans le service de signature.",
+      "sets_email_consent": "La signature active le consentement e-mail",
+      "sets_email_consent_help": "Pour un formulaire de consentement : une fois signé, le consentement e-mail du membre est activé (pour les candidats : quand ils deviennent membres).",
+      "save": "Enregistrer",
+      "sets_email_consent_badge": "Active le consentement e-mail",
+      "archived": "Archivé",
+      "archive": "Archiver",
+      "unarchive": "Restaurer"
+    },
+    "handover": {
+      "takeover": "Issu des documents signés :"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, auto-hébergé ou dans le cloud. Utilisez son adresse publique (celle des e-mails de DocuSeal). Créez un jeton API dans Paramètres → API et un webhook dans Paramètres → Webhooks (adresse ci-dessous, événement « form.completed », et si vous le souhaitez « form.declined » et « submission.expired »).",
+        "fields": {
+          "base_url": "Adresse de DocuSeal",
+          "api_token": "Jeton API",
+          "webhook_secret": "Secret du webhook"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Paramètres → API.",
+          "webhook_secret": "DocuSeal → Paramètres → Webhooks → votre webhook → secret HMAC (commence par whsec_)."
+        }
+      }
+    }
   }
 }

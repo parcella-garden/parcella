@@ -1,0 +1,119 @@
+# Unterschriften
+
+Mit **Unterschriften** schickt Parcella ein Dokument wie eine
+E-Mail-Einwilligung, einen Mitgliedsantrag oder einen Pachtvertrag an
+ein Mitglied oder einen Bewerber zur elektronischen Unterschrift. Das
+Dokument kommt per E-Mail, schon mit den Daten der Person ausgefüllt.
+Sobald es unterschrieben ist, legt Parcella die unterschriebene PDF ab
+und übernimmt, was die Person eingetragen hat.
+
+Das Unterschreiben selbst läuft in einem eigenen Signaturdienst.
+Parcella arbeitet mit **DocuSeal** (selbst gehostet oder in der Cloud;
+die kostenlose Community Edition reicht).
+
+Ohne Signaturdienst ändert sich nichts: Es gibt nirgends einen Button,
+und du setzt Häkchen oder die **E-Mail-Einwilligung** wie bisher von
+Hand.
+
+!!! info "Wer das nutzen kann"
+    Einrichten: Administratoren. Ein Dokument senden: alle, die
+    Mitglieder bearbeiten dürfen (bei Bewerbern: Bewerber).
+
+## Einrichten {#setting-it-up}
+
+1. Schalte das Modul **Unterschriften** unter
+   [Module ein- und ausschalten](modules.md) ein.
+2. Leg in DocuSeal ein **API-Token** an (Einstellungen → API).
+3. Öffne in Parcella **Administration → Integrationen → Unterschriften**,
+   wähl **DocuSeal** und füll aus:
+
+    | Feld | Was du einträgst |
+    |---|---|
+    | **DocuSeal-Adresse** | Die öffentliche Adresse von DocuSeal, die aus seinen E-Mails, z. B. `https://sign.example.org`. |
+    | **API-Token** | Das Token aus Schritt 2. |
+    | **Webhook-Secret** | Siehe Schritt 4. |
+
+4. Die Karte zeigt jetzt die **Webhook-Adresse**. Öffne in DocuSeal
+   Einstellungen → Webhooks, leg einen Webhook mit dieser Adresse an und
+   hak das Ereignis `form.completed` an (gern auch `form.declined` und
+   `submission.expired`). Kopier sein **HMAC-Secret** (beginnt mit
+   `whsec_`) in **Webhook-Secret** und klick **Speichern**.
+5. Klick **Verbindung testen**.
+
+DocuSeal schickt seine E-Mails in der Sprache, die in seinen eigenen
+Kontoeinstellungen eingestellt ist.
+
+## Dokumente {#documents}
+
+Jedes Dokument wird zweimal eingerichtet: einmal in DocuSeal, wo du die
+PDF hochlädst und ihre Felder platzierst (Name, Adresse, Unterschrift
+…), und einmal in Parcella, wo du festlegst, welche Parcella-Daten
+welches Feld füllen.
+
+Klick unter **Integrationen → Unterschriften → Dokumente** auf
+**Dokument hinzufügen**:
+
+1. **Vorlage im Signaturdienst**: Wähl die DocuSeal-Vorlage und klick
+   **Felder laden**.
+2. **Name in Parcella**: So heißt das Dokument in der Auswahl.
+3. **Kann gesendet werden an**: **Mitglieder**, **Bewerber** oder
+   **Mitglieder und Bewerber**.
+4. **Felder**: Wähl für jedes Feld der Vorlage die **Parcella-Daten**,
+   die es füllen -- Vorname, Nachname, vollständiger Name,
+   E-Mail-Adresse, Telefonnummer, Geburtsdatum, Straße, PLZ, Ort oder
+   Parzellennummer(n) -- oder lass es **– nicht befüllt –**.
+   Unterschriftsfelder stehen nicht in der Liste; die füllt immer die
+   Person selbst aus.
+5. **Die Unterschrift setzt die E-Mail-Einwilligung**: Hak das bei einem
+   Einwilligungsformular an.
+6. **Speichern**.
+
+**Archivieren** nimmt ein Dokument aus der Auswahl; bereits gesendete
+Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück.
+
+## Ein Dokument senden {#sending-a-document}
+
+Auf der Seite eines Mitglieds die Karte **Unterschriften** (auch über den
+Button **Zur Unterschrift senden** neben **E-Mail-Einwilligung**), auf
+der Seite einer Bewerbung ebenfalls die Karte **Unterschriften**:
+
+1. Wähl das **Dokument**.
+2. Bei einem Mitglied mit mehreren Adressen wähl die **E-Mail-Adresse**.
+3. Klick **Zur Unterschrift senden**.
+
+DocuSeal schickt das Dokument per E-Mail an die Person. Die
+vorausgefüllten Werte lassen sich dort noch korrigieren. Die Karte
+listet jedes gesendete Dokument mit seinem Status: **Gesendet**,
+**Unterschrieben**, **Abgelehnt** oder **Abgelaufen**.
+
+## Wenn es unterschrieben ist {#when-its-signed}
+
+- **Die unterschriebene PDF und das Prüfprotokoll werden abgelegt**: im
+  Parzellenordner des Mitglieds in der Cloud. Bei einem Mitglied ohne
+  genau einen Parzellenordner oder bei einem Bewerber landen sie in einem
+  Unterordner des **Ordners für unterschriebene Dokumente**
+  (Integrationen → Unterschriften); ohne Cloud-Speicher bleiben sie in
+  Parcella. In jedem Fall öffnest du sie über die Karte
+  (**Unterschriebenes Dokument**, **Prüfprotokoll**).
+- Die **E-Mail-Einwilligung** wird eingeschaltet, wenn das Dokument so
+  eingerichtet ist.
+- **Was die Person eingetragen hat, kommt zurück:**
+    - Leere Felder des Mitglieds werden gefüllt.
+    - Ein Wert, der von dem in Parcella abweicht, steht auf der Karte,
+      z. B. eine neue E-Mail-Adresse, mit **Übernehmen** und
+      **Ignorieren**. Ohne dich wird nichts überschrieben.
+    - Bei einem Bewerber stehen die Werte unter
+      **Aus unterschriebenen Dokumenten** und gehen in die
+      Mitgliedsdaten, wenn du
+      [eine Parzelle zuweist](../modules/applicants.md#assign-a-parcel).
+      Wurden mehrere Dokumente unterschrieben, gilt das neueste.
+
+Schlägt das Ablegen fehl (zum Beispiel weil die Cloud nicht erreichbar
+ist), steht das auf der Karte. Das unterschriebene Original bleibt in
+DocuSeal.
+
+## Siehe auch {#related}
+
+- [Integrationen](integrations.md) -- die anderen Verbindungen
+- [Mitglieder](../modules/members.md) -- E-Mail-Einwilligung
+- [Bewerber](../modules/applicants.md) -- eine Parzelle zuweisen

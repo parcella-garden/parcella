@@ -1522,3 +1522,40 @@ class ProcessBack(BaseModel):
 
 class ProcessAbort(BaseModel):
     reason: str = Field(..., min_length=1, max_length=4000)
+
+
+# ---------------------------------------------------------------------------
+# Signatures (issue #282, ADR 0149) -- read-only: documents are set up and
+# sent from the web UI, where the signing service's templates are picked.
+# ---------------------------------------------------------------------------
+
+class SignatureDocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    provider: str
+    template_id: str
+    audience: str
+    field_map: Dict[str, str]
+    sets_email_consent: bool
+    archived_at: Optional[datetime] = None
+
+
+class SignatureReturnedValue(BaseModel):
+    field: str
+    value: Optional[str] = None
+    source: Optional[str] = None
+
+
+class SignatureRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    document_id: str
+    member_id: Optional[str] = None
+    applicant_id: Optional[str] = None
+    email: str
+    status: str
+    sent_at: datetime
+    completed_at: Optional[datetime] = None
+    returned_values: Optional[List[SignatureReturnedValue]] = None
+    filing_error: Optional[str] = None

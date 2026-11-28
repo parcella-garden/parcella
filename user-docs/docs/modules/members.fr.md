@@ -476,6 +476,10 @@ Ce que contient la feuille :
     ne figurent pas sur la feuille. Ajoutez-les à la main s'ils peuvent
     assister à l'assemblée.
 
+## Signatures {#signatures}
+
+Avec le module Signatures, la page du membre a une carte **Signatures** : choisissez un document, cliquez sur **Envoyer pour signature**, et le membre le reçoit par e-mail, déjà rempli avec ses données. Une fois signé, le PDF est classé et ce que le membre a modifié revient sur sa page. Voir [Signatures](../administration/signatures.md) (en anglais).
+
 ## Voir aussi {#related}
 
 - [Parcelles](parcels.md) -- attribuer et terminer des baux

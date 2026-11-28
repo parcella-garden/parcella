@@ -469,6 +469,10 @@ What's on the sheet:
     Members who hold no parcel -- honorary members, for example -- are
     not on the sheet. Add them by hand if they may attend.
 
+## Signatures
+
+With the Signatures module, the member page has a **Signatures** card: choose a document, click **Send for signature**, and the member gets it by email, already filled in with their data. Once it's signed, the PDF is filed and what the member changed comes back to their page. See [Signatures](../administration/signatures.md).
+
 ## Related
 
 - [Parcels](parcels.md) -- assigning and ending tenancies

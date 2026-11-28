@@ -130,6 +130,8 @@
         </div>
         {% endif %}
 
+        {% include "signatures/_card.html" %}
+
         {% set subject_kind, subject_id = 'APPLICANT', applicant.id %}{% include "processes/_subject_card.html" %}
 
         <div class="card">

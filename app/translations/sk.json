@@ -347,7 +347,9 @@
         "mcp_name": "Konektor MCP pre klientov AI",
         "mcp_desc": "Umožní klientovi AI (Claude, ChatGPT, …) vyhľadávať, čítať a zapisovať poznámky cez MCP – len poznámky uvoľnené pre AI štítkom, nič iné. Potrebuje API token „Len konektor MCP“. Predvolene vypnuté: odovzdáva poznámky spolku službe tretej strany.",
         "processes_name": "Procesy",
-        "processes_desc": "Vlastné postupy krok za krokom (napr. odovzdanie záhradky alebo prijatie nového člena): fázy s vlastnými poľami, pre záhradku, člena alebo uchádzača."
+        "processes_desc": "Vlastné postupy krok za krokom (napr. odovzdanie záhradky alebo prijatie nového člena): fázy s vlastnými poľami, pre záhradku, člena alebo uchádzača.",
+        "signatures_name": "Podpisy",
+        "signatures_desc": "Posielajte dokumenty na elektronický podpis cez podpisovú službu (DocuSeal) a ukladajte podpísané PDF. Otvára webhook pre službu; nastavenie v Integráciách."
       },
       "region_header": "Región",
       "region_help": "Určuje formát čísel a adresy (napr. oddeľovač tisícov, poradie PSČ a mesta). Nezávisle od jazyka rozhrania.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Cesta k priečinku",
       "processes_folder_header": "Priečinok pre súbory procesov",
       "processes_folder_help": "Súbory nahraté k procesu (fotky, posudky, podpísané dokumenty) sa ukladajú sem, do samostatného podpriečinka pre každý proces. Nechajte prázdne, ak ich chcete ukladať do chráneného úložiska Parcelly. Už nahraté súbory zostanú, kde sú.",
-      "processes_folder_label": "Cesta k priečinku"
+      "processes_folder_label": "Cesta k priečinku",
+      "signatures_title": "Podpisy",
+      "signatures_desc": "Posielajte dokumenty, napríklad súhlas s e-mailom alebo nájomnú zmluvu, predvyplnené údajmi člena na elektronický podpis a podpísané PDF automaticky ukladajte.",
+      "signatures_docs_link": "Ako to funguje",
+      "signatures_module_off": "Najprv zapnite modul Podpisy.",
+      "signatures_module_off_link": "Nastavenia → Moduly",
+      "signatures_saved": "Uložené.",
+      "signatures_type_none": "Žiadna",
+      "signatures_type_label": "Podpisová služba",
+      "signatures_type_hint": "Vždy jedna služba.",
+      "signatures_webhook_header": "Adresa webhooku",
+      "signatures_webhook_help": "Zadajte túto adresu ako webhook v podpisovej službe, s udalosťami pre podpísané, odmietnuté a vypršané dokumenty.",
+      "signatures_folder_header": "Priečinok pre podpísané dokumenty",
+      "signatures_folder_help": "Podpísané dokumenty sa ukladajú do priečinka parcely člena. Pre členov bez práve jedného priečinka parcely a pre uchádzačov sa ukladajú do podpriečinka tohto priečinka. Bez cloudového úložiska zostávajú v Parcelle.",
+      "signatures_documents_header": "Dokumenty",
+      "signatures_document_add": "Pridať dokument",
+      "signatures_no_documents": "Zatiaľ žiadne dokumenty."
     },
     "system": {
       "page_title": "Systém",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Riadok {row}: {message}",
     "csv_existing_updated": " {count} existujúcich parciel dostalo hodnoty vlastných polí.",
     "csv_errors_suffix": " {count} riadkov s chybami vo vlastných poliach"
+  },
+  "signatures": {
+    "card": {
+      "header": "Podpisy",
+      "not_configured": "Podpisová služba zatiaľ nie je nastavená.",
+      "set_up": "Nastaviť v Integráciách",
+      "sent": "Odoslané. Podpisová služba pošle dokument príjemcovi e-mailom.",
+      "document": "Dokument",
+      "email": "E-mailová adresa",
+      "send": "Odoslať na podpis",
+      "no_email": "Chýba e-mailová adresa – najprv ju pridajte.",
+      "no_documents": "Zatiaľ nie sú nastavené žiadne dokumenty. Správca systému ich pridá v Integrácie → Podpisy.",
+      "file_document": "Podpísaný dokument",
+      "file_audit_log": "Auditný záznam",
+      "filed_in": "Uložené v {folder}",
+      "filing_failed": "Podpísané, ale uloženie PDF zlyhalo: {reason}. Podpísaný originál zostáva v podpisovej službe.",
+      "difference": "{field}: v Parcelle je „{current}“, v podpísanom formulári „{returned}“.",
+      "apply": "Prevziať",
+      "ignore": "Ignorovať",
+      "pending_header": "Z podpísaných dokumentov",
+      "pending_help": "Prevezme sa do údajov člena pri „Prideliť parcelu“."
+    },
+    "status": {
+      "SENT": "Odoslané",
+      "COMPLETED": "Podpísané",
+      "DECLINED": "Odmietnuté",
+      "EXPIRED": "Vypršané"
+    },
+    "sources": {
+      "first_name": "Meno",
+      "last_name": "Priezvisko",
+      "full_name": "Celé meno",
+      "email": "E-mailová adresa",
+      "phone": "Telefónne číslo",
+      "date_of_birth": "Dátum narodenia",
+      "street": "Ulica",
+      "postal_code": "PSČ",
+      "city": "Obec",
+      "plot_numbers": "Číslo parcely (parciel)"
+    },
+    "audience": {
+      "MEMBER": "Členovia",
+      "APPLICANT": "Uchádzači",
+      "BOTH": "Členovia a uchádzači"
+    },
+    "errors": {
+      "document_not_found": "Dokument sa nenašiel.",
+      "name_required": "Zadajte názov.",
+      "template_required": "Vyberte šablónu.",
+      "invalid_audience": "Neznáma skupina príjemcov.",
+      "document_not_offered": "Tento dokument nemožno poslať tejto osobe.",
+      "no_email": "Chýba e-mailová adresa na odoslanie.",
+      "send_failed": "Podpisová služba dokument neprijala. Skontrolujte nastavenia v Integrácie → Podpisy.",
+      "request_not_found": "Žiadosť o podpis sa nenašla.",
+      "applicant_not_found": "Uchádzač sa nenašiel.",
+      "difference_not_found": "Pre toto pole nie je čo prevziať.",
+      "invalid_value": "Podpísaná hodnota sa do tohto poľa nehodí.",
+      "file_not_found": "Súbor sa nenašiel.",
+      "cloud_not_configured": "Cloudové úložisko nie je nastavené.",
+      "cloud_download_failed": "Súbor sa nepodarilo načítať z cloudového úložiska.",
+      "not_configured": "Podpisová služba nie je nastavená."
+    },
+    "admin": {
+      "edit_title": "Dokument: {name}",
+      "new_title": "Nový dokument na podpis",
+      "back": "Späť na Integrácie",
+      "template": "Šablóna v podpisovej službe",
+      "choose_template": "Vyberte šablónu",
+      "load_fields": "Načítať polia",
+      "template_help": "Dokument s poľami najprv vytvorte v podpisovej službe; potom sa zobrazí tu.",
+      "name": "Názov v Parcelle",
+      "audience": "Možno poslať",
+      "mapping_header": "Polia",
+      "mapping_help": "Vyberte, ktoré údaje z Parcelly vyplnia každé pole. Podpisujúci ich ešte môže opraviť a to, čo zadá, sa vráti: prázdne polia člena sa doplnia, ostatné rozdiely sa vám zobrazia na rozhodnutie.",
+      "field": "Pole v šablóne",
+      "source": "Údaje z Parcelly",
+      "not_mapped": "– nevypĺňať –",
+      "no_fields": "Táto šablóna nemá žiadne polia na vyplnenie. Pridajte ich v podpisovej službe.",
+      "sets_email_consent": "Podpis nastaví súhlas s e-mailom",
+      "sets_email_consent_help": "Pre formulár súhlasu: po podpise sa zapne súhlas člena s e-mailom (pri uchádzačoch, keď sa stanú členmi).",
+      "save": "Uložiť",
+      "sets_email_consent_badge": "Nastaví súhlas s e-mailom",
+      "archived": "Archivované",
+      "archive": "Archivovať",
+      "unarchive": "Obnoviť"
+    },
+    "handover": {
+      "takeover": "Z podpísaných dokumentov:"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, na vlastnom serveri alebo v cloude. Použite jeho verejnú adresu (tú z e-mailov DocuSealu). API token vytvorte v Nastavenia → API a webhook v Nastavenia → Webhooks (adresa nižšie, udalosť „form.completed“, prípadne aj „form.declined“ a „submission.expired“).",
+        "fields": {
+          "base_url": "Adresa DocuSealu",
+          "api_token": "API token",
+          "webhook_secret": "Tajný kľúč webhooku"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Nastavenia → API.",
+          "webhook_secret": "DocuSeal → Nastavenia → Webhooks → váš webhook → HMAC secret (začína whsec_)."
+        }
+      }
+    }
   }
 }

@@ -389,6 +389,10 @@ mensen Parcella gebruiken, hooguit eens per uur.
     langer is dan de gebruikelijke wachttijd, of zet de status van lang
     wachtende aanmelders af en toe verder.
 
+## Handtekeningen {#signatures}
+
+Met de module Handtekeningen heeft de aanmeldingspagina een kaart **Handtekeningen** om een document, zoals een lidmaatschapsaanvraag, ter ondertekening te versturen. Wat de aanmelder invult (adres, geboortedatum …) staat onder **Uit ondertekende documenten** en gaat bij [Perceel toewijzen](#assign-a-parcel) naar de ledengegevens. Zie [Handtekeningen](../administration/signatures.md) (in het Engels).
+
 ## Gerelateerd {#related}
 
 - [Percelen](parcels.md) -- een perceel beëindigen vóór een overdracht

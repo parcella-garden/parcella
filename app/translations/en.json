@@ -347,7 +347,9 @@
         "mcp_name": "MCP connector for AI clients",
         "mcp_desc": "Lets an AI client (Claude, ChatGPT, …) search, read and write notes through MCP — only notes released for AI with the release tag, never anything else. Needs an \"MCP connector only\" API token. Off by default: it hands club notes to a third-party service.",
         "processes_name": "Processes",
-        "processes_desc": "Build your own step-by-step processes (e.g. a plot handover or member onboarding): stages with their own fields, run for a plot, a member or an applicant."
+        "processes_desc": "Build your own step-by-step processes (e.g. a plot handover or member onboarding): stages with their own fields, run for a plot, a member or an applicant.",
+        "signatures_name": "Signatures",
+        "signatures_desc": "Send documents for an electronic signature through a signing service (DocuSeal) and file the signed PDF. Opens a webhook for the service; set it up under Integrations."
       },
       "region_header": "Region",
       "region_help": "Determines number and address format (e.g. thousands separator, order of postal code and city). Independent of the interface language.",
@@ -460,7 +462,23 @@
       "notes_folder_label": "Folder path",
       "processes_folder_header": "Folder for process files",
       "processes_folder_help": "Files uploaded to a process (photos, reports, signed documents) are stored here, one subfolder per process. Leave blank to keep them in Parcella's private storage instead. Files already uploaded stay where they are.",
-      "processes_folder_label": "Folder path"
+      "processes_folder_label": "Folder path",
+      "signatures_title": "Signatures",
+      "signatures_desc": "Send documents such as an email consent form or a lease, prefilled with member data, for an electronic signature, and file the signed PDF automatically.",
+      "signatures_docs_link": "How it works",
+      "signatures_module_off": "Switch on the Signatures module first.",
+      "signatures_module_off_link": "Settings → Modules",
+      "signatures_saved": "Saved.",
+      "signatures_type_none": "None",
+      "signatures_type_label": "Signing service",
+      "signatures_type_hint": "One service at a time.",
+      "signatures_webhook_header": "Webhook address",
+      "signatures_webhook_help": "Enter this address as the webhook in the signing service, with the events for signed, declined and expired documents.",
+      "signatures_folder_header": "Folder for signed documents",
+      "signatures_folder_help": "Signed documents go into the member's plot folder. For members without exactly one plot folder, and for applicants, they go into a subfolder of this folder. Without cloud storage they're kept in Parcella.",
+      "signatures_documents_header": "Documents",
+      "signatures_document_add": "Add document",
+      "signatures_no_documents": "No documents yet."
     },
     "system": {
       "page_title": "System",
@@ -4101,5 +4119,109 @@
     "csv_row_error": "Row {row}: {message}",
     "csv_existing_updated": " {count} existing parcel(s) got custom field values.",
     "csv_errors_suffix": " {count} row(s) with custom field errors"
+  },
+  "signatures": {
+    "card": {
+      "header": "Signatures",
+      "not_configured": "No signing service is set up yet.",
+      "set_up": "Set it up under Integrations",
+      "sent": "Sent. The signing service emails the document to the recipient.",
+      "document": "Document",
+      "email": "Email address",
+      "send": "Send for signature",
+      "no_email": "No email address – add one first.",
+      "no_documents": "No documents set up yet. A system admin adds them under Integrations → Signatures.",
+      "file_document": "Signed document",
+      "file_audit_log": "Audit log",
+      "filed_in": "Filed in {folder}",
+      "filing_failed": "Signed, but filing the PDF failed: {reason}. The signed original is still in the signing service.",
+      "difference": "{field}: Parcella has “{current}”, the signed form says “{returned}”.",
+      "apply": "Apply",
+      "ignore": "Ignore",
+      "pending_header": "From signed documents",
+      "pending_help": "Taken over into the member's data at “Assign a parcel”."
+    },
+    "status": {
+      "SENT": "Sent",
+      "COMPLETED": "Signed",
+      "DECLINED": "Declined",
+      "EXPIRED": "Expired"
+    },
+    "sources": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "full_name": "Full name",
+      "email": "Email address",
+      "phone": "Phone number",
+      "date_of_birth": "Date of birth",
+      "street": "Street",
+      "postal_code": "Postal code",
+      "city": "City",
+      "plot_numbers": "Plot number(s)"
+    },
+    "audience": {
+      "MEMBER": "Members",
+      "APPLICANT": "Applicants",
+      "BOTH": "Members and applicants"
+    },
+    "errors": {
+      "document_not_found": "Document not found.",
+      "name_required": "Please enter a name.",
+      "template_required": "Please choose a template.",
+      "invalid_audience": "Unknown recipient group.",
+      "document_not_offered": "This document can't be sent to this person.",
+      "no_email": "There's no email address to send to.",
+      "send_failed": "The signing service didn't accept the document. Check the settings under Integrations → Signatures.",
+      "request_not_found": "Signature request not found.",
+      "applicant_not_found": "Applicant not found.",
+      "difference_not_found": "There's nothing to apply for this field.",
+      "invalid_value": "The signed value isn't valid for this field.",
+      "file_not_found": "File not found.",
+      "cloud_not_configured": "Cloud storage isn't set up.",
+      "cloud_download_failed": "The file couldn't be loaded from cloud storage.",
+      "not_configured": "No signing service is set up."
+    },
+    "admin": {
+      "edit_title": "Document: {name}",
+      "new_title": "New document for signing",
+      "back": "Back to Integrations",
+      "template": "Template in the signing service",
+      "choose_template": "Choose a template",
+      "load_fields": "Load fields",
+      "template_help": "Build the document and its fields in the signing service first; it then shows up here.",
+      "name": "Name in Parcella",
+      "audience": "Can be sent to",
+      "mapping_header": "Fields",
+      "mapping_help": "Pick which Parcella data fills each field. The signer can still correct it, and what they enter comes back: empty member fields are filled, other differences are shown to you to decide.",
+      "field": "Field in the template",
+      "source": "Parcella data",
+      "not_mapped": "– not filled –",
+      "no_fields": "This template has no fields to fill. Add them in the signing service.",
+      "sets_email_consent": "Signing this document sets Email consent",
+      "sets_email_consent_help": "For a consent form: once signed, the member's Email consent is switched on (for applicants: when they become members).",
+      "save": "Save",
+      "sets_email_consent_badge": "Sets Email consent",
+      "archived": "Archived",
+      "archive": "Archive",
+      "unarchive": "Restore"
+    },
+    "handover": {
+      "takeover": "From signed documents:"
+    },
+    "providers": {
+      "docuseal": {
+        "name": "DocuSeal",
+        "desc": "DocuSeal, self-hosted or in the cloud. Use its public address (the one in DocuSeal's emails). Create an API token under Settings → API, and a webhook under Settings → Webhooks (address below, event “form.completed”, and “form.declined” and “submission.expired” if you like).",
+        "fields": {
+          "base_url": "DocuSeal address",
+          "api_token": "API token",
+          "webhook_secret": "Webhook secret"
+        },
+        "hints": {
+          "api_token": "DocuSeal → Settings → API.",
+          "webhook_secret": "DocuSeal → Settings → Webhooks → your webhook → HMAC secret (starts with whsec_)."
+        }
+      }
+    }
   }
 }

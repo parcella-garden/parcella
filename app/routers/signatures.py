@@ -1,0 +1,242 @@
+"""Signatures on the member and applicant pages, and the documents an admin
+sets up (issue #282, ADR 0149, docs/module-signatures.md).
+
+Nothing here shows up unless the off-by-default `signatures` module is on:
+`signature_panel()` returns None then, and the pages render no card. With
+the module on but no signing service configured, only system admins see a
+hint where to set it up -- never a button that can't work.
+"""
+import logging
+from typing import Optional
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth import require_system_admin
+from app.database import get_db
+from app.i18n import t_for
+from app.models import Applicant, Member, SignatureAudience, SignatureRequestStatus, User, UserRole
+from app.module_flags import require_module
+from app.permissions import require_permission
+from app.security_headers import content_disposition
+from app.services import signatures as svc
+from app.services.errors import ServiceError
+from app.signatures import fields as F
+from app.signatures.base import SignatureError
+from app.signatures.registry import SIGNATURES, get_signature_provider
+from app.templating import templates
+
+logger = logging.getLogger(__name__)
+_ERR = "signatures.errors."
+
+router = APIRouter(prefix="/signatures", dependencies=[Depends(require_module("signatures"))])
+# No module guard here: these pages are system-admin only, and the admin
+# check must answer first (tests/test_admin_routes_system_admin_only.py).
+admin_router = APIRouter(prefix="/admin/signatures")
+
+
+def _perm(request: Request, module: str, level: str) -> bool:
+    permissions = getattr(request.state, "permissions", {}) or {}
+    return bool(permissions.get(module, {}).get(level))
+
+
+def _is_system_admin(user: Optional[User]) -> bool:
+    return bool(user and user.role == UserRole.ADMIN)
+
+
+async def signature_panel(request: Request, db: AsyncSession, user: Optional[User], *,
+                          member: Optional[Member] = None, applicant: Optional[Applicant] = None) -> Optional[dict]:
+    """Context for the "Signatures" card, or None when nothing is shown:
+    module off, or no read permission, or not configured and not an admin."""
+    if not getattr(request.state, "module_flags", {}).get("signatures"):
+        return None
+    module = "members_parcels" if member else "applicants"
+    if not _perm(request, module, "read"):
+        return None
+    configured = await svc.is_configured(db)
+    if not configured and not _is_system_admin(user):
+        return None
+    audience = SignatureAudience.MEMBER if member else SignatureAudience.APPLICANT
+    requests = await svc.requests_for(db, member_id=member.id if member else None,
+                                      applicant_id=applicant.id if applicant else None)
+    return {
+        "configured": configured,
+        "can_send": configured and _perm(request, module, "write"),
+        "documents": await svc.documents_for(db, audience) if configured else [],
+        "requests": requests,
+        "differences": {r.id: svc.differences(member, r) for r in requests} if member else {},
+        # An applicant's values wait for "Assign a parcel".
+        "pending": await svc.takeover_preview(db, applicant.id) if applicant else {},
+        "emails": [e.address for e in member.email_addresses] if member else [applicant.email],
+        "base": f"/members/{member.id}" if member else f"/applicants/{applicant.id}",
+        "sent": request.query_params.get("signature_sent") == "1",
+        # Only our own error keys: the query string is user-controlled.
+        "error": error if (error := request.query_params.get("signature_error") or "").startswith(_ERR) else None,
+    }
+
+
+def _back(base: str, *, error: Optional[ServiceError] = None, sent: bool = False) -> RedirectResponse:
+    if error is not None:
+        if error.params.get("reason"):
+            # The service's own words go to the log, not into a URL.
+            logger.warning("Signature request failed (%s): %s", error.key, error.params["reason"])
+        query = f"signature_error={quote(error.key)}"
+    else:
+        query = "signature_sent=1" if sent else "signature_saved=1"
+    return RedirectResponse(f"{base}?{query}#signatures", status_code=303)
+
+
+async def _send(db: AsyncSession, user: User, base: str, document_id: str, **subject) -> RedirectResponse:
+    provider = await get_signature_provider(db)
+    if provider is None:
+        return _back(base, error=ServiceError("signatures.errors.not_configured"))
+    try:
+        document = await svc.get_document(db, document_id)
+        await svc.send_request(db, provider, document, user=user, **subject)
+    except ServiceError as e:
+        await db.rollback()
+        return _back(base, error=e)
+    finally:
+        await provider.aclose()
+    return _back(base, sent=True)
+
+
+@router.post("/members/{member_id}/send")
+async def send_to_member(member_id: str, request: Request, document_id: str = Form(...),
+                         email: str = Form(""), db: AsyncSession = Depends(get_db)):
+    user = await require_permission(request, db, "members_parcels", "write")
+    member = await svc._load_member(db, member_id)
+    if member is None:
+        raise HTTPException(status_code=404, detail=t_for(request, "members.errors.member_not_found"))
+    return await _send(db, user, f"/members/{member_id}", document_id, member=member, email=email or None)
+
+
+@router.post("/applicants/{applicant_id}/send")
+async def send_to_applicant(applicant_id: str, request: Request, document_id: str = Form(...),
+                            db: AsyncSession = Depends(get_db)):
+    user = await require_permission(request, db, "applicants", "write")
+    applicant = await db.get(Applicant, applicant_id)
+    if applicant is None:
+        raise HTTPException(status_code=404, detail=t_for(request, "signatures.errors.applicant_not_found"))
+    return await _send(db, user, f"/applicants/{applicant_id}", document_id, applicant=applicant)
+
+
+async def _request_for(request: Request, db: AsyncSession, request_id: str, level: str):
+    try:
+        signature_request = await svc.get_request(db, request_id)
+    except ServiceError as e:
+        raise HTTPException(status_code=404, detail=t_for(request, e.key))
+    module = "members_parcels" if signature_request.member_id else "applicants"
+    await require_permission(request, db, module, level)
+    return signature_request
+
+
+@router.get("/requests/{request_id}/files/{index}")
+async def download(request_id: str, index: int, request: Request, db: AsyncSession = Depends(get_db)):
+    signature_request = await _request_for(request, db, request_id, "read")
+    try:
+        name, content = await svc.read_file(db, signature_request, index)
+    except ServiceError as e:
+        raise HTTPException(status_code=e.http_status, detail=t_for(request, e.key))
+    # The name is generated by Parcella (svc._file_name), never the service's.
+    return Response(content, media_type="application/pdf",
+                    headers={"Content-Disposition": content_disposition(name)})
+
+
+@router.post("/requests/{request_id}/differences/{source}")
+async def settle(request_id: str, source: str, request: Request, action: str = Form(...),
+                 db: AsyncSession = Depends(get_db)):
+    signature_request = await _request_for(request, db, request_id, "write")
+    if not signature_request.member_id or signature_request.status != SignatureRequestStatus.COMPLETED:
+        raise HTTPException(status_code=404, detail=t_for(request, "signatures.errors.difference_not_found"))
+    member = await svc._load_member(db, signature_request.member_id)
+    base = f"/members/{signature_request.member_id}"
+    try:
+        await svc.settle_difference(db, member, signature_request, source, apply=action == "apply")
+    except ServiceError as e:
+        await db.rollback()
+        return _back(base, error=e)
+    return _back(base)
+
+
+# -- admin: the documents ----------------------------------------------------------
+
+async def _template_choices(db: AsyncSession):
+    provider = await get_signature_provider(db)
+    if provider is None:
+        return None, "signatures.errors.not_configured"
+    try:
+        return await provider.list_templates(), None
+    except SignatureError as e:
+        return None, str(e)
+    finally:
+        await provider.aclose()
+
+
+async def _document_or_404(request: Request, db: AsyncSession, document_id: Optional[str]):
+    try:
+        return await svc.get_document(db, document_id) if document_id else None
+    except ServiceError as e:
+        raise HTTPException(status_code=404, detail=t_for(request, e.key))
+
+
+async def _render_document(request: Request, db: AsyncSession, user: User, document, template_id: Optional[str],
+                           error: Optional[str] = None, status_code: int = 200):
+    templates_list, list_error = await _template_choices(db)
+    chosen = template_id or (document.template_id if document else None)
+    template = next((t for t in templates_list or [] if t.id == str(chosen)), None) if chosen else None
+    return templates.TemplateResponse(request, "admin/signature_document.html", {
+        "request": request, "user": user, "document": document, "templates": templates_list or [],
+        "template": template, "error": error or list_error,
+        "sources": F.SOURCE_KEYS, "audiences": [a.value for a in SignatureAudience],
+    }, status_code=status_code)
+
+
+# Decorators register bottom-up: "/new" must be registered before "/{document_id}".
+@admin_router.get("/documents/{document_id}", response_class=HTMLResponse)
+@admin_router.get("/documents/new", response_class=HTMLResponse)
+async def document_edit(request: Request, document_id: Optional[str] = None, template_id: Optional[str] = None,
+                        db: AsyncSession = Depends(get_db)):
+    user = await require_system_admin(request, db)
+    document = await _document_or_404(request, db, document_id)
+    return await _render_document(request, db, user, document, template_id)
+
+
+@admin_router.post("/documents/save")
+async def document_save(request: Request, db: AsyncSession = Depends(get_db)):
+    user = await require_system_admin(request, db)
+    form = await request.form()
+    document = await _document_or_404(request, db, form.get("document_id") or None)
+    template_id = (form.get("template_id") or "").strip()
+    provider = await get_signature_provider(db)
+    if provider is None:
+        return await _render_document(request, db, user, document, template_id, status_code=400)
+    try:
+        template = await provider.get_template(template_id)
+    except SignatureError as e:
+        return await _render_document(request, db, user, document, template_id, error=str(e), status_code=400)
+    finally:
+        await provider.aclose()
+    raw_map = {name: form.get(f"map_{i}") for i, name in enumerate(template.fields)}
+    try:
+        await svc.save_document(
+            db, document, provider=await SIGNATURES.get_active_type(db),
+            name=form.get("name") or template.name, template_id=template.id,
+            audience=form.get("audience") or "BOTH", field_map=svc.clean_field_map(raw_map, template.fields),
+            sets_email_consent=bool(form.get("sets_email_consent")),
+        )
+    except ServiceError as e:
+        await db.rollback()
+        return await _render_document(request, db, user, document, template_id, error=e.key, status_code=400)
+    return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
+
+
+@admin_router.post("/documents/{document_id}/archive")
+async def document_archive(document_id: str, request: Request, archived: str = Form("1"),
+                           db: AsyncSession = Depends(get_db)):
+    await require_system_admin(request, db)
+    document = await _document_or_404(request, db, document_id)
+    await svc.set_archived(db, document, archived == "1")
+    return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)

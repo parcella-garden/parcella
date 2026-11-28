@@ -152,3 +152,4 @@ in chronological order.
 146. [Models and the big routers are packages by domain](./0146-models-package-by-domain.md)
 147. [Custom fields on members and parcels](./0147-custom-fields.md)
 148. [Release milestones derived from the release labels; a static roadmap page](./0148-release-milestones-from-labels.md)
+149. [Signatures via a signing service: templates there, data mapping here, a verified webhook](./0149-signatures-via-docuseal.md)
