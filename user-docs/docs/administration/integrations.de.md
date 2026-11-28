@@ -212,6 +212,10 @@ Nextcloud nutzen.
 
 Schalte außerdem das Modul **Nextcloud-Deck-Synchronisierung** ein.
 
+## Unterschriften {#signatures}
+
+Schickt Dokumente, mit Mitgliedsdaten vorausgefüllt, über einen Signaturdienst (DocuSeal) zur elektronischen Unterschrift und legt die unterschriebene PDF ab. Einrichtung, Dokumente und was nach der Unterschrift passiert: [Unterschriften](signatures.md).
+
 ## Siehe auch {#related}
 
 - [Module ein- und ausschalten](modules.md)

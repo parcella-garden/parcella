@@ -386,6 +386,10 @@ korzystają z Parcelli, najwyżej raz na godzinę.
     okres dłuższy niż zwykły czas oczekiwania albo od czasu do czasu
     przesuwaj status długo czekających kandydatów.
 
+## Podpisy {#signatures}
+
+Z modułem Podpisy strona zgłoszenia ma kartę **Podpisy** do wysłania dokumentu, np. wniosku o członkostwo, do podpisu. To, co kandydat wpisze (adres, data urodzenia …), widać w **Z podpisanych dokumentów** i trafia do danych członka przy [Przydziel działkę](#assign-a-parcel). Zobacz [Podpisy](../administration/signatures.md) (po angielsku).
+
 ## Powiązane {#related}
 
 - [Działki](parcels.md) -- wypowiedzenie działki przed przekazaniem

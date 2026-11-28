@@ -221,6 +221,10 @@ utilisent le même Nextcloud.
 
 Activez aussi le module **Synchronisation Nextcloud Deck**.
 
+## Signatures {#signatures}
+
+Envoie des documents pré-remplis avec les données du membre à un service de signature (DocuSeal) pour une signature électronique et classe le PDF signé. Configuration et détails : [Signatures](signatures.md) (en anglais).
+
 ## Voir aussi {#related}
 
 - [Activer et désactiver les modules](modules.md)

@@ -30,6 +30,8 @@ from app.module_flags import require_module
 from app.templating import templates
 from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
+from app.routers.signatures import signature_panel
+from app.services.signatures import takeover_preview as signature_takeover
 from app.services.errors import ServiceError
 from app.services.applicants import (
     contact_template, create_applicant, delete_applicant, fill_contact_template, find_red_flags,
@@ -181,6 +183,7 @@ async def _detail_context(request, db, user, applicant, error=None, contact_body
         ),
         "contacted": request.query_params.get("contacted") == "1",
         "subject_processes": await subject_processes(request, db, ProcessSubjectKind.APPLICANT, applicant.id),
+        "signatures": await signature_panel(request, db, user, applicant=applicant),
     }
 
 
@@ -304,6 +307,10 @@ async def _handover_context(
         "parcel_id": parcel_id, "handover_date": handover_date, "co_applicant_ids": co_applicant_ids,
         "can_manage_folders": can_manage_folders, "new_folder_path": new_folder_path, "picker": picker,
         "plan": plan, "error": error,
+        # Values from signed documents that go into the new members (ADR 0149).
+        "takeover": {
+            t.applicant.id: await signature_takeover(db, t.applicant.id) for t in (plan.incoming if plan else [])
+        } if getattr(request.state, "module_flags", {}).get("signatures") else {},
     }
 
 

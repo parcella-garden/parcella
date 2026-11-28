@@ -31,6 +31,7 @@ from app.paging import page_of, paginate, with_page
 from app.models import Member, MemberPhone, MemberEmail, MemberParcel, MemberTag, Parcel
 from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
+from app.routers.signatures import signature_panel
 from app.services.errors import ServiceError
 from app.services import custom_fields as cf
 from app.models import CustomFieldTarget
@@ -408,6 +409,7 @@ async def member_detail(
             "back_query_suffix": with_page(list_query_string, list_page),
             "subject_processes": await subject_processes(request, db, ProcessSubjectKind.MEMBER, member.id),
             "custom_field_rows": await cf.view_rows(db, CustomFieldTarget.MEMBER, member.id),
+            "signatures": await signature_panel(request, db, user, member=member),
             # Issue #344: "Write to this member" starts the same targeted
             # message as ticking one row on /members/ (issue #337). A
             # former member is only found by the inactive filter.

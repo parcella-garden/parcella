@@ -1,0 +1,405 @@
+"""
+Signatures (issue #282, ADR 0149, docs/module-signatures.md): sending a
+prefilled document via DocuSeal, the signed webhook, filing the signed PDF,
+Email consent, values coming back (fill empty, offer differences), an
+applicant's values waiting for "Assign a parcel", and that nothing shows
+while the module is off or not set up.
+"""
+import hashlib
+import hmac
+import json
+import time
+from datetime import date
+
+import httpx
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
+from app.database import AsyncSessionLocal
+from app.models import (
+    Applicant, ClubSetting, Member, MemberEmail, MemberParcel, Parcel, ParcelStatus, SignatureAudience,
+    SignatureDocument, SignatureRequest, SignatureRequestStatus as S,
+)
+from app.services import signatures as svc
+from app.services.applicants import delete_applicant
+from app.services.parcel_handover import hand_over_parcel, plan_handover
+from app.signatures.base import SignatureError, TemplateInfo
+from app.signatures.docuseal import DocuSealProvider
+from app.signatures.registry import SIGNATURES
+from tests.conftest import auth_header, login
+from tests.test_admin_integrations_incoming_folder import web_login
+
+BASE = "https://sign.example.org"
+SECRET = "whsec_dGVzdHNlY3JldHRlc3RzZWNyZXQ="
+PDF = b"%PDF-1.4\n% signed\n"
+API_TOKEN = "api-token-value-9f3e"
+
+
+@pytest.fixture(autouse=True)
+def _private_dir(tmp_path, monkeypatch):
+    """Never write into the real uploads directory."""
+    monkeypatch.setattr(svc, "LOCAL_DIR", tmp_path / "signatures")
+
+
+@pytest.fixture
+def fake_docuseal(monkeypatch):
+    """DocuSeal's network calls replaced; webhook verification stays real."""
+    sent = []
+
+    async def send(self, template_id, *, email, name, values, request_id):
+        sent.append({"template_id": template_id, "email": email, "name": name, "values": values,
+                     "request_id": request_id})
+        return str(900 + len(sent))
+
+    async def download(self, url):
+        if not url.startswith(BASE):
+            raise SignatureError("wrong host")
+        return PDF
+
+    async def get_template(self, template_id):
+        return TemplateInfo(id=str(template_id), name="Email consent", fields=["Name", "E-Mail"])
+
+    async def list_templates(self):
+        return [TemplateInfo(id="7", name="Email consent", fields=["Name", "E-Mail"])]
+
+    monkeypatch.setattr(DocuSealProvider, "send", send)
+    monkeypatch.setattr(DocuSealProvider, "download", download)
+    monkeypatch.setattr(DocuSealProvider, "get_template", get_template)
+    monkeypatch.setattr(DocuSealProvider, "list_templates", list_templates)
+    return sent
+
+
+async def _enable(*, configured=True):
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="modul_signatures", value="true", description="test"))
+        await db.flush()
+        if configured:
+            await SIGNATURES.save_config(db, "docuseal", {
+                "base_url": BASE, "api_token": API_TOKEN, "webhook_secret": SECRET,
+            })
+        await db.commit()
+
+
+async def _document(field_map, *, consent=False, audience=SignatureAudience.BOTH) -> str:
+    async with AsyncSessionLocal() as db:
+        document = SignatureDocument(name="Email consent", provider="docuseal", template_id="7",
+                                     audience=audience, field_map=field_map, sets_email_consent=consent)
+        db.add(document)
+        await db.commit()
+        return document.id
+
+
+async def _member(**kw) -> str:
+    async with AsyncSessionLocal() as db:
+        member = Member(first_name="Max", last_name="Muster", email_notifications=False, **kw)
+        parcel = Parcel(plot_number="12")
+        db.add_all([member, parcel])
+        await db.flush()
+        db.add_all([
+            MemberEmail(member_id=member.id, address="max@example.com", is_primary=True),
+            MemberParcel(member_id=member.id, parcel_id=parcel.id, is_invoice_address=True),
+        ])
+        await db.commit()
+        return member.id
+
+
+def _signed(body: bytes, secret: str = SECRET, ts: int = None) -> dict:
+    ts = ts or int(time.time())
+    digest = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+    return {"X-Docuseal-Signature": f"{ts}.{digest}", "Content-Type": "application/json"}
+
+
+def _completed(request_id, values, submission_id="901"):
+    return json.dumps({
+        "event_type": "form.completed", "timestamp": "2026-11-28T12:00:00Z",
+        "data": {
+            "id": 1, "submission_id": int(submission_id), "external_id": request_id, "email": "x@example.com",
+            "values": [{"field": k, "value": v} for k, v in values.items()],
+            "documents": [{"name": "consent", "url": f"{BASE}/file/doc"}],
+            "audit_log_url": f"{BASE}/file/log",
+            "submission": {"id": int(submission_id)},
+        },
+    }).encode()
+
+
+async def _requests():
+    async with AsyncSessionLocal() as db:
+        return (await db.scalars(select(SignatureRequest))).all()
+
+
+# -- the DocuSeal provider on its own ------------------------------------------------
+
+async def test_docuseal_verifies_its_webhook_signature():
+    provider = DocuSealProvider(BASE, "tok", SECRET)
+    body = b'{"event_type":"form.completed"}'
+    assert provider.verify_webhook({"x-docuseal-signature": _signed(body)["X-Docuseal-Signature"]}, body)
+    # Wrong secret, changed body, too old, garbage: all refused.
+    assert not provider.verify_webhook({"x-docuseal-signature": _signed(body, "whsec_other")["X-Docuseal-Signature"]}, body)
+    assert not provider.verify_webhook({"x-docuseal-signature": _signed(body)["X-Docuseal-Signature"]}, body + b" ")
+    old = _signed(body, ts=int(time.time()) - 600)["X-Docuseal-Signature"]
+    assert not provider.verify_webhook({"x-docuseal-signature": old}, body)
+    assert not provider.verify_webhook({"x-docuseal-signature": "nonsense"}, body)
+    assert not provider.verify_webhook({}, body)
+
+
+async def test_docuseal_sends_one_prefilled_signer():
+    seen = {}
+
+    def handler(request: httpx.Request):
+        seen["path"], seen["token"] = request.url.path, request.headers.get("x-auth-token")
+        seen["json"] = json.loads(request.content)
+        return httpx.Response(200, json=[{"id": 5, "submission_id": 42, "email": "max@example.com"}])
+
+    provider = DocuSealProvider(BASE, "tok", SECRET, client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    submission = await provider.send("7", email="max@example.com", name="Max Muster", values={"Name": "Max Muster"},
+                                     request_id="req-1")
+    assert submission == "42"
+    assert seen["path"] == "/api/submissions" and seen["token"] == "tok"
+    assert seen["json"]["template_id"] == 7 and seen["json"]["send_email"] is True
+    assert seen["json"]["submitters"] == [
+        {"email": "max@example.com", "external_id": "req-1", "values": {"Name": "Max Muster"}, "name": "Max Muster"}
+    ]
+
+
+async def test_docuseal_rejected_token_is_a_signature_error():
+    provider = DocuSealProvider(BASE, "bad", SECRET, client=httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(401, json={"error": "Not authenticated"}))))
+    with pytest.raises(SignatureError):
+        await provider.test_connection()
+
+
+async def test_docuseal_parses_completed_declined_expired():
+    provider = DocuSealProvider(BASE, "tok", SECRET)
+    event = provider.parse_webhook(json.loads(_completed("req-1", {"Name": "Max", "Sig": None})))
+    assert event.kind == "completed" and event.request_id == "req-1" and event.submission_id == "901"
+    assert event.values == {"Name": "Max", "Sig": ""}
+    assert event.downloads == [("document", f"{BASE}/file/doc"), ("audit_log", f"{BASE}/file/log")]
+    declined = provider.parse_webhook({"event_type": "form.declined", "data": {"external_id": "req-1"}})
+    assert declined.kind == "declined" and not declined.downloads
+    expired = provider.parse_webhook({"event_type": "submission.expired",
+                                      "data": {"id": 901, "submitters": [{"external_id": "req-1"}]}})
+    assert expired.kind == "expired" and expired.request_id == "req-1" and expired.submission_id == "901"
+    assert provider.parse_webhook({"event_type": "form.viewed", "data": {}}) is None
+
+
+async def test_docuseal_downloads_only_from_its_own_host():
+    provider = DocuSealProvider(BASE, "tok", SECRET, client=httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, content=PDF))))
+    assert await provider.download(f"{BASE}/file/doc") == PDF
+    with pytest.raises(SignatureError):
+        await provider.download("https://evil.example.com/file/doc")
+
+
+# -- nothing shows while it isn't set up ----------------------------------------------
+
+async def test_module_off_shows_nothing_and_the_webhook_is_closed(client, admin_user):
+    member_id = await _member()
+    await web_login(client)
+    page = await client.get(f"/members/{member_id}")
+    assert page.status_code == 200 and 'id="signatures"' not in page.text
+    body = _completed("x", {})
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 404
+    integrations = await client.get("/admin/integrations")
+    assert "Switch on the Signatures module first." in integrations.text
+
+
+async def test_unconfigured_module_hints_only_admins(client, admin_user, board_user):
+    await _enable(configured=False)
+    member_id = await _member()
+    await web_login(client)
+    page = await client.get(f"/members/{member_id}")
+    assert "No signing service is set up yet." in page.text
+    assert "Send for signature" not in page.text
+
+    await client.get("/auth/logout")
+    await web_login(client, "vorstand@example.com")
+    page = await client.get(f"/members/{member_id}")
+    assert page.status_code == 200 and 'id="signatures"' not in page.text
+
+
+# -- a member: send, sign, file, take values back ---------------------------------------
+
+async def test_member_flow_send_sign_file_and_differences(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    document_id = await _document(
+        {"Name": "full_name", "E-Mail": "email", "Parzelle": "plot_numbers", "Straße": "street",
+         "Geburtsdatum": "date_of_birth"},
+        consent=True,
+    )
+    await web_login(client)
+
+    page = await client.get(f"/members/{member_id}")
+    assert "Send for signature" in page.text and "Email consent" in page.text
+
+    response = await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    assert response.status_code == 303 and "signature_sent=1" in response.headers["location"]
+    # Prefilled with what Parcella has; empty fields aren't sent.
+    assert fake_docuseal[0]["values"] == {"Name": "Max Muster", "E-Mail": "max@example.com", "Parzelle": "12"}
+    (request,) = await _requests()
+    assert request.status == S.SENT and request.provider_submission_id == "901"
+    assert fake_docuseal[0]["request_id"] == request.id
+
+    # A forged webhook changes nothing.
+    body = _completed(request.id, {"Straße": "Fake 1"})
+    bad = await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body, "whsec_x"))
+    assert bad.status_code == 401
+    huge = b"{" + b" " * (3 * 1024 * 1024) + b"}"
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=huge, headers=_signed(huge))).status_code == 413
+    assert (await _requests())[0].status == S.SENT
+
+    body = _completed(request.id, {
+        "Name": "Max Muster", "E-Mail": "max.new@example.com", "Straße": "Gartenweg 1", "Geburtsdatum": "1970-05-01",
+    })
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+
+    (request,) = await _requests()
+    assert request.status == S.COMPLETED
+    assert [f["kind"] for f in request.files] == ["document", "audit_log"]
+    assert all(f["storage"] == "LOCAL" for f in request.files)
+    async with AsyncSessionLocal() as db:
+        member = await db.scalar(select(Member).where(Member.id == member_id).options(selectinload(Member.email_addresses)))
+        # Empty fields filled, consent switched on, the differing email left for the board.
+        assert member.street == "Gartenweg 1" and member.date_of_birth == date(1970, 5, 1)
+        assert member.email_notifications is True
+        assert [e.address for e in member.email_addresses] == ["max@example.com"]
+
+    # The same delivery again changes nothing.
+    files_before = request.files
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+    assert (await _requests())[0].files == files_before
+
+    page = await client.get(f"/members/{member_id}")
+    assert "max.new@example.com" in page.text and "Apply" in page.text
+
+    download = await client.get(f"/signatures/requests/{request.id}/files/0")
+    assert download.status_code == 200 and download.content == PDF
+    assert download.headers["content-type"] == "application/pdf"
+
+    applied = await client.post(f"/signatures/requests/{request.id}/differences/email", data={"action": "apply"})
+    assert applied.status_code == 303
+    async with AsyncSessionLocal() as db:
+        addresses = (await db.scalars(select(MemberEmail.address).where(MemberEmail.member_id == member_id))).all()
+        assert sorted(addresses) == ["max.new@example.com", "max@example.com"]
+    page = await client.get(f"/members/{member_id}")
+    assert "the signed form says" not in page.text
+
+
+async def test_declined_and_unknown_requests(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    document_id = await _document({"Name": "full_name"})
+    await web_login(client)
+    await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    (request,) = await _requests()
+
+    unknown = _completed("no-such-request", {"Name": "x"}, submission_id="12345")
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=unknown, headers=_signed(unknown))).status_code == 200
+
+    body = json.dumps({"event_type": "form.declined", "data": {"external_id": request.id}}).encode()
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+    assert (await _requests())[0].status == S.DECLINED
+
+
+async def test_member_only_document_isnt_offered_to_applicants(client, admin_user, fake_docuseal):
+    await _enable()
+    document_id = await _document({"Name": "full_name"}, audience=SignatureAudience.MEMBER)
+    async with AsyncSessionLocal() as db:
+        applicant = Applicant(email="neu@example.com", first_name="Nina", last_name="Neu")
+        db.add(applicant)
+        await db.commit()
+    await web_login(client)
+    response = await client.post(f"/signatures/applicants/{applicant.id}/send", data={"document_id": document_id})
+    assert "signature_error=signatures.errors.document_not_offered" in response.headers["location"]
+    assert not fake_docuseal and not await _requests()
+
+
+# -- an applicant: values wait for "Assign a parcel" ---------------------------------------
+
+async def test_applicant_values_go_into_the_new_member_at_handover(client, admin_user, fake_docuseal):
+    await _enable()
+    document_id = await _document(
+        {"Name": "full_name", "Straße": "street", "PLZ": "postal_code", "Ort": "city", "Geburtsdatum": "date_of_birth"},
+        consent=True,
+    )
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number="7", status=ParcelStatus.TERMINATED)
+        applicant = Applicant(email="nina@example.com", first_name="Nina", last_name="Neu")
+        db.add_all([parcel, applicant])
+        await db.commit()
+        parcel_id, applicant_id = parcel.id, applicant.id
+
+    await web_login(client)
+    await client.post(f"/signatures/applicants/{applicant_id}/send", data={"document_id": document_id})
+    assert fake_docuseal[0]["values"] == {"Name": "Nina Neu"} and fake_docuseal[0]["email"] == "nina@example.com"
+    (request,) = await _requests()
+    body = _completed(request.id, {"Name": "Nina Neu", "Straße": "Rosenweg 3", "PLZ": "04157", "Ort": "Leipzig",
+                                   "Geburtsdatum": "1985-02-03"})
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+
+    page = await client.get(f"/applicants/{applicant_id}")
+    assert "From signed documents" in page.text and "Rosenweg 3" in page.text
+    preview = await client.get(f"/applicants/{applicant_id}/assign-parcel",
+                               params={"parcel_id": parcel_id, "handover_date": date.today().isoformat()})
+    assert "Rosenweg 3" in preview.text
+
+    async with AsyncSessionLocal() as db:
+        plan = await plan_handover(db, parcel_id=parcel_id, applicant_ids=[applicant_id], handover_date=date.today())
+        (member,) = await hand_over_parcel(db, plan, acting_user=admin_user)
+        member_id = member.id
+    async with AsyncSessionLocal() as db:
+        member = await db.get(Member, member_id)
+        assert (member.street, member.postal_code, member.city) == ("Rosenweg 3", "04157", "Leipzig")
+        assert member.date_of_birth == date(1985, 2, 3) and member.email_notifications is True
+        moved = await db.get(SignatureRequest, request.id)
+        assert moved.member_id == member_id and moved.applicant_id is None
+
+
+async def test_deleting_an_applicant_deletes_their_signature_requests(admin_user, fake_docuseal):
+    await _enable()
+    document_id = await _document({"Name": "full_name"})
+    async with AsyncSessionLocal() as db:
+        applicant = Applicant(email="weg@example.com", first_name="Wim", last_name="Weg")
+        db.add(applicant)
+        await db.flush()
+        db.add(SignatureRequest(document_id=document_id, applicant_id=applicant.id, email=applicant.email,
+                                status=S.COMPLETED, returned_values=[{"field": "Straße", "value": "x", "source": "street"}]))
+        await db.commit()
+        await delete_applicant(db, applicant)
+    assert not await _requests()
+
+
+# -- admin setup and the API -----------------------------------------------------------------
+
+async def test_admin_sets_up_a_document_from_a_template(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    page = await client.get("/admin/signatures/documents/new", params={"template_id": "7"})
+    assert page.status_code == 200 and "E-Mail" in page.text
+    response = await client.post("/admin/signatures/documents/save", data={
+        "template_id": "7", "name": "Email consent", "audience": "BOTH",
+        "map_0": "full_name", "map_1": "iban",  # unknown source: dropped
+        "sets_email_consent": "1",
+    })
+    assert response.status_code == 303
+    async with AsyncSessionLocal() as db:
+        (document,) = (await db.scalars(select(SignatureDocument))).all()
+        assert document.field_map == {"Name": "full_name"} and document.sets_email_consent
+    integrations = await client.get("/admin/integrations")
+    assert "Email consent" in integrations.text and "/api/v1/signatures/webhook/docuseal" in integrations.text
+
+
+async def test_api_lists_documents_and_a_members_requests(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    document_id = await _document({"Name": "full_name"})
+    await web_login(client)
+    await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    token = await login(client, "admin@example.com")
+    documents = await client.get("/api/v1/signatures/documents", headers=auth_header(token))
+    assert [d["name"] for d in documents.json()] == ["Email consent"]
+    requests = await client.get("/api/v1/signatures/requests", params={"member_id": member_id}, headers=auth_header(token))
+    assert requests.status_code == 200 and requests.json()[0]["status"] == "SENT"
+    settings = await client.get("/api/v1/signatures", headers=auth_header(token))
+    assert settings.status_code == 200 and API_TOKEN not in settings.text and SECRET not in settings.text

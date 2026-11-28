@@ -449,6 +449,10 @@ Co jest na liście:
     Członkowie bez działki -- np. członkowie honorowi -- nie są na
     liście. Dopisz ich ręcznie, jeśli mogą uczestniczyć.
 
+## Podpisy {#signatures}
+
+Z modułem Podpisy strona członka ma kartę **Podpisy**: wybierz dokument, kliknij **Wyślij do podpisu**, a członek dostanie go e-mailem, już wypełniony swoimi danymi. Po podpisaniu PDF zostaje zapisany, a to, co członek zmienił, wraca na jego stronę. Zobacz [Podpisy](../administration/signatures.md) (po angielsku).
+
 ## Powiązane {#related}
 
 - [Działki](parcels.md) -- przypisywanie i kończenie dzierżaw

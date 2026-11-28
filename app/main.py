@@ -61,6 +61,7 @@ from app.routers import reporting as reporting_router, api_reporting
 from app.routers import notes as notes_router, api_notes
 from app.routers import processes as processes_router, api_processes
 from app.routers import mcp as mcp_router
+from app.routers import signatures as signatures_router, api_signatures
 from app.routers import api_public
 from app.routers import api_website, api_cloud_storage
 from app.routers.api_metering import create_metering_api_router
@@ -467,6 +468,8 @@ app.include_router(external_contacts_router.router)
 app.include_router(reporting_router.router)
 app.include_router(notes_router.router)
 app.include_router(processes_router.router)
+app.include_router(signatures_router.router)
+app.include_router(signatures_router.admin_router)
 
 # Metering: ONE codebase (app/routers/metering.py), instantiated twice
 # for water and electricity -- see create_metering_router().
@@ -499,6 +502,8 @@ app.include_router(api_reporting.router)
 app.include_router(api_notes.router)
 app.include_router(api_processes.router)
 app.include_router(api_processes.template_router)
+app.include_router(api_signatures.router)
+app.include_router(api_signatures.settings_router)
 app.include_router(mcp_router.router)
 app.include_router(api_helpdesk.router)
 app.include_router(api_helpdesk.legacy_router)

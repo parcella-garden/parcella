@@ -411,6 +411,83 @@
     </div>
 </div>
 
+<div class="card mb-3" id="signatures">
+    <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"
+         data-bs-target="#integration-card-signatures" aria-expanded="false">
+        <span><i class="bi bi-pen me-2"></i>{{ t('admin.integrations.signatures_title') }}</span>
+        <i class="bi bi-chevron-down settings-card-chevron"></i>
+    </div>
+    <div class="collapse" id="integration-card-signatures" data-bs-parent="#integrations-accordion">
+    <div class="card-body">
+        <p class="text-muted">{{ t('admin.integrations.signatures_desc') }}
+            <a href="https://docs.parcella.org/administration/signatures/" target="_blank" rel="noopener">{{ t('admin.integrations.signatures_docs_link') }}</a></p>
+
+        {% if not signatures_module_active %}
+        <div class="alert alert-info mb-0">
+            <i class="bi bi-info-circle me-1"></i>{{ t('admin.integrations.signatures_module_off') }}
+            <a href="/admin/settings">{{ t('admin.integrations.signatures_module_off_link') }}</a>
+        </div>
+        {% else %}
+        {% if signatures_saved %}
+        <div class="alert alert-success">{{ t('admin.integrations.signatures_saved') }}</div>
+        {% endif %}
+        {% if signatures_error %}
+        <div class="alert alert-danger">{{ signatures_error }}</div>
+        {% endif %}
+
+        {{ provider_form(signatures, 'signatures', '/admin/integrations/signatures', '/admin/integrations/signatures/test',
+                         t('admin.integrations.signatures_type_none'), t('admin.integrations.signatures_type_label'),
+                         t('admin.integrations.signatures_type_hint'), t('admin.integrations.website_save_button'),
+                         t('admin.integrations.website_test_button'), t('admin.integrations.website_test_success'),
+                         signatures_test_result, signatures_test_message) }}
+
+        {% if signatures.active_type %}
+        <hr>
+        <h6 class="fw-semibold">{{ t('admin.integrations.signatures_webhook_header') }}</h6>
+        <p class="text-muted" style="font-size: 0.88rem;">{{ t('admin.integrations.signatures_webhook_help') }}</p>
+        <input type="text" class="form-control font-monospace mb-3" readonly
+               value="{{ base_url }}/api/v1/signatures/webhook/{{ signatures.active_type }}" aria-label="{{ t('admin.integrations.signatures_webhook_header') }}">
+
+        <h6 class="fw-semibold">{{ t('admin.integrations.signatures_folder_header') }}</h6>
+        <p class="text-muted" style="font-size: 0.88rem;">{{ t('admin.integrations.signatures_folder_help') }}</p>
+        <form method="post" action="/admin/integrations/signatures/folder" class="d-flex gap-2 mb-3">
+            {{ csrf_field() }}
+            <input type="text" name="relative_path" class="form-control" value="{{ signatures_folder_path or '' }}"
+                   placeholder="Board/Signatures" aria-label="{{ t('admin.integrations.signatures_folder_header') }}">
+            <button type="submit" class="btn btn-outline-primary text-nowrap">{{ t('admin.integrations.website_save_button') }}</button>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-semibold mb-0">{{ t('admin.integrations.signatures_documents_header') }}</h6>
+            <a href="/admin/signatures/documents/new" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('admin.integrations.signatures_document_add') }}</a>
+        </div>
+        {% if signature_documents %}
+        <ul class="list-group">
+            {% for d in signature_documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap {% if d.archived_at %}text-muted{% endif %}">
+                <span>
+                    <a href="/admin/signatures/documents/{{ d.id }}">{{ d.name }}</a>
+                    <span class="badge bg-light text-dark ms-1">{{ t('signatures.audience.' ~ d.audience.value) }}</span>
+                    {% if d.sets_email_consent %}<span class="badge bg-light text-dark ms-1">{{ t('signatures.admin.sets_email_consent_badge') }}</span>{% endif %}
+                    {% if d.archived_at %}<span class="badge bg-secondary ms-1">{{ t('signatures.admin.archived') }}</span>{% endif %}
+                </span>
+                <form method="post" action="/admin/signatures/documents/{{ d.id }}/archive">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="archived" value="{{ '0' if d.archived_at else '1' }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('signatures.admin.unarchive') if d.archived_at else t('signatures.admin.archive') }}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">{{ t('admin.integrations.signatures_no_documents') }}</p>
+        {% endif %}
+        {% endif %}
+        {% endif %}
+    </div>
+    </div>
+</div>
+
 <div class="card mb-3">
     <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"
          data-bs-target="#integration-card-deck" aria-expanded="false">

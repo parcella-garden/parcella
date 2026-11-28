@@ -215,6 +215,10 @@ Nextcloud gebruiken.
 
 Schakel ook de module **Nextcloud Deck-synchronisatie** in.
 
+## Handtekeningen {#signatures}
+
+Verstuurt documenten, vooraf ingevuld met ledengegevens, via een ondertekeningsdienst (DocuSeal) voor een elektronische handtekening en slaat de ondertekende pdf op. Instellen en details: [Handtekeningen](signatures.md) (in het Engels).
+
 ## Gerelateerd {#related}
 
 - [Modules in- en uitschakelen](modules.md)

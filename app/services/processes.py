@@ -854,12 +854,19 @@ async def subject_cloud_folder(db: AsyncSession, process: Process) -> Optional[s
     plot's active folder (parcel page, ADR 0102), or -- for a member --
     that of their only current plot. None for an applicant, a member with
     no or several current plots, or a plot without a folder."""
+    return await cloud_folder_for(db, parcel_id=process.parcel_id, member_id=process.member_id)
+
+
+async def cloud_folder_for(
+    db: AsyncSession, *, parcel_id: Optional[str] = None, member_id: Optional[str] = None,
+) -> Optional[str]:
+    """The plot's active cloud folder, or -- for a member -- that of their
+    only current plot. Also used for signed documents (app/services/signatures.py)."""
     if not (await load_module_flags(db)).get("cloud_storage"):
         return None
-    parcel_id = process.parcel_id
-    if parcel_id is None and process.member_id:
+    if parcel_id is None and member_id:
         parcel_ids = (await db.scalars(
-            select(MemberParcel.parcel_id).where(MemberParcel.member_id == process.member_id, current_tenant_filter())
+            select(MemberParcel.parcel_id).where(MemberParcel.member_id == member_id, current_tenant_filter())
         )).all()
         parcel_id = parcel_ids[0] if len(set(parcel_ids)) == 1 else None
     if parcel_id is None:

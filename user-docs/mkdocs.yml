@@ -132,6 +132,7 @@ plugins:
             Users and invitations: Benutzer und Einladungen
             Groups: Gruppen
             Integrations: Integrationen
+            Signatures: Unterschriften
             Backup and restore: Backup und Wiederherstellung
             E-mail log: E-Mail-Protokoll
             Sample data: Beispieldaten
@@ -189,6 +190,7 @@ plugins:
             Users and invitations: Użytkownicy i zaproszenia
             Groups: Grupy
             Integrations: Integracje
+            Signatures: Podpisy
             Backup and restore: Kopia zapasowa i przywracanie
             E-mail log: Dziennik e-maili
             Sample data: Dane przykładowe
@@ -246,6 +248,7 @@ plugins:
             Users and invitations: Uživatelé a pozvánky
             Groups: Skupiny
             Integrations: Integrace
+            Signatures: Podpisy
             Backup and restore: Zálohování a obnova
             E-mail log: Protokol e-mailů
             Sample data: Ukázková data
@@ -303,6 +306,7 @@ plugins:
             Users and invitations: Používatelia a pozvánky
             Groups: Skupiny
             Integrations: Integrácie
+            Signatures: Podpisy
             Backup and restore: Zálohovanie a obnova
             E-mail log: Protokol e-mailov
             Sample data: Ukážkové dáta
@@ -360,6 +364,7 @@ plugins:
             Users and invitations: Utilisateurs et invitations
             Groups: Groupes
             Integrations: Intégrations
+            Signatures: Signatures
             Backup and restore: Sauvegarde et restauration
             E-mail log: Journal des e-mails
             Sample data: Données d'exemple
@@ -417,6 +422,7 @@ plugins:
             Users and invitations: Gebruikers en uitnodigingen
             Groups: Groepen
             Integrations: Integraties
+            Signatures: Handtekeningen
             Backup and restore: Back-up en herstel
             E-mail log: E-maillogboek
             Sample data: Voorbeeldgegevens
@@ -483,6 +489,7 @@ nav:
       - Users and invitations: administration/users.md
       - Groups: administration/groups.md
       - Integrations: administration/integrations.md
+      - Signatures: administration/signatures.md
       - Backup and restore: administration/backup.md
       - E-mail log: administration/email-log.md
       - Sample data: administration/sample-data.md

@@ -99,6 +99,10 @@ MODULE_DEFAULTS: Dict[str, bool] = {
     # it hands club notes to a third-party AI service, so a club opts in
     # deliberately -- and even then only notes released for AI go out.
     "mcp": False,
+    # Documents for an electronic signature via a signing service such as
+    # DocuSeal (issue #282, ADR 0149). Off by default: it stores outbound
+    # credentials and opens a public webhook the service calls back on.
+    "signatures": False,
 }
 
 

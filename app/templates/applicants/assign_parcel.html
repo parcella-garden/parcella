@@ -149,6 +149,12 @@
                         {% else %}
                         {{ t('applicants.handover.incoming_new_member') }}
                         {% endif %}
+                        {% if takeover.get(incoming.applicant.id) %}
+                        <div class="text-muted" style="font-size: 0.85rem;">
+                            {{ t('signatures.handover.takeover') }}
+                            {% for source, value in takeover[incoming.applicant.id].items() %}{{ t('signatures.sources.' ~ source) }}: {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}
+                        </div>
+                        {% endif %}
                     </li>
                     {% endfor %}
                 </ul>

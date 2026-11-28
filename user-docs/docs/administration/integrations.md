@@ -206,6 +206,10 @@ storage above, even when both use the same Nextcloud.
 
 Also switch on the **Nextcloud Deck Sync** module.
 
+## Signatures
+
+Sends documents, prefilled with member data, to a signing service (DocuSeal) for an electronic signature and files the signed PDF. Setup, documents and what happens after signing: [Signatures](signatures.md).
+
 ## Related
 
 - [Turning modules on and off](modules.md)

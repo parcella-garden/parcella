@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ t('signatures.admin.edit_title', name=document.name) if document else t('signatures.admin.new_title') }}{% endblock %}
+{% block page_title %}{{ t('signatures.admin.edit_title', name=document.name) if document else t('signatures.admin.new_title') }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="/admin/integrations#signatures" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>{{ t('signatures.admin.back') }}
+</a>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-danger d-flex gap-2 align-items-center mb-3">
+    <i class="bi bi-exclamation-circle-fill"></i> {{ t(error) if error.startswith('signatures.') else error }}
+</div>
+{% endif %}
+
+<div class="card mb-3" style="max-width: 760px;">
+    <div class="card-body">
+        {#- Step 1: which template. A GET form, so changing it reloads the field list. -#}
+        <form method="get" action="{{ '/admin/signatures/documents/' ~ document.id if document else '/admin/signatures/documents/new' }}" class="mb-3">
+            <label class="form-label fw-semibold" for="sig-template">{{ t('signatures.admin.template') }} <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2">
+                <select name="template_id" id="sig-template" class="form-select" required>
+                    <option value="">{{ t('signatures.admin.choose_template') }}</option>
+                    {% for tpl in templates %}
+                    <option value="{{ tpl.id }}" {% if template and template.id == tpl.id %}selected{% endif %}>{{ tpl.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-secondary text-nowrap">{{ t('signatures.admin.load_fields') }}</button>
+            </div>
+            <div class="form-text">{{ t('signatures.admin.template_help') }}</div>
+        </form>
+
+        {% if template %}
+        <form method="post" action="/admin/signatures/documents/save">
+            {{ csrf_field() }}
+            {% if document %}<input type="hidden" name="document_id" value="{{ document.id }}">{% endif %}
+            <input type="hidden" name="template_id" value="{{ template.id }}">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-7">
+                    <label class="form-label fw-semibold" for="sig-name">{{ t('signatures.admin.name') }} <span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="sig-name" class="form-control" maxlength="200" required
+                           value="{{ document.name if document else template.name }}">
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label fw-semibold" for="sig-audience">{{ t('signatures.admin.audience') }}</label>
+                    <select name="audience" id="sig-audience" class="form-select">
+                        {% for a in audiences %}
+                        <option value="{{ a }}" {% if (document and document.audience.value == a) or (not document and a == 'BOTH') %}selected{% endif %}>{{ t('signatures.audience.' ~ a) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <h6 class="fw-semibold">{{ t('signatures.admin.mapping_header') }}</h6>
+            <p class="text-muted" style="font-size: 0.88rem;">{{ t('signatures.admin.mapping_help') }}</p>
+            {% if template.fields %}
+            <table class="table table-sm align-middle">
+                <thead><tr><th>{{ t('signatures.admin.field') }}</th><th>{{ t('signatures.admin.source') }}</th></tr></thead>
+                <tbody>
+                {% for name in template.fields %}
+                {% set current = (document.field_map.get(name) if document and document.template_id == template.id else '') %}
+                <tr>
+                    <td><label for="map-{{ loop.index0 }}">{{ name }}</label></td>
+                    <td>
+                        <select name="map_{{ loop.index0 }}" id="map-{{ loop.index0 }}" class="form-select form-select-sm">
+                            <option value="">{{ t('signatures.admin.not_mapped') }}</option>
+                            {% for source in sources %}
+                            <option value="{{ source }}" {% if current == source %}selected{% endif %}>{{ t('signatures.sources.' ~ source) }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-warning">{{ t('signatures.admin.no_fields') }}</p>
+            {% endif %}
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="sets_email_consent" value="1" id="sig-consent"
+                       {% if document and document.sets_email_consent %}checked{% endif %}>
+                <label class="form-check-label" for="sig-consent">{{ t('signatures.admin.sets_email_consent') }}</label>
+                <div class="form-text">{{ t('signatures.admin.sets_email_consent_help') }}</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('signatures.admin.save') }}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

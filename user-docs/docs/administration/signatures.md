@@ -1,0 +1,109 @@
+# Signatures
+
+With **Signatures**, Parcella sends a document such as an email consent
+form, a membership application or a lease to a member or applicant for an
+electronic signature. The document arrives by email, already filled in
+with the person's data. Once it's signed, Parcella files the signed PDF
+and takes back what the person filled in.
+
+The signing itself happens in a separate signing service. Parcella works
+with **DocuSeal** (self-hosted or in the cloud; the free Community
+Edition is enough).
+
+Without a signing service nothing changes: there's no button anywhere,
+and you tick boxes or set **Email consent** by hand, as before.
+
+!!! info "Who can use this"
+    Setting it up: administrators. Sending a document: everyone who may
+    edit members (or applicants, for applicants).
+
+## Setting it up
+
+1. Switch on the **Signatures** module under
+   [Turning modules on and off](modules.md).
+2. In DocuSeal, create an **API token** (Settings → API).
+3. In Parcella, open **Administration → Integrations → Signatures**,
+   choose **DocuSeal** and fill in:
+
+    | Field | What to enter |
+    |---|---|
+    | **DocuSeal address** | DocuSeal's public address, the one in its emails, e.g. `https://sign.example.org`. |
+    | **API token** | The token from step 2. |
+    | **Webhook secret** | See step 4. |
+
+4. The card now shows the **Webhook address**. In DocuSeal, open
+   Settings → Webhooks, add a webhook with that address and tick the
+   event `form.completed` (and, if you like, `form.declined` and
+   `submission.expired`). Copy its **HMAC secret** (it starts with
+   `whsec_`) into **Webhook secret** and click **Save**.
+5. Click **Test connection**.
+
+DocuSeal sends its emails in the language set in its own account
+settings.
+
+## Documents
+
+Each document is set up twice: once in DocuSeal, where you upload the
+PDF and place its fields (name, address, signature, ...), and once in
+Parcella, where you say which Parcella data fills which field.
+
+Under **Integrations → Signatures → Documents**, click **Add document**:
+
+1. **Template in the signing service**: pick the DocuSeal template and
+   click **Load fields**.
+2. **Name in Parcella**: how the document is called in the drop-down.
+3. **Can be sent to**: **Members**, **Applicants** or
+   **Members and applicants**.
+4. **Fields**: for each field of the template, choose the
+   **Parcella data** that fills it -- first name, last name, full name,
+   email address, phone number, date of birth, street, postal code,
+   city or plot number(s) -- or leave it **– not filled –**. Signature
+   fields aren't listed; the person always fills those in.
+5. **Signing this document sets Email consent**: tick this for a
+   consent form.
+6. **Save**.
+
+**Archive** takes a document out of the drop-down; documents already
+sent keep their history. **Restore** brings it back.
+
+## Sending a document
+
+On a member's page, the **Signatures** card (also reachable with the
+**Send for signature** button next to **Email consent**) and on an
+application page, the **Signatures** card:
+
+1. Choose the **Document**.
+2. For a member with several addresses, choose the **Email address**.
+3. Click **Send for signature**.
+
+DocuSeal emails the document to the person. The prefilled values can
+still be corrected there. The card lists every document sent, with its
+status: **Sent**, **Signed**, **Declined** or **Expired**.
+
+## When it's signed
+
+- **The signed PDF and the audit log are filed**: in the member's plot
+  folder in the cloud. For a member without exactly one plot folder, or
+  for an applicant, they go into a subfolder of the
+  **Folder for signed documents** (Integrations → Signatures); without
+  cloud storage they're kept in Parcella. Either way you can open them
+  from the card (**Signed document**, **Audit log**).
+- **Email consent** is switched on, if the document is set up that way.
+- **What the person filled in comes back:**
+    - Empty fields of the member are filled in.
+    - A value that differs from what Parcella has is shown on the card,
+      e.g. a new email address, with **Apply** and **Ignore**. Nothing
+      is overwritten without you.
+    - For an applicant, the values are shown under
+      **From signed documents** and go into the member's data when you
+      [assign a parcel](../modules/applicants.md#assign-a-parcel). If
+      several documents were signed, the latest one wins.
+
+If filing fails (cloud not reachable, for example), the card says so.
+The signed original stays in DocuSeal.
+
+## Related
+
+- [Integrations](integrations.md) -- the other connections
+- [Members](../modules/members.md) -- Email consent
+- [Applicants](../modules/applicants.md) -- assigning a parcel

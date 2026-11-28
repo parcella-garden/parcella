@@ -446,6 +446,10 @@ každého.
     Členovia, ktorí nemajú parcelu -- napríklad čestní členovia --, na
     listine nie sú. Ak sa môžu zúčastniť, dopíšte ich ručne.
 
+## Podpisy {#signatures}
+
+S modulom Podpisy má stránka člena kartu **Podpisy**: vyberte dokument, kliknite na **Odoslať na podpis** a člen ho dostane e-mailom, už vyplnený svojimi údajmi. Po podpise sa PDF uloží a to, čo člen zmenil, sa vráti na jeho stránku. Pozri [Podpisy](../administration/signatures.md) (po anglicky).
+
 ## Súvisiace {#related}
 
 - [Parcely](parcels.md) -- prideľovanie a ukončovanie nájmov

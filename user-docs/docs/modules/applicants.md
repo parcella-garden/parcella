@@ -376,6 +376,10 @@ use Parcella, at most once an hour.
     period longer than the usual wait, or move long-waiting applicants'
     status on from time to time.
 
+## Signatures
+
+With the Signatures module, the application page has a **Signatures** card to send a document, such as a membership application, for signing. What the applicant fills in (address, date of birth, ...) is shown under **From signed documents** and goes into the member's data at [Assign a parcel](#assign-a-parcel). See [Signatures](../administration/signatures.md).
+
 ## Related
 
 - [Parcels](parcels.md) -- terminating a parcel before a handover

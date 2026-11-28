@@ -181,3 +181,9 @@ from app.models.custom_fields import (  # noqa: F401
     CustomField,
     CustomFieldValue,
 )
+from app.models.signatures import (  # noqa: F401
+    SignatureAudience,
+    SignatureRequestStatus,
+    SignatureDocument,
+    SignatureRequest,
+)

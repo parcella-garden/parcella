@@ -210,6 +210,10 @@ od cloudového úložiště výše, i když oba používají stejný Nextcloud.
 
 Zapněte také modul **Synchronizace Nextcloud Deck**.
 
+## Podpisy {#signatures}
+
+Posílá dokumenty předvyplněné údaji člena přes podpisovou službu (DocuSeal) k elektronickému podpisu a ukládá podepsané PDF. Nastavení a podrobnosti: [Podpisy](signatures.md) (anglicky).
+
 ## Související {#related}
 
 - [Zapínání a vypínání modulů](modules.md)
