@@ -257,6 +257,7 @@ async def test_member_flow_send_sign_file_and_differences(client, admin_user, fa
     (request,) = await _requests()
     assert request.status == S.COMPLETED
     assert [f["kind"] for f in request.files] == ["document", "audit_log"]
+    assert all("email-consent" in f["name"] for f in request.files)
     assert all(f["storage"] == "LOCAL" for f in request.files)
     async with AsyncSessionLocal() as db:
         member = await db.scalar(select(Member).where(Member.id == member_id).options(selectinload(Member.email_addresses)))
@@ -284,6 +285,11 @@ async def test_member_flow_send_sign_file_and_differences(client, admin_user, fa
         assert sorted(addresses) == ["max.new@example.com", "max@example.com"]
     page = await client.get(f"/members/{member_id}")
     assert "the signed form says" not in page.text
+
+
+async def test_file_names_spell_out_umlauts():
+    assert svc._slug("Einverständniserklärung Straße") == "einverstaendniserklaerung-strasse"
+    assert svc._slug("Pachtvertrag – Garten Nr. 7") == "pachtvertrag-garten-nr-7"
 
 
 async def test_declined_and_unknown_requests(client, admin_user, fake_docuseal):

@@ -10,6 +10,7 @@ empty member fields are filled, differing ones are offered to the board
 """
 import logging
 import re
+import unicodedata
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,8 +48,14 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"})
+
+
 def _slug(text: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]+", "-", text or "").strip("-").lower()[:60] or "document"
+    """ASCII-only, for cloud file and folder names: German umlauts spelled
+    out, other accents dropped ("Einverständniserklärung" -> "einverstaendniserklaerung")."""
+    text = unicodedata.normalize("NFKD", (text or "").translate(_UMLAUTS)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()[:60] or "document"
 
 
 # -- documents ---------------------------------------------------------------
@@ -215,9 +222,11 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> Optional[Sign
         field_map = request.document.field_map or {}
         request.status = S.COMPLETED
         request.completed_at = _now()
+        # Only mapped fields: the rest (signature images, the signing date)
+        # carries no member data, and image values are expiring links.
         request.returned_values = [
-            {"field": name, "value": value, "source": field_map.get(name)}
-            for name, value in event.values.items()
+            {"field": name, "value": value, "source": field_map[name]}
+            for name, value in event.values.items() if name in field_map
         ]
         if request.member_id:
             member = await _load_member(db, request.member_id)
@@ -388,6 +397,11 @@ async def file_signed_documents(db: AsyncSession, provider: SignatureProvider, r
     failure is recorded on the request (shown to the board); the signed
     original stays in the signing service either way."""
     try:
+        if not downloads and request.provider_submission_id:
+            # Some events carry no links (e.g. submission.completed): ask for them.
+            downloads = await provider.fresh_downloads(request.provider_submission_id)
+        if not downloads:
+            raise SignatureError("The signing service sent no documents.")
         contents = []
         try:
             for kind, url in downloads:
