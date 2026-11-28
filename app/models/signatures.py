@@ -93,6 +93,11 @@ class SignatureRequest(Base):
     # Where the signed files went: [{"kind": "document"|"audit_log",
     # "storage": "CLOUD"|"LOCAL", "folder": str|null, "name": str}].
     files: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    # Sent from a process field (a checkbox ticked when signed); the
+    # process may move on by itself then (issue #282 part 2).
+    process_field_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("process_fields.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     # Set when filing failed (e.g. cloud unreachable): shown to the board.
     filing_error: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
 

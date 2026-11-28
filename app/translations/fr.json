@@ -4139,7 +4139,8 @@
       "apply": "Appliquer",
       "ignore": "Ignorer",
       "pending_header": "Issu des documents signés",
-      "pending_help": "Repris dans les données du membre lors de « Attribuer une parcelle »."
+      "pending_help": "Repris dans les données du membre lors de « Attribuer une parcelle ».",
+      "send_again": "Renvoyer"
     },
     "status": {
       "SENT": "Envoyé",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Paramètres → Webhooks → votre webhook → secret HMAC (commence par whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Cochée dès que ce document est signé",
+      "ticked_by_none": "– cochée à la main –",
+      "ticked_by_help": "Avec le module Signatures : la page de la procédure reçoit un bouton pour envoyer ce document au membre ou au candidat de la procédure, et la signature coche la case. S'il ne manque rien d'autre dans l'étape, la procédure avance d'elle-même."
     }
   }
 }

@@ -82,14 +82,29 @@ public webhook). User docs: `user-docs/docs/administration/signatures.md`.
   while off; when on but not configured, only system admins see a hint;
   the Integrations card is a teaser while the module is off.
 
+## In processes (#282 part 2)
+
+A CHECKBOX field of a process template can name a signature document
+(`signature_document_id` on `ProcessTemplateField`, copied into
+`ProcessField` by `start_process`, migration 0135). On the process page
+(`process_signature_fields()` in `app/routers/signatures.py`) the checkbox
+shows the document, the latest request's status and -- while unticked and
+the stage reached -- a send button (`POST /signatures/process-fields/{id}/send`,
+needs processes write plus write on the subject's module). The request
+remembers `process_field_id`; when it completes, `handle_event` calls
+`app.services.processes.tick_signed()`, which ticks the box and, if the
+field's stage is the current one and nothing else required is missing,
+moves the process on via `_advance()` -- with no user; both history
+events carry the note "✓ <document name>". A closed process or a stage not
+reached yet is left alone. The box can still be ticked by hand, and with
+the module off it is an ordinary checkbox.
+
 ## Known gaps
 
 - One signer per document (the template's first role). Documents signed
   by a member *and* the board (a lease) need a second submitter.
 - No reminders from Parcella (DocuSeal CE has none either); a request
   stays SENT until signed, declined or expired.
-- Processes: a checkbox ticked by a signature (and auto-advance) is the
-  next step, #282 part 2.
 - Drafts written in Parcella (Markdown + letterhead, rendered with
   WeasyPrint form fields that DocuSeal imports) are not built.
 - No screenshots in the user docs yet.

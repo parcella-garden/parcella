@@ -129,6 +129,8 @@ At the bottom of the current stage:
 A required checkbox counts as filled once it's ticked; a required file
 field once it has at least one file.
 
+**Ticked by a signature:** with the [Signatures](../administration/signatures.md) module, a checkbox field can be set up in the template editor with **Ticked when this document is signed**. The running process then shows the document next to the checkbox, with a **Send for signature** button (**Send again** after a decline) that sends it to the process's member or applicant. Once it's signed, the box is ticked, and if nothing else is missing in the stage, the process moves on by itself. The history then shows “✓” and the document's name instead of a person.
+
 ### Go back
 
 The **Go back** card (with *write*, once the process is past its first

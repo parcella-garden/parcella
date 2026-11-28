@@ -44,8 +44,13 @@ from the signed form (no review); one fixed "send email consent" button
 - Admins build each document twice: the PDF with fields in DocuSeal, the
   mapping in Parcella. Changing the template's fields means re-saving the
   mapping.
-- One signer per document for now; multi-party documents (lease) and the
-  processes checkbox ticked by a signature are follow-ups.
+- One signer per document for now; multi-party documents (lease) are a
+  follow-up.
+- **Processes (part 2):** a checkbox, not a new field kind: the signed PDF
+  is already filed, the process only needs "signed yes/no". Signing ticks
+  it and advances the stage when nothing else is missing, with no user --
+  the history note names the document. A field option instead of ADR
+  0136's general "stage actions": one concrete case, no catalogue yet.
 - Parcella's first inbound webhook: the pattern (module flag, verified
   signature, idempotent handler, background work) is the template for
   future ones.

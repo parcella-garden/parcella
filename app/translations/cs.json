@@ -4139,7 +4139,8 @@
       "apply": "Převzít",
       "ignore": "Ignorovat",
       "pending_header": "Z podepsaných dokumentů",
-      "pending_help": "Převezme se do údajů člena při „Přidělit parcelu“."
+      "pending_help": "Převezme se do údajů člena při „Přidělit parcelu“.",
+      "send_again": "Odeslat znovu"
     },
     "status": {
       "SENT": "Odesláno",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Nastavení → Webhooks → váš webhook → HMAC secret (začíná whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Zaškrtne se, jakmile je tento dokument podepsán",
+      "ticked_by_none": "– zaškrtnout ručně –",
+      "ticked_by_help": "S modulem Podpisy: stránka procesu dostane tlačítko pro odeslání tohoto dokumentu členovi nebo uchazeči procesu a podpis pole zaškrtne. Pokud v kroku nic dalšího nechybí, proces sám pokračuje."
     }
   }
 }

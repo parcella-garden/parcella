@@ -29,7 +29,7 @@ from app.models import (
 from app.module_flags import load_module_flags
 from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_relative_path
 from app.services.errors import ServiceError
-from app.services.processes import cloud_folder_for
+from app.services.processes import cloud_folder_for, tick_signed
 from app.signatures import fields as F
 from app.signatures.base import SignatureError, SignatureEvent, SignatureProvider
 from app.signatures.registry import SIGNATURES, get_signature_provider
@@ -130,6 +130,7 @@ def prefill_values(document: SignatureDocument, *, member: Optional[Member] = No
 async def send_request(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, user: Optional[User],
     member: Optional[Member] = None, applicant: Optional[Applicant] = None, email: Optional[str] = None,
+    process_field_id: Optional[str] = None,
 ) -> SignatureRequest:
     audience = SignatureAudience.MEMBER if member else SignatureAudience.APPLICANT
     if not document.offered_to(audience):
@@ -147,7 +148,7 @@ async def send_request(
     request = SignatureRequest(
         document=document, member_id=member.id if member else None,
         applicant_id=applicant.id if applicant else None, email=email,
-        status=S.SENT, sent_by_id=user.id if user else None, sent_at=_now(),
+        status=S.SENT, sent_by_id=user.id if user else None, sent_at=_now(), process_field_id=process_field_id,
     )
     db.add(request)
     await db.flush()
@@ -173,6 +174,13 @@ async def requests_for(db: AsyncSession, *, member_id: Optional[str] = None,
     else:
         query = query.where(SignatureRequest.applicant_id == applicant_id)
     return list((await db.scalars(query)).all())
+
+
+async def requests_for_process_fields(db: AsyncSession, field_ids: List[str]) -> List[SignatureRequest]:
+    return list((await db.scalars(
+        select(SignatureRequest).where(SignatureRequest.process_field_id.in_(field_ids))
+        .order_by(SignatureRequest.sent_at.desc())
+    )).all())
 
 
 async def get_request(db: AsyncSession, request_id: str) -> SignatureRequest:
@@ -235,6 +243,9 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> Optional[Sign
                 if request.document.sets_email_consent:
                     member.email_notifications = True
     await db.commit()
+    if event.kind == "completed" and request.process_field_id:
+        # A checkbox in a process waits for this signature (issue #282 part 2).
+        await tick_signed(db, request.process_field_id, f"✓ {request.document.name}")
     return request if event.kind == "completed" else None
 
 

@@ -4139,7 +4139,8 @@
       "apply": "Übernehmen",
       "ignore": "Ignorieren",
       "pending_header": "Aus unterschriebenen Dokumenten",
-      "pending_help": "Wird bei „Parzelle zuweisen“ in die Mitgliedsdaten übernommen."
+      "pending_help": "Wird bei „Parzelle zuweisen“ in die Mitgliedsdaten übernommen.",
+      "send_again": "Erneut senden"
     },
     "status": {
       "SENT": "Gesendet",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Einstellungen → Webhooks → dein Webhook → HMAC-Secret (beginnt mit whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Angehakt, sobald dieses Dokument unterschrieben ist",
+      "ticked_by_none": "– von Hand anhaken –",
+      "ticked_by_help": "Mit dem Modul Unterschriften: Die Vorgangsseite bekommt einen Button, um dieses Dokument an das Mitglied oder den Bewerber des Vorgangs zu senden, und die Unterschrift hakt das Feld an. Fehlt in der Stufe sonst nichts, geht der Vorgang von selbst weiter."
     }
   }
 }

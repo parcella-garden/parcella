@@ -25,7 +25,9 @@ from app.models import (
 from app.module_flags import require_module
 from app.permissions import require_permission
 from app.security_headers import content_disposition
+from app.routers.signatures import process_signature_fields
 from app.services import processes as svc
+from app.services import signatures as signature_svc
 from app.services.errors import ServiceError
 from app.templating import templates
 
@@ -175,6 +177,9 @@ async def template_edit_page(template_id: str, request: Request, db: AsyncSessio
         "subject_kinds": list(ProcessSubjectKind), "field_kinds": list(ProcessFieldKind),
         "members": [], "applicants": [], "parcels": [], "can_read_applicants": True,
         "error": shown_error(request.query_params.get("error")),
+        # Checkboxes can be ticked by a signature -- only offered with the module on (ADR 0149).
+        "signature_documents": await signature_svc.list_documents(db)
+        if getattr(request.state, "module_flags", {}).get("signatures") else [],
     })
 
 
@@ -273,6 +278,7 @@ def _field_values(form) -> dict:
     return {
         "kind": form.get("kind"), "label": form.get("label"), "help_text": form.get("help_text"),
         "required": form.get("required") == "1", "options": form.get("options"),
+        "signature_document_id": form.get("signature_document_id"),
     }
 
 
@@ -419,6 +425,10 @@ async def process_detail(process_id: str, request: Request, db: AsyncSession = D
         "can_write": await svc.can(db, user, "write"), "can_delete": await svc.can(db, user, "delete"),
         "subject_label": svc.subject_label(process), "error": shown_error(request.query_params.get("error")),
         "is_filled": svc.is_filled, "K": ProcessFieldKind, "ProcessStatus": ProcessStatus,
+        # Checkboxes ticked by a signature (issue #282 part 2, ADR 0149).
+        "signature_fields": await process_signature_fields(request, db, user, process),
+        "signature_sent": request.query_params.get("signature_sent") == "1",
+        "signature_error": e if (e := request.query_params.get("signature_error") or "").startswith("signatures.errors.") else None,
         **(await _choices(request, db, kinds)),
     })
 

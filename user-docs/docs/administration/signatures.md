@@ -102,6 +102,15 @@ status: **Sent**, **Signed**, **Declined** or **Expired**.
 If filing fails (cloud not reachable, for example), the card says so.
 The signed original stays in DocuSeal.
 
+## In a process
+
+A checkbox in a [process](../modules/processes.md#moving-on) can wait for
+a signature: in the template editor, choose a document under
+**Ticked when this document is signed**. The process page then has a
+**Send for signature** button next to that checkbox. Once the document is
+signed, the box is ticked, and if nothing else is missing in the stage,
+the process moves on by itself.
+
 ## Related
 
 - [Integrations](integrations.md) -- the other connections
