@@ -198,6 +198,8 @@ async def process_signature_fields(request: Request, db: AsyncSession, user: Opt
 
 @router.post("/process-fields/{field_id}/send")
 async def send_from_process(field_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    if not getattr(request.state, "module_flags", {}).get("processes", True):
+        raise HTTPException(status_code=404, detail="Not found")
     user = await require_permission(request, db, "processes", "write")
     field = await db.get(ProcessField, field_id)
     if field is None or not field.signature_document_id:
