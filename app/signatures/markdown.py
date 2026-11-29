@@ -27,6 +27,7 @@ from weasyprint import HTML
 
 from app.announcement_utils import render_markdown_to_html
 from app.pdf_chrome import OrgFooterContext, org_footer_html, wrap_document
+from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date")
@@ -163,7 +164,8 @@ def render_template(
         body = f"<h1>{escape(title)}</h1>{body}"
     html_doc = wrap_document(body, footer_context.club_name, logo_path, org_footer_html(footer_context, language),
                              language, extra_css=EXTRA_CSS)
-    document = HTML(string=html_doc).render()
+    # Embedded data only, never a URL from the note (blind SSRF, see app/pdf_utils.py).
+    document = HTML(string=html_doc, url_fetcher=data_uri_only_fetcher()).render()
     anchors = {}
     for index, page in enumerate(document.pages):
         for anchor_id, (x1, y1, x2, y2) in page.anchors.items():

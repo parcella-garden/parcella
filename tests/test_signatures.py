@@ -579,6 +579,15 @@ async def test_markdown_render_places_fields_and_hides_slots():
     assert M.field_changes(rendered.layout, other.layout)["removed"] == ["date_of_birth"]
 
 
+async def test_markdown_render_never_fetches_urls_from_the_note(monkeypatch):
+    """Security review: a note can't make the server fetch a URL (blind SSRF)."""
+    import urllib.request
+    fetched = []
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: fetched.append(a) or (_ for _ in ()).throw(OSError()))
+    rendered = M.render_template("T", "![x](http://127.0.0.1:1/probe)\n\n{{signature}}", _footer(), None, "en")
+    assert rendered.pdf.startswith(b"%PDF") and not fetched
+
+
 async def _template_note(body=CONSENT_MD) -> str:
     async with AsyncSessionLocal() as db:
         category = TaxonomyCategory(name="Signature templates")
