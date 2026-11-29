@@ -4271,7 +4271,8 @@
       "add": "Form written in Parcella",
       "upload_badge": "upload needed",
       "templates_folder_header": "Templates folder",
-      "templates_folder_help": "The top folder of the notes folder that holds the forms written in Markdown."
+      "templates_folder_help": "The top folder of the notes folder that holds the forms written in Markdown.",
+      "no_notes": "There's no note in the folder “{folder}” yet. Put the form there, or change the folder:"
     }
   }
 }

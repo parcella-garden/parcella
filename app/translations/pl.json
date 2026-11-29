@@ -4271,7 +4271,8 @@
       "add": "Formularz napisany w Parcelli",
       "upload_badge": "trzeba przesłać",
       "templates_folder_header": "Folder szablonów",
-      "templates_folder_help": "Główny folder w folderze notatek z formularzami napisanymi w Markdown."
+      "templates_folder_help": "Główny folder w folderze notatek z formularzami napisanymi w Markdown.",
+      "no_notes": "W folderze „{folder}” nie ma jeszcze notatki. Umieść tam formularz albo zmień folder:"
     }
   }
 }

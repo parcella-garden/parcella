@@ -4271,7 +4271,8 @@
       "add": "In Parcella geschriebenes Formular",
       "upload_badge": "hochladen nötig",
       "templates_folder_header": "Vorlagen-Ordner",
-      "templates_folder_help": "Der oberste Ordner im Notizen-Ordner, in dem die in Markdown geschriebenen Formulare liegen."
+      "templates_folder_help": "Der oberste Ordner im Notizen-Ordner, in dem die in Markdown geschriebenen Formulare liegen.",
+      "no_notes": "Im Ordner „{folder}“ liegt noch keine Notiz. Leg das Formular dort ab oder ändere den Ordner:"
     }
   }
 }

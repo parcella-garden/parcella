@@ -4271,7 +4271,8 @@
       "add": "Formulier geschreven in Parcella",
       "upload_badge": "uploaden nodig",
       "templates_folder_header": "Sjablonenmap",
-      "templates_folder_help": "De bovenste map in de notitiemap met de formulieren in Markdown."
+      "templates_folder_help": "De bovenste map in de notitiemap met de formulieren in Markdown.",
+      "no_notes": "In de map „{folder}” staat nog geen notitie. Zet het formulier daar of wijzig de map:"
     }
   }
 }

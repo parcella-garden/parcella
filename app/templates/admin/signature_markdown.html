@@ -37,6 +37,10 @@
                     {% endfor %}
                 </select>
                 <div class="form-text">{{ t('signatures.markdown.note_help', folder=folder) }}</div>
+                {% if not notes %}
+                <div class="form-text text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('signatures.markdown.no_notes', folder=folder) }}
+                    <a href="/admin/integrations#signatures">{{ t('signatures.markdown.templates_folder_header') }}</a></div>
+                {% endif %}
             </div>
             <div class="mb-3">
                 <label class="form-label fw-semibold" for="md-audience">{{ t('signatures.admin.audience') }}</label>

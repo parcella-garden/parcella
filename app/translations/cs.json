@@ -4271,7 +4271,8 @@
       "add": "Formulář napsaný v Parcelle",
       "upload_badge": "nutno nahrát",
       "templates_folder_header": "Složka šablon",
-      "templates_folder_help": "Horní složka ve složce poznámek s formuláři napsanými v Markdownu."
+      "templates_folder_help": "Horní složka ve složce poznámek s formuláři napsanými v Markdownu.",
+      "no_notes": "Ve složce „{folder}“ zatím není žádná poznámka. Uložte tam formulář nebo změňte složku:"
     }
   }
 }

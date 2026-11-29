@@ -4271,7 +4271,8 @@
       "add": "Formulár napísaný v Parcelle",
       "upload_badge": "treba nahrať",
       "templates_folder_header": "Priečinok šablón",
-      "templates_folder_help": "Horný priečinok v priečinku poznámok s formulármi napísanými v Markdowne."
+      "templates_folder_help": "Horný priečinok v priečinku poznámok s formulármi napísanými v Markdowne.",
+      "no_notes": "V priečinku „{folder}“ zatiaľ nie je žiadna poznámka. Uložte tam formulár alebo zmeňte priečinok:"
     }
   }
 }

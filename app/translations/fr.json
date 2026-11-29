@@ -4271,7 +4271,8 @@
       "add": "Formulaire rédigé dans Parcella",
       "upload_badge": "à téléverser",
       "templates_folder_header": "Dossier des modèles",
-      "templates_folder_help": "Le dossier principal du dossier des notes qui contient les formulaires rédigés en Markdown."
+      "templates_folder_help": "Le dossier principal du dossier des notes qui contient les formulaires rédigés en Markdown.",
+      "no_notes": "Il n'y a pas encore de note dans le dossier « {folder} ». Placez-y le formulaire ou changez de dossier :"
     }
   }
 }
