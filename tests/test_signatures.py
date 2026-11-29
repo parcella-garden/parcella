@@ -579,13 +579,25 @@ async def test_markdown_render_places_fields_and_hides_slots():
     assert M.field_changes(rendered.layout, other.layout)["removed"] == ["date_of_birth"]
 
 
-async def test_markdown_render_never_fetches_urls_from_the_note(monkeypatch):
-    """Security review: a note can't make the server fetch a URL (blind SSRF)."""
-    import urllib.request
-    fetched = []
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: fetched.append(a) or (_ for _ in ()).throw(OSError()))
-    rendered = M.render_template("T", "![x](http://127.0.0.1:1/probe)\n\n{{signature}}", _footer(), None, "en")
-    assert rendered.pdf.startswith(b"%PDF") and not fetched
+async def test_markdown_render_never_fetches_urls_from_the_note():
+    """Security review: a note can't make the server fetch a URL (blind SSRF).
+    The render's fetcher only serves data: URIs; a URL from the note is refused."""
+    from weasyprint import HTML as RealHTML
+    seen = {}
+
+    class Spy(RealHTML):
+        def __init__(self, *args, **kwargs):
+            seen["fetcher"] = kwargs.get("url_fetcher")
+            super().__init__(*args, **kwargs)
+
+    original, M.HTML = M.HTML, Spy
+    try:
+        rendered = M.render_template("T", "![x](http://127.0.0.1:1/probe)\n\n{{signature}}", _footer(), None, "en")
+    finally:
+        M.HTML = original
+    assert rendered.pdf.startswith(b"%PDF") and seen["fetcher"] is not None
+    with pytest.raises(Exception):
+        seen["fetcher"]("http://127.0.0.1:1/probe")
 
 
 async def _template_note(body=CONSENT_MD) -> str:
