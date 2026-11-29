@@ -4290,7 +4290,8 @@
       "goes_to": "Komu: {people}, potom výbor.",
       "no_documents": "Zatím žádná smlouva napsaná v Parcelle a nahraná (Integrace → Podpisy).",
       "board": "Výbor",
-      "plot": "Parcela {plot}"
+      "plot": "Parcela {plot}",
+      "applicant": "Uchazeč"
     }
   }
 }

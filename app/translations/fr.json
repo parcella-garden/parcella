@@ -4290,7 +4290,8 @@
       "goes_to": "Destinataires : {people}, puis le bureau.",
       "no_documents": "Aucun bail rédigé dans Parcella et téléversé (Intégrations → Signatures).",
       "board": "Bureau",
-      "plot": "Parcelle {plot}"
+      "plot": "Parcelle {plot}",
+      "applicant": "Un candidat"
     }
   }
 }

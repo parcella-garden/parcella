@@ -4290,7 +4290,8 @@
       "goes_to": "Geht an: {people}, danach an den Vorstand.",
       "no_documents": "Noch kein in Parcella geschriebener und hochgeladener Pachtvertrag (Integrationen → Unterschriften).",
       "board": "Vorstand",
-      "plot": "Parzelle {plot}"
+      "plot": "Parzelle {plot}",
+      "applicant": "Ein Bewerber"
     }
   }
 }

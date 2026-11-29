@@ -4290,7 +4290,8 @@
       "goes_to": "Gaat naar: {people}, daarna het bestuur.",
       "no_documents": "Nog geen huurovereenkomst geschreven in Parcella en geüpload (Integraties → Handtekeningen).",
       "board": "Bestuur",
-      "plot": "Perceel {plot}"
+      "plot": "Perceel {plot}",
+      "applicant": "Een aanmelder"
     }
   }
 }

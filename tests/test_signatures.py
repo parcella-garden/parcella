@@ -865,3 +865,42 @@ async def test_lease_from_the_handover_reaches_the_new_members(client, admin_use
             assert (await db.get(Member, member_id)).street == "Rosenweg 3"
         signers = (await db.scalars(select(SignatureSigner).where(SignatureSigner.role == SignerRole.LEASEHOLDER))).all()
         assert sorted(s.member_id for s in signers) == sorted(member_ids) and all(s.applicant_id is None for s in signers)
+
+
+async def test_handover_lease_download_needs_applicants_read(client, admin_user, fake_docuseal):
+    """Security review: a lease sent at a handover carries applicants' data;
+    a user without applicants read can't download it (members/plots read,
+    which every user has, isn't enough)."""
+    from app.auth import hash_password
+    from app.models import User, UserRole
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, slots=2)
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number="7", status=ParcelStatus.TERMINATED)
+        anna = Applicant(email="anna@example.com", first_name="Anna", last_name="Neu")
+        db.add_all([parcel, anna])
+        await db.commit()
+        parcel_id, anna_id = parcel.id, anna.id
+    await client.post(f"/signatures/handover/{anna_id}/lease", data={
+        "parcel_id": parcel_id, "handover_date": date.today().isoformat(), "document_id": document_id})
+    (request,) = await _requests()
+    async with AsyncSessionLocal() as db:
+        row = await db.get(SignatureRequest, request.id)
+        row.files = [{"kind": "document", "storage": "LOCAL", "folder": None, "name": "x.pdf"}]
+        db.add(User(email="reader@example.com", name="reader", password_hash=hash_password("testpasswort123"),
+                    role=UserRole.READONLY))
+        await db.commit()
+    # A plot lease (members only) is governed by members read, which the reader has.
+    parcel_id_2, _ = await _plot_with_tenants(1)
+    await client.post(f"/signatures/parcels/{parcel_id_2}/lease", data={"document_id": document_id})
+    plot_request = next(r for r in await _requests() if r.parcel_id == parcel_id_2)
+    async with AsyncSessionLocal() as db:
+        (await db.get(SignatureRequest, plot_request.id)).files = [
+            {"kind": "document", "storage": "LOCAL", "folder": None, "name": "x.pdf"}]
+        await db.commit()
+    await client.get("/auth/logout")
+    await web_login(client, "reader@example.com")
+    assert (await client.get(f"/signatures/requests/{request.id}/files/0")).status_code == 403
+    # Allowed through; the dummy file just doesn't exist.
+    assert (await client.get(f"/signatures/requests/{plot_request.id}/files/0")).status_code == 404

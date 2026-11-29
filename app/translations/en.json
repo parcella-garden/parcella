@@ -4290,7 +4290,8 @@
       "goes_to": "Goes to: {people}, then the board.",
       "no_documents": "No lease written in Parcella and uploaded yet (Integrations → Signatures).",
       "board": "Board",
-      "plot": "Plot {plot}"
+      "plot": "Plot {plot}",
+      "applicant": "An applicant"
     }
   }
 }

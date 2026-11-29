@@ -39,7 +39,8 @@
             </div>
             <ul class="list-unstyled mb-1 mt-1">
                 {% for s in r.signers %}
-                <li>{% if s.role.value == 'BOARD' %}{{ t('signatures.lease.board') }}{% else %}{{ s.name or s.email }}{% endif %}:
+                {#- An applicant's name only for those who may read applicants (ADR 0091). -#}
+                <li>{% if s.role.value == 'BOARD' %}{{ t('signatures.lease.board') }}{% elif s.applicant_id and not has_perm(request, 'applicants', 'read') %}{{ t('signatures.lease.applicant') }}{% else %}{{ s.name or s.email }}{% endif %}:
                     <span class="text-muted">{{ t('signatures.status.' ~ s.status.value) }}</span></li>
                 {% endfor %}
             </ul>

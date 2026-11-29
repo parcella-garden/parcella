@@ -141,8 +141,14 @@ async def _request_for(request: Request, db: AsyncSession, request_id: str, leve
         signature_request = await svc.get_request(db, request_id)
     except ServiceError as e:
         raise HTTPException(status_code=404, detail=t_for(request, e.key))
-    module = "members_parcels" if signature_request.member_id else "applicants"
-    await require_permission(request, db, module, level)
+    if signature_request.parcel_id:
+        # A lease: the plot's (members') data, plus applicants' while a
+        # handover is pending (security review, #282 part 3).
+        await require_permission(request, db, "members_parcels", level)
+        if any(signer.applicant_id for signer in signature_request.signers):
+            await require_permission(request, db, "applicants", level)
+    else:
+        await require_permission(request, db, "members_parcels" if signature_request.member_id else "applicants", level)
     return signature_request
 
 

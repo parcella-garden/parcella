@@ -4290,7 +4290,8 @@
       "goes_to": "Do: {people}, potem zarząd.",
       "no_documents": "Brak umowy napisanej w Parcelli i przesłanej (Integracje → Podpisy).",
       "board": "Zarząd",
-      "plot": "Działka {plot}"
+      "plot": "Działka {plot}",
+      "applicant": "Kandydat"
     }
   }
 }
