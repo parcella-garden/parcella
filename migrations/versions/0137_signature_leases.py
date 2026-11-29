@@ -11,6 +11,7 @@ from typing import Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 revision: str = "0137_signature_leases"
 down_revision: Union[str, None] = "0136_signature_markdown"
@@ -18,7 +19,8 @@ branch_labels = None
 depends_on = None
 
 ROLE = sa.Enum("LEASEHOLDER", "BOARD", name="signerrole")
-STATUS = sa.Enum("SENT", "COMPLETED", "DECLINED", "EXPIRED", name="signaturerequeststatus", create_type=False)
+# Exists since 0134: reuse it, don't create it again.
+STATUS = postgresql.ENUM("SENT", "COMPLETED", "DECLINED", "EXPIRED", name="signaturerequeststatus", create_type=False)
 
 
 def upgrade() -> None:
