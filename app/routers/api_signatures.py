@@ -66,9 +66,11 @@ async def webhook(provider_type: str, request: Request, background_tasks: Backgr
     # Unknown events and unknown requests are acknowledged, so the service
     # doesn't keep retrying something Parcella will never act on.
     if event is not None:
-        completed = await svc.handle_event(db, event)
-        if completed is not None:
-            background_tasks.add_task(svc.file_in_background, completed.id, event.downloads)
+        request_done, action = await svc.handle_event(db, event)
+        if action == "file":
+            background_tasks.add_task(svc.file_in_background, request_done.id, event.downloads)
+        elif action == "archive":
+            background_tasks.add_task(svc.archive_copy_in_background, request_done.id)
     return {"ok": True}
 
 

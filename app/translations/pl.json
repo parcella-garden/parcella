@@ -301,7 +301,8 @@
         "bank_bic": "BIC",
         "invoice_number_start": "Następny numer faktury (nadpisanie)",
         "invoice_number_format": "Format numeru faktury",
-        "bank_account_owner": "Posiadacz konta"
+        "bank_account_owner": "Posiadacz konta",
+        "board_signing_email": "E-mail zarządu (do podpisów)"
       },
       "modules": {
         "work_hours_name": "Zarządzanie pracami społecznymi",
@@ -4180,7 +4181,17 @@
       "file_not_found": "Nie znaleziono pliku.",
       "cloud_not_configured": "Chmura nie jest skonfigurowana.",
       "cloud_download_failed": "Nie udało się pobrać pliku z chmury.",
-      "not_configured": "Nie skonfigurowano usługi podpisu."
+      "not_configured": "Nie skonfigurowano usługi podpisu.",
+      "not_uploaded": "Ten formularz nie został jeszcze przesłany do DocuSeal.",
+      "no_board_email": "Brak adresu e-mail zarządu (Ustawienia → dane stowarzyszenia).",
+      "note_missing": "Brakuje notatki z szablonem.",
+      "slots_in_personal": "{{#leaseholders}} należy tylko do umów dzierżawy.",
+      "no_slots_in_lease": "Umowa dzierżawy potrzebuje bloku {{#leaseholders}} … {{/leaseholders}}.",
+      "board_signature_missing": "„Zarząd też podpisuje” jest zaznaczone, ale notatka nie ma {{board_signature}}.",
+      "board_not_signing": "Notatka ma symbole zarządu, ale „Zarząd też podpisuje” nie jest zaznaczone.",
+      "signature_missing": "Notatka nie ma {{signature}}.",
+      "master_has_problems": "Najpierw popraw notatkę.",
+      "master_changed": "Notatka zmieniła się po pobraniu PDF. Pobierz nowy PDF i prześlij ten."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4204,7 +4215,8 @@
       "sets_email_consent_badge": "Ustawia zgodę na e-mail",
       "archived": "Zarchiwizowany",
       "archive": "Archiwizuj",
-      "unarchive": "Przywróć"
+      "unarchive": "Przywróć",
+      "saved": "Zapisano."
     },
     "handover": {
       "takeover": "Z podpisanych dokumentów:"
@@ -4228,6 +4240,39 @@
       "ticked_by": "Zaznaczane po podpisaniu tego dokumentu",
       "ticked_by_none": "– zaznaczane ręcznie –",
       "ticked_by_help": "Z modułem Podpisy: strona procesu dostaje przycisk wysyłający ten dokument do członka lub kandydata procesu, a podpis zaznacza pole. Jeśli w etapie nic więcej nie brakuje, proces sam przechodzi dalej."
+    },
+    "markdown": {
+      "new_title": "Nowy formularz napisany w Parcelli",
+      "settings_header": "Ustawienia",
+      "note": "Szablon (notatka)",
+      "choose_note": "Wybierz notatkę",
+      "note_help": "Notatki w folderze „{folder}” folderu notatek. Napisz tam formularz w Markdown, z symbolami zastępczymi.",
+      "board_signs": "Zarząd też podpisuje (po osobie)",
+      "board_signs_help": "Zarząd podpisuje z {email} (Ustawienia → dane stowarzyszenia).",
+      "board_email_missing": "Brak adresu e-mail zarządu: ustaw go w Ustawienia → dane stowarzyszenia.",
+      "placeholders_header": "Symbole zastępcze",
+      "placeholders_help": "Wstaw je w notatce tam, gdzie formularz ich potrzebuje. Przy wysyłce wpisywane są dane osoby, a to, co zmieni, wraca.",
+      "width_help": "Po dwukropku można podać szerokość, np. {{street:9cm}}.",
+      "master_header": "Formularz dla DocuSeal",
+      "problems": "Notatki nie można jeszcze użyć:",
+      "up_to_date": "Aktualne: szablon DocuSeal {template} to ta wersja.",
+      "upload_needed": "Formularz zmienił się od ostatniego przesłania. Prześlij nowy PDF do DocuSeal.",
+      "first_upload": "Jeszcze nie przesłano do DocuSeal.",
+      "fields_added": "Dodane pola:",
+      "fields_removed": "Usunięte pola:",
+      "fields_moved": "Pola przesunięte.",
+      "text_only": "Zmienił się tylko tekst.",
+      "old_version_in_use": "Do tego czasu wysyłana jest poprzednia wersja.",
+      "download": "Pobierz PDF dla DocuSeal",
+      "version": "wersja {version}",
+      "upload_step": "W DocuSeal prześlij PDF jako nowy szablon. Nie dodawaj pól: ustawia je Parcella.",
+      "pick_step": "Wybierz ten szablon tutaj i potwierdź.",
+      "confirm_upload": "Przesłano",
+      "add": "Formularz napisany w Parcelli",
+      "upload_badge": "trzeba przesłać",
+      "templates_folder_header": "Folder szablonów",
+      "templates_folder_help": "Główny folder w folderze notatek z formularzami napisanymi w Markdown.",
+      "no_notes": "W folderze „{folder}” nie ma jeszcze notatki. Umieść tam formularz albo zmień folder:"
     }
   }
 }

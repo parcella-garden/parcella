@@ -99,6 +99,29 @@ events carry the note "✓ <document name>". A closed process or a stage not
 reached yet is left alone. The box can still be ticked by hand, and with
 the module off it is an ordinary checkbox.
 
+## Forms written as Markdown (#282 part 3, ADR 0150)
+
+`SignatureDocument.source` = MARKDOWN: `note_id` (a note in the
+`signature_templates_folder` category, default "Signature templates"),
+`kind` (PERSONAL now; LEASE with the lease PR), `board_signs`,
+`max_signers` (lease slots), `layout` + `uploaded_fingerprint` (the
+uploaded version). `app/signatures/markdown.py` renders the note
+(placeholders -> tokens -> `render_markdown_to_html` -> spans with ids ->
+`wrap_document` -> WeasyPrint `render()`; positions from `page.anchors`) and
+returns `(pdf, layout, fingerprint, problems)`. `master_for()` adds checks
+(signature present, board placeholders vs. `board_signs`, slots only in
+leases) and `field_changes()`; `documents_needing_upload()` drives the
+"upload needed" badge. Admin routes: `/admin/signatures/documents/new?source=MARKDOWN`,
+`/{id}/master.pdf` (fingerprint in the file name), `/{id}/uploaded`
+(checks the fingerprint, stores layout). Sending (`_send_markdown`):
+`clone_template` -> `configure_template` (roles `Signer` order 0, `Board`
+order 1; fields named after their placeholder, `street 2` for repeats) ->
+`send_signers` (external_id = request id, `#board` for the board) ->
+copy archived when the request ends (`file_in_background`,
+`archive_copy_in_background`). Webhook events: `form.completed` -> "signed"
+(main signer: values + write-back; completes unless the board signs),
+`submission.completed` -> "completed".
+
 ## Known gaps
 
 - One signer per document (the template's first role). Documents signed

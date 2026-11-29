@@ -114,6 +114,7 @@ Istotne tylko, gdy korzystasz z modułu [Kandydaci](../modules/applicants.md).
 | **Nazwa stowarzyszenia** | Pokazywana na górze paska bocznego, na stronie logowania i na drukowanych dokumentach. Pusta: „Parcella”. |
 | **Ulica**, **Kod pocztowy**, **Miejscowość** | Adres stowarzyszenia w stopce generowanych plików PDF (faktury, ogłoszenia, listy). |
 | **Numer stowarzyszenia**, **Sąd rejestrowy** | Też drukowane w stopkach PDF, bo stowarzyszenia zarejestrowane w Niemczech muszą je podawać. |
+| **E-mail zarządu (do podpisów)** | Adres zarządu dla dokumentów, które podpisuje po członku (zob. [Podpisy](signatures.md)). |
 
 ## Członkowie zarządu {#board-members}
 

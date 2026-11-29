@@ -301,7 +301,8 @@
         "bank_bic": "BIC",
         "invoice_number_start": "Nächste Rechnungsnummer (überschreiben)",
         "invoice_number_format": "Format der Rechnungsnummer",
-        "bank_account_owner": "Kontoinhaber"
+        "bank_account_owner": "Kontoinhaber",
+        "board_signing_email": "Vorstands-E-Mail (für Unterschriften)"
       },
       "modules": {
         "work_hours_name": "Pflichtstunden-Verwaltung",
@@ -4180,7 +4181,17 @@
       "file_not_found": "Datei nicht gefunden.",
       "cloud_not_configured": "Der Cloud-Speicher ist nicht eingerichtet.",
       "cloud_download_failed": "Die Datei konnte nicht aus dem Cloud-Speicher geladen werden.",
-      "not_configured": "Es ist kein Signaturdienst eingerichtet."
+      "not_configured": "Es ist kein Signaturdienst eingerichtet.",
+      "not_uploaded": "Dieses Formular ist noch nicht in DocuSeal hochgeladen.",
+      "no_board_email": "Es gibt keine Vorstands-E-Mail (Einstellungen → Vereinsdaten).",
+      "note_missing": "Die Vorlagen-Notiz fehlt.",
+      "slots_in_personal": "{{#leaseholders}} gehört nur in Pachtverträge.",
+      "no_slots_in_lease": "Ein Pachtvertrag braucht einen Block {{#leaseholders}} … {{/leaseholders}}.",
+      "board_signature_missing": "„Der Vorstand unterschreibt mit“ ist angehakt, aber die Notiz hat kein {{board_signature}}.",
+      "board_not_signing": "Die Notiz hat Vorstands-Platzhalter, aber „Der Vorstand unterschreibt mit“ ist nicht angehakt.",
+      "signature_missing": "Die Notiz hat kein {{signature}}.",
+      "master_has_problems": "Korrigier zuerst die Notiz.",
+      "master_changed": "Die Notiz hat sich nach dem Herunterladen geändert. Lade das neue PDF herunter und lade das hoch."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4204,7 +4215,8 @@
       "sets_email_consent_badge": "Setzt E-Mail-Einwilligung",
       "archived": "Archiviert",
       "archive": "Archivieren",
-      "unarchive": "Wiederherstellen"
+      "unarchive": "Wiederherstellen",
+      "saved": "Gespeichert."
     },
     "handover": {
       "takeover": "Aus unterschriebenen Dokumenten:"
@@ -4228,6 +4240,39 @@
       "ticked_by": "Angehakt, sobald dieses Dokument unterschrieben ist",
       "ticked_by_none": "– von Hand anhaken –",
       "ticked_by_help": "Mit dem Modul Unterschriften: Die Vorgangsseite bekommt einen Button, um dieses Dokument an das Mitglied oder den Bewerber des Vorgangs zu senden, und die Unterschrift hakt das Feld an. Fehlt in der Stufe sonst nichts, geht der Vorgang von selbst weiter."
+    },
+    "markdown": {
+      "new_title": "Neues Formular, in Parcella geschrieben",
+      "settings_header": "Einstellungen",
+      "note": "Vorlage (Notiz)",
+      "choose_note": "Notiz wählen",
+      "note_help": "Notizen im Ordner „{folder}“ des Notizen-Ordners. Schreib das Formular dort in Markdown, mit Platzhaltern.",
+      "board_signs": "Der Vorstand unterschreibt mit (nach der Person)",
+      "board_signs_help": "Der Vorstand unterschreibt mit {email} (Einstellungen → Vereinsdaten).",
+      "board_email_missing": "Noch keine Vorstands-E-Mail: unter Einstellungen → Vereinsdaten eintragen.",
+      "placeholders_header": "Platzhalter",
+      "placeholders_help": "Setz sie in der Notiz dort ein, wo das Formular sie braucht. Beim Senden werden die Daten der Person eingetragen, und was sie ändert, kommt zurück.",
+      "width_help": "Nach einem Doppelpunkt geht eine Breite, z. B. {{street:9cm}}.",
+      "master_header": "Formular für DocuSeal",
+      "problems": "Die Notiz lässt sich noch nicht verwenden:",
+      "up_to_date": "Aktuell: DocuSeal-Vorlage {template} ist diese Version.",
+      "upload_needed": "Das Formular hat sich seit dem letzten Hochladen geändert. Lade das neue PDF in DocuSeal hoch.",
+      "first_upload": "Noch nicht in DocuSeal hochgeladen.",
+      "fields_added": "Neue Felder:",
+      "fields_removed": "Entfernte Felder:",
+      "fields_moved": "Felder verschoben.",
+      "text_only": "Nur der Text hat sich geändert.",
+      "old_version_in_use": "Bis dahin wird die bisherige Version gesendet.",
+      "download": "PDF für DocuSeal herunterladen",
+      "version": "Version {version}",
+      "upload_step": "Lade das PDF in DocuSeal als neue Vorlage hoch. Leg keine Felder an: Die setzt Parcella.",
+      "pick_step": "Wähl diese Vorlage hier und bestätige.",
+      "confirm_upload": "Hochgeladen",
+      "add": "In Parcella geschriebenes Formular",
+      "upload_badge": "hochladen nötig",
+      "templates_folder_header": "Vorlagen-Ordner",
+      "templates_folder_help": "Der oberste Ordner im Notizen-Ordner, in dem die in Markdown geschriebenen Formulare liegen.",
+      "no_notes": "Im Ordner „{folder}“ liegt noch keine Notiz. Leg das Formular dort ab oder ändere den Ordner:"
     }
   }
 }

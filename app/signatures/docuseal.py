@@ -13,6 +13,7 @@ the whole `whsec_...` string (lib/webhook_urls/signatures.rb).
 import hashlib
 import hmac
 import time
+import uuid
 from typing import Dict, List, Mapping, Optional
 from urllib.parse import urlsplit
 
@@ -121,6 +122,47 @@ class DocuSealProvider(SignatureProvider):
             raise SignatureError("DocuSeal didn't return a submission.")
         return str(signers[0]["submission_id"])
 
+    # -- per-sending copies of a Parcella-rendered master (ADR 0150) ----------
+
+    async def clone_template(self, template_id: str, name: str) -> str:
+        data = self._json(await self._request("POST", f"/api/templates/{template_id}/clone", json={"name": name}))
+        if not data.get("id"):
+            raise SignatureError("DocuSeal didn't return the copied template.")
+        return str(data["id"])
+
+    async def configure_template(self, template_id: str, roles: List[tuple], fields: List[dict]) -> None:
+        template = self._json(await self._request("GET", f"/api/templates/{template_id}"))
+        documents = template.get("documents") or []
+        if not documents:
+            raise SignatureError("The DocuSeal template has no document.")
+        attachment = documents[0]["uuid"]
+        submitters = [{"name": name, "uuid": str(uuid.uuid4()), "order": order} for name, order in roles]
+        role_uuid = {s["name"]: s["uuid"] for s in submitters}
+        payload = [{
+            "uuid": str(uuid.uuid4()), "submitter_uuid": role_uuid[f["role"]], "name": f["name"], "type": f["type"],
+            "readonly": bool(f.get("readonly")), "required": f["type"] == "signature",
+            **({"default_value": f["default_value"]} if f.get("default_value") is not None else {}),
+            "areas": [{"uuid": str(uuid.uuid4()), "attachment_uuid": attachment, "page": f["page"],
+                       "x": f["x"], "y": f["y"], "w": f["w"], "h": f["h"]}],
+        } for f in fields]
+        await self._request("PUT", f"/api/templates/{template_id}",
+                            json={"template": {"submitters": submitters, "fields": payload}})
+
+    async def send_signers(self, template_id: str, signers: List[dict]) -> str:
+        submitters = [{"role": s["role"], "email": s["email"], "name": s.get("name"), "order": s["order"],
+                       "external_id": s["external_id"], "values": s.get("values") or {}} for s in signers]
+        data = self._json(await self._request("POST", "/api/submissions", json={
+            "template_id": int(template_id) if str(template_id).isdigit() else template_id,
+            "send_email": True, "submitters_order": "preserved", "submitters": submitters,
+        }))
+        sent = data if isinstance(data, list) else data.get("submitters", [])
+        if not sent or sent[0].get("submission_id") is None:
+            raise SignatureError("DocuSeal didn't return a submission.")
+        return str(sent[0]["submission_id"])
+
+    async def archive_template(self, template_id: str) -> None:
+        await self._request("DELETE", f"/api/templates/{template_id}")
+
     # -- webhooks --------------------------------------------------------------
 
     def verify_webhook(self, headers: Mapping[str, str], body: bytes, now: Optional[float] = None) -> bool:
@@ -147,18 +189,31 @@ class DocuSealProvider(SignatureProvider):
                 str(v.get("field")): "" if v.get("value") is None else str(v.get("value"))
                 for v in data.get("values") or [] if v.get("field") and not isinstance(v.get("value"), (list, dict))
             }
+            # Our external_id is the request id; the board's carries "#board".
+            request_id, _, signer = (data.get("external_id") or "").partition("#")
             return SignatureEvent(
-                kind="completed" if event_type == "form.completed" else "declined",
-                request_id=data.get("external_id"),
+                kind="signed" if event_type == "form.completed" else "declined",
+                request_id=request_id or None, signer=signer or "main",
                 submission_id=str(data.get("submission_id") or submission.get("id") or "") or None,
                 values=values if event_type == "form.completed" else {},
                 downloads=downloads if event_type == "form.completed" else [],
+            )
+        if event_type == "submission.completed":
+            signers = data.get("submitters") or []
+            external = next((s.get("external_id") for s in signers if s.get("external_id")), "") or ""
+            downloads = [("document", d["url"]) for d in data.get("documents") or [] if d.get("url")]
+            if data.get("audit_log_url"):
+                downloads.append(("audit_log", data["audit_log_url"]))
+            return SignatureEvent(
+                kind="completed", request_id=external.partition("#")[0] or None,
+                submission_id=str(data.get("id")) if data.get("id") is not None else None, downloads=downloads,
             )
         if event_type == "submission.expired":
             signers = data.get("submitters") or []
             return SignatureEvent(
                 kind="expired",
-                request_id=next((s.get("external_id") for s in signers if s.get("external_id")), None),
+                request_id=(next((s.get("external_id") for s in signers if s.get("external_id")), "") or "")
+                .partition("#")[0] or None,
                 submission_id=str(data.get("id")) if data.get("id") is not None else None,
             )
         return None

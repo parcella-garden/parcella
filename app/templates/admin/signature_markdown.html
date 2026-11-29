@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ t('signatures.admin.edit_title', name=document.name) if document else t('signatures.markdown.new_title') }}{% endblock %}
+{% block page_title %}{{ t('signatures.admin.edit_title', name=document.name) if document else t('signatures.markdown.new_title') }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="/admin/integrations#signatures" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>{{ t('signatures.admin.back') }}
+</a>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-danger d-flex gap-2 align-items-center mb-3">
+    <i class="bi bi-exclamation-circle-fill"></i> {{ t(error) if error.startswith('signatures.') else error }}
+</div>
+{% endif %}
+{% if saved %}<div class="alert alert-success mb-3">{{ t('signatures.admin.saved') }}</div>{% endif %}
+
+<div class="row g-3" style="max-width: 1100px;">
+<div class="col-lg-6">
+<div class="card">
+    <div class="card-header">{{ t('signatures.markdown.settings_header') }}</div>
+    <div class="card-body">
+        <form method="post" action="/admin/signatures/documents/markdown/save">
+            {{ csrf_field() }}
+            {% if document %}<input type="hidden" name="document_id" value="{{ document.id }}">{% endif %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="md-name">{{ t('signatures.admin.name') }} <span class="text-danger">*</span></label>
+                <input type="text" name="name" id="md-name" class="form-control" maxlength="200" required value="{{ document.name if document else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="md-note">{{ t('signatures.markdown.note') }} <span class="text-danger">*</span></label>
+                <select name="note_id" id="md-note" class="form-select" required>
+                    <option value="">{{ t('signatures.markdown.choose_note') }}</option>
+                    {% for note in notes %}
+                    <option value="{{ note.id }}" {% if document and document.note_id == note.id %}selected{% endif %}>{{ note.title }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">{{ t('signatures.markdown.note_help', folder=folder) }}</div>
+                {% if not notes %}
+                <div class="form-text text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('signatures.markdown.no_notes', folder=folder) }}
+                    <a href="/admin/integrations#signatures">{{ t('signatures.markdown.templates_folder_header') }}</a></div>
+                {% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="md-audience">{{ t('signatures.admin.audience') }}</label>
+                <select name="audience" id="md-audience" class="form-select">
+                    {% for a in audiences %}
+                    <option value="{{ a }}" {% if (document and document.audience.value == a) or (not document and a == 'BOTH') %}selected{% endif %}>{{ t('signatures.audience.' ~ a) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="board_signs" value="1" id="md-board" {% if document and document.board_signs %}checked{% endif %}>
+                <label class="form-check-label" for="md-board">{{ t('signatures.markdown.board_signs') }}</label>
+                <div class="form-text">{% if board_email %}{{ t('signatures.markdown.board_signs_help', email=board_email) }}{% else %}<span class="text-warning">{{ t('signatures.markdown.board_email_missing') }}</span>{% endif %}</div>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="sets_email_consent" value="1" id="md-consent" {% if document and document.sets_email_consent %}checked{% endif %}>
+                <label class="form-check-label" for="md-consent">{{ t('signatures.admin.sets_email_consent') }}</label>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('signatures.admin.save') }}</button>
+        </form>
+    </div>
+</div>
+</div>
+
+<div class="col-lg-6">
+<div class="card mb-3">
+    <div class="card-header">{{ t('signatures.markdown.placeholders_header') }}</div>
+    <div class="card-body" style="font-size: 0.88rem;">
+        <p class="mb-2">{{ t('signatures.markdown.placeholders_help') }}</p>
+        <code>{{ '{{' }}first_name{{ '}}' }}</code> <code>{{ '{{' }}last_name{{ '}}' }}</code> <code>{{ '{{' }}full_name{{ '}}' }}</code>
+        <code>{{ '{{' }}email{{ '}}' }}</code> <code>{{ '{{' }}phone{{ '}}' }}</code> <code>{{ '{{' }}date_of_birth{{ '}}' }}</code>
+        <code>{{ '{{' }}street{{ '}}' }}</code> <code>{{ '{{' }}postal_code{{ '}}' }}</code> <code>{{ '{{' }}city{{ '}}' }}</code>
+        <code>{{ '{{' }}signature{{ '}}' }}</code> <code>{{ '{{' }}date{{ '}}' }}</code>
+        <code>{{ '{{' }}board_signature{{ '}}' }}</code> <code>{{ '{{' }}board_date{{ '}}' }}</code>
+        <div class="form-text mt-2">{{ t('signatures.markdown.width_help') }}</div>
+    </div>
+</div>
+
+{% if document %}
+<div class="card" id="master">
+    <div class="card-header">{{ t('signatures.markdown.master_header') }}</div>
+    <div class="card-body">
+        {% if master.problems %}
+        <div class="alert alert-danger py-2">
+            <div class="fw-semibold">{{ t('signatures.markdown.problems') }}</div>
+            <ul class="mb-0">{% for p in master.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+        </div>
+        {% elif not master.needs_upload %}
+        <div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle me-1"></i>{{ t('signatures.markdown.up_to_date', template=document.template_id) }}</div>
+        {% else %}
+        <div class="alert alert-warning py-2">
+            <div class="fw-semibold"><i class="bi bi-cloud-upload me-1"></i>{{ t('signatures.markdown.upload_needed') if document.uploaded_fingerprint else t('signatures.markdown.first_upload') }}</div>
+            {% if document.uploaded_fingerprint %}
+            {% if master.changes.added or master.changes.removed %}
+            <div style="font-size: 0.88rem;">
+                {% if master.changes.added %}{{ t('signatures.markdown.fields_added') }} {% for k in master.changes.added %}<code>{{ k }}</code> {% endfor %}{% endif %}
+                {% if master.changes.removed %}{{ t('signatures.markdown.fields_removed') }} {% for k in master.changes.removed %}<code>{{ k }}</code> {% endfor %}{% endif %}
+            </div>
+            {% elif master.changes.moved %}
+            <div style="font-size: 0.88rem;">{{ t('signatures.markdown.fields_moved') }}</div>
+            {% else %}
+            <div style="font-size: 0.88rem;">{{ t('signatures.markdown.text_only') }}</div>
+            {% endif %}
+            <div style="font-size: 0.88rem;" class="mt-1">{{ t('signatures.markdown.old_version_in_use') }}</div>
+            {% endif %}
+        </div>
+        <ol class="mb-3" style="font-size: 0.9rem;">
+            <li><a href="/admin/signatures/documents/{{ document.id }}/master.pdf">{{ t('signatures.markdown.download') }}</a>
+                <span class="text-muted">({{ t('signatures.markdown.version', version=master.rendered.fingerprint[:8]) }})</span></li>
+            <li>{{ t('signatures.markdown.upload_step') }}</li>
+            <li>{{ t('signatures.markdown.pick_step') }}</li>
+        </ol>
+        <form method="post" action="/admin/signatures/documents/{{ document.id }}/uploaded" class="d-flex gap-2 flex-wrap">
+            {{ csrf_field() }}
+            <input type="hidden" name="fingerprint" value="{{ master.rendered.fingerprint[:8] }}">
+            <select name="template_id" class="form-select" style="max-width: 22rem;" required aria-label="{{ t('signatures.admin.template') }}">
+                <option value="">{{ t('signatures.admin.choose_template') }}</option>
+                {% for tpl in templates %}<option value="{{ tpl.id }}">{{ tpl.name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">{{ t('signatures.markdown.confirm_upload') }}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

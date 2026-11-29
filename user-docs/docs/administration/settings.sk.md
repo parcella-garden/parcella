@@ -114,6 +114,7 @@ Relevantné len vtedy, keď používate modul [Uchádzači](../modules/applicant
 | **Názov spolku** | Zobrazuje sa v hornej časti bočného panela, na prihlasovacej stránke a na tlačených dokumentoch. Prázdne: „Parcella“. |
 | **Ulica**, **PSČ**, **Mesto** | Adresa spolku v päte vytvorených PDF (faktúry, oznamy, zoznamy). |
 | **Registračné číslo spolku**, **Obchodný register** | Tlačia sa tiež v päte PDF, pretože spolky registrované v Nemecku ich musia uvádzať. |
+| **E-mail výboru (na podpisy)** | Adresa výboru pre dokumenty, ktoré podpisuje po členovi (pozri [Podpisy](signatures.md)). |
 
 ## Členovia výboru {#board-members}
 

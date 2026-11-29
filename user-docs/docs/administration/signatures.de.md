@@ -71,6 +71,46 @@ Klick unter **Integrationen → Unterschriften → Dokumente** auf
 **Archivieren** nimmt ein Dokument aus der Auswahl; bereits gesendete
 Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück.
 
+## In Parcella geschriebene Formulare {#forms-written-in-parcella}
+
+Statt ein Formular in DocuSeal zu bauen, kannst du es als **Notiz** in
+Parcella schreiben, in Markdown, mit Platzhaltern. Parcella setzt den
+Briefkopf des Vereins dazu, und du lädst nur das fertige PDF in DocuSeal
+hoch: Felder setzt du dort nie.
+
+1. Leg die Notiz im Ordner **Signature templates** des Notizen-Ordners ab
+   (den Ordnernamen kannst du auf der Karte Unterschriften ändern).
+2. Schreib den Text und setz Platzhalter, wo das Formular Daten braucht:
+
+    | Platzhalter | Gefüllt mit |
+    |---|---|
+    | `{{first_name}}`, `{{last_name}}`, `{{full_name}}` | dem Namen der Person |
+    | `{{email}}`, `{{phone}}`, `{{date_of_birth}}` | Kontaktdaten, Geburtsdatum |
+    | `{{street}}`, `{{postal_code}}`, `{{city}}` | der Adresse |
+    | `{{signature}}`, `{{date}}` | Unterschrift und Datum |
+    | `{{board_signature}}`, `{{board_date}}` | der Unterschrift des Vorstands, nach der Person |
+
+    Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
+
+3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
+   **In Parcella geschriebenes Formular**, gib einen Namen, wähl die Notiz
+   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Notiz
+   `{{board_signature}}` hat; der Vorstand unterschreibt mit der
+   **Vorstands-E-Mail (für Unterschriften)** aus den
+   [Einstellungen](settings.md).
+4. Unter **Formular für DocuSeal**: **PDF für DocuSeal herunterladen**, in
+   DocuSeal als neue Vorlage hochladen (ohne Felder anzulegen), dann diese
+   Vorlage hier wählen und **Hochgeladen** klicken.
+
+Beim Senden werden die Daten der Person eingetragen, und was sie ändert,
+kommt zurück, wie bei jedem Dokument.
+
+**Wenn du die Notiz änderst**, zeigt Parcella auf der Karte Unterschriften
+neben dem Dokument **hochladen nötig** und auf der Seite des Dokuments, was
+sich geändert hat (neue, entfernte, verschobene Felder oder nur Text). Bis du
+das neue PDF hochlädst, wird die bisherige Version gesendet, sodass nie eine
+halbfertige Änderung rausgeht.
+
 ## Ein Dokument senden {#sending-a-document}
 
 Auf der Seite eines Mitglieds die Karte **Unterschriften** (auch über den

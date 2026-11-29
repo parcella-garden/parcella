@@ -10,6 +10,7 @@ empty member fields are filled, differing ones are offered to the board
 """
 import logging
 import re
+from dataclasses import dataclass
 import unicodedata
 import uuid
 from datetime import datetime, timezone
@@ -23,14 +24,18 @@ from sqlalchemy.orm import selectinload
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.database import AsyncSessionLocal
 from app.models import (
-    Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, SignatureAudience,
-    SignatureDocument, SignatureRequest, SignatureRequestStatus as S, User,
+    Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, Note, SignatureAudience, TaxonomyCategory,
+    SignatureDocument, SignatureKind, SignatureRequest, SignatureRequestStatus as S, SignatureSource, User,
 )
 from app.module_flags import load_module_flags
 from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_relative_path
+from app.branding import load_branding
+from app.i18n import translate
+from app.pdf_chrome import load_org_footer_context
 from app.services.errors import ServiceError
 from app.services.processes import cloud_folder_for, tick_signed
 from app.signatures import fields as F
+from app.signatures import markdown as M
 from app.signatures.base import SignatureError, SignatureEvent, SignatureProvider
 from app.signatures.registry import SIGNATURES, get_signature_provider
 
@@ -68,7 +73,10 @@ async def list_documents(db: AsyncSession, *, include_archived: bool = False) ->
 
 
 async def documents_for(db: AsyncSession, audience: SignatureAudience) -> List[SignatureDocument]:
-    return [d for d in await list_documents(db) if d.offered_to(audience)]
+    """What can be sent now: a Markdown form only once a version is uploaded;
+    leases come from the handover, not from a person's card."""
+    return [d for d in await list_documents(db) if d.offered_to(audience) and d.kind == SignatureKind.PERSONAL
+            and (d.source == SignatureSource.TEMPLATE or (d.template_id and d.layout))]
 
 
 async def get_document(db: AsyncSession, document_id: str) -> SignatureDocument:
@@ -109,6 +117,30 @@ async def save_document(
     return document
 
 
+async def save_markdown_document(
+    db: AsyncSession, document: Optional[SignatureDocument], *, provider: str, name: str, note_id: str,
+    audience: str, board_signs: bool, sets_email_consent: bool,
+) -> SignatureDocument:
+    """A form written as a note (ADR 0150). Leases come with #282's lease PR."""
+    name = (name or "").strip()
+    if not name:
+        raise ServiceError(_ERR + "name_required")
+    try:
+        audience_value = SignatureAudience(audience)
+    except ValueError:
+        raise ServiceError(_ERR + "invalid_audience")
+    if document is None:
+        document = SignatureDocument(provider=provider, source=SignatureSource.MARKDOWN, field_map={})
+        db.add(document)
+    elif document.source != SignatureSource.MARKDOWN:
+        raise ServiceError(_ERR + "document_not_found", http_status=404)
+    document.name, document.note_id, document.audience = name[:200], note_id, audience_value
+    document.kind = SignatureKind.PERSONAL
+    document.board_signs, document.sets_email_consent = bool(board_signs), bool(sets_email_consent)
+    await db.commit()
+    return document
+
+
 async def set_archived(db: AsyncSession, document: SignatureDocument, archived: bool) -> None:
     document.archived_at = _now() if archived else None
     await db.commit()
@@ -145,23 +177,173 @@ async def send_request(
     if not email:
         raise ServiceError(_ERR + "no_email")
 
+    board_email = None
+    if document.source == SignatureSource.MARKDOWN:
+        if not document.template_id or not document.layout:
+            raise ServiceError(_ERR + "not_uploaded")
+        if any(f["key"] in M.BOARD_KEYS for f in document.layout):
+            board_email = await board_signing_email(db)
+            if not board_email:
+                raise ServiceError(_ERR + "no_board_email")
+
     request = SignatureRequest(
         document=document, member_id=member.id if member else None,
-        applicant_id=applicant.id if applicant else None, email=email,
+        applicant_id=applicant.id if applicant else None, email=email, board_email=board_email,
         status=S.SENT, sent_by_id=user.id if user else None, sent_at=_now(), process_field_id=process_field_id,
     )
     db.add(request)
     await db.flush()
     try:
-        request.provider_submission_id = await provider.send(
-            document.template_id, email=email, name=name, request_id=request.id,
-            values=prefill_values(document, member=member, applicant=applicant, email=email),
-        )
+        if document.source == SignatureSource.MARKDOWN:
+            await _send_markdown(db, provider, document, request, name=name, member=member, applicant=applicant)
+        else:
+            request.provider_submission_id = await provider.send(
+                document.template_id, email=email, name=name, request_id=request.id,
+                values=prefill_values(document, member=member, applicant=applicant, email=email),
+            )
     except SignatureError as e:
+        copy = request.provider_template_id
         await db.rollback()
+        if copy:
+            try:
+                await provider.archive_template(copy)
+            except SignatureError:
+                pass
         raise ServiceError(_ERR + "send_failed", http_status=502, reason=str(e))
     await db.commit()
     return request
+
+
+# -- Markdown forms (issue #282 part 3, ADR 0150) -------------------------------------
+
+BOARD_EMAIL_SETTING = "board_signing_email"
+TEMPLATES_FOLDER_SETTING = "signature_templates_folder"
+DEFAULT_TEMPLATES_FOLDER = "Signature templates"
+SIGNER_ROLE, BOARD_ROLE = "Signer", "Board"
+
+
+async def board_signing_email(db: AsyncSession) -> Optional[str]:
+    value = await db.scalar(select(ClubSetting.value).where(ClubSetting.key == BOARD_EMAIL_SETTING))
+    return (value or "").strip() or None
+
+
+async def templates_folder(db: AsyncSession) -> str:
+    value = await db.scalar(select(ClubSetting.value).where(ClubSetting.key == TEMPLATES_FOLDER_SETTING))
+    return (value or "").strip().strip("/") or DEFAULT_TEMPLATES_FOLDER
+
+
+async def template_notes(db: AsyncSession) -> List[Note]:
+    """Notes in the signature-templates folder: its top folder in the notes
+    folder (= the note category of that name), whatever the cloud backend."""
+    folder = await templates_folder(db)
+    return list((await db.scalars(
+        select(Note).outerjoin(TaxonomyCategory, Note.category_id == TaxonomyCategory.id)
+        .where(Note.deleted_at.is_(None))
+        .where((TaxonomyCategory.name == folder) | Note.cloud_filename.like(f"{folder}/%"))
+        .order_by(Note.title)
+    )).all())
+
+
+@dataclass
+class Master:
+    rendered: Optional[M.Rendered]
+    problems: List[str]
+    needs_upload: bool
+    changes: dict
+
+
+async def master_for(db: AsyncSession, document: SignatureDocument, language: str) -> Master:
+    """The document's note rendered now, what's wrong with it, and whether it
+    differs from the version last uploaded to the signing service."""
+    note = await db.get(Note, document.note_id) if document.note_id else None
+    if note is None or note.deleted_at is not None:
+        return Master(None, [translate(_ERR + "note_missing", language)], False, {})
+    branding = await load_branding(db)
+    logo_path = Path("app" + branding["logo_url"]) if branding["logo_url"] else None
+    footer = await load_org_footer_context(db, branding["club_name"])
+    rendered = M.render_template(note.title, note.body_markdown or "", footer, logo_path, language,
+                                 slots=document.max_signers if document.kind == SignatureKind.LEASE else 0)
+    problems = list(rendered.problems)
+    keys = {f["key"] for f in rendered.layout}
+    has_slots = any(f.get("slot") for f in rendered.layout)
+    if document.kind == SignatureKind.PERSONAL and has_slots:
+        problems.append(translate(_ERR + "slots_in_personal", language))
+    if document.kind == SignatureKind.LEASE and not has_slots:
+        problems.append(translate(_ERR + "no_slots_in_lease", language))
+    if document.board_signs and "board_signature" not in keys:
+        problems.append(translate(_ERR + "board_signature_missing", language))
+    if not document.board_signs and keys & set(M.BOARD_KEYS):
+        problems.append(translate(_ERR + "board_not_signing", language))
+    if "signature" not in keys:
+        problems.append(translate(_ERR + "signature_missing", language))
+    return Master(rendered, problems, rendered.fingerprint != document.uploaded_fingerprint,
+                  M.field_changes(document.layout, rendered.layout))
+
+
+async def documents_needing_upload(db: AsyncSession, language: str) -> set:
+    """Markdown documents whose note no longer matches the uploaded version
+    (or that were never uploaded) -- the hint on the Integrations card."""
+    needed = set()
+    for document in await list_documents(db):
+        if document.source != SignatureSource.MARKDOWN:
+            continue
+        try:
+            master = await master_for(db, document, language)
+        except Exception:  # noqa: BLE001 -- a broken note mustn't break the page
+            logger.exception("Rendering signature document %s failed", document.id)
+            needed.add(document.id)
+            continue
+        if master.needs_upload or master.problems:
+            needed.add(document.id)
+    return needed
+
+
+async def confirm_upload(db: AsyncSession, document: SignatureDocument, template_id: str, master: Master) -> None:
+    """The admin uploaded this version and picked it: from now on sendings
+    copy that template and place the fields where this render put them."""
+    if master.rendered is None or master.problems:
+        raise ServiceError(_ERR + "master_has_problems")
+    document.template_id = template_id.strip()[:100]
+    document.layout = master.rendered.layout
+    document.uploaded_fingerprint = master.rendered.fingerprint
+    await db.commit()
+
+
+def _signer_value(key: str, member: Optional[Member], applicant: Optional[Applicant], email: str) -> Optional[str]:
+    if key in ("signature", "date"):
+        return None
+    return F.member_value(member, key, email) if member else F.applicant_value(applicant, key)
+
+
+async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document: SignatureDocument,
+                         request: SignatureRequest, *, name: Optional[str], member: Optional[Member],
+                         applicant: Optional[Applicant]) -> None:
+    """One sending of a Markdown form: copy the uploaded master, give the
+    copy its signer (+ the board) and the fields from the stored layout,
+    send. The copy is archived when the request ends."""
+    request.provider_template_id = await provider.clone_template(
+        document.template_id, f"{document.name} · {request.id[:8]}")
+    seen: dict = {}
+    fields, values = [], {}
+    for item in document.layout:
+        if item.get("slot") or item["key"] == "label":
+            continue  # leaseholder slots: leases only
+        seen[item["key"]] = seen.get(item["key"], 0) + 1
+        field_name = item["key"] if seen[item["key"]] == 1 else f"{item['key']} {seen[item['key']]}"
+        board = item["key"] in M.BOARD_KEYS
+        fields.append({"name": field_name, "role": BOARD_ROLE if board else SIGNER_ROLE, "type": item["type"],
+                       "readonly": item["key"] == "plot_number",
+                       **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
+        if not board and (value := _signer_value(item["key"], member, applicant, request.email)):
+            values[field_name] = value
+    roles = [(SIGNER_ROLE, 0)] + ([(BOARD_ROLE, 1)] if request.board_email else [])
+    await provider.configure_template(request.provider_template_id, roles, fields)
+    signers = [{"role": SIGNER_ROLE, "email": request.email, "name": name, "order": 0,
+                "external_id": request.id, "values": values}]
+    if request.board_email:
+        signers.append({"role": BOARD_ROLE, "email": request.board_email, "name": None, "order": 1,
+                        "external_id": f"{request.id}#board"})
+    request.provider_submission_id = await provider.send_signers(request.provider_template_id, signers)
 
 
 async def requests_for(db: AsyncSession, *, member_id: Optional[str] = None,
@@ -204,9 +386,20 @@ async def _load_member(db: AsyncSession, member_id: str) -> Optional[Member]:
     )
 
 
-async def handle_event(db: AsyncSession, event: SignatureEvent) -> Optional[SignatureRequest]:
-    """Applies a verified webhook event. Returns the request when files
-    should be fetched now (first completion), else None. Idempotent: a
+def _source_for(document: SignatureDocument, field_name: str) -> Optional[str]:
+    """Which member data a returned field belongs to: the admin's map for a
+    hand-built template; for a Markdown form Parcella named the fields after
+    their placeholder ("street", "street 2")."""
+    if document.source == SignatureSource.TEMPLATE:
+        return (document.field_map or {}).get(field_name)
+    base = field_name.split(" ")[0]
+    return base if base in F.SOURCE_KEYS else None
+
+
+async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optional[SignatureRequest], Optional[str]]:
+    """Applies a verified webhook event. Returns the request and what to do
+    after the response: "file" (fetch and file the signed documents, once)
+    or "archive" (drop the per-sending copy), else None. Idempotent: a
     repeated delivery changes nothing."""
     request = None
     if event.request_id:
@@ -220,33 +413,41 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> Optional[Sign
             .where(SignatureRequest.provider_submission_id == event.submission_id).with_for_update()
         )
     if request is None or request.status != S.SENT:
-        return None
+        return None, None
 
-    if event.kind == "declined":
-        request.status = S.DECLINED
-    elif event.kind == "expired":
-        request.status = S.EXPIRED
-    elif event.kind == "completed":
-        field_map = request.document.field_map or {}
-        request.status = S.COMPLETED
-        request.completed_at = _now()
-        # Only mapped fields: the rest (signature images, the signing date)
-        # carries no member data, and image values are expiring links.
-        request.returned_values = [
-            {"field": name, "value": value, "source": field_map[name]}
-            for name, value in event.values.items() if name in field_map
-        ]
-        if request.member_id:
-            member = await _load_member(db, request.member_id)
-            if member is not None:
-                fill_empty_member_fields(db, member, request)
-                if request.document.sets_email_consent:
-                    member.email_notifications = True
+    if event.kind in ("declined", "expired"):
+        request.status = S.DECLINED if event.kind == "declined" else S.EXPIRED
+        await db.commit()
+        return request, "archive"
+    if event.kind == "signed":
+        if event.signer != "main":
+            return None, None  # the board's part; the whole is reported by "completed"
+        if request.returned_values is None:
+            # Only mapped fields: the rest (signature images, the signing date)
+            # carries no member data, and image values are expiring links.
+            request.returned_values = [
+                {"field": name, "value": value, "source": source}
+                for name, value in event.values.items() if (source := _source_for(request.document, name))
+            ]
+            if request.member_id:
+                member = await _load_member(db, request.member_id)
+                if member is not None:
+                    fill_empty_member_fields(db, member, request)
+                    if request.document.sets_email_consent:
+                        member.email_notifications = True
+        if request.board_email:
+            await db.commit()
+            return None, None  # the board signs after
+    elif event.kind != "completed":
+        return None, None
+
+    request.status = S.COMPLETED
+    request.completed_at = _now()
     await db.commit()
-    if event.kind == "completed" and request.process_field_id:
+    if request.process_field_id:
         # A checkbox in a process waits for this signature (issue #282 part 2).
         await tick_signed(db, request.process_field_id, f"✓ {request.document.name}")
-    return request if event.kind == "completed" else None
+    return request, "file"
 
 
 # -- values back into member data ---------------------------------------------------
@@ -454,19 +655,45 @@ async def file_signed_documents(db: AsyncSession, provider: SignatureProvider, r
     await db.commit()
 
 
+async def _archive_copy(provider: SignatureProvider, request: SignatureRequest) -> None:
+    if request.provider_template_id:
+        try:
+            await provider.archive_template(request.provider_template_id)
+        except SignatureError as e:
+            logger.warning("Archiving the copy for request %s failed: %s", request.id, e)
+
+
 async def file_in_background(request_id: str, downloads: List[tuple]) -> None:
-    """For the webhook route's BackgroundTasks: its own session, never raises."""
+    """For the webhook route's BackgroundTasks: its own session, never raises.
+    Files the signed documents, then archives the per-sending copy."""
     try:
         async with AsyncSessionLocal() as db:
             provider = await get_signature_provider(db)
             if provider is None:
                 return
             try:
-                await file_signed_documents(db, provider, await get_request(db, request_id), downloads)
+                request = await get_request(db, request_id)
+                await file_signed_documents(db, provider, request, downloads)
+                await _archive_copy(provider, request)
             finally:
                 await provider.aclose()
     except Exception:  # noqa: BLE001 -- a background task must not crash silently
         logger.exception("Filing signed documents for request %s failed", request_id)
+
+
+async def archive_copy_in_background(request_id: str) -> None:
+    """A declined or expired request: drop its per-sending copy."""
+    try:
+        async with AsyncSessionLocal() as db:
+            provider = await get_signature_provider(db)
+            if provider is None:
+                return
+            try:
+                await _archive_copy(provider, await get_request(db, request_id))
+            finally:
+                await provider.aclose()
+    except Exception:  # noqa: BLE001
+        logger.exception("Archiving the copy for request %s failed", request_id)
 
 
 async def read_file(db: AsyncSession, request: SignatureRequest, index: int) -> tuple[str, bytes]:

@@ -1,0 +1,200 @@
+"""Signature forms written as Markdown (issue #282 part 3, ADR 0150).
+
+A note in the "signature templates" folder is rendered with the club
+letterhead into a master PDF. Placeholders become empty boxes in it, and the
+same render tells us where each box sits (WeasyPrint's `page.anchors`), as
+page fractions -- the format DocuSeal wants. The admin uploads the PDF to the
+signing service once per version; for each sending Parcella copies that
+template and places the fields itself (app/services/signatures.py).
+
+Placeholders: `{{first_name}}` ... (see PERSON_KEYS), optionally with a width,
+`{{street:9cm}}`; `{{signature}}`, `{{date}}`; `{{plot_number}}`;
+`{{board_signature}}`, `{{board_date}}`; and the leaseholder slot block
+`{{#leaseholders}} ... {{/leaseholders}}`, repeated `slots` times, hidden in
+the master: Parcella fills the slots it needs at send time, the rest stays
+blank paper.
+"""
+import hashlib
+import json
+import re
+from dataclasses import dataclass, field
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import List, Optional
+
+from weasyprint import HTML
+
+from app.announcement_utils import render_markdown_to_html
+from app.pdf_chrome import OrgFooterContext, org_footer_html, wrap_document
+from app.pdf_utils import data_uri_only_fetcher
+from app.signatures.fields import SOURCE_KEYS
+
+PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date")
+BOARD_KEYS = ("board_signature", "board_date")
+PLOT_KEYS = ("plot_number",)
+ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
+FIELD_TYPES = {"signature": "signature", "board_signature": "signature", "date": "date", "board_date": "date",
+               "date_of_birth": "date"}
+DEFAULT_WIDTH = {"signature": "7cm", "board_signature": "7cm", "date": "3.5cm", "board_date": "3.5cm",
+                 "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm"}
+HEIGHT = {"signature": "2cm", "board_signature": "2cm"}
+
+_PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
+_BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
+
+EXTRA_CSS = """
+.ph { display: inline-block; height: 1.3em; border-bottom: 0.6pt dotted #9ca3af; vertical-align: bottom; }
+.ph-signature { border-bottom: 0.8pt solid #374151; }
+.slot { visibility: hidden; margin-bottom: 0.4cm; page-break-inside: avoid; }
+"""
+
+
+@dataclass
+class Rendered:
+    pdf: bytes
+    layout: List[dict]
+    fingerprint: str
+    problems: List[str] = field(default_factory=list)
+
+
+def _tokenize(markdown: str, scope: str, problems: List[str], counter: list) -> tuple[str, dict]:
+    """Placeholders -> plain tokens that survive Markdown and the sanitizer."""
+    tokens = {}
+
+    def replace(match):
+        key, width = match.group(1), match.group(2)
+        if key not in ALL_KEYS:
+            problems.append(f"Unknown placeholder {{{{{key}}}}}")
+            return match.group(0)
+        counter[0] += 1
+        token = f"PHTOKEN{counter[0]}X"
+        tokens[token] = {"key": key, "width": (width or DEFAULT_WIDTH.get(key, "6cm")).replace(" ", ""), "scope": scope}
+        return token
+
+    return _PLACEHOLDER.sub(replace, markdown), tokens
+
+
+def _spans(html: str, tokens: dict, suffix: str) -> str:
+    for token, info in tokens.items():
+        key = info["key"]
+        kind = "signature" if key in ("signature", "board_signature") else "field"
+        span = (f'<span class="ph ph-{kind}" id="ph-{escape(token)}{suffix}" '
+                f'style="width:{escape(info["width"])};height:{HEIGHT.get(key, "1.3em")}"></span>')
+        html = html.replace(token, span)
+    return html
+
+
+class _LabelWrapper(HTMLParser):
+    """Wraps every visible text run of a leaseholder slot in a span with an
+    id, so its position is known and it can be placed as read-only text for
+    the slots actually used."""
+
+    def __init__(self, slot: int):
+        super().__init__(convert_charrefs=True)
+        self.slot, self.out, self.labels = slot, [], []
+
+    def handle_starttag(self, tag, attrs):
+        self.out.append(self.get_starttag_text())
+
+    def handle_startendtag(self, tag, attrs):
+        self.out.append(self.get_starttag_text())
+
+    def handle_endtag(self, tag):
+        self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        text = data.strip()
+        if not text:
+            self.out.append(escape(data))
+            return
+        label_id = f"lbl-{self.slot}-{len(self.labels)}"
+        self.labels.append({"id": label_id, "text": text})
+        self.out.append(f'<span id="{label_id}">{escape(data)}</span>')
+
+
+def _body_html(markdown: str, slots: int, problems: List[str]) -> tuple[str, dict, list]:
+    counter = [0]
+    parts = re.split(r"(\{\{\s*[#/]leaseholders\s*\}\})", markdown)
+    html_parts, tokens, labels, inside = [], {}, [], False
+    for part in parts:
+        marker = _PLACEHOLDER.fullmatch(part.strip()) if part.strip().startswith("{{") else None
+        if marker and marker.group(1) == _BLOCK_OPEN:
+            if inside:
+                problems.append("{{#leaseholders}} opened twice")
+            inside = True
+            continue
+        if marker and marker.group(1) == _BLOCK_CLOSE:
+            if not inside:
+                problems.append("{{/leaseholders}} without {{#leaseholders}}")
+            inside = False
+            continue
+        if not inside:
+            text, found = _tokenize(part, "main", problems, counter)
+            tokens.update(found)
+            html_parts.append(_spans(render_markdown_to_html(text, allow_tables=True), found, ""))
+            continue
+        text, found = _tokenize(part, "slot", problems, counter)
+        for token, info in found.items():
+            if info["key"] not in PERSON_KEYS:
+                problems.append(f"{{{{{info['key']}}}}} doesn't belong inside {{{{#leaseholders}}}}")
+        slot_html = render_markdown_to_html(text, allow_tables=True)
+        for slot in range(1, slots + 1):
+            # Fields first, then wrap the remaining text runs (the labels).
+            wrapper = _LabelWrapper(slot)
+            wrapper.feed(_spans(slot_html, found, f"-{slot}"))
+            labels.extend({**label, "slot": slot} for label in wrapper.labels)
+            html_parts.append(f'<div class="slot" id="slot-{slot}">{"".join(wrapper.out)}</div>')
+            for token, info in found.items():
+                tokens[f"{token}-{slot}"] = {**info, "slot": slot}
+    if inside:
+        problems.append("{{#leaseholders}} isn't closed")
+    return "".join(html_parts), tokens, labels
+
+
+def render_template(
+    title: str, markdown: str, footer_context: OrgFooterContext, logo_path: Optional[Path], language: str,
+    *, slots: int = 0,
+) -> Rendered:
+    """The master PDF, where every field goes (`layout`), and a fingerprint
+    that changes when the form would look or work differently."""
+    problems: List[str] = []
+    body, tokens, labels = _body_html(markdown, max(0, slots), problems)
+    if "<h1" not in body:
+        body = f"<h1>{escape(title)}</h1>{body}"
+    html_doc = wrap_document(body, footer_context.club_name, logo_path, org_footer_html(footer_context, language),
+                             language, extra_css=EXTRA_CSS)
+    # Embedded data only, never a URL from the note (blind SSRF, see app/pdf_utils.py).
+    document = HTML(string=html_doc, url_fetcher=data_uri_only_fetcher()).render()
+    anchors = {}
+    for index, page in enumerate(document.pages):
+        for anchor_id, (x1, y1, x2, y2) in page.anchors.items():
+            anchors[anchor_id] = {"page": index, "x": round(x1 / page.width, 5), "y": round(y1 / page.height, 5),
+                                  "w": round((x2 - x1) / page.width, 5), "h": round((y2 - y1) / page.height, 5)}
+    layout = []
+    for token, info in tokens.items():
+        position = anchors.get(f"ph-{token}")  # slot tokens already carry their "-<slot>" suffix
+        if position:
+            layout.append({"key": info["key"], "type": FIELD_TYPES.get(info["key"], "text"),
+                           "slot": info.get("slot"), **position})
+    for label in labels:
+        if label["id"] in anchors:
+            layout.append({"key": "label", "type": "text", "slot": label["slot"], "text": label["text"],
+                           **anchors[label["id"]]})
+    layout.sort(key=lambda f: (f["slot"] or 0, f["page"], f["y"], f["x"]))
+    digest = hashlib.sha256((html_doc + json.dumps(layout, sort_keys=True)).encode()).hexdigest()
+    return Rendered(pdf=document.write_pdf(), layout=layout, fingerprint=digest, problems=problems)
+
+
+def field_changes(old: Optional[List[dict]], new: List[dict]) -> dict:
+    """What a new version changes about the fields (for the upload hint):
+    placeholders added or removed, or the same ones in other places."""
+    def keys(layout):
+        return sorted((f["key"], f.get("slot") or 0) for f in layout or [] if f["key"] != "label")
+
+    old_keys, new_keys = keys(old), keys(new)
+    added = sorted({k for k, _ in new_keys} - {k for k, _ in old_keys})
+    removed = sorted({k for k, _ in old_keys} - {k for k, _ in new_keys})
+    moved = not added and not removed and [(f["key"], f["page"], f["x"], f["y"]) for f in old or [] if f["key"] != "label"] \
+        != [(f["key"], f["page"], f["x"], f["y"]) for f in new if f["key"] != "label"]
+    return {"added": added, "removed": removed, "moved": bool(moved)}

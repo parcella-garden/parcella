@@ -46,6 +46,8 @@ SETTINGS_FIELDS = [
     ("verein_ort", "admin.settings.fields.city"),
     ("vereinsnummer", "admin.settings.fields.club_number"),
     ("registergericht", "admin.settings.fields.register_court"),
+    # The board's address for documents it signs too (issue #282, ADR 0150).
+    ("board_signing_email", "admin.settings.fields.board_signing_email"),
     ("flaeche_gesamt_qm", "admin.settings.fields.total_area"),
     ("flaeche_c_qm", "admin.settings.fields.area_c"),
     ("smtp_host", "admin.settings.fields.smtp_host"),
