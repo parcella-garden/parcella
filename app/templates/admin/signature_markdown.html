@@ -50,6 +50,22 @@
                     {% endfor %}
                 </select>
             </div>
+            <div class="row g-2 mb-3">
+                <div class="col-sm-7">
+                    <label class="form-label fw-semibold" for="md-kind">{{ t('signatures.markdown.kind') }}</label>
+                    <select name="kind" id="md-kind" class="form-select">
+                        {% for k in ['PERSONAL', 'LEASE'] %}
+                        <option value="{{ k }}" {% if document and document.kind.value == k %}selected{% endif %}>{{ t('signatures.markdown.kind_' ~ k) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label fw-semibold" for="md-max">{{ t('signatures.markdown.max_signers') }}</label>
+                    <input type="number" name="max_signers" id="md-max" class="form-control" min="1" max="20"
+                           value="{{ document.max_signers if document else 6 }}">
+                </div>
+                <div class="col-12 form-text">{{ t('signatures.markdown.kind_help') }}</div>
+            </div>
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" name="board_signs" value="1" id="md-board" {% if document and document.board_signs %}checked{% endif %}>
                 <label class="form-check-label" for="md-board">{{ t('signatures.markdown.board_signs') }}</label>
@@ -75,6 +91,9 @@
         <code>{{ '{{' }}street{{ '}}' }}</code> <code>{{ '{{' }}postal_code{{ '}}' }}</code> <code>{{ '{{' }}city{{ '}}' }}</code>
         <code>{{ '{{' }}signature{{ '}}' }}</code> <code>{{ '{{' }}date{{ '}}' }}</code>
         <code>{{ '{{' }}board_signature{{ '}}' }}</code> <code>{{ '{{' }}board_date{{ '}}' }}</code>
+        <div class="mt-2">{{ t('signatures.markdown.lease_placeholders') }}
+            <code>{{ '{{' }}plot_number{{ '}}' }}</code>
+            <code>{{ '{{' }}#leaseholders{{ '}}' }} … {{ '{{' }}/leaseholders{{ '}}' }}</code></div>
         <div class="form-text mt-2">{{ t('signatures.markdown.width_help') }}</div>
     </div>
 </div>

@@ -283,6 +283,13 @@
     </script>
 
     <!-- Pächter-Historie -->
+    {% if lease %}
+    {% set lease_action = "/signatures/parcels/" ~ parcel.id ~ "/lease" %}
+    {% set lease_hidden = [] %}
+    {% set lease_people = parcel.member_assignments|rejectattr('is_former')|map(attribute='member.full_name')|list %}
+    <div class="col-12">{% include "signatures/_lease.html" %}</div>
+    {% endif %}
+
     {% set fruehere = parcel.member_assignments | selectattr('is_former') | list %}
     {% if fruehere %}
     <div class="col-12">

@@ -386,6 +386,8 @@ benutzt wird, höchstens einmal pro Stunde.
 
 Mit dem Modul Unterschriften hat die Bewerbungsseite eine Karte **Unterschriften**, um ein Dokument wie einen Mitgliedsantrag zur Unterschrift zu senden. Was der Bewerber einträgt (Adresse, Geburtsdatum …), steht unter **Aus unterschriebenen Dokumenten** und geht bei [Parzelle zuweisen](#assign-a-parcel) in die Mitgliedsdaten. Siehe [Unterschriften](../administration/signatures.md).
 
+Mit dem Modul Unterschriften schickt die Karte **Pachtvertrag** in der Vorschau der Übergabe einen Pachtvertrag an den Bewerber und die Mitbewerber, danach an den Vorstand. Siehe [Unterschriften](../administration/signatures.md#leases).
+
 ## Siehe auch {#related}
 
 - [Parzellen](parcels.md) -- eine Parzelle vor der Übergabe kündigen

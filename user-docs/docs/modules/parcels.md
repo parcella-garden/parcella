@@ -435,6 +435,10 @@ heading names the member and the parcel. Needs write permission.
 
 Clearing **Tenant until** on a former tenancy makes it current again.
 
+## Lease
+
+With the Signatures module, the plot page has a **Lease** card: it sends one lease to the plot's current and upcoming leaseholders, then to the board, and lists the leases sent with each signer's status. See [Signatures](../administration/signatures.md#leases).
+
 ## Related
 
 - [Members](members.md) -- member data and assigning parcels from the member side

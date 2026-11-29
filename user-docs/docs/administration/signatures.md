@@ -104,6 +104,42 @@ document on the Signatures card, and on the document's page what changed
 (fields added, removed, moved, or only the text). Until you upload the new
 PDF, the previous version is sent, so a half-finished edit never goes out.
 
+## Leases
+
+A lease is **one contract for all leaseholders of a plot**: 1, 2 or more
+people, all liable together, then the board. Write it as a form (see above)
+with kind **Lease (all leaseholders of a plot)**, and put what each
+leaseholder fills in and signs into one block:
+
+```
+{{#leaseholders}}
+**Leaseholder:** {{full_name}}, born {{date_of_birth}}
+
+Address: {{street}}, {{postal_code}} {{city}}
+
+{{signature}} {{date}}
+{{/leaseholders}}
+
+For the club: {{board_signature}} {{board_date}}
+```
+
+The PDF reserves **Leaseholder slots** for this block (default 6), invisible
+on paper. Each sending fills exactly as many slots as there are leaseholders;
+the rest stays blank. `{{plot_number}}` prints the plot's number.
+
+**Sending:**
+
+- **Before a handover**, from [Assign a parcel](../modules/applicants.md#assign-a-parcel):
+  the card **Lease** sends it to the applicant and the co-applicants you
+  picked, then to the board.
+- **For an existing tenancy**, from the plot's page: the card **Lease** sends
+  it to its current and upcoming leaseholders, then to the board.
+
+All leaseholders sign at the same time; the board only gets the email once
+all of them have signed. What each leaseholder fills in goes into **their
+own** member record (for applicants: at Assign a parcel), and the signed
+contract is filed once, in the plot's folder for the new tenants.
+
 ## Sending a document
 
 On a member's page, the **Signatures** card (also reachable with the

@@ -40,5 +40,8 @@ version); text tags (not parsed by CE on upload).
 - One manual step per form version (download, upload, pick).
 - `page.anchors` is WeasyPrint's public API (pinned to 70.0); a WeasyPrint
   update needs the render test to pass.
-- Leases (n leaseholders, sent from the handover) build on this in the next
-  PR: the slot block is already rendered and positioned.
+- **Leases:** one request per plot with a `SignatureSigner` row per person
+  (n leaseholders + the board); the copy gets exactly n slots, the rest of
+  the reserved space stays blank. Each person's values go to their own
+  member record (applicants: at the handover). Sent before the handover
+  from its preview, or for an existing tenancy from the plot page.

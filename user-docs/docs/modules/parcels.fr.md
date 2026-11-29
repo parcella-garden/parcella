@@ -429,6 +429,10 @@ Le titre nomme le membre et la parcelle. Nécessite le droit d'écriture.
 Vider **Locataire jusqu'au** sur un ancien bail le rend de nouveau
 actuel.
 
+## Bail {#lease}
+
+Avec le module Signatures, la page de la parcelle a une carte **Bail** : elle envoie un bail aux locataires actuels et à venir de la parcelle, puis au bureau. Voir [Signatures](../administration/signatures.md) (en anglais).
+
 ## Voir aussi {#related}
 
 - [Membres](members.md) -- données des membres et attribution de

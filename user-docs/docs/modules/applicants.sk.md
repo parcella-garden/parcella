@@ -381,6 +381,8 @@ Parcellu používajú, najviac raz za hodinu.
 
 S modulom Podpisy má stránka prihlášky kartu **Podpisy** na odoslanie dokumentu, napr. prihlášky za člena, na podpis. To, čo uchádzač vyplní (adresa, dátum narodenia …), je vidieť pod **Z podpísaných dokumentov** a pri [Prideliť parcelu](#assign-a-parcel) sa prevezme do údajov člena. Pozri [Podpisy](../administration/signatures.md) (po anglicky).
 
+S modulom Podpisy karta **Nájomná zmluva** v náhľade odovzdania pošle jednu zmluvu uchádzačovi a spoluuchádzačom, potom výboru. Pozri [Podpisy](../administration/signatures.md) (po anglicky).
+
 ## Súvisiace {#related}
 
 - [Parcely](parcels.md) -- ukončenie parcely pred odovzdaním

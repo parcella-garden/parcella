@@ -4191,7 +4191,10 @@
       "board_not_signing": "Notatka ma symbole zarządu, ale „Zarząd też podpisuje” nie jest zaznaczone.",
       "signature_missing": "Notatka nie ma {{signature}}.",
       "master_has_problems": "Najpierw popraw notatkę.",
-      "master_changed": "Notatka zmieniła się po pobraniu PDF. Pobierz nowy PDF i prześlij ten."
+      "master_changed": "Notatka zmieniła się po pobraniu PDF. Pobierz nowy PDF i prześlij ten.",
+      "no_leaseholders": "Nie ma do kogo wysłać umowy.",
+      "too_many_leaseholders": "Działka ma więcej dzierżawców niż miejsc w umowie. Zwiększ „Miejsca dla dzierżawców” i prześlij nowy PDF.",
+      "invalid_kind": "Nieznany rodzaj dokumentu."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4272,7 +4275,23 @@
       "upload_badge": "trzeba przesłać",
       "templates_folder_header": "Folder szablonów",
       "templates_folder_help": "Główny folder w folderze notatek z formularzami napisanymi w Markdown.",
-      "no_notes": "W folderze „{folder}” nie ma jeszcze notatki. Umieść tam formularz albo zmień folder:"
+      "no_notes": "W folderze „{folder}” nie ma jeszcze notatki. Umieść tam formularz albo zmień folder:",
+      "kind": "Rodzaj",
+      "kind_PERSONAL": "Osobisty (jedna osoba)",
+      "kind_LEASE": "Umowa dzierżawy (wszyscy dzierżawcy działki)",
+      "max_signers": "Miejsca dla dzierżawców",
+      "kind_help": "Umowa ma blok {{#leaseholders}}; PDF rezerwuje tyle miejsc, a każda wysyłka wypełnia tyle, ilu dzierżawców ma działka.",
+      "lease_placeholders": "W umowach także:"
+    },
+    "lease": {
+      "header": "Umowa dzierżawy",
+      "sent": "Wysłano. Każdy dzierżawca dostaje umowę e-mailem; zarząd podpisuje po nich.",
+      "send": "Wyślij umowę do podpisu",
+      "goes_to": "Do: {people}, potem zarząd.",
+      "no_documents": "Brak umowy napisanej w Parcelli i przesłanej (Integracje → Podpisy).",
+      "board": "Zarząd",
+      "plot": "Działka {plot}",
+      "applicant": "Kandydat"
     }
   }
 }

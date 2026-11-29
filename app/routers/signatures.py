@@ -7,24 +7,28 @@ the module on but no signing service configured, only system admins see a
 hint where to set it up -- never a button that can't work.
 """
 import logging
+from datetime import date
 from typing import Optional
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.auth import require_system_admin
 from app.database import get_db
 from app.i18n import DEFAULT_LANGUAGE, t_for
 from app.models import (
-    Applicant, Member, ProcessField, ProcessStage, SignatureAudience, SignatureDocument, SignatureRequestStatus,
-    SignatureSource, User, UserRole,
+    Applicant, Member, MemberParcel, Parcel, ProcessField, ProcessStage, SignatureAudience, SignatureDocument,
+    SignatureRequestStatus, SignatureSigner, SignatureSource, User, UserRole,
 )
 from app.module_flags import require_module
 from app.permissions import require_permission
 from app.security_headers import content_disposition
 from app.services import processes as process_svc
+from app.services.parcel_handover import plan_handover
 from app.services import signatures as svc
 from app.services.errors import ServiceError
 from app.signatures import fields as F
@@ -71,6 +75,10 @@ async def signature_panel(request: Request, db: AsyncSession, user: Optional[Use
         "documents": await svc.documents_for(db, audience) if configured else [],
         "requests": requests,
         "differences": {r.id: svc.differences(member, r) for r in requests} if member else {},
+        # Leases this person signs (issue #282 part 3): their own row of each.
+        "leases": (leases := await svc.signer_rows_for(db, member_id=member.id if member else None,
+                                                       applicant_id=applicant.id if applicant else None)),
+        "lease_differences": {s.id: svc.differences(member, s) for s in leases} if member else {},
         # An applicant's values wait for "Assign a parcel".
         "pending": await svc.takeover_preview(db, applicant.id) if applicant else {},
         "emails": [e.address for e in member.email_addresses] if member else [applicant.email],
@@ -81,7 +89,8 @@ async def signature_panel(request: Request, db: AsyncSession, user: Optional[Use
     }
 
 
-def _back(base: str, *, error: Optional[ServiceError] = None, sent: bool = False) -> RedirectResponse:
+def _back(base: str, *, error: Optional[ServiceError] = None, sent: bool = False,
+          anchor: str = "signatures") -> RedirectResponse:
     if error is not None:
         if error.params.get("reason"):
             # The service's own words go to the log, not into a URL.
@@ -89,7 +98,7 @@ def _back(base: str, *, error: Optional[ServiceError] = None, sent: bool = False
         query = f"signature_error={quote(error.key)}"
     else:
         query = "signature_sent=1" if sent else "signature_saved=1"
-    return RedirectResponse(f"{base}?{query}#signatures", status_code=303)
+    return RedirectResponse(f"{base}{'&' if '?' in base else '?'}{query}#{anchor}", status_code=303)
 
 
 async def _send(db: AsyncSession, user: User, base: str, document_id: str, **subject) -> RedirectResponse:
@@ -132,8 +141,14 @@ async def _request_for(request: Request, db: AsyncSession, request_id: str, leve
         signature_request = await svc.get_request(db, request_id)
     except ServiceError as e:
         raise HTTPException(status_code=404, detail=t_for(request, e.key))
-    module = "members_parcels" if signature_request.member_id else "applicants"
-    await require_permission(request, db, module, level)
+    if signature_request.parcel_id:
+        # A lease: the plot's (members') data, plus applicants' while a
+        # handover is pending (security review, #282 part 3).
+        await require_permission(request, db, "members_parcels", level)
+        if any(signer.applicant_id for signer in signature_request.signers):
+            await require_permission(request, db, "applicants", level)
+    else:
+        await require_permission(request, db, "members_parcels" if signature_request.member_id else "applicants", level)
     return signature_request
 
 
@@ -163,6 +178,92 @@ async def settle(request_id: str, source: str, request: Request, action: str = F
         await db.rollback()
         return _back(base, error=e)
     return _back(base)
+
+
+@router.post("/signers/{signer_id}/differences/{source}")
+async def settle_signer(signer_id: str, source: str, request: Request, action: str = Form(...),
+                        db: AsyncSession = Depends(get_db)):
+    """A value a leaseholder entered on a lease that differs from their
+    member record: apply or ignore it, as for a personal document."""
+    await require_permission(request, db, "members_parcels", "write")
+    signer = await db.get(SignatureSigner, signer_id)
+    if signer is None or not signer.member_id or signer.status != SignatureRequestStatus.COMPLETED:
+        raise HTTPException(status_code=404, detail=t_for(request, "signatures.errors.difference_not_found"))
+    member = await svc._load_member(db, signer.member_id)
+    base = f"/members/{signer.member_id}"
+    try:
+        await svc.settle_difference(db, member, signer, source, apply=action == "apply")
+    except ServiceError as e:
+        await db.rollback()
+        return _back(base, error=e)
+    return _back(base)
+
+
+# -- leases: all leaseholders of a plot + the board (issue #282 part 3) ----------------
+
+async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Optional[dict]:
+    """For the plot page and the handover preview: lease documents and the
+    plot's lease requests. None while the module is off or not set up."""
+    if not getattr(request.state, "module_flags", {}).get("signatures") or not await svc.is_configured(db):
+        return None
+    return {"documents": await svc.lease_documents(db), "requests": await svc.lease_requests_for_parcel(db, parcel_id),
+            "sent": request.query_params.get("signature_sent") == "1",
+            "error": error if (error := request.query_params.get("signature_error") or "").startswith(_ERR) else None}
+
+
+async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str, parcel, people: list):
+    provider = await get_signature_provider(db)
+    if provider is None:
+        return _back(base, error=ServiceError(_ERR + "not_configured"), anchor="lease")
+    try:
+        document = await svc.get_document(db, document_id)
+        await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user)
+    except ServiceError as e:
+        await db.rollback()
+        return _back(base, error=e, anchor="lease")
+    finally:
+        await provider.aclose()
+    return _back(base, sent=True, anchor="lease")
+
+
+@router.post("/parcels/{parcel_id}/lease")
+async def send_lease_from_plot(parcel_id: str, request: Request, document_id: str = Form(...),
+                               db: AsyncSession = Depends(get_db)):
+    """To the plot's current and upcoming leaseholders (a change to an
+    existing tenancy)."""
+    user = await require_permission(request, db, "members_parcels", "write")
+    parcel = await db.scalar(select(Parcel).where(Parcel.id == parcel_id).options(
+        selectinload(Parcel.member_assignments).selectinload(MemberParcel.member)))
+    if parcel is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    people = [await svc._load_member(db, a.member_id) for a in parcel.member_assignments if not a.is_former]
+    return await _send_lease(db, user, f"/parcels/{parcel_id}", document_id, parcel, [p for p in people if p])
+
+
+@router.post("/handover/{applicant_id}/lease")
+async def send_lease_from_handover(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Before "Assign a parcel": to the applicant and the co-applicants of
+    the planned handover. The plan is worked out again here, so only a
+    handover that would be allowed sends anything."""
+    user = await require_permission(request, db, "applicants", "write")
+    await require_permission(request, db, "members_parcels", "write")
+    form = await request.form()
+    parcel_id = form.get("parcel_id") or ""
+    co_ids = [i for i in form.getlist("co_applicant_ids") if i]
+    query = urlencode([("parcel_id", parcel_id), ("handover_date", form.get("handover_date") or "")]
+                      + [("co_applicant_ids", i) for i in co_ids])
+    base = f"/applicants/{applicant_id}/assign-parcel?{query}"
+    try:
+        handover_date = date.fromisoformat(form.get("handover_date") or "")
+    except ValueError:
+        handover_date = date.today()
+    try:
+        plan = await plan_handover(db, parcel_id=parcel_id, applicant_ids=[applicant_id, *co_ids],
+                                   handover_date=handover_date)
+    except ServiceError as e:
+        return _back(base, error=e, anchor="lease")
+    return await _send_lease(db, user, base, form.get("document_id") or "", plan.parcel,
+                             [t.applicant for t in plan.incoming])
 
 
 # -- processes: a checkbox ticked by a signature (issue #282 part 2) --------------------
@@ -301,6 +402,8 @@ async def markdown_document_save(request: Request, db: AsyncSession = Depends(ge
             db, document, provider=await SIGNATURES.get_active_type(db) or "docuseal",
             name=form.get("name") or "", note_id=note_id, audience=form.get("audience") or "BOTH",
             board_signs=bool(form.get("board_signs")), sets_email_consent=bool(form.get("sets_email_consent")),
+            kind=form.get("kind") or "PERSONAL",
+            max_signers=int(form.get("max_signers")) if (form.get("max_signers") or "").isdigit() else 6,
         )
     except ServiceError as e:
         await db.rollback()
