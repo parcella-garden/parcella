@@ -450,6 +450,15 @@
 
         <h6 class="fw-semibold">{{ t('admin.integrations.signatures_folder_header') }}</h6>
         <p class="text-muted" style="font-size: 0.88rem;">{{ t('admin.integrations.signatures_folder_help') }}</p>
+        <h6 class="fw-semibold">{{ t('signatures.markdown.templates_folder_header') }}</h6>
+        <p class="text-muted" style="font-size: 0.88rem;">{{ t('signatures.markdown.templates_folder_help') }}</p>
+        <form method="post" action="/admin/integrations/signatures/templates-folder" class="d-flex gap-2 mb-3">
+            {{ csrf_field() }}
+            <input type="text" name="folder" class="form-control" value="{{ signature_templates_folder }}" maxlength="200"
+                   aria-label="{{ t('signatures.markdown.templates_folder_header') }}">
+            <button type="submit" class="btn btn-outline-primary text-nowrap">{{ t('admin.integrations.website_save_button') }}</button>
+        </form>
+
         <form method="post" action="/admin/integrations/signatures/folder" class="d-flex gap-2 mb-3">
             {{ csrf_field() }}
             <input type="text" name="relative_path" class="form-control" value="{{ signatures_folder_path or '' }}"
@@ -459,7 +468,10 @@
 
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-semibold mb-0">{{ t('admin.integrations.signatures_documents_header') }}</h6>
-            <a href="/admin/signatures/documents/new" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('admin.integrations.signatures_document_add') }}</a>
+            <span class="d-flex gap-2 flex-wrap">
+                <a href="/admin/signatures/documents/new?source=MARKDOWN" class="btn btn-sm btn-outline-primary"><i class="bi bi-markdown me-1"></i>{{ t('signatures.markdown.add') }}</a>
+                <a href="/admin/signatures/documents/new" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus-lg me-1"></i>{{ t('admin.integrations.signatures_document_add') }}</a>
+            </span>
         </div>
         {% if signature_documents %}
         <ul class="list-group">
@@ -470,6 +482,8 @@
                     <span class="badge bg-light text-dark ms-1">{{ t('signatures.audience.' ~ d.audience.value) }}</span>
                     {% if d.sets_email_consent %}<span class="badge bg-light text-dark ms-1">{{ t('signatures.admin.sets_email_consent_badge') }}</span>{% endif %}
                     {% if d.archived_at %}<span class="badge bg-secondary ms-1">{{ t('signatures.admin.archived') }}</span>{% endif %}
+                    {% if d.source.value == 'MARKDOWN' %}<span class="badge bg-light text-dark ms-1"><i class="bi bi-markdown"></i></span>{% endif %}
+                    {% if d.id in signature_upload_needed %}<a href="/admin/signatures/documents/{{ d.id }}#master" class="badge bg-warning text-dark ms-1 text-decoration-none"><i class="bi bi-cloud-upload me-1"></i>{{ t('signatures.markdown.upload_badge') }}</a>{% endif %}
                 </span>
                 <form method="post" action="/admin/signatures/documents/{{ d.id }}/archive">
                     {{ csrf_field() }}

@@ -301,7 +301,8 @@
         "bank_bic": "BIC",
         "invoice_number_start": "Prochain numéro de facture (remplacer)",
         "invoice_number_format": "Format du numéro de facture",
-        "bank_account_owner": "Titulaire du compte"
+        "bank_account_owner": "Titulaire du compte",
+        "board_signing_email": "E-mail du bureau (pour les signatures)"
       },
       "modules": {
         "work_hours_name": "Gestion des heures de travail",
@@ -4180,7 +4181,17 @@
       "file_not_found": "Fichier introuvable.",
       "cloud_not_configured": "Le stockage cloud n'est pas configuré.",
       "cloud_download_failed": "Le fichier n'a pas pu être chargé depuis le stockage cloud.",
-      "not_configured": "Aucun service de signature n'est configuré."
+      "not_configured": "Aucun service de signature n'est configuré.",
+      "not_uploaded": "Ce formulaire n'a pas encore été téléversé dans DocuSeal.",
+      "no_board_email": "Il n'y a pas d'e-mail du bureau (Paramètres → données de l'association).",
+      "note_missing": "La note du modèle est introuvable.",
+      "slots_in_personal": "{{#leaseholders}} ne va que dans les baux.",
+      "no_slots_in_lease": "Un bail a besoin d'un bloc {{#leaseholders}} … {{/leaseholders}}.",
+      "board_signature_missing": "« Le bureau signe aussi » est coché, mais la note n'a pas de {{board_signature}}.",
+      "board_not_signing": "La note a des espaces réservés du bureau, mais « Le bureau signe aussi » n'est pas coché.",
+      "signature_missing": "La note n'a pas de {{signature}}.",
+      "master_has_problems": "Corrigez d'abord la note.",
+      "master_changed": "La note a changé après le téléchargement du PDF. Téléchargez le nouveau PDF et téléversez celui-là."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4204,7 +4215,8 @@
       "sets_email_consent_badge": "Active le consentement e-mail",
       "archived": "Archivé",
       "archive": "Archiver",
-      "unarchive": "Restaurer"
+      "unarchive": "Restaurer",
+      "saved": "Enregistré."
     },
     "handover": {
       "takeover": "Issu des documents signés :"
@@ -4228,6 +4240,38 @@
       "ticked_by": "Cochée dès que ce document est signé",
       "ticked_by_none": "– cochée à la main –",
       "ticked_by_help": "Avec le module Signatures : la page de la procédure reçoit un bouton pour envoyer ce document au membre ou au candidat de la procédure, et la signature coche la case. S'il ne manque rien d'autre dans l'étape, la procédure avance d'elle-même."
+    },
+    "markdown": {
+      "new_title": "Nouveau formulaire rédigé dans Parcella",
+      "settings_header": "Réglages",
+      "note": "Modèle (note)",
+      "choose_note": "Choisir une note",
+      "note_help": "Notes du dossier « {folder} » du dossier des notes. Rédigez-y le formulaire en Markdown, avec des espaces réservés.",
+      "board_signs": "Le bureau signe aussi (après la personne)",
+      "board_signs_help": "Le bureau signe avec {email} (Paramètres → données de l'association).",
+      "board_email_missing": "Pas encore d'e-mail du bureau : à définir dans Paramètres → données de l'association.",
+      "placeholders_header": "Espaces réservés",
+      "placeholders_help": "Placez-les dans la note là où le formulaire en a besoin. À l'envoi, les données de la personne sont remplies, et ce qu'elle modifie revient.",
+      "width_help": "Une largeur peut suivre deux-points, p. ex. {{street:9cm}}.",
+      "master_header": "Formulaire pour DocuSeal",
+      "problems": "La note ne peut pas encore être utilisée :",
+      "up_to_date": "À jour : le modèle DocuSeal {template} est cette version.",
+      "upload_needed": "Le formulaire a changé depuis le dernier envoi. Téléversez le nouveau PDF dans DocuSeal.",
+      "first_upload": "Pas encore téléversé dans DocuSeal.",
+      "fields_added": "Champs ajoutés :",
+      "fields_removed": "Champs supprimés :",
+      "fields_moved": "Champs déplacés.",
+      "text_only": "Seul le texte a changé.",
+      "old_version_in_use": "D'ici là, la version précédente est envoyée.",
+      "download": "Télécharger le PDF pour DocuSeal",
+      "version": "version {version}",
+      "upload_step": "Dans DocuSeal, téléversez le PDF comme nouveau modèle. N'ajoutez aucun champ : Parcella les place.",
+      "pick_step": "Choisissez ce modèle ici et confirmez.",
+      "confirm_upload": "Téléversé",
+      "add": "Formulaire rédigé dans Parcella",
+      "upload_badge": "à téléverser",
+      "templates_folder_header": "Dossier des modèles",
+      "templates_folder_help": "Le dossier principal du dossier des notes qui contient les formulaires rédigés en Markdown."
     }
   }
 }

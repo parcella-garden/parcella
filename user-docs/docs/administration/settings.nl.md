@@ -115,6 +115,7 @@ gebruikt.
 | **Verenigingsnaam** | Getoond bovenaan de zijbalk, op de inlogpagina en op afgedrukte documenten. Leeg: „Parcella“. |
 | **Straat**, **Postcode**, **Plaats** | Het adres van de vereniging in de voettekst van gegenereerde PDF's (facturen, mededelingen, lijsten). |
 | **Verenigingsregistratienummer**, **Kamer van Koophandel** | Ook in de voettekst van PDF's afgedrukt, zoals in Duitsland geregistreerde verenigingen die moeten vermelden. |
+| **E-mailadres bestuur (voor handtekeningen)** | Het adres van het bestuur voor documenten die het na het lid meetekent (zie [Handtekeningen](signatures.md)). |
 
 ## Bestuursleden {#board-members}
 

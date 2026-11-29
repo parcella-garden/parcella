@@ -112,6 +112,7 @@ module.
 | **Club name** | Shown at the top of the sidebar, on the sign-in page and on printed documents. Empty: "Parcella". |
 | **Street**, **Postal code**, **City** | The club's address in the footer of generated PDFs (invoices, notices, lists). |
 | **Club registration number**, **Register court** | Also printed in PDF footers, as associations registered in Germany must state them. |
+| **Board email (for signatures)** | The board's address for documents it signs too, after the member (see [Signatures](signatures.md)). |
 
 ## Board members
 

@@ -23,12 +23,15 @@ class TemplateInfo:
 @dataclass
 class SignatureEvent:
     """A webhook, reduced to what Parcella acts on."""
-    kind: str  # "completed", "declined" or "expired"
+    # "signed" (one signer is done), "completed" (everyone is), "declined", "expired"
+    kind: str
     request_id: Optional[str]  # our SignatureRequest id (external_id), if the service sends it
     submission_id: Optional[str]
     values: Dict[str, str] = field(default_factory=dict)
     # (kind, url): kind is "document" or "audit_log".
     downloads: List[tuple] = field(default_factory=list)
+    # Who signed, for "signed": "main" (the person the request is for) or "board".
+    signer: Optional[str] = None
 
 
 class SignatureProvider:
@@ -53,6 +56,24 @@ class SignatureProvider:
         self, template_id: str, *, email: str, name: Optional[str], values: Dict[str, str], request_id: str,
     ) -> str:
         """Sends the document for signing by email; returns the service's submission id."""
+        raise NotImplementedError
+
+    async def clone_template(self, template_id: str, name: str) -> str:
+        """A copy of an uploaded master, for one sending (ADR 0150)."""
+        raise NotImplementedError
+
+    async def configure_template(self, template_id: str, roles: List[tuple], fields: List[dict]) -> None:
+        """Sets the copy's signers (`roles`: [(name, order)]) and fields
+        (`fields`: [{name, role, type, readonly, page, x, y, w, h}], positions
+        as page fractions)."""
+        raise NotImplementedError
+
+    async def send_signers(self, template_id: str, signers: List[dict]) -> str:
+        """Sends to several signers in order (`signers`: [{role, email, name,
+        values, external_id, order}]); returns the submission id."""
+        raise NotImplementedError
+
+    async def archive_template(self, template_id: str) -> None:
         raise NotImplementedError
 
     def verify_webhook(self, headers: Mapping[str, str], body: bytes) -> bool:

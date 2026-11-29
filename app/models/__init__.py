@@ -183,6 +183,8 @@ from app.models.custom_fields import (  # noqa: F401
 )
 from app.models.signatures import (  # noqa: F401
     SignatureAudience,
+    SignatureKind,
+    SignatureSource,
     SignatureRequestStatus,
     SignatureDocument,
     SignatureRequest,

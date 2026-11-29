@@ -301,7 +301,8 @@
         "bank_bic": "BIC",
         "invoice_number_start": "Next invoice number (override)",
         "invoice_number_format": "Invoice number format",
-        "bank_account_owner": "Account holder"
+        "bank_account_owner": "Account holder",
+        "board_signing_email": "Board email (for signatures)"
       },
       "modules": {
         "work_hours_name": "Work-hours management",
@@ -4180,7 +4181,17 @@
       "file_not_found": "File not found.",
       "cloud_not_configured": "Cloud storage isn't set up.",
       "cloud_download_failed": "The file couldn't be loaded from cloud storage.",
-      "not_configured": "No signing service is set up."
+      "not_configured": "No signing service is set up.",
+      "not_uploaded": "This form hasn't been uploaded to DocuSeal yet.",
+      "no_board_email": "There's no board email address (Settings → club data).",
+      "note_missing": "The template note is missing.",
+      "slots_in_personal": "{{#leaseholders}} belongs in leases only.",
+      "no_slots_in_lease": "A lease needs a {{#leaseholders}} … {{/leaseholders}} block.",
+      "board_signature_missing": "“The board signs too” is ticked, but the note has no {{board_signature}}.",
+      "board_not_signing": "The note has board placeholders, but “The board signs too” isn't ticked.",
+      "signature_missing": "The note has no {{signature}}.",
+      "master_has_problems": "Fix the note first.",
+      "master_changed": "The note changed after the PDF was downloaded. Download the new PDF and upload that one."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4204,7 +4215,8 @@
       "sets_email_consent_badge": "Sets Email consent",
       "archived": "Archived",
       "archive": "Archive",
-      "unarchive": "Restore"
+      "unarchive": "Restore",
+      "saved": "Saved."
     },
     "handover": {
       "takeover": "From signed documents:"
@@ -4228,6 +4240,38 @@
       "ticked_by": "Ticked when this document is signed",
       "ticked_by_none": "– ticked by hand –",
       "ticked_by_help": "With the Signatures module: the process page gets a button to send this document to the process's member or applicant, and signing it ticks the box. If nothing else is missing in the stage, the process moves on by itself."
+    },
+    "markdown": {
+      "new_title": "New form written in Parcella",
+      "settings_header": "Settings",
+      "note": "Template (note)",
+      "choose_note": "Choose a note",
+      "note_help": "Notes in the folder “{folder}” of the notes folder. Write the form there in Markdown, with placeholders.",
+      "board_signs": "The board signs too (after the person)",
+      "board_signs_help": "The board signs with {email} (Settings → club data).",
+      "board_email_missing": "No board email address yet: set it under Settings → club data.",
+      "placeholders_header": "Placeholders",
+      "placeholders_help": "Put these in the note where the form needs them. The person's data is filled in when sending, and what they change comes back.",
+      "width_help": "A width can follow a colon, e.g. {{street:9cm}}.",
+      "master_header": "Form for DocuSeal",
+      "problems": "The note can't be used yet:",
+      "up_to_date": "Up to date: DocuSeal template {template} is this version.",
+      "upload_needed": "The form has changed since the last upload. Upload the new PDF to DocuSeal.",
+      "first_upload": "Not uploaded to DocuSeal yet.",
+      "fields_added": "Fields added:",
+      "fields_removed": "Fields removed:",
+      "fields_moved": "Fields moved.",
+      "text_only": "Only the text changed.",
+      "old_version_in_use": "Until then, the previous version is sent.",
+      "download": "Download the PDF for DocuSeal",
+      "version": "version {version}",
+      "upload_step": "In DocuSeal, upload the PDF as a new template. Don't add any fields: Parcella places them.",
+      "pick_step": "Choose that template here and confirm.",
+      "confirm_upload": "Uploaded",
+      "add": "Form written in Parcella",
+      "upload_badge": "upload needed",
+      "templates_folder_header": "Templates folder",
+      "templates_folder_help": "The top folder of the notes folder that holds the forms written in Markdown."
     }
   }
 }

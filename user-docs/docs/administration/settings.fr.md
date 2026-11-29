@@ -119,6 +119,7 @@ Utile seulement si vous utilisez le module
 | **Nom du club** | Affiché en haut de la barre latérale, sur la page de connexion et sur les documents imprimés. Vide : « Parcella ». |
 | **Rue**, **Code postal**, **Ville** | L'adresse de l'association dans le pied de page des PDF générés (factures, avis, listes). |
 | **Numéro d'enregistrement du club**, **Registre du commerce** | Également imprimés dans le pied de page des PDF, car les associations enregistrées en Allemagne doivent les indiquer. |
+| **E-mail du bureau (pour les signatures)** | L'adresse du bureau pour les documents qu'il signe aussi, après le membre (voir [Signatures](signatures.md)). |
 
 ## Membres du bureau {#board-members}
 

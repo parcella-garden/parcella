@@ -112,6 +112,7 @@ Nur wichtig, wenn du das Modul [Bewerber](../modules/applicants.md) nutzt.
 | **Name des Vereins** | Erscheint oben in der Seitenleiste, auf der Anmeldeseite und auf gedruckten Unterlagen. Leer: „Parcella“. |
 | **Straße**, **PLZ**, **Ort** | Die Adresse des Vereins in der Fußzeile erzeugter PDFs (Rechnungen, Aushänge, Listen). |
 | **Vereinsnummer**, **Registergericht** | Stehen ebenfalls in der Fußzeile der PDFs, weil eingetragene Vereine in Deutschland sie angeben müssen. |
+| **Vorstands-E-Mail (für Unterschriften)** | Die Adresse des Vorstands für Dokumente, die er nach dem Mitglied mit unterschreibt (siehe [Unterschriften](signatures.md)). |
 
 ## Vorstandsmitglieder {#board-members}
 

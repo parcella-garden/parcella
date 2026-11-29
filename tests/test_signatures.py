@@ -63,6 +63,24 @@ def fake_docuseal(monkeypatch):
     async def list_templates(self):
         return [TemplateInfo(id="7", name="Email consent", fields=["Name", "E-Mail"])]
 
+    async def clone_template(self, template_id, name):
+        sent.append({"clone": template_id, "name": name})
+        return "77"
+
+    async def configure_template(self, template_id, roles, fields):
+        sent.append({"configure": template_id, "roles": roles, "fields": fields})
+
+    async def send_signers(self, template_id, signers):
+        sent.append({"send_signers": template_id, "signers": signers})
+        return "950"
+
+    async def archive_template(self, template_id):
+        sent.append({"archive": template_id})
+
+    monkeypatch.setattr(DocuSealProvider, "clone_template", clone_template)
+    monkeypatch.setattr(DocuSealProvider, "configure_template", configure_template)
+    monkeypatch.setattr(DocuSealProvider, "send_signers", send_signers)
+    monkeypatch.setattr(DocuSealProvider, "archive_template", archive_template)
     monkeypatch.setattr(DocuSealProvider, "send", send)
     monkeypatch.setattr(DocuSealProvider, "download", download)
     monkeypatch.setattr(DocuSealProvider, "get_template", get_template)
@@ -172,7 +190,8 @@ async def test_docuseal_rejected_token_is_a_signature_error():
 async def test_docuseal_parses_completed_declined_expired():
     provider = DocuSealProvider(BASE, "tok", SECRET)
     event = provider.parse_webhook(json.loads(_completed("req-1", {"Name": "Max", "Sig": None})))
-    assert event.kind == "completed" and event.request_id == "req-1" and event.submission_id == "901"
+    assert event.kind == "signed" and event.signer == "main"
+    assert event.request_id == "req-1" and event.submission_id == "901"
     assert event.values == {"Name": "Max", "Sig": ""}
     assert event.downloads == [("document", f"{BASE}/file/doc"), ("audit_log", f"{BASE}/file/log")]
     declined = provider.parse_webhook({"event_type": "form.declined", "data": {"external_id": "req-1"}})
@@ -181,6 +200,11 @@ async def test_docuseal_parses_completed_declined_expired():
                                       "data": {"id": 901, "submitters": [{"external_id": "req-1"}]}})
     assert expired.kind == "expired" and expired.request_id == "req-1" and expired.submission_id == "901"
     assert provider.parse_webhook({"event_type": "form.viewed", "data": {}}) is None
+    board = provider.parse_webhook({"event_type": "form.completed", "data": {"external_id": "req-1#board"}})
+    assert board.kind == "signed" and board.signer == "board" and board.request_id == "req-1"
+    done = provider.parse_webhook({"event_type": "submission.completed",
+                                   "data": {"id": 901, "submitters": [{"external_id": "req-1"}, {"external_id": "req-1#board"}]}})
+    assert done.kind == "completed" and done.request_id == "req-1" and done.submission_id == "901"
 
 
 async def test_docuseal_downloads_only_from_its_own_host():
@@ -505,3 +529,170 @@ async def test_process_checkbox_is_plain_while_the_module_is_off(client, admin_u
     page = await client.get(f"/processes/{process_id}")
     assert page.status_code == 200 and "/signatures/process-fields/" not in page.text
     assert (await client.post(f"/signatures/process-fields/{field_id}/send")).status_code == 404
+
+
+# -- part 3: forms written as Markdown ------------------------------------------------------
+
+from app.models import Note, SignatureKind, SignatureSource, TaxonomyCategory  # noqa: E402
+from app.pdf_chrome import OrgFooterContext  # noqa: E402
+from app.signatures import markdown as M  # noqa: E402
+
+CONSENT_MD = """# Einwilligung
+
+Ich, {{full_name}}, wohnhaft {{street:8cm}}, {{postal_code}} {{city}}, willige ein.
+
+{{date}} {{signature}}
+"""
+LEASE_MD = """# Pachtvertrag
+
+Parzelle {{plot_number}}
+
+{{#leaseholders}}
+**Pächter:** {{full_name}}, geboren {{date_of_birth}}
+
+{{signature}}
+{{/leaseholders}}
+
+Für den Verein: {{board_signature}}
+"""
+
+
+def _footer():
+    return OrgFooterContext(club_name="KGV Test", address_lines=["Weg 1"], register_court=None, register_number=None,
+                            bank_name=None, bank_iban=None, bank_bic=None, bank_account_owner=None, board_members=[])
+
+
+async def test_markdown_render_places_fields_and_hides_slots():
+    rendered = M.render_template("Pachtvertrag", LEASE_MD + "{{nonsense}}", _footer(), None, "en", slots=3)
+    assert rendered.pdf.startswith(b"%PDF") and rendered.problems == ["Unknown placeholder {{nonsense}}"]
+    keys = [(f["key"], f["slot"]) for f in rendered.layout if f["key"] != "label"]
+    assert ("plot_number", None) in keys and ("board_signature", None) in keys
+    assert [s for k, s in keys if k == "signature"] == [1, 2, 3]
+    labels = [f["text"] for f in rendered.layout if f["key"] == "label" and f["slot"] == 1]
+    assert "Pächter:" in labels and not any("PHTOKEN" in t for t in labels)
+    for f in rendered.layout:
+        assert 0 <= f["x"] < 1 and 0 <= f["y"] < 1 and f["w"] > 0 and f["h"] > 0
+    # Stable for the same input; a text change changes it, a field change shows up as such.
+    assert M.render_template("Pachtvertrag", LEASE_MD, _footer(), None, "en", slots=3).fingerprint == \
+        M.render_template("Pachtvertrag", LEASE_MD, _footer(), None, "en", slots=3).fingerprint
+    other = M.render_template("Pachtvertrag", LEASE_MD.replace("geboren {{date_of_birth}}", "x"), _footer(), None, "en", slots=3)
+    assert M.field_changes(rendered.layout, other.layout)["removed"] == ["date_of_birth"]
+
+
+async def _template_note(body=CONSENT_MD) -> str:
+    async with AsyncSessionLocal() as db:
+        category = TaxonomyCategory(name="Signature templates")
+        db.add(category)
+        await db.flush()
+        note = Note(title="Einwilligung", note_date=date.today(), body_markdown=body, category_id=category.id)
+        db.add(note)
+        await db.commit()
+        return note.id
+
+
+async def _markdown_document(client, note_id, **extra):
+    response = await client.post("/admin/signatures/documents/markdown/save", data={
+        "name": "Einwilligung", "note_id": note_id, "audience": "BOTH", "sets_email_consent": "1", **extra})
+    assert response.status_code == 303, response.text
+    return response.headers["location"].split("?")[0].rsplit("/", 1)[-1]
+
+
+async def _upload(client, document_id):
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    version = page.text.split('name="fingerprint" value="')[1].split('"')[0]
+    pdf = await client.get(f"/admin/signatures/documents/{document_id}/master.pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF") and version in pdf.headers["content-disposition"]
+    return await client.post(f"/admin/signatures/documents/{document_id}/uploaded",
+                             data={"template_id": "7", "fingerprint": version})
+
+
+async def test_markdown_document_upload_flow_and_hint(client, admin_user, fake_docuseal):
+    await _enable()
+    note_id = await _template_note()
+    await web_login(client)
+    document_id = await _markdown_document(client, note_id)
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    assert "Not uploaded to DocuSeal yet." in page.text
+    assert (await _upload(client, document_id)).status_code == 303
+    async with AsyncSessionLocal() as db:
+        document = await db.get(SignatureDocument, document_id)
+        assert document.source == SignatureSource.MARKDOWN and document.template_id == "7"
+        assert {f["key"] for f in document.layout} >= {"full_name", "street", "signature", "date"}
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    assert "Up to date" in page.text
+
+    # The note changes: the card and the page say an upload is due; a stale confirmation is refused.
+    async with AsyncSessionLocal() as db:
+        note = await db.get(Note, note_id)
+        note.body_markdown = CONSENT_MD.replace("{{date}} ", "{{phone}} {{date}} ")
+        await db.commit()
+    integrations = await client.get("/admin/integrations")
+    assert "upload needed" in integrations.text
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    assert "The form has changed since the last upload." in page.text and "phone" in page.text
+    stale = await client.post(f"/admin/signatures/documents/{document_id}/uploaded",
+                              data={"template_id": "8", "fingerprint": "00000000"})
+    assert stale.status_code == 409
+
+
+async def test_markdown_send_copies_the_master_and_places_fields(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member(street="Gartenweg 1")
+    note_id = await _template_note()
+    await web_login(client)
+    document_id = await _markdown_document(client, note_id)
+    await _upload(client, document_id)
+    response = await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    assert "signature_sent=1" in response.headers["location"]
+    clone, configure, send = fake_docuseal[0], fake_docuseal[1], fake_docuseal[2]
+    assert clone["clone"] == "7" and configure["configure"] == "77" and configure["roles"] == [("Signer", 0)]
+    assert {f["name"] for f in configure["fields"]} >= {"full_name", "street", "signature"}
+    (signer,) = send["signers"]
+    assert signer["values"]["full_name"] == "Max Muster" and signer["values"]["street"] == "Gartenweg 1"
+    (request,) = await _requests()
+    assert request.provider_template_id == "77" and request.provider_submission_id == "950"
+    assert signer["external_id"] == request.id
+
+    body = _completed(request.id, {"full_name": "Max Muster", "city": "Leipzig"}, submission_id="950")
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+    (request,) = await _requests()
+    assert request.status == S.COMPLETED and {"archive": "77"} in fake_docuseal
+    async with AsyncSessionLocal() as db:
+        assert (await db.get(Member, member_id)).city == "Leipzig"  # empty field filled
+
+
+async def test_markdown_with_board_waits_for_the_board(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    note_id = await _template_note(CONSENT_MD + "\n{{board_signature}}\n")
+    await web_login(client)
+    document_id = await _markdown_document(client, note_id, board_signs="1")
+
+    # No board address yet: refused.
+    await _upload(client, document_id)
+    response = await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    assert "signatures.errors.no_board_email" in response.headers["location"]
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="board_signing_email", value="vorstand@example.org", description="test"))
+        await db.commit()
+
+    await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    send = next(x for x in fake_docuseal if "send_signers" in x)
+    configure = next(x for x in fake_docuseal if "configure" in x)
+    assert configure["roles"] == [("Signer", 0), ("Board", 1)]
+    assert [(s["role"], s["order"], s["email"]) for s in send["signers"]][1] == ("Board", 1, "vorstand@example.org")
+    (request,) = await _requests()
+
+    member_signed = _completed(request.id, {"full_name": "Max Muster"}, submission_id="950")
+    await client.post("/api/v1/signatures/webhook/docuseal", content=member_signed, headers=_signed(member_signed))
+    assert (await _requests())[0].status == S.SENT  # the board hasn't signed yet
+    board_signed = json.dumps({"event_type": "form.completed", "data": {"external_id": f"{request.id}#board",
+                                                                         "submission_id": 950}}).encode()
+    await client.post("/api/v1/signatures/webhook/docuseal", content=board_signed, headers=_signed(board_signed))
+    assert (await _requests())[0].status == S.SENT
+    done = json.dumps({"event_type": "submission.completed", "data": {
+        "id": 950, "submitters": [{"external_id": request.id}, {"external_id": f"{request.id}#board"}],
+        "documents": [{"name": "x", "url": f"{BASE}/file/doc"}], "audit_log_url": f"{BASE}/file/log"}}).encode()
+    await client.post("/api/v1/signatures/webhook/docuseal", content=done, headers=_signed(done))
+    (request,) = await _requests()
+    assert request.status == S.COMPLETED and len(request.files) == 2

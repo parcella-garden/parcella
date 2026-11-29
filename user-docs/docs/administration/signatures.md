@@ -66,6 +66,44 @@ Under **Integrations → Signatures → Documents**, click **Add document**:
 **Archive** takes a document out of the drop-down; documents already
 sent keep their history. **Restore** brings it back.
 
+## Forms written in Parcella
+
+Instead of building a form in DocuSeal, you can write it as a **note** in
+Parcella, in Markdown, with placeholders. Parcella adds the club letterhead,
+and you only upload the finished PDF to DocuSeal: you never place a field
+there.
+
+1. Put the note in the folder **Signature templates** of the notes folder
+   (the folder name can be changed on the Signatures card).
+2. Write the text and put placeholders where the form needs data:
+
+    | Placeholder | Filled with |
+    |---|---|
+    | `{{first_name}}`, `{{last_name}}`, `{{full_name}}` | the person's name |
+    | `{{email}}`, `{{phone}}`, `{{date_of_birth}}` | their contact data, date of birth |
+    | `{{street}}`, `{{postal_code}}`, `{{city}}` | their address |
+    | `{{signature}}`, `{{date}}` | their signature and the signing date |
+    | `{{board_signature}}`, `{{board_date}}` | the board's signature, after the person |
+
+    A width can follow a colon: `{{street:9cm}}`.
+
+3. Under **Integrations → Signatures → Documents**, click
+   **Form written in Parcella**, give it a name, choose the note and save.
+   Tick **The board signs too** if the note has `{{board_signature}}`; the
+   board signs with the **Board email (for signatures)** from
+   [Settings](settings.md).
+4. Under **Form for DocuSeal**: **Download the PDF for DocuSeal**, upload it
+   in DocuSeal as a new template (without adding fields), then choose that
+   template here and click **Uploaded**.
+
+The person's data is filled in when sending, and what they change comes
+back, as for any document.
+
+**When you change the note**, Parcella shows **upload needed** next to the
+document on the Signatures card, and on the document's page what changed
+(fields added, removed, moved, or only the text). Until you upload the new
+PDF, the previous version is sent, so a half-finished edit never goes out.
+
 ## Sending a document
 
 On a member's page, the **Signatures** card (also reachable with the

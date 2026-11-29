@@ -153,3 +153,4 @@ in chronological order.
 147. [Custom fields on members and parcels](./0147-custom-fields.md)
 148. [Release milestones derived from the release labels; a static roadmap page](./0148-release-milestones-from-labels.md)
 149. [Signatures via a signing service: templates there, data mapping here, a verified webhook](./0149-signatures-via-docuseal.md)
+150. [Signature forms written as Markdown; fields placed by Parcella on a per-sending copy](./0150-signature-forms-from-markdown.md)

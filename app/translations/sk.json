@@ -301,7 +301,8 @@
         "bank_bic": "BIC",
         "invoice_number_start": "Ďalšie číslo faktúry (prepísať)",
         "invoice_number_format": "Formát čísla faktúry",
-        "bank_account_owner": "Majiteľ účtu"
+        "bank_account_owner": "Majiteľ účtu",
+        "board_signing_email": "E-mail výboru (na podpisy)"
       },
       "modules": {
         "work_hours_name": "Správa pracovných hodín",
@@ -4180,7 +4181,17 @@
       "file_not_found": "Súbor sa nenašiel.",
       "cloud_not_configured": "Cloudové úložisko nie je nastavené.",
       "cloud_download_failed": "Súbor sa nepodarilo načítať z cloudového úložiska.",
-      "not_configured": "Podpisová služba nie je nastavená."
+      "not_configured": "Podpisová služba nie je nastavená.",
+      "not_uploaded": "Tento formulár zatiaľ nie je nahratý do DocuSealu.",
+      "no_board_email": "Chýba e-mail výboru (Nastavenia → údaje spolku).",
+      "note_missing": "Poznámka so šablónou chýba.",
+      "slots_in_personal": "{{#leaseholders}} patrí len do nájomných zmlúv.",
+      "no_slots_in_lease": "Nájomná zmluva potrebuje blok {{#leaseholders}} … {{/leaseholders}}.",
+      "board_signature_missing": "„Podpisuje aj výbor“ je zaškrtnuté, ale poznámka nemá {{board_signature}}.",
+      "board_not_signing": "Poznámka má symboly výboru, ale „Podpisuje aj výbor“ nie je zaškrtnuté.",
+      "signature_missing": "Poznámka nemá {{signature}}.",
+      "master_has_problems": "Najprv opravte poznámku.",
+      "master_changed": "Poznámka sa zmenila po stiahnutí PDF. Stiahnite nové PDF a nahrajte to."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4204,7 +4215,8 @@
       "sets_email_consent_badge": "Nastaví súhlas s e-mailom",
       "archived": "Archivované",
       "archive": "Archivovať",
-      "unarchive": "Obnoviť"
+      "unarchive": "Obnoviť",
+      "saved": "Uložené."
     },
     "handover": {
       "takeover": "Z podpísaných dokumentov:"
@@ -4228,6 +4240,38 @@
       "ticked_by": "Zaškrtne sa, keď je tento dokument podpísaný",
       "ticked_by_none": "– zaškrtnúť ručne –",
       "ticked_by_help": "S modulom Podpisy: stránka procesu dostane tlačidlo na odoslanie tohto dokumentu členovi alebo uchádzačovi procesu a podpis pole zaškrtne. Ak v kroku nič iné nechýba, proces sám pokračuje."
+    },
+    "markdown": {
+      "new_title": "Nový formulár napísaný v Parcelle",
+      "settings_header": "Nastavenia",
+      "note": "Šablóna (poznámka)",
+      "choose_note": "Vyberte poznámku",
+      "note_help": "Poznámky v priečinku „{folder}“ priečinka poznámok. Napíšte tam formulár v Markdowne, so zástupnými symbolmi.",
+      "board_signs": "Podpisuje aj výbor (po osobe)",
+      "board_signs_help": "Výbor podpisuje s {email} (Nastavenia → údaje spolku).",
+      "board_email_missing": "Zatiaľ chýba e-mail výboru: nastavte ho v Nastavenia → údaje spolku.",
+      "placeholders_header": "Zástupné symboly",
+      "placeholders_help": "Vložte ich do poznámky tam, kde ich formulár potrebuje. Pri odoslaní sa vyplnia údaje osoby a to, čo zmení, sa vráti.",
+      "width_help": "Za dvojbodkou môže byť šírka, napr. {{street:9cm}}.",
+      "master_header": "Formulár pre DocuSeal",
+      "problems": "Poznámku zatiaľ nemožno použiť:",
+      "up_to_date": "Aktuálne: šablóna DocuSeal {template} je táto verzia.",
+      "upload_needed": "Formulár sa od posledného nahratia zmenil. Nahrajte nové PDF do DocuSealu.",
+      "first_upload": "Zatiaľ nenahraté do DocuSealu.",
+      "fields_added": "Pridané polia:",
+      "fields_removed": "Odstránené polia:",
+      "fields_moved": "Polia posunuté.",
+      "text_only": "Zmenil sa len text.",
+      "old_version_in_use": "Dovtedy sa posiela predchádzajúca verzia.",
+      "download": "Stiahnuť PDF pre DocuSeal",
+      "version": "verzia {version}",
+      "upload_step": "V DocuSeale nahrajte PDF ako novú šablónu. Nepridávajte polia: tie umiestni Parcella.",
+      "pick_step": "Vyberte tú šablónu tu a potvrďte.",
+      "confirm_upload": "Nahraté",
+      "add": "Formulár napísaný v Parcelle",
+      "upload_badge": "treba nahrať",
+      "templates_folder_header": "Priečinok šablón",
+      "templates_folder_help": "Horný priečinok v priečinku poznámok s formulármi napísanými v Markdowne."
     }
   }
 }

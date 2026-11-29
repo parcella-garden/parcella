@@ -16,10 +16,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import require_system_admin
 from app.database import get_db
-from app.i18n import t_for
+from app.i18n import DEFAULT_LANGUAGE, t_for
 from app.models import (
-    Applicant, Member, ProcessField, ProcessStage, SignatureAudience, SignatureDocument, SignatureRequestStatus, User,
-    UserRole,
+    Applicant, Member, ProcessField, ProcessStage, SignatureAudience, SignatureDocument, SignatureRequestStatus,
+    SignatureSource, User, UserRole,
 )
 from app.module_flags import require_module
 from app.permissions import require_permission
@@ -259,7 +259,90 @@ async def document_edit(request: Request, document_id: Optional[str] = None, tem
                         db: AsyncSession = Depends(get_db)):
     user = await require_system_admin(request, db)
     document = await _document_or_404(request, db, document_id)
+    if (document and document.source == SignatureSource.MARKDOWN) or (
+            document is None and request.query_params.get("source") == "MARKDOWN"):
+        return await _render_markdown_document(request, db, user, document)
     return await _render_document(request, db, user, document, template_id)
+
+
+# -- admin: documents written as Markdown (issue #282 part 3, ADR 0150) -----------------
+
+def _language(request: Request) -> str:
+    return getattr(request.state, "language", DEFAULT_LANGUAGE)
+
+
+async def _render_markdown_document(request: Request, db: AsyncSession, user: User, document,
+                                    error: Optional[str] = None, status_code: int = 200):
+    master = await svc.master_for(db, document, _language(request)) if document else None
+    templates_list = None
+    if document and master and master.rendered and not master.problems and master.needs_upload:
+        templates_list, list_error = await _template_choices(db)
+        error = error or list_error
+    return templates.TemplateResponse(request, "admin/signature_markdown.html", {
+        "request": request, "user": user, "document": document, "master": master,
+        "notes": await svc.template_notes(db), "folder": await svc.templates_folder(db),
+        "audiences": [a.value for a in SignatureAudience], "templates": templates_list or [],
+        "board_email": await svc.board_signing_email(db), "error": error,
+        "saved": request.query_params.get("saved") == "1",
+    }, status_code=status_code)
+
+
+@admin_router.post("/documents/markdown/save")
+async def markdown_document_save(request: Request, db: AsyncSession = Depends(get_db)):
+    user = await require_system_admin(request, db)
+    form = await request.form()
+    document = await _document_or_404(request, db, form.get("document_id") or None)
+    note_id = form.get("note_id") or None
+    if note_id not in {n.id for n in await svc.template_notes(db)}:
+        return await _render_markdown_document(request, db, user, document, error=_ERR + "note_missing",
+                                               status_code=400)
+    try:
+        document = await svc.save_markdown_document(
+            db, document, provider=await SIGNATURES.get_active_type(db) or "docuseal",
+            name=form.get("name") or "", note_id=note_id, audience=form.get("audience") or "BOTH",
+            board_signs=bool(form.get("board_signs")), sets_email_consent=bool(form.get("sets_email_consent")),
+        )
+    except ServiceError as e:
+        await db.rollback()
+        return await _render_markdown_document(request, db, user, document, error=e.key, status_code=400)
+    return RedirectResponse(f"/admin/signatures/documents/{document.id}?saved=1", status_code=303)
+
+
+@admin_router.get("/documents/{document_id}/master.pdf")
+async def markdown_master_pdf(document_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """The PDF to upload to the signing service. Its fingerprint is in the
+    file name, so the confirmation can check it's still the same version."""
+    await require_system_admin(request, db)
+    document = await _document_or_404(request, db, document_id)
+    if document is None or document.source != SignatureSource.MARKDOWN:
+        raise HTTPException(status_code=404, detail="Not found")
+    master = await svc.master_for(db, document, _language(request))
+    if master.rendered is None or master.problems:
+        raise HTTPException(status_code=409, detail=t_for(request, _ERR + "master_has_problems"))
+    name = f"{svc._slug(document.name)}-{master.rendered.fingerprint[:8]}.pdf"
+    return Response(master.rendered.pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": content_disposition(name)})
+
+
+@admin_router.post("/documents/{document_id}/uploaded")
+async def markdown_uploaded(document_id: str, request: Request, template_id: str = Form(...),
+                            fingerprint: str = Form(...), db: AsyncSession = Depends(get_db)):
+    user = await require_system_admin(request, db)
+    document = await _document_or_404(request, db, document_id)
+    if document is None or document.source != SignatureSource.MARKDOWN:
+        raise HTTPException(status_code=404, detail="Not found")
+    master = await svc.master_for(db, document, _language(request))
+    if master.rendered is None or not master.rendered.fingerprint.startswith(fingerprint.strip()[:8] or "-"):
+        # The note changed after the PDF was downloaded: that PDF and today's
+        # layout wouldn't match.
+        return await _render_markdown_document(request, db, user, document, error=_ERR + "master_changed",
+                                               status_code=409)
+    try:
+        await svc.confirm_upload(db, document, template_id, master)
+    except ServiceError as e:
+        await db.rollback()
+        return await _render_markdown_document(request, db, user, document, error=e.key, status_code=400)
+    return RedirectResponse(f"/admin/signatures/documents/{document.id}?saved=1", status_code=303)
 
 
 @admin_router.post("/documents/save")

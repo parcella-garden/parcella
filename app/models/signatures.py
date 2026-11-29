@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, DateTime, Enum as SAEnum, ForeignKey, JSON, String,
+    Boolean, CheckConstraint, DateTime, Enum as SAEnum, ForeignKey, Integer, JSON, String,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -25,6 +25,21 @@ class SignatureAudience(str, enum.Enum):
     MEMBER = "MEMBER"
     APPLICANT = "APPLICANT"
     BOTH = "BOTH"
+
+
+class SignatureSource(str, enum.Enum):
+    """TEMPLATE: a template built by hand in the signing service, fields
+    mapped in Parcella (part 1). MARKDOWN: a note rendered by Parcella;
+    the fields are placed by Parcella on each sending (part 3, ADR 0150)."""
+    TEMPLATE = "TEMPLATE"
+    MARKDOWN = "MARKDOWN"
+
+
+class SignatureKind(str, enum.Enum):
+    """PERSONAL: one person signs (association law). LEASE: all leaseholders
+    of a plot sign one contract, then the board (leasehold law)."""
+    PERSONAL = "PERSONAL"
+    LEASE = "LEASE"
 
 
 class SignatureRequestStatus(str, enum.Enum):
@@ -44,7 +59,23 @@ class SignatureDocument(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     provider: Mapped[str] = mapped_column(String(40), nullable=False)
-    template_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    # TEMPLATE: the hand-built template. MARKDOWN: the uploaded master
+    # (empty until the first upload is confirmed).
+    template_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    source: Mapped[SignatureSource] = mapped_column(
+        SAEnum(SignatureSource), default=SignatureSource.TEMPLATE, server_default="TEMPLATE", nullable=False
+    )
+    kind: Mapped[SignatureKind] = mapped_column(
+        SAEnum(SignatureKind), default=SignatureKind.PERSONAL, server_default="PERSONAL", nullable=False
+    )
+    note_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("notes.id", ondelete="SET NULL"), nullable=True)
+    # LEASE: how many leaseholder slots the master reserves.
+    max_signers: Mapped[int] = mapped_column(Integer, default=6, server_default="6", nullable=False)
+    board_signs: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
+    # MARKDOWN: where the fields sit on the *uploaded* master, and that
+    # version's fingerprint -- the current note may be newer (upload hint).
+    layout: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    uploaded_fingerprint: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     audience: Mapped[SignatureAudience] = mapped_column(SAEnum(SignatureAudience), nullable=False)
     field_map: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     sets_email_consent: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
@@ -98,6 +129,10 @@ class SignatureRequest(Base):
     process_field_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("process_fields.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    # MARKDOWN: the per-sending copy of the master in the signing service
+    # (archived when the request ends), and the board's address if it signs too.
+    provider_template_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    board_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     # Set when filing failed (e.g. cloud unreachable): shown to the board.
     filing_error: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
 
