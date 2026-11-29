@@ -124,6 +124,11 @@ class ProcessTemplateField(Base):
     required: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
     # CHOICE only: the list of allowed values.
     options: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    # CHECKBOX only: ticked automatically when this document is signed
+    # (issue #282, ADR 0149). Copied into the process like everything else.
+    signature_document_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("signature_documents.id", ondelete="SET NULL"), nullable=True
+    )
 
     stage: Mapped["ProcessTemplateStage"] = relationship("ProcessTemplateStage", back_populates="fields")
 
@@ -230,6 +235,9 @@ class ProcessField(Base):
     kind: Mapped[ProcessFieldKind] = mapped_column(SAEnum(ProcessFieldKind), nullable=False)
     required: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
     options: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    signature_document_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("signature_documents.id", ondelete="SET NULL"), nullable=True
+    )
 
     value_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     value_number: Mapped[Optional[float]] = mapped_column(Numeric(14, 2), nullable=True)

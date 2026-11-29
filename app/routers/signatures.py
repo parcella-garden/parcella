@@ -17,10 +17,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_system_admin
 from app.database import get_db
 from app.i18n import t_for
-from app.models import Applicant, Member, SignatureAudience, SignatureRequestStatus, User, UserRole
+from app.models import (
+    Applicant, Member, ProcessField, ProcessStage, SignatureAudience, SignatureDocument, SignatureRequestStatus, User,
+    UserRole,
+)
 from app.module_flags import require_module
 from app.permissions import require_permission
 from app.security_headers import content_disposition
+from app.services import processes as process_svc
 from app.services import signatures as svc
 from app.services.errors import ServiceError
 from app.signatures import fields as F
@@ -159,6 +163,60 @@ async def settle(request_id: str, source: str, request: Request, action: str = F
         await db.rollback()
         return _back(base, error=e)
     return _back(base)
+
+
+# -- processes: a checkbox ticked by a signature (issue #282 part 2) --------------------
+
+async def process_signature_fields(request: Request, db: AsyncSession, user: Optional[User], process) -> dict:
+    """For the process page: {field_id: {"document", "request", "can_send"}}
+    for checkboxes waiting for a signature -- empty when the module is off
+    or not set up, so the page shows plain checkboxes then."""
+    if not getattr(request.state, "module_flags", {}).get("signatures"):
+        return {}
+    fields = [f for s in process.stages for f in s.fields if f.signature_document_id]
+    if not fields or not await svc.is_configured(db):
+        return {}
+    subject_module = "members_parcels" if process.member_id else "applicants" if process.applicant_id else None
+    may_send = bool(subject_module) and process.is_open and _perm(request, "processes", "write") \
+        and _perm(request, subject_module, "write")
+    latest = {}
+    for r in await svc.requests_for_process_fields(db, [f.id for f in fields]):
+        latest.setdefault(r.process_field_id, r)  # newest first
+    result = {}
+    for f in fields:
+        document = await db.get(SignatureDocument, f.signature_document_id)
+        if document is None:
+            continue
+        audience = SignatureAudience.MEMBER if process.member_id else SignatureAudience.APPLICANT
+        result[f.id] = {
+            "document": document, "request": latest.get(f.id),
+            "can_send": may_send and document.offered_to(audience) and not f.value_bool
+            and f.stage.position <= process.current_position,
+        }
+    return result
+
+
+@router.post("/process-fields/{field_id}/send")
+async def send_from_process(field_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    if not getattr(request.state, "module_flags", {}).get("processes", True):
+        raise HTTPException(status_code=404, detail="Not found")
+    user = await require_permission(request, db, "processes", "write")
+    field = await db.get(ProcessField, field_id)
+    if field is None or not field.signature_document_id:
+        raise HTTPException(status_code=404, detail=t_for(request, "signatures.errors.request_not_found"))
+    process = await process_svc.get_process(db, (await db.get(ProcessStage, field.stage_id)).process_id)
+    base = f"/processes/{process.id}"
+    if not process.is_open or field.stage.position > process.current_position:
+        return _back(base, error=ServiceError(_ERR + "document_not_offered"))
+    if process.member_id:
+        await require_permission(request, db, "members_parcels", "write")
+        subject = {"member": await svc._load_member(db, process.member_id)}
+    elif process.applicant_id:
+        await require_permission(request, db, "applicants", "write")
+        subject = {"applicant": await db.get(Applicant, process.applicant_id)}
+    else:
+        return _back(base, error=ServiceError(_ERR + "no_email"))
+    return await _send(db, user, base, field.signature_document_id, process_field_id=field.id, **subject)
 
 
 # -- admin: the documents ----------------------------------------------------------

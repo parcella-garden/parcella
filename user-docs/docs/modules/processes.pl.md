@@ -133,6 +133,8 @@ Na dole bieżącego etapu:
 Wymagane pole wyboru liczy się jako wypełnione, gdy jest zaznaczone;
 wymagane pole pliku, gdy ma co najmniej jeden plik.
 
+**Zaznaczane podpisem:** z modułem [Podpisy](../administration/signatures.md) pole wyboru można w edytorze szablonu ustawić jako **Zaznaczane po podpisaniu tego dokumentu**. Trwający proces pokazuje wtedy dokument obok pola, z przyciskiem **Wyślij do podpisu** (po odrzuceniu **Wyślij ponownie**), który wysyła go do członka lub kandydata procesu. Po podpisaniu pole zostaje zaznaczone, a jeśli w etapie nic więcej nie brakuje, proces sam przechodzi dalej. Historia pokazuje wtedy „✓” i nazwę dokumentu zamiast osoby.
+
 ### Cofnij {#go-back}
 
 Karta **Cofnij** (z *zapisem*, gdy proces jest za pierwszym etapem)

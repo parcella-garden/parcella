@@ -3,6 +3,12 @@
 {% block page_title %}{{ process.title }}{% endblock %}
 
 {% block content %}
+{% if signature_sent %}
+<div class="alert alert-success mb-3">{{ t('signatures.card.sent') }}</div>
+{% endif %}
+{% if signature_error %}
+<div class="alert alert-danger mb-3">{{ t(signature_error) }}</div>
+{% endif %}
 {% if error %}
 <div class="alert alert-danger d-flex gap-2 align-items-center mb-3">
     <i class="bi bi-exclamation-triangle-fill"></i> {{ t(error) }}

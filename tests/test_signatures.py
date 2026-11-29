@@ -409,3 +409,99 @@ async def test_api_lists_documents_and_a_members_requests(client, admin_user, fa
     assert requests.status_code == 200 and requests.json()[0]["status"] == "SENT"
     settings = await client.get("/api/v1/signatures", headers=auth_header(token))
     assert settings.status_code == 200 and API_TOKEN not in settings.text and SECRET not in settings.text
+
+
+# -- processes: a checkbox ticked by a signature (part 2) --------------------------------
+
+from app.models import ProcessEvent, ProcessEventKind, ProcessFieldKind as K, User  # noqa: E402
+from app.services import processes as process_svc  # noqa: E402
+from app.services.errors import ServiceError  # noqa: E402
+
+
+async def _process(member_id, document_id, *, second_required=False):
+    """Stage 1: 'Consent signed' (required checkbox, ticked by the document)
+    and optionally a second required text field; stage 2: 'Done'."""
+    async with AsyncSessionLocal() as db:
+        admin = await db.scalar(select(User).where(User.email == "admin@example.com"))
+        template = await process_svc.create_template(db, admin, name="New member", subject_kind="MEMBER")
+        template = await process_svc.get_template(db, template.id)
+        stage = await process_svc.add_stage(db, template, admin, name="Paperwork")
+        template = await process_svc.get_template(db, template.id)
+        await process_svc.add_field(db, template, stage.id, admin, kind="CHECKBOX", label="Consent signed",
+                                    required=True, signature_document_id=document_id)
+        if second_required:
+            template = await process_svc.get_template(db, template.id)
+            await process_svc.add_field(db, template, stage.id, admin, kind="TEXT", label="Key number", required=True)
+        template = await process_svc.get_template(db, template.id)
+        await process_svc.add_stage(db, template, admin, name="Done")
+        process = await process_svc.start_process(db, admin, template_id=template.id, subject_id=member_id)
+        field = next(f for f in process.stages[0].fields if f.label == "Consent signed")
+        return process.id, field.id
+
+
+async def test_only_checkboxes_can_be_ticked_by_a_signature(admin_user):
+    document_id = await _document({"Name": "full_name"})
+    async with AsyncSessionLocal() as db:
+        template = await process_svc.create_template(db, admin_user, name="T", subject_kind="MEMBER")
+        template = await process_svc.get_template(db, template.id)
+        stage = await process_svc.add_stage(db, template, admin_user, name="S")
+        template = await process_svc.get_template(db, template.id)
+        text = await process_svc.add_field(db, template, stage.id, admin_user, kind="TEXT", label="x",
+                                           signature_document_id=document_id)
+        assert text.signature_document_id is None
+        template = await process_svc.get_template(db, template.id)
+        with pytest.raises(ServiceError):
+            await process_svc.add_field(db, template, stage.id, admin_user, kind="CHECKBOX", label="y",
+                                        signature_document_id="00000000-0000-0000-0000-000000000000")
+
+
+async def test_signing_ticks_the_checkbox_and_moves_the_process_on(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    document_id = await _document({"Name": "full_name"}, consent=True)
+    process_id, field_id = await _process(member_id, document_id)
+    await web_login(client)
+
+    page = await client.get(f"/processes/{process_id}")
+    assert f"/signatures/process-fields/{field_id}/send" in page.text
+    response = await client.post(f"/signatures/process-fields/{field_id}/send")
+    assert response.status_code == 303 and response.headers["location"].startswith(f"/processes/{process_id}?signature_sent=1")
+    (request,) = await _requests()
+    assert request.process_field_id == field_id and request.member_id == member_id
+
+    body = _completed(request.id, {"Name": "Max Muster"})
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
+    async with AsyncSessionLocal() as db:
+        process = await process_svc.get_process(db, process_id)
+        assert process.stages[0].fields[0].value_bool is True
+        assert process.current_position == process.stages[1].position  # moved on to "Done"
+        events = (await db.scalars(select(ProcessEvent).where(ProcessEvent.process_id == process_id)
+                                   .order_by(ProcessEvent.created_at))).all()
+        advanced = [e for e in events if e.kind == ProcessEventKind.ADVANCED]
+        assert advanced and advanced[-1].user_id is None and advanced[-1].note == "✓ Email consent"
+
+
+async def test_signing_ticks_but_waits_while_something_else_is_missing(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    document_id = await _document({"Name": "full_name"})
+    process_id, field_id = await _process(member_id, document_id, second_required=True)
+    await web_login(client)
+    await client.post(f"/signatures/process-fields/{field_id}/send")
+    (request,) = await _requests()
+    body = _completed(request.id, {"Name": "Max Muster"})
+    await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))
+    async with AsyncSessionLocal() as db:
+        process = await process_svc.get_process(db, process_id)
+        assert process.stages[0].fields[0].value_bool is True
+        assert process.current_position == process.stages[0].position  # "Key number" is still missing
+
+
+async def test_process_checkbox_is_plain_while_the_module_is_off(client, admin_user):
+    member_id = await _member()
+    document_id = await _document({"Name": "full_name"})
+    process_id, field_id = await _process(member_id, document_id)
+    await web_login(client)
+    page = await client.get(f"/processes/{process_id}")
+    assert page.status_code == 200 and "/signatures/process-fields/" not in page.text
+    assert (await client.post(f"/signatures/process-fields/{field_id}/send")).status_code == 404

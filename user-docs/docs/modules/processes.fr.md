@@ -146,6 +146,8 @@ En bas de l'étape actuelle :
 Une case à cocher obligatoire compte comme remplie une fois cochée ; un
 champ de fichiers obligatoire dès qu'il a au moins un fichier.
 
+**Cochée par une signature :** avec le module [Signatures](../administration/signatures.md), une case à cocher peut être réglée dans l'éditeur de modèle sur **Cochée dès que ce document est signé**. La procédure en cours affiche alors le document à côté de la case, avec un bouton **Envoyer pour signature** (**Renvoyer** après un refus) qui l'envoie au membre ou au candidat de la procédure. Une fois signé, la case est cochée et, s'il ne manque rien d'autre dans l'étape, la procédure avance d'elle-même. L'historique affiche alors « ✓ » et le nom du document au lieu d'une personne.
+
 ### Revenir en arrière {#go-back}
 
 La carte **Revenir en arrière** (avec l'*écriture*, une fois la

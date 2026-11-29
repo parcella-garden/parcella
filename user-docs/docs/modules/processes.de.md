@@ -138,6 +138,8 @@ Unten in der aktuellen Stufe:
 Ein Pflicht-Häkchen gilt als ausgefüllt, sobald es gesetzt ist; ein
 Pflicht-Dateifeld, sobald es mindestens eine Datei hat.
 
+**Von einer Unterschrift angehakt:** Mit dem Modul [Unterschriften](../administration/signatures.md) lässt sich ein Feld vom Typ **Häkchen** in der Vorlage mit **Angehakt, sobald dieses Dokument unterschrieben ist** einrichten. Der laufende Vorgang zeigt das Dokument dann neben dem Feld, mit einem Button **Zur Unterschrift senden** (nach einer Ablehnung **Erneut senden**), der es an das Mitglied oder den Bewerber des Vorgangs schickt. Sobald es unterschrieben ist, wird das Feld angehakt, und fehlt in der Stufe sonst nichts, geht der Vorgang von selbst weiter. Der Verlauf zeigt dann „✓“ und den Namen des Dokuments statt einer Person.
+
 ### Zurückgehen {#go-back}
 
 Die Karte **Zurückgehen** (mit *Schreiben*, sobald der Vorgang über seine

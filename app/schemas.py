@@ -1408,6 +1408,8 @@ class ProcessTemplateFieldOut(BaseModel):
     kind: str
     required: bool
     options: Optional[List[str]] = None
+    # CHECKBOX: ticked when this signature document is signed (ADR 0149).
+    signature_document_id: Optional[str] = None
 
 
 class ProcessTemplateStageOut(BaseModel):
@@ -1449,6 +1451,7 @@ class ProcessFieldOut(BaseModel):
     kind: str
     required: bool
     options: Optional[List[str]] = None
+    signature_document_id: Optional[str] = None
     filled: bool = False
     value_text: Optional[str] = None
     value_number: Optional[Decimal] = None

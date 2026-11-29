@@ -112,6 +112,16 @@ Schlägt das Ablegen fehl (zum Beispiel weil die Cloud nicht erreichbar
 ist), steht das auf der Karte. Das unterschriebene Original bleibt in
 DocuSeal.
 
+## In einem Vorgang {#in-a-process}
+
+Ein Häkchen in einem [Vorgang](../modules/processes.md#moving-on) kann auf
+eine Unterschrift warten: Wähl in der Vorlage unter
+**Angehakt, sobald dieses Dokument unterschrieben ist** ein Dokument. Die
+Vorgangsseite hat dann neben diesem Häkchen einen Button
+**Zur Unterschrift senden**. Sobald das Dokument unterschrieben ist, wird
+das Häkchen gesetzt, und fehlt in der Stufe sonst nichts, geht der
+Vorgang von selbst weiter.
+
 ## Siehe auch {#related}
 
 - [Integrationen](integrations.md) -- die anderen Verbindungen

@@ -193,13 +193,14 @@
                         <div class="list-group-item d-flex align-items-center gap-2 pb-field" id="field-{{ field.id }}" data-id="{{ field.id }}"
                              data-label="{{ field.label }}" data-kind="{{ field.kind.value }}" data-required="{{ '1' if field.required else '' }}"
                              data-help="{{ field.help_text or '' }}" data-options="{{ (field.options or [])|join('\n') }}"
+                             data-signature="{{ field.signature_document_id or '' }}"
                              tabindex="0" role="button" aria-label="{{ t('processes.templates.edit_field') }}: {{ field.label }}">
                             <span class="pb-handle" title="{{ t('processes.templates.drag_hint') }}"><i class="bi bi-grip-vertical"></i></span>
                             {{ kind_icon(field.kind.value) }}
                             <div class="flex-grow-1 min-w-0">
                                 <div class="text-truncate">{{ field.label }}</div>
                                 <div class="small text-muted text-truncate">
-                                    {{ t('processes.field_kind.' ~ field.kind.value) }}{% if field.kind.value == 'CHOICE' %} · {{ (field.options or [])|join(', ') }}{% endif %}{% if field.help_text %} · {{ field.help_text }}{% endif %}
+                                    {{ t('processes.field_kind.' ~ field.kind.value) }}{% if field.kind.value == 'CHOICE' %} · {{ (field.options or [])|join(', ') }}{% endif %}{% if field.help_text %} · {{ field.help_text }}{% endif %}{% for d in signature_documents if d.id == field.signature_document_id %} · <i class="bi bi-pen"></i> {{ d.name }}{% endfor %}
                                 </div>
                             </div>
                             {% if field.required %}<span class="badge text-bg-warning">{{ t('processes.templates.field_required') }}</span>{% endif %}
@@ -274,6 +275,16 @@
                 <label class="form-label small mb-1" for="pe-options">{{ t('processes.templates.field_options') }} <span class="text-danger">*</span></label>
                 <textarea name="options" id="pe-options" class="form-control" rows="4"></textarea>
             </div>
+            {% if signature_documents %}
+            <div id="pe-signature-wrap">
+                <label class="form-label small mb-1" for="pe-signature">{{ t('signatures.process.ticked_by') }}</label>
+                <select name="signature_document_id" id="pe-signature" class="form-select">
+                    <option value="">{{ t('signatures.process.ticked_by_none') }}</option>
+                    {% for d in signature_documents %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+                </select>
+                <div class="form-text">{{ t('signatures.process.ticked_by_help') }}</div>
+            </div>
+            {% endif %}
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" role="switch" name="required" value="1" id="pe-required">
                 <label class="form-check-label" for="pe-required">{{ t('processes.templates.field_required') }}</label>
@@ -454,7 +465,7 @@
     // ---- Field rows open the side panel ----
     function rowValues(row) {
         return {label: row.dataset.label, kind: row.dataset.kind, required: row.dataset.required === '1',
-                help: row.dataset.help, options: row.dataset.options};
+                help: row.dataset.help, options: row.dataset.options, signature: row.dataset.signature};
     }
     document.addEventListener('click', (event) => {
         const row = event.target.closest('#pb-root .pb-field');
@@ -474,6 +485,8 @@
         const isChoice = kind === 'CHOICE';
         document.getElementById('pe-options-wrap').classList.toggle('d-none', !isChoice);
         document.getElementById('pe-options').required = isChoice;
+        const signature = document.getElementById('pe-signature-wrap');
+        if (signature) signature.classList.toggle('d-none', kind !== 'CHECKBOX');
     }
     form.addEventListener('change', (event) => { if (event.target.name === 'kind') syncOptions(); });
 
@@ -487,6 +500,7 @@
         form.elements.required.checked = !!values.required;
         form.elements.help_text.value = values.help || '';
         form.elements.options.value = values.options || '';
+        if (form.elements.signature_document_id) form.elements.signature_document_id.value = values.signature || '';
         syncOptions();
         document.getElementById('pe-existing').classList.toggle('d-none', !fieldId);
         if (fieldId) {

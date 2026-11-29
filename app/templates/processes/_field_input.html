@@ -7,6 +7,25 @@
     <input class="form-check-input" type="checkbox" name="{{ name }}" id="{{ fid }}" value="1" {% if field.value_bool %}checked{% endif %}>
     <label class="form-check-label" for="{{ fid }}">{{ field.label }}{% if field.required %} <span class="text-danger">*</span>{% endif %}</label>
 </div>
+{#- Ticked by a signature (issue #282 part 2): status and, while unticked, a send button.
+    A formaction button, because this sits inside the stage form. -#}
+{% set sig = signature_fields[field.id] if signature_fields is defined and field.id in signature_fields else none %}
+{% if sig %}
+<div class="d-flex align-items-center gap-2 flex-wrap ms-4 mt-1" style="font-size: 0.85rem;">
+    <span class="text-muted"><i class="bi bi-pen me-1"></i>{{ sig.document.name }}</span>
+    {% if sig.request %}
+    <span class="badge {% if sig.request.status.value == 'COMPLETED' %}bg-success{% elif sig.request.status.value == 'SENT' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+        {{ t('signatures.status.' ~ sig.request.status.value) }} {{ (sig.request.completed_at or sig.request.sent_at).strftime('%d.%m.%Y') }}
+    </span>
+    {% endif %}
+    {% if sig.can_send %}
+    <button type="submit" formaction="/signatures/process-fields/{{ field.id }}/send" formnovalidate
+            class="btn btn-sm btn-outline-primary py-0">
+        {{ t('signatures.card.send_again') if sig.request else t('signatures.card.send') }}
+    </button>
+    {% endif %}
+</div>
+{% endif %}
 {% else %}
 <label class="form-label fw-semibold mb-1" for="{{ fid }}">{{ field.label }}{% if field.required %} <span class="text-danger">*</span>{% endif %}</label>
 {% if k == 'TEXT' %}

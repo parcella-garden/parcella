@@ -127,6 +127,8 @@ Na konci aktuálnej fázy:
 Povinné zaškrtávacie pole sa počíta ako vyplnené, keď je zaškrtnuté;
 povinné pole so súbormi, keď má aspoň jeden súbor.
 
+**Zaškrtnuté podpisom:** s modulom [Podpisy](../administration/signatures.md) možno zaškrtávacie pole v editore šablóny nastaviť ako **Zaškrtne sa, keď je tento dokument podpísaný**. Bežiaci proces potom pri poli ukáže dokument s tlačidlom **Odoslať na podpis** (po odmietnutí **Odoslať znova**), ktoré ho pošle členovi alebo uchádzačovi procesu. Po podpise sa pole zaškrtne, a ak v kroku nič iné nechýba, proces sám pokračuje. História potom namiesto osoby ukáže „✓“ a názov dokumentu.
+
 ### Vrátiť sa {#go-back}
 
 Karta **Vrátiť sa** (so *zápisom*, keď je proces za svojou prvou fázou)

@@ -4139,7 +4139,8 @@
       "apply": "Overnemen",
       "ignore": "Negeren",
       "pending_header": "Uit ondertekende documenten",
-      "pending_help": "Wordt bij „Perceel toewijzen” in de ledengegevens overgenomen."
+      "pending_help": "Wordt bij „Perceel toewijzen” in de ledengegevens overgenomen.",
+      "send_again": "Opnieuw versturen"
     },
     "status": {
       "SENT": "Verzonden",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Instellingen → Webhooks → je webhook → HMAC-geheim (begint met whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Aangevinkt zodra dit document is ondertekend",
+      "ticked_by_none": "– met de hand aanvinken –",
+      "ticked_by_help": "Met de module Handtekeningen: de procespagina krijgt een knop om dit document naar het lid of de aanmelder van het proces te sturen, en ondertekenen vinkt het vakje aan. Ontbreekt er verder niets in de stap, dan gaat het proces vanzelf verder."
     }
   }
 }

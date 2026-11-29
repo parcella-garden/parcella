@@ -4139,7 +4139,8 @@
       "apply": "Zastosuj",
       "ignore": "Pomiń",
       "pending_header": "Z podpisanych dokumentów",
-      "pending_help": "Zostanie przeniesione do danych członka przy „Przydziel działkę”."
+      "pending_help": "Zostanie przeniesione do danych członka przy „Przydziel działkę”.",
+      "send_again": "Wyślij ponownie"
     },
     "status": {
       "SENT": "Wysłano",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Ustawienia → Webhooks → Twój webhook → sekret HMAC (zaczyna się od whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Zaznaczane po podpisaniu tego dokumentu",
+      "ticked_by_none": "– zaznaczane ręcznie –",
+      "ticked_by_help": "Z modułem Podpisy: strona procesu dostaje przycisk wysyłający ten dokument do członka lub kandydata procesu, a podpis zaznacza pole. Jeśli w etapie nic więcej nie brakuje, proces sam przechodzi dalej."
     }
   }
 }

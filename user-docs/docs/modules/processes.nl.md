@@ -139,6 +139,8 @@ Onderaan de huidige fase:
 Een verplicht vinkje telt als ingevuld zodra het is aangevinkt; een
 verplicht bestandsveld zodra het minstens één bestand heeft.
 
+**Aangevinkt door een handtekening:** met de module [Handtekeningen](../administration/signatures.md) kan een veld van het type **Vinkje** in het sjabloon worden ingesteld op **Aangevinkt zodra dit document is ondertekend**. Het lopende proces toont het document dan naast het vakje, met een knop **Ter ondertekening versturen** (na een weigering **Opnieuw versturen**) die het naar het lid of de aanmelder van het proces stuurt. Zodra het is ondertekend, wordt het vakje aangevinkt, en ontbreekt er verder niets in de stap, dan gaat het proces vanzelf verder. De geschiedenis toont dan „✓” en de naam van het document in plaats van een persoon.
+
 ### Teruggaan {#go-back}
 
 De kaart **Teruggaan** (met *schrijven*, zodra het proces voorbij de

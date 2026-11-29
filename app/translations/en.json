@@ -4139,7 +4139,8 @@
       "apply": "Apply",
       "ignore": "Ignore",
       "pending_header": "From signed documents",
-      "pending_help": "Taken over into the member's data at “Assign a parcel”."
+      "pending_help": "Taken over into the member's data at “Assign a parcel”.",
+      "send_again": "Send again"
     },
     "status": {
       "SENT": "Sent",
@@ -4222,6 +4223,11 @@
           "webhook_secret": "DocuSeal → Settings → Webhooks → your webhook → HMAC secret (starts with whsec_)."
         }
       }
+    },
+    "process": {
+      "ticked_by": "Ticked when this document is signed",
+      "ticked_by_none": "– ticked by hand –",
+      "ticked_by_help": "With the Signatures module: the process page gets a button to send this document to the process's member or applicant, and signing it ticks the box. If nothing else is missing in the stage, the process moves on by itself."
     }
   }
 }

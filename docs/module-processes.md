@@ -120,6 +120,16 @@ panel first, since it can't be saved without options.
 - Moving a field to another stage appends it there; duplicating inserts
   the copy right below the original.
 
+## Checkboxes ticked by a signature (issue #282 part 2, ADR 0149)
+
+With the signatures module, a checkbox field can name a signature document;
+signing it ticks the box and, if nothing else required is missing in the
+current stage, advances the process with no user (`tick_signed()`,
+`_advance()`; `advance()` is now the permission check plus `_advance()`).
+Details in [module-signatures.md](./module-signatures.md#in-processes-282-part-2).
+This is the first "stage action" in the sense of ADR 0136, kept to a field
+option rather than a general action catalogue.
+
 ## Known gaps / ideas
 
 - **Stage actions:** e.g. offer a plot to the waiting list (first to

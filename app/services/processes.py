@@ -36,7 +36,7 @@ from app.i18n import translate
 from app.models import (
     Applicant, ClubSetting, Member, MemberParcel, Parcel, Process, ProcessEvent, ProcessEventKind, ProcessField,
     ProcessFieldKind, ProcessFile, ProcessFileStorage, ProcessStage, ProcessStatus, ProcessSubjectKind,
-    ProcessTemplate, ProcessTemplateField, ProcessTemplateStage, User,
+    ProcessTemplate, ProcessTemplateField, ProcessTemplateStage, SignatureDocument, User,
 )
 from app.module_flags import load_module_flags
 from app.database import current_tenant_filter
@@ -281,6 +281,7 @@ async def duplicate_field(db: AsyncSession, template: ProcessTemplate, field_id:
     copy = ProcessTemplateField(
         kind=field.kind, label=field.label, help_text=field.help_text, required=field.required,
         options=list(field.options) if field.options else None, position=0,
+        signature_document_id=field.signature_document_id,
     )
     stage.fields.insert(stage.fields.index(field) + 1, copy)
     _renumber(stage.fields)
@@ -316,14 +317,28 @@ def _field_definition(kind: ProcessFieldKind, label: str, help_text: Optional[st
     }
 
 
+async def _signature_document(db: AsyncSession, kind: ProcessFieldKind, value: Any) -> Optional[str]:
+    """A checkbox may name a signature document that ticks it when signed
+    (issue #282, ADR 0149); any other kind never does."""
+    document_id = (value or "").strip() if isinstance(value, str) else value
+    if kind != K.CHECKBOX or not document_id:
+        return None
+    if await db.get(SignatureDocument, document_id) is None:
+        raise ServiceError(_ERR + "signature_document_not_found")
+    return document_id
+
+
 async def add_field(
     db: AsyncSession, template: ProcessTemplate, stage_id: str, user: Optional[User], *,
     kind: Any, label: str, help_text: Optional[str] = None, required: bool = False, options: Any = None,
+    signature_document_id: Any = None,
 ) -> ProcessTemplateField:
     await _require(db, user, "templates")
     stage = _stage(template, stage_id)
+    kind = _field_kind(kind)
     field = ProcessTemplateField(
-        position=len(stage.fields), **_field_definition(_field_kind(kind), label, help_text, required, options),
+        position=len(stage.fields), **_field_definition(kind, label, help_text, required, options),
+        signature_document_id=await _signature_document(db, kind, signature_document_id),
     )
     stage.fields.append(field)
     await db.commit()
@@ -333,11 +348,14 @@ async def add_field(
 async def update_field(
     db: AsyncSession, template: ProcessTemplate, field_id: str, user: Optional[User], *,
     kind: Any, label: str, help_text: Optional[str], required: bool, options: Any,
+    signature_document_id: Any = None,
 ) -> None:
     await _require(db, user, "templates")
     field = _template_field(template, field_id)
-    for key, value in _field_definition(_field_kind(kind), label, help_text, required, options).items():
+    kind = _field_kind(kind)
+    for key, value in _field_definition(kind, label, help_text, required, options).items():
         setattr(field, key, value)
+    field.signature_document_id = await _signature_document(db, kind, signature_document_id)
     await db.commit()
 
 
@@ -728,6 +746,7 @@ async def start_process(
             stage.fields.append(ProcessField(
                 position=t_field.position, label=t_field.label, help_text=t_field.help_text, kind=t_field.kind,
                 required=t_field.required, options=list(t_field.options) if t_field.options else None,
+                signature_document_id=t_field.signature_document_id,
             ))
         process.stages.append(stage)
     process.events = []
@@ -739,6 +758,12 @@ async def start_process(
 
 async def advance(db: AsyncSession, process: Process, user: Optional[User]) -> None:
     await _require(db, user, "write")
+    await _advance(db, process, user)
+
+
+async def _advance(db: AsyncSession, process: Process, user: Optional[User], *, note: Optional[str] = None) -> None:
+    """Moves on one stage. No permission check: advance() does that, and
+    a signature (tick_signed) moves a process on with no user at all."""
     _require_open(process)
     stage = current_stage(process)
     missing = missing_fields(stage)
@@ -752,8 +777,34 @@ async def advance(db: AsyncSession, process: Process, user: Optional[User]) -> N
         _event(process, ProcessEventKind.COMPLETED, user, stage=stage)
     else:
         process.current_position = min(s.position for s in process.stages if s.position > stage.position)
-        _event(process, ProcessEventKind.ADVANCED, user, stage=current_stage(process))
+        _event(process, ProcessEventKind.ADVANCED, user, stage=current_stage(process), note=note)
     await db.commit()
+
+
+async def tick_signed(db: AsyncSession, field_id: str, note: str) -> bool:
+    """A signature request sent from this checkbox was signed (issue #282,
+    ADR 0149): tick it, and if that was the last thing missing in the
+    current stage, move the process on. No user -- the history shows
+    `note` instead. Returns True if the process moved on. Does nothing on
+    a closed process or a stage not reached yet."""
+    stage_id = await db.scalar(select(ProcessField.stage_id).where(ProcessField.id == field_id))
+    process_id = await db.scalar(select(ProcessStage.process_id).where(ProcessStage.id == stage_id)) if stage_id else None
+    if process_id is None:
+        return False
+    process = await get_process(db, process_id, lock=True)
+    field = _field(process, field_id)
+    if field.kind != K.CHECKBOX or process.status != ProcessStatus.OPEN or field.stage.position > process.current_position:
+        return False
+    if not field.value_bool:
+        field.value_bool = True
+        field.updated_at = _now()
+        field.updated_by_id = None
+        _event(process, ProcessEventKind.FIELD_CHANGED, None, stage=field.stage, note=f"{field.label}: {note}")
+    if field.stage.position == process.current_position and not missing_fields(field.stage):
+        await _advance(db, process, None, note=note)
+        return True
+    await db.commit()
+    return False
 
 
 async def go_back(db: AsyncSession, process: Process, to_position: int, reason: Optional[str], user: Optional[User]) -> None:
