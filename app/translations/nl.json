@@ -4191,7 +4191,10 @@
       "board_not_signing": "De notitie heeft bestuursaanduidingen, maar „Het bestuur tekent ook” is niet aangevinkt.",
       "signature_missing": "De notitie heeft geen {{signature}}.",
       "master_has_problems": "Verbeter eerst de notitie.",
-      "master_changed": "De notitie is gewijzigd na het downloaden van de pdf. Download de nieuwe pdf en upload die."
+      "master_changed": "De notitie is gewijzigd na het downloaden van de pdf. Download de nieuwe pdf en upload die.",
+      "no_leaseholders": "Er is niemand om de overeenkomst naar te sturen.",
+      "too_many_leaseholders": "Het perceel heeft meer huurders dan de overeenkomst plaatsen heeft. Verhoog „Plaatsen voor huurders” en upload de nieuwe pdf.",
+      "invalid_kind": "Onbekende soort document."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4272,7 +4275,22 @@
       "upload_badge": "uploaden nodig",
       "templates_folder_header": "Sjablonenmap",
       "templates_folder_help": "De bovenste map in de notitiemap met de formulieren in Markdown.",
-      "no_notes": "In de map „{folder}” staat nog geen notitie. Zet het formulier daar of wijzig de map:"
+      "no_notes": "In de map „{folder}” staat nog geen notitie. Zet het formulier daar of wijzig de map:",
+      "kind": "Soort",
+      "kind_PERSONAL": "Persoonlijk (één persoon)",
+      "kind_LEASE": "Huurovereenkomst (alle huurders van een perceel)",
+      "max_signers": "Plaatsen voor huurders",
+      "kind_help": "Een huurovereenkomst heeft een blok {{#leaseholders}}; de pdf reserveert zoveel plaatsen, en elke verzending vult er zoveel als het perceel huurders heeft.",
+      "lease_placeholders": "Bij huurovereenkomsten ook:"
+    },
+    "lease": {
+      "header": "Huurovereenkomst",
+      "sent": "Verzonden. Elke huurder krijgt de overeenkomst per e-mail; het bestuur tekent daarna.",
+      "send": "Huurovereenkomst ter ondertekening versturen",
+      "goes_to": "Gaat naar: {people}, daarna het bestuur.",
+      "no_documents": "Nog geen huurovereenkomst geschreven in Parcella en geüpload (Integraties → Handtekeningen).",
+      "board": "Bestuur",
+      "plot": "Perceel {plot}"
     }
   }
 }

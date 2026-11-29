@@ -4191,7 +4191,10 @@
       "board_not_signing": "Poznámka má symboly výboru, ale „Podepisuje i výbor“ není zaškrtnuto.",
       "signature_missing": "Poznámka nemá {{signature}}.",
       "master_has_problems": "Nejdřív opravte poznámku.",
-      "master_changed": "Poznámka se změnila po stažení PDF. Stáhněte nové PDF a nahrajte to."
+      "master_changed": "Poznámka se změnila po stažení PDF. Stáhněte nové PDF a nahrajte to.",
+      "no_leaseholders": "Není komu smlouvu poslat.",
+      "too_many_leaseholders": "Parcela má víc nájemců, než má smlouva míst. Zvyšte „Místa pro nájemce“ a nahrajte nové PDF.",
+      "invalid_kind": "Neznámý druh dokumentu."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4272,7 +4275,22 @@
       "upload_badge": "nutno nahrát",
       "templates_folder_header": "Složka šablon",
       "templates_folder_help": "Horní složka ve složce poznámek s formuláři napsanými v Markdownu.",
-      "no_notes": "Ve složce „{folder}“ zatím není žádná poznámka. Uložte tam formulář nebo změňte složku:"
+      "no_notes": "Ve složce „{folder}“ zatím není žádná poznámka. Uložte tam formulář nebo změňte složku:",
+      "kind": "Druh",
+      "kind_PERSONAL": "Osobní (jedna osoba)",
+      "kind_LEASE": "Nájemní smlouva (všichni nájemci parcely)",
+      "max_signers": "Místa pro nájemce",
+      "kind_help": "Smlouva má blok {{#leaseholders}}; PDF rezervuje tolik míst a každé odeslání vyplní tolik, kolik má parcela nájemců.",
+      "lease_placeholders": "U smluv také:"
+    },
+    "lease": {
+      "header": "Nájemní smlouva",
+      "sent": "Odesláno. Každý nájemce dostane smlouvu e-mailem; výbor podepisuje po nich.",
+      "send": "Odeslat smlouvu k podpisu",
+      "goes_to": "Komu: {people}, potom výbor.",
+      "no_documents": "Zatím žádná smlouva napsaná v Parcelle a nahraná (Integrace → Podpisy).",
+      "board": "Výbor",
+      "plot": "Parcela {plot}"
     }
   }
 }

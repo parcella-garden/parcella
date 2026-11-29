@@ -49,6 +49,7 @@ from app.services.parcels import (
 )
 
 router = APIRouter(prefix="/parcels", tags=["parcels"])
+from app.routers.signatures import lease_panel
 from app.templating import templates
 
 
@@ -293,6 +294,8 @@ async def parcel_detail(
     return templates.TemplateResponse(
         request, "parcels/detail.html",
         {
+            # One lease for all leaseholders + the board (issue #282 part 3).
+            "lease": await lease_panel(request, db, parcel.id),
             "request": request,
             "user": user,
             "parcel": parcel,

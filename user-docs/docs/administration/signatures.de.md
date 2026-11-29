@@ -111,6 +111,45 @@ sich geändert hat (neue, entfernte, verschobene Felder oder nur Text). Bis du
 das neue PDF hochlädst, wird die bisherige Version gesendet, sodass nie eine
 halbfertige Änderung rausgeht.
 
+## Pachtverträge {#leases}
+
+Ein Pachtvertrag ist **ein Vertrag für alle Pächter einer Parzelle**: 1, 2
+oder mehr Personen, gemeinsam haftend, danach der Vorstand. Schreib ihn als
+Formular (siehe oben) mit der Art **Pachtvertrag (alle Pächter einer
+Parzelle)** und setz, was jeder Pächter ausfüllt und unterschreibt, in einen
+Block:
+
+```
+{{#leaseholders}}
+**Pächter:** {{full_name}}, geboren {{date_of_birth}}
+
+Anschrift: {{street}}, {{postal_code}} {{city}}
+
+{{signature}} {{date}}
+{{/leaseholders}}
+
+Für den Verein: {{board_signature}} {{board_date}}
+```
+
+Das PDF reserviert für diesen Block **Pächter-Plätze** (Standard 6), auf dem
+Papier unsichtbar. Jeder Versand füllt genau so viele Plätze, wie es Pächter
+gibt; der Rest bleibt leer. `{{plot_number}}` druckt die Parzellennummer.
+
+**Senden:**
+
+- **Vor einer Übergabe**, bei [Parzelle zuweisen](../modules/applicants.md#assign-a-parcel):
+  Die Karte **Pachtvertrag** schickt ihn an den Bewerber und die gewählten
+  Mitbewerber, danach an den Vorstand.
+- **Für eine bestehende Pacht**, auf der Seite der Parzelle: Die Karte
+  **Pachtvertrag** schickt ihn an die aktuellen und künftigen Pächter,
+  danach an den Vorstand.
+
+Alle Pächter unterschreiben gleichzeitig; der Vorstand bekommt die E-Mail
+erst, wenn alle unterschrieben haben. Was jeder Pächter einträgt, geht in
+**seinen eigenen** Mitgliedsdatensatz (bei Bewerbern: bei Parzelle zuweisen),
+und der unterschriebene Vertrag wird einmal abgelegt, im Ordner der Parzelle
+für die neuen Pächter.
+
 ## Ein Dokument senden {#sending-a-document}
 
 Auf der Seite eines Mitglieds die Karte **Unterschriften** (auch über den

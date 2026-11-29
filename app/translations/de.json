@@ -4191,7 +4191,10 @@
       "board_not_signing": "Die Notiz hat Vorstands-Platzhalter, aber „Der Vorstand unterschreibt mit“ ist nicht angehakt.",
       "signature_missing": "Die Notiz hat kein {{signature}}.",
       "master_has_problems": "Korrigier zuerst die Notiz.",
-      "master_changed": "Die Notiz hat sich nach dem Herunterladen geändert. Lade das neue PDF herunter und lade das hoch."
+      "master_changed": "Die Notiz hat sich nach dem Herunterladen geändert. Lade das neue PDF herunter und lade das hoch.",
+      "no_leaseholders": "Es gibt niemanden, an den der Vertrag gehen könnte.",
+      "too_many_leaseholders": "Die Parzelle hat mehr Pächter, als der Vertrag Plätze hat. Erhöh „Pächter-Plätze“ und lade das neue PDF hoch.",
+      "invalid_kind": "Unbekannte Art von Dokument."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4272,7 +4275,22 @@
       "upload_badge": "hochladen nötig",
       "templates_folder_header": "Vorlagen-Ordner",
       "templates_folder_help": "Der oberste Ordner im Notizen-Ordner, in dem die in Markdown geschriebenen Formulare liegen.",
-      "no_notes": "Im Ordner „{folder}“ liegt noch keine Notiz. Leg das Formular dort ab oder ändere den Ordner:"
+      "no_notes": "Im Ordner „{folder}“ liegt noch keine Notiz. Leg das Formular dort ab oder ändere den Ordner:",
+      "kind": "Art",
+      "kind_PERSONAL": "Persönlich (eine Person)",
+      "kind_LEASE": "Pachtvertrag (alle Pächter einer Parzelle)",
+      "max_signers": "Pächter-Plätze",
+      "kind_help": "Ein Pachtvertrag hat einen Block {{#leaseholders}}; das PDF reserviert so viele Plätze, und jeder Versand füllt so viele, wie die Parzelle Pächter hat.",
+      "lease_placeholders": "Bei Pachtverträgen auch:"
+    },
+    "lease": {
+      "header": "Pachtvertrag",
+      "sent": "Gesendet. Jeder Pächter bekommt den Vertrag per E-Mail; der Vorstand unterschreibt danach.",
+      "send": "Pachtvertrag zur Unterschrift senden",
+      "goes_to": "Geht an: {people}, danach an den Vorstand.",
+      "no_documents": "Noch kein in Parcella geschriebener und hochgeladener Pachtvertrag (Integrationen → Unterschriften).",
+      "board": "Vorstand",
+      "plot": "Parzelle {plot}"
     }
   }
 }

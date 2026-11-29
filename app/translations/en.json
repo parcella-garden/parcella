@@ -4191,7 +4191,10 @@
       "board_not_signing": "The note has board placeholders, but “The board signs too” isn't ticked.",
       "signature_missing": "The note has no {{signature}}.",
       "master_has_problems": "Fix the note first.",
-      "master_changed": "The note changed after the PDF was downloaded. Download the new PDF and upload that one."
+      "master_changed": "The note changed after the PDF was downloaded. Download the new PDF and upload that one.",
+      "no_leaseholders": "There's nobody to send the lease to.",
+      "too_many_leaseholders": "The plot has more leaseholders than the lease has slots. Raise “Leaseholder slots” and upload the new PDF.",
+      "invalid_kind": "Unknown kind of document."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4272,7 +4275,22 @@
       "upload_badge": "upload needed",
       "templates_folder_header": "Templates folder",
       "templates_folder_help": "The top folder of the notes folder that holds the forms written in Markdown.",
-      "no_notes": "There's no note in the folder “{folder}” yet. Put the form there, or change the folder:"
+      "no_notes": "There's no note in the folder “{folder}” yet. Put the form there, or change the folder:",
+      "kind": "Kind",
+      "kind_PERSONAL": "Personal (one person)",
+      "kind_LEASE": "Lease (all leaseholders of a plot)",
+      "max_signers": "Leaseholder slots",
+      "kind_help": "A lease has a {{#leaseholders}} block; the PDF reserves this many slots, and each sending fills as many as the plot has leaseholders.",
+      "lease_placeholders": "Leases also:"
+    },
+    "lease": {
+      "header": "Lease",
+      "sent": "Sent. Every leaseholder gets the lease by email; the board signs after them.",
+      "send": "Send lease for signature",
+      "goes_to": "Goes to: {people}, then the board.",
+      "no_documents": "No lease written in Parcella and uploaded yet (Integrations → Signatures).",
+      "board": "Board",
+      "plot": "Plot {plot}"
     }
   }
 }

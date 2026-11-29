@@ -4191,7 +4191,10 @@
       "board_not_signing": "La note a des espaces réservés du bureau, mais « Le bureau signe aussi » n'est pas coché.",
       "signature_missing": "La note n'a pas de {{signature}}.",
       "master_has_problems": "Corrigez d'abord la note.",
-      "master_changed": "La note a changé après le téléchargement du PDF. Téléchargez le nouveau PDF et téléversez celui-là."
+      "master_changed": "La note a changé après le téléchargement du PDF. Téléchargez le nouveau PDF et téléversez celui-là.",
+      "no_leaseholders": "Il n'y a personne à qui envoyer le bail.",
+      "too_many_leaseholders": "La parcelle a plus de locataires que le bail n'a de places. Augmentez « Places de locataires » et téléversez le nouveau PDF.",
+      "invalid_kind": "Type de document inconnu."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4272,7 +4275,22 @@
       "upload_badge": "à téléverser",
       "templates_folder_header": "Dossier des modèles",
       "templates_folder_help": "Le dossier principal du dossier des notes qui contient les formulaires rédigés en Markdown.",
-      "no_notes": "Il n'y a pas encore de note dans le dossier « {folder} ». Placez-y le formulaire ou changez de dossier :"
+      "no_notes": "Il n'y a pas encore de note dans le dossier « {folder} ». Placez-y le formulaire ou changez de dossier :",
+      "kind": "Type",
+      "kind_PERSONAL": "Personnel (une personne)",
+      "kind_LEASE": "Bail (tous les locataires d'une parcelle)",
+      "max_signers": "Places de locataires",
+      "kind_help": "Un bail a un bloc {{#leaseholders}} ; le PDF réserve autant de places, et chaque envoi en remplit autant que la parcelle a de locataires.",
+      "lease_placeholders": "Pour les baux aussi :"
+    },
+    "lease": {
+      "header": "Bail",
+      "sent": "Envoyé. Chaque locataire reçoit le bail par e-mail ; le bureau signe après eux.",
+      "send": "Envoyer le bail pour signature",
+      "goes_to": "Destinataires : {people}, puis le bureau.",
+      "no_documents": "Aucun bail rédigé dans Parcella et téléversé (Intégrations → Signatures).",
+      "board": "Bureau",
+      "plot": "Parcelle {plot}"
     }
   }
 }

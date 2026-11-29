@@ -97,6 +97,38 @@
         </ul>
         {% endif %}
 
+        {% if signatures.leases %}
+        <div class="fw-semibold mt-3" style="font-size: 0.9rem;">{{ t('signatures.lease.header') }}</div>
+        <ul class="list-group list-group-flush">
+            {% for sg in signatures.leases %}
+            {% set r = sg.request %}
+            <li class="list-group-item px-0">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <span><strong>{{ r.document.name }}</strong>
+                        {% if r.parcel %}<span class="text-muted" style="font-size: 0.85rem;">· <a href="/parcels/{{ r.parcel.id }}#lease">{{ t('signatures.lease.plot', plot=r.parcel.plot_number) }}</a></span>{% endif %}</span>
+                    <span class="badge {% if sg.status.value == 'COMPLETED' %}bg-success{% elif sg.status.value == 'SENT' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                        {{ t('signatures.status.' ~ sg.status.value) }}{% if sg.completed_at %} {{ sg.completed_at.strftime('%d.%m.%Y') }}{% endif %}</span>
+                </div>
+                {% for f in r.files or [] %}
+                <a href="/signatures/requests/{{ r.id }}/files/{{ loop.index0 }}" class="me-3" style="font-size: 0.85rem;"><i class="bi bi-file-earmark-pdf me-1"></i>{{ t('signatures.card.file_' ~ f.kind) }}</a>
+                {% endfor %}
+                {% for d in signatures.lease_differences.get(sg.id, []) %}
+                <div class="alert alert-warning py-2 mt-2 mb-0 d-flex justify-content-between align-items-center flex-wrap gap-2" style="font-size: 0.88rem;">
+                    <span>{{ t('signatures.card.difference', field=t('signatures.sources.' ~ d.source), current=d.current or '–', returned=d.returned) }}</span>
+                    {% if has_perm(request, 'members_parcels', 'write') %}
+                    <form method="post" action="/signatures/signers/{{ sg.id }}/differences/{{ d.source }}" class="d-flex gap-1">
+                        {{ csrf_field() }}
+                        <button type="submit" name="action" value="apply" class="btn btn-sm btn-outline-primary">{{ t('signatures.card.apply') }}</button>
+                        <button type="submit" name="action" value="ignore" class="btn btn-sm btn-outline-secondary">{{ t('signatures.card.ignore') }}</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
         {% if signatures.pending %}
         <div class="mt-3">
             <div class="fw-semibold" style="font-size: 0.9rem;">{{ t('signatures.card.pending_header') }}</div>

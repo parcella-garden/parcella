@@ -104,6 +104,10 @@ class SignatureRequest(Base):
     applicant_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("applicants.id", ondelete="CASCADE"), nullable=True, index=True
     )
+    # A lease (kind LEASE): the plot; the people are its signers.
+    parcel_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("parcels.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     email: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[SignatureRequestStatus] = mapped_column(
         SAEnum(SignatureRequestStatus), default=SignatureRequestStatus.SENT, nullable=False
@@ -141,6 +145,55 @@ class SignatureRequest(Base):
     applicant: Mapped[Optional["Applicant"]] = relationship("Applicant")  # noqa: F821
     sent_by: Mapped[Optional["User"]] = relationship("User")  # noqa: F821
 
-    __table_args__ = (
-        CheckConstraint("(member_id IS NULL) <> (applicant_id IS NULL)", name="ck_signature_requests_one_subject"),
+    signers: Mapped[List["SignatureSigner"]] = relationship(
+        "SignatureSigner", back_populates="request", order_by="SignatureSigner.position",
+        cascade="all, delete-orphan",
     )
+    parcel: Mapped[Optional["Parcel"]] = relationship("Parcel")  # noqa: F821
+
+    __table_args__ = (
+        CheckConstraint("num_nonnulls(member_id, applicant_id, parcel_id) = 1",
+                        name="ck_signature_requests_one_subject"),
+    )
+
+
+class SignerRole(str, enum.Enum):
+    LEASEHOLDER = "LEASEHOLDER"
+    BOARD = "BOARD"
+
+
+class SignatureSigner(Base):
+    """One person signing a lease (issue #282 part 3): a leaseholder (member
+    or applicant) or the board. What a leaseholder fills in is kept here and
+    goes into their own member record -- for an applicant, at "Assign a
+    parcel". An applicant's signer row goes with the applicant (ADR 0091)."""
+    __tablename__ = "signature_signers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    request_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("signature_requests.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[SignerRole] = mapped_column(SAEnum(SignerRole), nullable=False)
+    member_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("members.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    applicant_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("applicants.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    email: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    status: Mapped[SignatureRequestStatus] = mapped_column(
+        SAEnum(SignatureRequestStatus), default=SignatureRequestStatus.SENT, nullable=False
+    )
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    returned_values: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    settled_sources: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+
+    request: Mapped["SignatureRequest"] = relationship("SignatureRequest", back_populates="signers")
+    member: Mapped[Optional["Member"]] = relationship("Member")  # noqa: F821
+    applicant: Mapped[Optional["Applicant"]] = relationship("Applicant")  # noqa: F821
+
+    @property
+    def document(self):
+        return self.request.document

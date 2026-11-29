@@ -398,6 +398,10 @@ Nadpis uvádí člena a parcelu. Vyžaduje oprávnění k zápisu.
 Vymazáním **Nájemce do** u bývalého nájmu se nájem stane opět
 současným.
 
+## Nájemní smlouva {#lease}
+
+S modulem Podpisy má stránka parcely kartu **Nájemní smlouva**: pošle jednu smlouvu současným a budoucím nájemcům parcely, potom výboru. Viz [Podpisy](../administration/signatures.md) (anglicky).
+
 ## Související {#related}
 
 - [Členové](members.md) -- údaje členů a přidělování parcel ze strany člena

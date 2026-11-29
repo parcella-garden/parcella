@@ -717,3 +717,151 @@ async def test_markdown_with_board_waits_for_the_board(client, admin_user, fake_
     await client.post("/api/v1/signatures/webhook/docuseal", content=done, headers=_signed(done))
     (request,) = await _requests()
     assert request.status == S.COMPLETED and len(request.files) == 2
+
+
+# -- part 3: leases (all leaseholders + the board, one contract) ---------------------------
+
+from app.models import SignatureSigner, SignerRole  # noqa: E402
+
+LEASE_NOTE = """# Pachtvertrag
+
+Parzelle {{plot_number}}
+
+{{#leaseholders}}
+**Pächter:** {{full_name}}
+
+Anschrift: {{street}}
+
+{{signature}}
+{{/leaseholders}}
+
+Für den Verein: {{board_signature}}
+"""
+
+
+async def _lease_document(client, *, slots=3) -> str:
+    note_id = await _template_note(LEASE_NOTE)
+    response = await client.post("/admin/signatures/documents/markdown/save", data={
+        "name": "Pachtvertrag", "note_id": note_id, "audience": "BOTH", "kind": "LEASE",
+        "max_signers": str(slots), "board_signs": "1"})
+    assert response.status_code == 303, response.text
+    document_id = response.headers["location"].split("?")[0].rsplit("/", 1)[-1]
+    assert (await _upload(client, document_id)).status_code == 303
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="board_signing_email", value="vorstand@example.org", description="test"))
+        await db.commit()
+    return document_id
+
+
+async def _plot_with_tenants(n: int) -> tuple[str, list]:
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number="12")
+        db.add(parcel)
+        await db.flush()
+        ids = []
+        for i in range(n):
+            member = Member(first_name=f"P{i + 1}", last_name="Pächter")
+            db.add(member)
+            await db.flush()
+            db.add_all([MemberEmail(member_id=member.id, address=f"p{i + 1}@example.com", is_primary=True),
+                        MemberParcel(member_id=member.id, parcel_id=parcel.id, is_invoice_address=i == 0)])
+            ids.append(member.id)
+        await db.commit()
+        return parcel.id, ids
+
+
+async def test_lease_from_the_plot_fills_exactly_n_slots_then_the_board(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, slots=3)
+    parcel_id, member_ids = await _plot_with_tenants(2)
+
+    page = await client.get(f"/parcels/{parcel_id}")
+    assert 'id="lease"' in page.text and "Send lease for signature" in page.text
+    response = await client.post(f"/signatures/parcels/{parcel_id}/lease", data={"document_id": document_id})
+    assert "signature_sent=1" in response.headers["location"]
+
+    configure = next(x for x in fake_docuseal if "configure" in x)
+    assert configure["roles"] == [("Leaseholder 1", 0), ("Leaseholder 2", 0), ("Board", 1)]
+    names = {f["name"] for f in configure["fields"]}
+    assert {"full_name 1", "full_name 2", "signature 1", "signature 2", "board_signature", "plot_number"} <= names
+    assert not any(n.endswith(" 3") for n in names)  # slot 3 stays blank paper
+    plot = next(f for f in configure["fields"] if f["name"] == "plot_number")
+    assert plot["readonly"] and plot["default_value"] == "12"
+    assert any(f["readonly"] and f.get("default_value") == "Pächter:" for f in configure["fields"])
+    send = next(x for x in fake_docuseal if "send_signers" in x)
+    (request,) = await _requests()
+    assert [(s["role"], s["order"], s["external_id"]) for s in send["signers"]] == [
+        ("Leaseholder 1", 0, f"{request.id}#s1"), ("Leaseholder 2", 0, f"{request.id}#s2"),
+        ("Board", 1, f"{request.id}#board")]
+    assert send["signers"][1]["values"]["full_name 2"] == "P2 Pächter"
+
+    def signed(position, values):
+        return json.dumps({"event_type": "form.completed", "data": {
+            "external_id": f"{request.id}#s{position}", "submission_id": 950,
+            "values": [{"field": k, "value": v} for k, v in values.items()]}}).encode()
+
+    for position, street in ((1, "Weg 1"), (2, "Weg 2")):
+        body = signed(position, {f"street {position}": street})
+        await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))
+    async with AsyncSessionLocal() as db:
+        signers = (await db.scalars(select(SignatureSigner).order_by(SignatureSigner.position))).all()
+        assert [(s.role, s.status) for s in signers] == [
+            (SignerRole.BOARD, S.SENT), (SignerRole.LEASEHOLDER, S.COMPLETED), (SignerRole.LEASEHOLDER, S.COMPLETED)]
+        assert (await db.get(Member, member_ids[1])).street == "Weg 2"  # into the right person's record
+    assert (await _requests())[0].status == S.SENT  # the board hasn't signed
+    done = json.dumps({"event_type": "submission.completed", "data": {
+        "id": 950, "submitters": [{"external_id": f"{request.id}#s1"}],
+        "documents": [{"name": "x", "url": f"{BASE}/file/doc"}], "audit_log_url": f"{BASE}/file/log"}}).encode()
+    await client.post("/api/v1/signatures/webhook/docuseal", content=done, headers=_signed(done))
+    (request,) = await _requests()
+    assert request.status == S.COMPLETED and len(request.files) == 2
+    page = await client.get(f"/members/{member_ids[0]}")
+    assert "Lease" in page.text and "Plot 12" in page.text
+
+
+async def test_lease_refuses_more_leaseholders_than_slots(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, slots=2)
+    parcel_id, _ = await _plot_with_tenants(3)
+    response = await client.post(f"/signatures/parcels/{parcel_id}/lease", data={"document_id": document_id})
+    assert "signatures.errors.too_many_leaseholders" in response.headers["location"]
+    assert not any("send_signers" in x for x in fake_docuseal) and not await _requests()
+
+
+async def test_lease_from_the_handover_reaches_the_new_members(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, slots=3)
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number="7", status=ParcelStatus.TERMINATED)
+        anna = Applicant(email="anna@example.com", first_name="Anna", last_name="Neu")
+        bernd = Applicant(email="bernd@example.com", first_name="Bernd", last_name="Neu")
+        db.add_all([parcel, anna, bernd])
+        await db.commit()
+        parcel_id, anna_id, bernd_id = parcel.id, anna.id, bernd.id
+
+    params = {"parcel_id": parcel_id, "handover_date": date.today().isoformat(), "co_applicant_ids": bernd_id}
+    preview = await client.get(f"/applicants/{anna_id}/assign-parcel", params=params)
+    assert f"/signatures/handover/{anna_id}/lease" in preview.text
+    response = await client.post(f"/signatures/handover/{anna_id}/lease", data={**params, "document_id": document_id})
+    assert "signature_sent=1" in response.headers["location"] and "assign-parcel" in response.headers["location"]
+    send = next(x for x in fake_docuseal if "send_signers" in x)
+    assert [s["email"] for s in send["signers"]] == ["anna@example.com", "bernd@example.com", "vorstand@example.org"]
+    (request,) = await _requests()
+    for position, street in ((1, "Rosenweg 3"), (2, "Rosenweg 3")):
+        body = json.dumps({"event_type": "form.completed", "data": {
+            "external_id": f"{request.id}#s{position}", "submission_id": 950,
+            "values": [{"field": f"street {position}", "value": street}]}}).encode()
+        await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))
+
+    async with AsyncSessionLocal() as db:
+        plan = await plan_handover(db, parcel_id=parcel_id, applicant_ids=[anna_id, bernd_id], handover_date=date.today())
+        new_members = await hand_over_parcel(db, plan, acting_user=admin_user)
+        member_ids = [m.id for m in new_members]
+    async with AsyncSessionLocal() as db:
+        for member_id in member_ids:
+            assert (await db.get(Member, member_id)).street == "Rosenweg 3"
+        signers = (await db.scalars(select(SignatureSigner).where(SignatureSigner.role == SignerRole.LEASEHOLDER))).all()
+        assert sorted(s.member_id for s in signers) == sorted(member_ids) and all(s.applicant_id is None for s in signers)

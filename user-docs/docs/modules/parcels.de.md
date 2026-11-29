@@ -442,6 +442,10 @@ Pächter. Die Überschrift nennt Mitglied und Parzelle. Braucht Schreibrecht.
 Leerst du **Pächter bis** bei einer früheren Pacht, wird sie wieder
 aktuell.
 
+## Pachtvertrag {#lease}
+
+Mit dem Modul Unterschriften hat die Parzellenseite eine Karte **Pachtvertrag**: Sie schickt einen Pachtvertrag an die aktuellen und künftigen Pächter der Parzelle, danach an den Vorstand, und listet die gesendeten Verträge mit dem Stand jeder Unterschrift. Siehe [Unterschriften](../administration/signatures.md#leases).
+
 ## Siehe auch {#related}
 
 - [Mitglieder](members.md) -- Mitgliederdaten und Parzellen von der Mitgliederseite aus zuordnen

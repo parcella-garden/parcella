@@ -1,0 +1,54 @@
+{#- One lease for all leaseholders of a plot + the board (issue #282 part 3).
+    Expects `lease` from app/routers/signatures.py:lease_panel() (None: module
+    off or not set up -- nothing is shown), `lease_action` (the POST URL),
+    `lease_hidden` (extra hidden form fields as (name, value) pairs) and
+    `lease_people` (the names the lease goes to). -#}
+{% if lease %}
+<div class="card mb-3" id="lease">
+    <div class="card-header"><i class="bi bi-file-earmark-text me-2"></i>{{ t('signatures.lease.header') }}</div>
+    <div class="card-body">
+        {% if lease.sent %}<div class="alert alert-success py-2">{{ t('signatures.lease.sent') }}</div>{% endif %}
+        {% if lease.error %}<div class="alert alert-danger py-2">{{ t(lease.error) }}</div>{% endif %}
+        {% if lease.documents %}
+        <form method="post" action="{{ lease_action }}" class="row g-2 align-items-end mb-2">
+            {{ csrf_field() }}
+            {% for name, value in lease_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <div class="col-sm">
+                <label class="form-label" for="lease-document">{{ t('signatures.card.document') }}</label>
+                <select name="document_id" id="lease-document" class="form-select form-select-sm" required>
+                    {% for d in lease.documents %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-auto">
+                <button type="submit" class="btn btn-sm btn-primary" {% if not lease_people %}disabled{% endif %}>
+                    <i class="bi bi-send me-1"></i>{{ t('signatures.lease.send') }}
+                </button>
+            </div>
+        </form>
+        <div class="form-text mb-3">{{ t('signatures.lease.goes_to', people=lease_people|join(', ') or '–') }}</div>
+        {% else %}
+        <p class="text-muted" style="font-size: 0.9rem;">{{ t('signatures.lease.no_documents') }}</p>
+        {% endif %}
+
+        {% for r in lease.requests %}
+        <div class="border-top pt-2 mt-2" style="font-size: 0.88rem;">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <strong>{{ r.document.name }}</strong>
+                <span class="badge {% if r.status.value == 'COMPLETED' %}bg-success{% elif r.status.value == 'SENT' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                    {{ t('signatures.status.' ~ r.status.value) }} {{ (r.completed_at or r.sent_at).strftime('%d.%m.%Y') }}</span>
+            </div>
+            <ul class="list-unstyled mb-1 mt-1">
+                {% for s in r.signers %}
+                <li>{% if s.role.value == 'BOARD' %}{{ t('signatures.lease.board') }}{% else %}{{ s.name or s.email }}{% endif %}:
+                    <span class="text-muted">{{ t('signatures.status.' ~ s.status.value) }}</span></li>
+                {% endfor %}
+            </ul>
+            {% for f in r.files or [] %}
+            <a href="/signatures/requests/{{ r.id }}/files/{{ loop.index0 }}" class="me-3"><i class="bi bi-file-earmark-pdf me-1"></i>{{ t('signatures.card.file_' ~ f.kind) }}</a>
+            {% endfor %}
+            {% if r.filing_error %}<div class="text-danger">{{ t('signatures.card.filing_failed', reason=r.filing_error) }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}

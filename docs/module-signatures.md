@@ -122,10 +122,26 @@ copy archived when the request ends (`file_in_background`,
 (main signer: values + write-back; completes unless the board signs),
 `submission.completed` -> "completed".
 
+## Leases (#282 part 3)
+
+A MARKDOWN document of kind LEASE has a `{{#leaseholders}}` block; the
+master reserves `max_signers` hidden slots. `send_lease()` sends one request
+for a plot (`SignatureRequest.parcel_id`) with one `SignatureSigner` row per
+leaseholder (member, or applicant at a handover) plus the board: the copy
+gets roles `Leaseholder 1..n` (order 0) and `Board` (order 1), slot fields
+for 1..n only (labels as read-only text), `external_id` `<request>#s<k>`.
+Each `form.completed` marks that signer, keeps its values and writes them
+into that member (applicants: at the handover, `transfer_to_member` moves
+signer rows too); the request completes on `submission.completed` (or when
+all leaseholders signed and no board signs). Files go to the plot's folder
+scheduled for the new tenants, else its active folder unless the signers are
+still applicants, else `<signatures folder>/plot_<n>`. Sent from the
+handover preview (`/signatures/handover/{applicant}/lease`, re-plans the
+handover) and the plot page (`/signatures/parcels/{id}/lease`).
+
 ## Known gaps
 
-- One signer per document (the template's first role). Documents signed
-  by a member *and* the board (a lease) need a second submitter.
+- Hand-built templates (source TEMPLATE) still have one signer.
 - No reminders from Parcella (DocuSeal CE has none either); a request
   stays SENT until signed, declined or expired.
 - Drafts written in Parcella (Markdown + letterhead, rendered with

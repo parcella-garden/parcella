@@ -188,4 +188,6 @@ from app.models.signatures import (  # noqa: F401
     SignatureRequestStatus,
     SignatureDocument,
     SignatureRequest,
+    SignatureSigner,
+    SignerRole,
 )

@@ -411,6 +411,10 @@ Nagłówek wymienia członka i działkę. Wymaga prawa zapisu.
 Wyczyszczenie **Dzierżawca do** w dawnej dzierżawie czyni ją ponownie
 obecną.
 
+## Umowa dzierżawy {#lease}
+
+Z modułem Podpisy strona działki ma kartę **Umowa dzierżawy**: wysyła jedną umowę do obecnych i przyszłych dzierżawców działki, potem do zarządu. Zobacz [Podpisy](../administration/signatures.md) (po angielsku).
+
 ## Powiązane {#related}
 
 - [Członkowie](members.md) -- dane członków i przypisywanie działek od strony członka

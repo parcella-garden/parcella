@@ -413,6 +413,10 @@ noemt het lid en het perceel. Vraagt schrijfrecht.
 
 **Huurder tot** leegmaken bij een eerdere huur maakt die weer actueel.
 
+## Huurovereenkomst {#lease}
+
+Met de module Handtekeningen heeft de perceelpagina een kaart **Huurovereenkomst**: die stuurt één overeenkomst naar de huidige en toekomstige huurders van het perceel, daarna naar het bestuur. Zie [Handtekeningen](../administration/signatures.md) (in het Engels).
+
 ## Gerelateerd {#related}
 
 - [Leden](members.md) -- ledengegevens en percelen toewijzen vanaf de ledenkant

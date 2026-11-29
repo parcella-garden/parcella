@@ -25,10 +25,13 @@ from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.database import AsyncSessionLocal
 from app.models import (
     Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, Note, SignatureAudience, TaxonomyCategory,
-    SignatureDocument, SignatureKind, SignatureRequest, SignatureRequestStatus as S, SignatureSource, User,
+    Parcel, SignatureDocument, SignatureKind, SignatureRequest, SignatureRequestStatus as S, SignatureSigner,
+    SignatureSource, SignerRole, User,
 )
 from app.module_flags import load_module_flags
-from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_relative_path
+from app.parcel_cloud_folders import (
+    InvalidCloudPathError, get_active_folder, get_scheduled_folder, sanitize_relative_path,
+)
 from app.branding import load_branding
 from app.i18n import translate
 from app.pdf_chrome import load_org_footer_context
@@ -119,9 +122,10 @@ async def save_document(
 
 async def save_markdown_document(
     db: AsyncSession, document: Optional[SignatureDocument], *, provider: str, name: str, note_id: str,
-    audience: str, board_signs: bool, sets_email_consent: bool,
+    audience: str, board_signs: bool, sets_email_consent: bool, kind: str = "PERSONAL", max_signers: int = 6,
 ) -> SignatureDocument:
-    """A form written as a note (ADR 0150). Leases come with #282's lease PR."""
+    """A form written as a note (ADR 0150): personal, or a lease for all
+    leaseholders of a plot (`max_signers` slots)."""
     name = (name or "").strip()
     if not name:
         raise ServiceError(_ERR + "name_required")
@@ -135,7 +139,11 @@ async def save_markdown_document(
     elif document.source != SignatureSource.MARKDOWN:
         raise ServiceError(_ERR + "document_not_found", http_status=404)
     document.name, document.note_id, document.audience = name[:200], note_id, audience_value
-    document.kind = SignatureKind.PERSONAL
+    try:
+        document.kind = SignatureKind(kind)
+    except ValueError:
+        raise ServiceError(_ERR + "invalid_kind")
+    document.max_signers = max(1, min(int(max_signers or 6), 20))
     document.board_signs, document.sets_email_consent = bool(board_signs), bool(sets_email_consent)
     await db.commit()
     return document
@@ -215,6 +223,116 @@ async def send_request(
 
 
 # -- Markdown forms (issue #282 part 3, ADR 0150) -------------------------------------
+
+async def lease_documents(db: AsyncSession) -> List[SignatureDocument]:
+    """Leases that can be sent: written as Markdown, uploaded, not archived."""
+    return [d for d in await list_documents(db)
+            if d.kind == SignatureKind.LEASE and d.source == SignatureSource.MARKDOWN and d.template_id and d.layout]
+
+
+async def lease_requests_for_parcel(db: AsyncSession, parcel_id: str) -> List[SignatureRequest]:
+    return list((await db.scalars(
+        select(SignatureRequest).options(selectinload(SignatureRequest.document), selectinload(SignatureRequest.signers))
+        .where(SignatureRequest.parcel_id == parcel_id).order_by(SignatureRequest.sent_at.desc())
+    )).all())
+
+
+def _person_value(key: str, person, email: str) -> Optional[str]:
+    if key in ("signature", "date"):
+        return None
+    return F.member_value(person, key, email) if isinstance(person, Member) else F.applicant_value(person, key)
+
+
+async def send_lease(
+    db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, parcel: Parcel,
+    people: list, user: Optional[User],
+) -> SignatureRequest:
+    """One lease for all leaseholders of a plot (members, or applicants at a
+    handover), then the board (leasehold law, ADR 0150): a copy of the
+    uploaded master with exactly len(people) leaseholder slots filled, the
+    rest blank paper; all leaseholders sign in parallel (order 0), the board
+    after them (order 1)."""
+    if document.kind != SignatureKind.LEASE or document not in await lease_documents(db):
+        raise ServiceError(_ERR + "document_not_offered")
+    if not people:
+        raise ServiceError(_ERR + "no_leaseholders")
+    if len(people) > document.max_signers:
+        raise ServiceError(_ERR + "too_many_leaseholders", count=len(people), max=document.max_signers)
+    emails = []
+    for person in people:
+        email = F.member_value(person, "email") if isinstance(person, Member) else person.email
+        if not email:
+            raise ServiceError(_ERR + "no_email")
+        emails.append(email)
+    board_email = None
+    if any(f["key"] in M.BOARD_KEYS for f in document.layout):
+        board_email = await board_signing_email(db)
+        if not board_email:
+            raise ServiceError(_ERR + "no_board_email")
+
+    request = SignatureRequest(
+        document=document, parcel_id=parcel.id, email=emails[0], board_email=board_email, status=S.SENT,
+        sent_by_id=user.id if user else None, sent_at=_now(),
+    )
+    for position, (person, email) in enumerate(zip(people, emails), start=1):
+        member = person if isinstance(person, Member) else None
+        request.signers.append(SignatureSigner(
+            position=position, role=SignerRole.LEASEHOLDER, email=email, status=S.SENT,
+            member_id=member.id if member else None, applicant_id=None if member else person.id,
+            name=member.full_name if member else F.applicant_value(person, "full_name"),
+        ))
+    if board_email:
+        request.signers.append(SignatureSigner(position=0, role=SignerRole.BOARD, email=board_email, status=S.SENT))
+    db.add(request)
+    await db.flush()
+
+    try:
+        request.provider_template_id = await provider.clone_template(
+            document.template_id, f"{document.name} · {parcel.plot_number} · {request.id[:8]}")
+        fields, values = [], {position: {} for position in range(1, len(people) + 1)}
+        labels: dict = {}
+        for item in document.layout:
+            slot = item.get("slot")
+            if slot and slot > len(people):
+                continue  # unused slot: blank paper
+            role = (BOARD_ROLE if item["key"] in M.BOARD_KEYS else f"Leaseholder {slot or 1}")
+            if item["key"] == "label":
+                labels[slot] = labels.get(slot, 0) + 1
+                fields.append({"name": f"label {slot}.{labels[slot]}", "role": role, "type": "text", "readonly": True,
+                               "default_value": item.get("text", ""), **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
+                continue
+            name = item["key"] if not slot else f"{item['key']} {slot}"
+            if any(f["name"] == name for f in fields):
+                name = f"{name}.{sum(1 for f in fields if f['name'].startswith(name))}"
+            field = {"name": name, "role": role, "type": item["type"], "readonly": item["key"] == "plot_number",
+                     **{k: item[k] for k in ("page", "x", "y", "w", "h")}}
+            if item["key"] == "plot_number":
+                field["default_value"] = parcel.plot_number
+            fields.append(field)
+            if role.startswith("Leaseholder"):
+                index = int(role.split(" ")[1])
+                if (value := _person_value(item["key"], people[index - 1], emails[index - 1])):
+                    values[index][name] = value
+        roles = [(f"Leaseholder {k}", 0) for k in range(1, len(people) + 1)] + ([(BOARD_ROLE, 1)] if board_email else [])
+        await provider.configure_template(request.provider_template_id, roles, fields)
+        signers = [{"role": f"Leaseholder {k}", "email": emails[k - 1], "name": request.signers[k - 1].name,
+                    "order": 0, "external_id": f"{request.id}#s{k}", "values": values[k]}
+                   for k in range(1, len(people) + 1)]
+        if board_email:
+            signers.append({"role": BOARD_ROLE, "email": board_email, "name": None, "order": 1,
+                            "external_id": f"{request.id}#board"})
+        request.provider_submission_id = await provider.send_signers(request.provider_template_id, signers)
+    except SignatureError as e:
+        copy = request.provider_template_id
+        await db.rollback()
+        if copy:
+            try:
+                await provider.archive_template(copy)
+            except SignatureError:
+                pass
+        raise ServiceError(_ERR + "send_failed", http_status=502, reason=str(e))
+    await db.commit()
+    return request
 
 BOARD_EMAIL_SETTING = "board_signing_email"
 TEMPLATES_FOLDER_SETTING = "signature_templates_folder"
@@ -367,7 +485,7 @@ async def requests_for_process_fields(db: AsyncSession, field_ids: List[str]) ->
 
 async def get_request(db: AsyncSession, request_id: str) -> SignatureRequest:
     request = await db.scalar(
-        select(SignatureRequest).options(selectinload(SignatureRequest.document))
+        select(SignatureRequest).options(selectinload(SignatureRequest.document), selectinload(SignatureRequest.signers))
         .where(SignatureRequest.id == request_id)
     )
     if request is None:
@@ -377,6 +495,17 @@ async def get_request(db: AsyncSession, request_id: str) -> SignatureRequest:
 
 # -- the webhook -----------------------------------------------------------------
 
+async def _load_member_contacts(db: AsyncSession, member_id: str) -> Optional[Member]:
+    """For writing values back during the handover: emails and phones fresh,
+    but not the plots -- reloading those would overwrite the plot the
+    handover is working on (its tenant list would then lazy-load)."""
+    return await db.scalar(
+        select(Member).where(Member.id == member_id).options(
+            selectinload(Member.email_addresses), selectinload(Member.phone_numbers),
+        ).execution_options(populate_existing=True)
+    )
+
+
 async def _load_member(db: AsyncSession, member_id: str) -> Optional[Member]:
     return await db.scalar(
         select(Member).where(Member.id == member_id).options(
@@ -384,6 +513,13 @@ async def _load_member(db: AsyncSession, member_id: str) -> Optional[Member]:
             selectinload(Member.parcel_assignments).selectinload(MemberParcel.parcel),
         ).execution_options(populate_existing=True)
     )
+
+
+async def _lease_signer(db: AsyncSession, request: SignatureRequest, signer: Optional[str]) -> Optional[SignatureSigner]:
+    """The leaseholder behind an event ("s2" = position 2), if it's a lease."""
+    if not request.parcel_id or not signer or not signer.startswith("s") or not signer[1:].isdigit():
+        return None
+    return next((s for s in request.signers if s.role == SignerRole.LEASEHOLDER and s.position == int(signer[1:])), None)
 
 
 def _source_for(document: SignatureDocument, field_name: str) -> Optional[str]:
@@ -402,14 +538,14 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
     or "archive" (drop the per-sending copy), else None. Idempotent: a
     repeated delivery changes nothing."""
     request = None
+    options = (selectinload(SignatureRequest.document), selectinload(SignatureRequest.signers))
     if event.request_id:
         request = await db.scalar(
-            select(SignatureRequest).options(selectinload(SignatureRequest.document))
-            .where(SignatureRequest.id == event.request_id).with_for_update()
+            select(SignatureRequest).options(*options).where(SignatureRequest.id == event.request_id).with_for_update()
         )
     if request is None and event.submission_id:
         request = await db.scalar(
-            select(SignatureRequest).options(selectinload(SignatureRequest.document))
+            select(SignatureRequest).options(*options)
             .where(SignatureRequest.provider_submission_id == event.submission_id).with_for_update()
         )
     if request is None or request.status != S.SENT:
@@ -417,9 +553,30 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
 
     if event.kind in ("declined", "expired"):
         request.status = S.DECLINED if event.kind == "declined" else S.EXPIRED
+        signer = await _lease_signer(db, request, event.signer)
+        if signer is not None:
+            signer.status = request.status
         await db.commit()
         return request, "archive"
-    if event.kind == "signed":
+    if event.kind == "signed" and request.parcel_id:
+        signer = await _lease_signer(db, request, event.signer)
+        if signer is None or signer.status != S.SENT:
+            return None, None  # the board's part, or a repeat
+        signer.status, signer.completed_at = S.COMPLETED, _now()
+        signer.returned_values = [
+            {"field": name, "value": value, "source": source}
+            for name, value in event.values.items() if (source := _source_for(request.document, name))
+        ]
+        if signer.member_id:
+            member = await _load_member(db, signer.member_id)
+            if member is not None:
+                fill_empty_member_fields(db, member, signer)
+        await db.flush()
+        leaseholders = [s for s in request.signers if s.role == SignerRole.LEASEHOLDER]
+        if request.board_email or any(s.status != S.COMPLETED for s in leaseholders):
+            await db.commit()
+            return None, None  # others still sign; "completed" reports the whole
+    elif event.kind == "signed":
         if event.signer != "main":
             return None, None  # the board's part; the whole is reported by "completed"
         if request.returned_values is None:
@@ -538,10 +695,29 @@ async def takeover_preview(db: AsyncSession, applicant_id: str) -> dict:
     """{source: value} an applicant's signed documents will bring into the
     new member: the latest completed request wins per field."""
     values: dict = {}
-    for request in reversed(await requests_for(db, applicant_id=applicant_id)):  # oldest first
-        if request.status == S.COMPLETED:
-            values.update(returned_by_source(request))
+    items = await requests_for(db, applicant_id=applicant_id) + await signer_rows_for(db, applicant_id=applicant_id)
+    for item in sorted(items, key=_sent_at):  # oldest first
+        if item.status == S.COMPLETED:
+            values.update(returned_by_source(item))
     return values
+
+
+def _sent_at(item) -> datetime:
+    return item.sent_at if isinstance(item, SignatureRequest) else item.request.sent_at
+
+
+async def signer_rows_for(db: AsyncSession, *, member_id: Optional[str] = None,
+                          applicant_id: Optional[str] = None) -> List[SignatureSigner]:
+    """A person's leases: their signer rows, newest first."""
+    query = select(SignatureSigner).options(
+        selectinload(SignatureSigner.request).selectinload(SignatureRequest.document),
+        selectinload(SignatureSigner.request).selectinload(SignatureRequest.parcel),
+    ).join(SignatureRequest, SignatureSigner.request_id == SignatureRequest.id).order_by(SignatureRequest.sent_at.desc())
+    if member_id:
+        query = query.where(SignatureSigner.member_id == member_id)
+    else:
+        query = query.where(SignatureSigner.applicant_id == applicant_id)
+    return list((await db.scalars(query)).all())
 
 
 async def transfer_to_member(db: AsyncSession, applicant_id: str, member: Member) -> None:
@@ -550,24 +726,25 @@ async def transfer_to_member(db: AsyncSession, applicant_id: str, member: Member
     empty fields from the signed documents, sets Email consent if one of
     them was a consent form, and moves the requests to the member. A value
     differing from a reused member's data is left as a difference."""
-    requests = await requests_for(db, applicant_id=applicant_id)  # newest first
-    if not requests:
+    items = await requests_for(db, applicant_id=applicant_id) + await signer_rows_for(db, applicant_id=applicant_id)
+    if not items:
         return
     await db.flush()
-    member = await _load_member(db, member.id) or member
+    member = await _load_member_contacts(db, member.id) or member
     # Newest first: the latest document fills a field; what an older one
-    # says about the same field is superseded, not a difference.
+    # says about the same field is superseded, not a difference. A lease
+    # signer row moves the same way (the lease itself stays the plot's).
     superseded: set = set()
-    for request in requests:
-        request.member_id, request.applicant_id = member.id, None
-        if request.status != S.COMPLETED:
+    for item in sorted(items, key=_sent_at, reverse=True):
+        item.member_id, item.applicant_id = member.id, None
+        if item.status != S.COMPLETED:
             continue
-        fill_empty_member_fields(db, member, request)
-        request.settled_sources = sorted(set(request.settled_sources or []) | superseded)
-        superseded |= set(returned_by_source(request))
+        fill_empty_member_fields(db, member, item)
+        item.settled_sources = sorted(set(item.settled_sources or []) | superseded)
+        superseded |= set(returned_by_source(item))
         await db.flush()
-        member = await _load_member(db, member.id) or member
-        if request.document.sets_email_consent:
+        member = await _load_member_contacts(db, member.id) or member
+        if item.document.sets_email_consent:
             member.email_notifications = True
 
 
@@ -580,6 +757,18 @@ async def _target_folder(db: AsyncSession, request: SignatureRequest) -> Optiona
     applicant (ADR 0091)."""
     if not (await load_module_flags(db)).get("cloud_storage"):
         return None
+    if request.parcel_id:
+        # A lease belongs to the new tenancy: the folder scheduled for the
+        # new tenants, else the plot's folder -- but not the outgoing
+        # tenants' while the signers are still applicants (handover pending).
+        folder = await get_scheduled_folder(db, request.parcel_id)
+        if folder is None and not any(s.applicant_id for s in request.signers):
+            folder = await get_active_folder(db, request.parcel_id)
+        if folder is not None:
+            try:
+                return sanitize_relative_path(folder.relative_path)
+            except InvalidCloudPathError:
+                pass
     if request.member_id:
         folder = await cloud_folder_for(db, member_id=request.member_id)
         if folder:
@@ -591,6 +780,9 @@ async def _target_folder(db: AsyncSession, request: SignatureRequest) -> Optiona
         base = None
     if base is None:
         return None
+    if request.parcel_id:
+        parcel = await db.get(Parcel, request.parcel_id)
+        return f"{base}/plot_{_slug(parcel.plot_number if parcel else 'plot')}"
     if request.member_id:
         member = await db.get(Member, request.member_id)
         return f"{base}/{_slug(member.full_name if member else 'member')}_{request.member_id[:8]}"
