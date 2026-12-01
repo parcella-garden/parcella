@@ -4184,7 +4184,6 @@
       "not_configured": "Aucun service de signature n'est configuré.",
       "not_uploaded": "Ce formulaire n'a pas encore été téléversé dans DocuSeal.",
       "no_board_email": "Il n'y a pas d'e-mail du bureau (Paramètres → données de l'association).",
-      "note_missing": "La note du modèle est introuvable.",
       "slots_in_personal": "{{#leaseholders}} ne va que dans les baux.",
       "no_slots_in_lease": "Un bail a besoin d'un bloc {{#leaseholders}} … {{/leaseholders}}.",
       "board_signature_missing": "« Le bureau signe aussi » est coché, mais la note n'a pas de {{board_signature}}.",
@@ -4194,7 +4193,12 @@
       "master_changed": "La note a changé après le téléchargement du PDF. Téléchargez le nouveau PDF et téléversez celui-là.",
       "no_leaseholders": "Il n'y a personne à qui envoyer le bail.",
       "too_many_leaseholders": "La parcelle a plus de locataires que le bail n'a de places. Augmentez « Places de locataires » et téléversez le nouveau PDF.",
-      "invalid_kind": "Type de document inconnu."
+      "invalid_kind": "Type de document inconnu.",
+      "template_missing": "Le fichier du formulaire est introuvable.",
+      "templates_unreachable": "Le dossier des modèles du stockage cloud est illisible.",
+      "template_not_markdown": "Veuillez téléverser un fichier Markdown (.md, UTF-8).",
+      "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum).",
+      "document_in_use": "Ce document a déjà été envoyé : archivez-le plutôt."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4219,7 +4223,9 @@
       "archived": "Archivé",
       "archive": "Archiver",
       "unarchive": "Restaurer",
-      "saved": "Enregistré."
+      "saved": "Enregistré.",
+      "delete": "Supprimer",
+      "delete_confirm": "Supprimer « {name} » ? Il n'a jamais été envoyé."
     },
     "handover": {
       "takeover": "Issu des documents signés :"
@@ -4245,11 +4251,8 @@
       "ticked_by_help": "Avec le module Signatures : la page de la procédure reçoit un bouton pour envoyer ce document au membre ou au candidat de la procédure, et la signature coche la case. S'il ne manque rien d'autre dans l'étape, la procédure avance d'elle-même."
     },
     "markdown": {
-      "new_title": "Nouveau formulaire rédigé dans Parcella",
+      "new_title": "Nouveau formulaire à partir d'un fichier Markdown",
       "settings_header": "Réglages",
-      "note": "Modèle (note)",
-      "choose_note": "Choisir une note",
-      "note_help": "Notes du dossier « {folder} » du dossier des notes. Rédigez-y le formulaire en Markdown, avec des espaces réservés.",
       "board_signs": "Le bureau signe aussi (après la personne)",
       "board_signs_help": "Le bureau signe avec {email} (Paramètres → données de l'association).",
       "board_email_missing": "Pas encore d'e-mail du bureau : à définir dans Paramètres → données de l'association.",
@@ -4271,24 +4274,31 @@
       "upload_step": "Dans DocuSeal, téléversez le PDF comme nouveau modèle. N'ajoutez aucun champ : Parcella les place.",
       "pick_step": "Choisissez ce modèle ici et confirmez.",
       "confirm_upload": "Téléversé",
-      "add": "Formulaire rédigé dans Parcella",
+      "add": "Formulaire à partir d'un fichier Markdown",
       "upload_badge": "à téléverser",
       "templates_folder_header": "Dossier des modèles",
-      "templates_folder_help": "Le dossier principal du dossier des notes qui contient les formulaires rédigés en Markdown.",
-      "no_notes": "Il n'y a pas encore de note dans le dossier « {folder} ». Placez-y le formulaire ou changez de dossier :",
+      "templates_folder_help": "Le dossier de votre stockage cloud qui contient les formulaires en fichiers .md. Sans stockage cloud, Parcella les conserve elle-même : téléversez-les sur la page du formulaire.",
       "kind": "Type",
       "kind_PERSONAL": "Personnel (une personne)",
       "kind_LEASE": "Bail (tous les locataires d'une parcelle)",
       "max_signers": "Places de locataires",
       "kind_help": "Un bail a un bloc {{#leaseholders}} ; le PDF réserve autant de places, et chaque envoi en remplit autant que la parcelle a de locataires.",
-      "lease_placeholders": "Pour les baux aussi :"
+      "lease_placeholders": "Pour les baux aussi :",
+      "file": "Fichier du formulaire (.md)",
+      "choose_file": "Choisir un fichier",
+      "file_help_cloud": "Les fichiers .md du dossier « {folder} » de votre stockage cloud. Rédigez-y le formulaire en Markdown, avec des espaces réservés.",
+      "file_help_local": "Aucun stockage cloud n'est configuré : Parcella conserve donc les formulaires elle-même. Téléversez le fichier .md ci-dessous.",
+      "no_files": "Il n'y a pas encore de fichier .md. Téléversez-en un ci-dessous.",
+      "upload_file": "Téléverser un formulaire (.md)",
+      "upload_file_button": "Téléverser",
+      "upload_file_help": "Va dans le dossier des modèles. Un fichier du même nom est remplacé."
     },
     "lease": {
       "header": "Bail",
       "sent": "Envoyé. Chaque locataire reçoit le bail par e-mail ; le bureau signe après eux.",
       "send": "Envoyer le bail pour signature",
       "goes_to": "Destinataires : {people}, puis le bureau.",
-      "no_documents": "Aucun bail rédigé dans Parcella et téléversé (Intégrations → Signatures).",
+      "no_documents": "Aucun bail issu d'un fichier Markdown n'a encore été téléversé (Intégrations → Signatures).",
       "board": "Bureau",
       "plot": "Parcelle {plot}",
       "applicant": "Un candidat"

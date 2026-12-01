@@ -29,17 +29,18 @@
                 <input type="text" name="name" id="md-name" class="form-control" maxlength="200" required value="{{ document.name if document else '' }}">
             </div>
             <div class="mb-3">
-                <label class="form-label fw-semibold" for="md-note">{{ t('signatures.markdown.note') }} <span class="text-danger">*</span></label>
-                <select name="note_id" id="md-note" class="form-select" required>
-                    <option value="">{{ t('signatures.markdown.choose_note') }}</option>
-                    {% for note in notes %}
-                    <option value="{{ note.id }}" {% if document and document.note_id == note.id %}selected{% endif %}>{{ note.title }}</option>
+                <label class="form-label fw-semibold" for="md-file">{{ t('signatures.markdown.file') }} <span class="text-danger">*</span></label>
+                <select name="template_file" id="md-file" class="form-select" required>
+                    <option value="">{{ t('signatures.markdown.choose_file') }}</option>
+                    {% for f in files %}
+                    <option value="{{ f }}" {% if document and document.template_file == f %}selected{% endif %}>{{ f }}</option>
                     {% endfor %}
                 </select>
-                <div class="form-text">{{ t('signatures.markdown.note_help', folder=folder) }}</div>
-                {% if not notes %}
-                <div class="form-text text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('signatures.markdown.no_notes', folder=folder) }}
-                    <a href="/admin/integrations#signatures">{{ t('signatures.markdown.templates_folder_header') }}</a></div>
+                <div class="form-text">{{ t('signatures.markdown.file_help_cloud', folder=folder) if cloud else t('signatures.markdown.file_help_local') }}</div>
+                {% if files_error %}
+                <div class="form-text text-danger"><i class="bi bi-exclamation-circle me-1"></i>{{ t(files_error) }}</div>
+                {% elif not files %}
+                <div class="form-text text-warning"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('signatures.markdown.no_files') }}</div>
                 {% endif %}
             </div>
             <div class="mb-3">
@@ -76,6 +77,17 @@
                 <label class="form-check-label" for="md-consent">{{ t('signatures.admin.sets_email_consent') }}</label>
             </div>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('signatures.admin.save') }}</button>
+        </form>
+        <hr>
+        <form method="post" action="/admin/signatures/templates/upload" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            {% if document %}<input type="hidden" name="document_id" value="{{ document.id }}">{% endif %}
+            <label class="form-label fw-semibold" for="md-upload">{{ t('signatures.markdown.upload_file') }}</label>
+            <div class="d-flex gap-2">
+                <input type="file" name="file" id="md-upload" class="form-control" accept=".md,text/markdown" required>
+                <button type="submit" class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload me-1"></i>{{ t('signatures.markdown.upload_file_button') }}</button>
+            </div>
+            <div class="form-text">{{ t('signatures.markdown.upload_file_help') }}</div>
         </form>
     </div>
 </div>

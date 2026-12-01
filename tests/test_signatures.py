@@ -40,6 +40,7 @@ API_TOKEN = "api-token-value-9f3e"
 def _private_dir(tmp_path, monkeypatch):
     """Never write into the real uploads directory."""
     monkeypatch.setattr(svc, "LOCAL_DIR", tmp_path / "signatures")
+    monkeypatch.setattr(svc, "LOCAL_TEMPLATES_DIR", tmp_path / "signature_templates")
 
 
 @pytest.fixture
@@ -533,7 +534,7 @@ async def test_process_checkbox_is_plain_while_the_module_is_off(client, admin_u
 
 # -- part 3: forms written as Markdown ------------------------------------------------------
 
-from app.models import Note, SignatureKind, SignatureSource, TaxonomyCategory  # noqa: E402
+from app.models import SignatureKind, SignatureSource  # noqa: E402
 from app.pdf_chrome import OrgFooterContext  # noqa: E402
 from app.signatures import markdown as M  # noqa: E402
 
@@ -600,20 +601,16 @@ async def test_markdown_render_never_fetches_urls_from_the_note():
         seen["fetcher"]("http://127.0.0.1:1/probe")
 
 
-async def _template_note(body=CONSENT_MD) -> str:
-    async with AsyncSessionLocal() as db:
-        category = TaxonomyCategory(name="Signature templates")
-        db.add(category)
-        await db.flush()
-        note = Note(title="Einwilligung", note_date=date.today(), body_markdown=body, category_id=category.id)
-        db.add(note)
-        await db.commit()
-        return note.id
+def _template_file(body=CONSENT_MD, name="einwilligung.md") -> str:
+    """No cloud storage in tests: the form lives in the local templates folder."""
+    svc.LOCAL_TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+    (svc.LOCAL_TEMPLATES_DIR / name).write_text(body, encoding="utf-8")
+    return name
 
 
-async def _markdown_document(client, note_id, **extra):
+async def _markdown_document(client, template_file, **extra):
     response = await client.post("/admin/signatures/documents/markdown/save", data={
-        "name": "Einwilligung", "note_id": note_id, "audience": "BOTH", "sets_email_consent": "1", **extra})
+        "name": "Einwilligung", "template_file": template_file, "audience": "BOTH", "sets_email_consent": "1", **extra})
     assert response.status_code == 303, response.text
     return response.headers["location"].split("?")[0].rsplit("/", 1)[-1]
 
@@ -629,9 +626,9 @@ async def _upload(client, document_id):
 
 async def test_markdown_document_upload_flow_and_hint(client, admin_user, fake_docuseal):
     await _enable()
-    note_id = await _template_note()
+    template_file = _template_file()
     await web_login(client)
-    document_id = await _markdown_document(client, note_id)
+    document_id = await _markdown_document(client, template_file)
     page = await client.get(f"/admin/signatures/documents/{document_id}")
     assert "Not uploaded to DocuSeal yet." in page.text
     assert (await _upload(client, document_id)).status_code == 303
@@ -642,11 +639,8 @@ async def test_markdown_document_upload_flow_and_hint(client, admin_user, fake_d
     page = await client.get(f"/admin/signatures/documents/{document_id}")
     assert "Up to date" in page.text
 
-    # The note changes: the card and the page say an upload is due; a stale confirmation is refused.
-    async with AsyncSessionLocal() as db:
-        note = await db.get(Note, note_id)
-        note.body_markdown = CONSENT_MD.replace("{{date}} ", "{{phone}} {{date}} ")
-        await db.commit()
+    # The file changes: the card and the page say an upload is due; a stale confirmation is refused.
+    _template_file(CONSENT_MD.replace("{{date}} ", "{{phone}} {{date}} "))
     integrations = await client.get("/admin/integrations")
     assert "upload needed" in integrations.text
     page = await client.get(f"/admin/signatures/documents/{document_id}")
@@ -659,9 +653,9 @@ async def test_markdown_document_upload_flow_and_hint(client, admin_user, fake_d
 async def test_markdown_send_copies_the_master_and_places_fields(client, admin_user, fake_docuseal):
     await _enable()
     member_id = await _member(street="Gartenweg 1")
-    note_id = await _template_note()
+    template_file = _template_file()
     await web_login(client)
-    document_id = await _markdown_document(client, note_id)
+    document_id = await _markdown_document(client, template_file)
     await _upload(client, document_id)
     response = await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
     assert "signature_sent=1" in response.headers["location"]
@@ -685,9 +679,9 @@ async def test_markdown_send_copies_the_master_and_places_fields(client, admin_u
 async def test_markdown_with_board_waits_for_the_board(client, admin_user, fake_docuseal):
     await _enable()
     member_id = await _member()
-    note_id = await _template_note(CONSENT_MD + "\n{{board_signature}}\n")
+    template_file = _template_file(CONSENT_MD + "\n{{board_signature}}\n")
     await web_login(client)
-    document_id = await _markdown_document(client, note_id, board_signs="1")
+    document_id = await _markdown_document(client, template_file, board_signs="1")
 
     # No board address yet: refused.
     await _upload(client, document_id)
@@ -719,6 +713,80 @@ async def test_markdown_with_board_waits_for_the_board(client, admin_user, fake_
     assert request.status == S.COMPLETED and len(request.files) == 2
 
 
+async def test_markdown_form_uploaded_into_parcella_without_cloud(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    response = await client.post("/admin/signatures/templates/upload",
+                                 files={"file": ("Einverständnis Ä.md", CONSENT_MD.encode(), "text/markdown")})
+    assert response.status_code == 303 and response.headers["location"].endswith("source=MARKDOWN")
+    assert (svc.LOCAL_TEMPLATES_DIR / "einverstaendnis-ae.md").read_text(encoding="utf-8") == CONSENT_MD
+    page = await client.get("/admin/signatures/documents/new?source=MARKDOWN")
+    assert "einverstaendnis-ae.md" in page.text and "No cloud storage is set up" in page.text
+    for name, content in (("evil.exe", b"MZ"), ("big.md", b"x" * (svc.MAX_TEMPLATE_BYTES + 1)), ("latin.md", b"\xff\xfe")):
+        refused = await client.post("/admin/signatures/templates/upload", files={"file": (name, content, "text/plain")})
+        assert refused.status_code == 400
+    # Only a file from the folder can be picked; no path tricks.
+    bad = await client.post("/admin/signatures/documents/markdown/save", data={
+        "name": "X", "template_file": "../../../etc/passwd.md", "audience": "BOTH"})
+    assert bad.status_code == 400
+    assert await svc.read_template(None, "../einverstaendnis-ae.md") is None
+
+
+async def test_markdown_form_read_from_any_cloud_folder(client, admin_user, fake_docuseal, monkeypatch):
+    from app.cloud_storage import CloudFileEntry
+
+    seen = []
+
+    class FakeStorage:
+        async def list_files(self, path):
+            seen.append(path)
+            return [CloudFileEntry("consent.md", False), CloudFileEntry("notes.txt", False),
+                    CloudFileEntry("sub.md", True)]
+
+        async def download_file(self, path, filename):
+            seen.append(f"{path}/{filename}")
+            return CONSENT_MD.encode()
+
+        async def aclose(self):
+            pass
+
+    async def storage(db):
+        return FakeStorage()
+
+    monkeypatch.setattr(svc, "templates_storage", storage)
+    await _enable()
+    await web_login(client)
+    response = await client.post("/admin/integrations/signatures/templates-folder", data={"folder": "/Board/Forms/"})
+    assert response.status_code == 303
+    assert (await client.post("/admin/integrations/signatures/templates-folder",
+                              data={"folder": "../x"})).headers["location"].count("signatures_error")
+    page = await client.get("/admin/signatures/documents/new?source=MARKDOWN")
+    assert "consent.md" in page.text and "notes.txt" not in page.text and "sub.md" not in page.text
+    document_id = await _markdown_document(client, "consent.md")
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    assert "Not uploaded to DocuSeal yet." in page.text and "Board/Forms/consent.md" in seen
+
+
+async def test_document_deleted_only_while_never_sent(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    await web_login(client)
+    unused = await _markdown_document(client, _template_file())
+    used = await _markdown_document(client, _template_file(name="other.md"))
+    await _upload(client, used)
+    await client.post(f"/signatures/members/{member_id}/send", data={"document_id": used})
+    integrations = await client.get("/admin/integrations")
+    assert f"/admin/signatures/documents/{unused}/delete" in integrations.text
+    assert f"/admin/signatures/documents/{used}/delete" not in integrations.text
+
+    assert (await client.post(f"/admin/signatures/documents/{unused}/delete")).status_code == 303
+    refused = await client.post(f"/admin/signatures/documents/{used}/delete")
+    assert "signatures_error" in refused.headers["location"]
+    async with AsyncSessionLocal() as db:
+        assert await db.get(SignatureDocument, unused) is None
+        assert await db.get(SignatureDocument, used) is not None
+
+
 # -- part 3: leases (all leaseholders + the board, one contract) ---------------------------
 
 from app.models import SignatureSigner, SignerRole  # noqa: E402
@@ -740,9 +808,9 @@ Für den Verein: {{board_signature}}
 
 
 async def _lease_document(client, *, slots=3) -> str:
-    note_id = await _template_note(LEASE_NOTE)
+    template_file = _template_file(LEASE_NOTE, "pachtvertrag.md")
     response = await client.post("/admin/signatures/documents/markdown/save", data={
-        "name": "Pachtvertrag", "note_id": note_id, "audience": "BOTH", "kind": "LEASE",
+        "name": "Pachtvertrag", "template_file": template_file, "audience": "BOTH", "kind": "LEASE",
         "max_signers": str(slots), "board_signs": "1"})
     assert response.status_code == 303, response.text
     document_id = response.headers["location"].split("?")[0].rsplit("/", 1)[-1]

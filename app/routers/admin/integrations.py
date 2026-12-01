@@ -167,6 +167,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "signature_documents": await signatures_svc.list_documents(db, include_archived=True),
         "signature_upload_needed": await signatures_svc.documents_needing_upload(db, getattr(request.state, "language", "en")),
         "signature_templates_folder": await signatures_svc.templates_folder(db),
+        "signature_sent_ids": await signatures_svc.sent_document_ids(db),
         "signatures_folder_path": await db.scalar(
             select(ClubSetting.value).where(ClubSetting.key == signatures_svc.CLOUD_FOLDER_SETTING)
         ),
@@ -485,17 +486,19 @@ async def integrations_signatures_test(request: Request, db: AsyncSession = Depe
 async def integrations_signature_templates_folder_save(
     request: Request, folder: str = Form(""), db: AsyncSession = Depends(get_db),
 ):
-    """Which top folder of the notes folder holds the signature templates
-    (ADR 0150). Blank = the default name."""
+    """Which cloud folder holds the .md signature forms (ADR 0150), any
+    backend. Blank = the default name."""
     await require_system_admin(request, db)
-    value = folder.strip().strip("/")[:200]
-    if "/" in value or ".." in value:
-        return RedirectResponse(
-            f"/admin/integrations?signatures_error={urllib.parse.quote('A single folder name, please.')}#signatures",
-            status_code=303,
-        )
-    await upsert_club_setting(db, signatures_svc.TEMPLATES_FOLDER_SETTING, value or None,
-                              "Notes folder with the signature templates")
+    value = None
+    if folder.strip():
+        try:
+            value = sanitize_relative_path(folder)[:200]
+        except InvalidCloudPathError as e:
+            return RedirectResponse(
+                f"/admin/integrations?signatures_error={urllib.parse.quote(str(e))}#signatures", status_code=303,
+            )
+    await upsert_club_setting(db, signatures_svc.TEMPLATES_FOLDER_SETTING, value,
+                              "Cloud folder with the signature forms (.md)")
     await db.commit()
     return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
 

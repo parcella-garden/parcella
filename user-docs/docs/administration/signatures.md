@@ -64,17 +64,23 @@ Under **Integrations → Signatures → Documents**, click **Add document**:
 6. **Save**.
 
 **Archive** takes a document out of the drop-down; documents already
-sent keep their history. **Restore** brings it back.
+sent keep their history. **Restore** brings it back. A document that was
+never sent can also be **deleted** (the bin button next to it), for
+example one you set up by mistake.
 
-## Forms written in Parcella
+## Forms from a Markdown file {#forms-from-a-markdown-file}
 
-Instead of building a form in DocuSeal, you can write it as a **note** in
-Parcella, in Markdown, with placeholders. Parcella adds the club letterhead,
-and you only upload the finished PDF to DocuSeal: you never place a field
-there.
+Instead of building a form in DocuSeal, you can write it as a **Markdown
+file** (`.md`, any text editor), with placeholders. Parcella adds the club
+letterhead, and you only upload the finished PDF to DocuSeal: you never
+place a field there.
 
-1. Put the note in the folder **Signature templates** of the notes folder
-   (the folder name can be changed on the Signatures card).
+1. Put the file in the **Templates folder** of your cloud storage. You
+   choose that folder freely on the Signatures card (default
+   **Signature templates**). Without cloud storage, Parcella keeps the
+   files itself: use **Upload a form (.md)** on the form's page. The
+   same upload also works with cloud storage; a file with the same name
+   is replaced.
 2. Write the text and put placeholders where the form needs data:
 
     | Placeholder | Filled with |
@@ -88,8 +94,8 @@ there.
     A width can follow a colon: `{{street:9cm}}`.
 
 3. Under **Integrations → Signatures → Documents**, click
-   **Form written in Parcella**, give it a name, choose the note and save.
-   Tick **The board signs too** if the note has `{{board_signature}}`; the
+   **Form from a Markdown file**, give it a name, choose the file and save.
+   Tick **The board signs too** if the file has `{{board_signature}}`; the
    board signs with the **Board email (for signatures)** from
    [Settings](settings.md).
 4. Under **Form for DocuSeal**: **Download the PDF for DocuSeal**, upload it
@@ -99,7 +105,7 @@ there.
 The person's data is filled in when sending, and what they change comes
 back, as for any document.
 
-**When you change the note**, Parcella shows **upload needed** next to the
+**When you change the file**, Parcella shows **upload needed** next to the
 document on the Signatures card, and on the document's page what changed
 (fields added, removed, moved, or only the text). Until you upload the new
 PDF, the previous version is sent, so a half-finished edit never goes out.

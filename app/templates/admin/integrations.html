@@ -469,7 +469,7 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-semibold mb-0">{{ t('admin.integrations.signatures_documents_header') }}</h6>
             <span class="d-flex gap-2 flex-wrap">
-                <a href="/admin/signatures/documents/new?source=MARKDOWN" class="btn btn-sm btn-outline-primary"><i class="bi bi-markdown me-1"></i>{{ t('signatures.markdown.add') }}</a>
+                <a href="/admin/signatures/documents/new?source=MARKDOWN" class="btn btn-sm btn-outline-primary"><i class="bi bi-filetype-md me-1"></i>{{ t('signatures.markdown.add') }}</a>
                 <a href="/admin/signatures/documents/new" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus-lg me-1"></i>{{ t('admin.integrations.signatures_document_add') }}</a>
             </span>
         </div>
@@ -485,11 +485,20 @@
                     {% if d.source.value == 'MARKDOWN' %}<span class="badge bg-light text-dark ms-1"><i class="bi bi-markdown"></i></span>{% endif %}
                     {% if d.id in signature_upload_needed %}<a href="/admin/signatures/documents/{{ d.id }}#master" class="badge bg-warning text-dark ms-1 text-decoration-none"><i class="bi bi-cloud-upload me-1"></i>{{ t('signatures.markdown.upload_badge') }}</a>{% endif %}
                 </span>
+                <span class="d-flex gap-2">
                 <form method="post" action="/admin/signatures/documents/{{ d.id }}/archive">
                     {{ csrf_field() }}
                     <input type="hidden" name="archived" value="{{ '0' if d.archived_at else '1' }}">
                     <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('signatures.admin.unarchive') if d.archived_at else t('signatures.admin.archive') }}</button>
                 </form>
+                {% if d.id not in signature_sent_ids %}
+                <form method="post" action="/admin/signatures/documents/{{ d.id }}/delete"
+                      onsubmit="return confirm({{ t('signatures.admin.delete_confirm', name=d.name)|tojson|forceescape }});">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ t('signatures.admin.delete') }}" title="{{ t('signatures.admin.delete') }}"><i class="bi bi-trash"></i></button>
+                </form>
+                {% endif %}
+                </span>
             </li>
             {% endfor %}
         </ul>

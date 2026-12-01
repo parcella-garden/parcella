@@ -4184,7 +4184,6 @@
       "not_configured": "Podpisová služba není nastavená.",
       "not_uploaded": "Tento formulář zatím není nahraný do DocuSealu.",
       "no_board_email": "Chybí e-mail výboru (Nastavení → údaje spolku).",
-      "note_missing": "Poznámka se šablonou chybí.",
       "slots_in_personal": "{{#leaseholders}} patří jen do nájemních smluv.",
       "no_slots_in_lease": "Nájemní smlouva potřebuje blok {{#leaseholders}} … {{/leaseholders}}.",
       "board_signature_missing": "„Podepisuje i výbor“ je zaškrtnuto, ale poznámka nemá {{board_signature}}.",
@@ -4194,7 +4193,12 @@
       "master_changed": "Poznámka se změnila po stažení PDF. Stáhněte nové PDF a nahrajte to.",
       "no_leaseholders": "Není komu smlouvu poslat.",
       "too_many_leaseholders": "Parcela má víc nájemců, než má smlouva míst. Zvyšte „Místa pro nájemce“ a nahrajte nové PDF.",
-      "invalid_kind": "Neznámý druh dokumentu."
+      "invalid_kind": "Neznámý druh dokumentu.",
+      "template_missing": "Soubor formuláře chybí.",
+      "templates_unreachable": "Složku šablon v cloudovém úložišti nelze načíst.",
+      "template_not_markdown": "Nahrajte prosím soubor Markdown (.md, UTF-8).",
+      "template_too_large": "Soubor je příliš velký (max. 1 MB).",
+      "document_in_use": "Tento dokument už byl odeslán: místo toho ho archivujte."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4219,7 +4223,9 @@
       "archived": "Archivováno",
       "archive": "Archivovat",
       "unarchive": "Obnovit",
-      "saved": "Uloženo."
+      "saved": "Uloženo.",
+      "delete": "Smazat",
+      "delete_confirm": "Smazat „{name}“? Nikdy nebyl odeslán."
     },
     "handover": {
       "takeover": "Z podepsaných dokumentů:"
@@ -4245,11 +4251,8 @@
       "ticked_by_help": "S modulem Podpisy: stránka procesu dostane tlačítko pro odeslání tohoto dokumentu členovi nebo uchazeči procesu a podpis pole zaškrtne. Pokud v kroku nic dalšího nechybí, proces sám pokračuje."
     },
     "markdown": {
-      "new_title": "Nový formulář napsaný v Parcelle",
+      "new_title": "Nový formulář ze souboru Markdown",
       "settings_header": "Nastavení",
-      "note": "Šablona (poznámka)",
-      "choose_note": "Vyberte poznámku",
-      "note_help": "Poznámky ve složce „{folder}“ složky poznámek. Napište tam formulář v Markdownu, se zástupnými symboly.",
       "board_signs": "Podepisuje i výbor (po osobě)",
       "board_signs_help": "Výbor podepisuje s {email} (Nastavení → údaje spolku).",
       "board_email_missing": "Zatím chybí e-mail výboru: nastavte ho v Nastavení → údaje spolku.",
@@ -4271,24 +4274,31 @@
       "upload_step": "V DocuSealu nahrajte PDF jako novou šablonu. Nepřidávejte pole: ta umístí Parcella.",
       "pick_step": "Vyberte tu šablonu zde a potvrďte.",
       "confirm_upload": "Nahráno",
-      "add": "Formulář napsaný v Parcelle",
+      "add": "Formulář ze souboru Markdown",
       "upload_badge": "nutno nahrát",
       "templates_folder_header": "Složka šablon",
-      "templates_folder_help": "Horní složka ve složce poznámek s formuláři napsanými v Markdownu.",
-      "no_notes": "Ve složce „{folder}“ zatím není žádná poznámka. Uložte tam formulář nebo změňte složku:",
+      "templates_folder_help": "Složka ve vašem cloudovém úložišti s formuláři jako soubory .md. Bez cloudového úložiště je Parcella uchovává sama: nahrajte je na stránce formuláře.",
       "kind": "Druh",
       "kind_PERSONAL": "Osobní (jedna osoba)",
       "kind_LEASE": "Nájemní smlouva (všichni nájemci parcely)",
       "max_signers": "Místa pro nájemce",
       "kind_help": "Smlouva má blok {{#leaseholders}}; PDF rezervuje tolik míst a každé odeslání vyplní tolik, kolik má parcela nájemců.",
-      "lease_placeholders": "U smluv také:"
+      "lease_placeholders": "U smluv také:",
+      "file": "Soubor formuláře (.md)",
+      "choose_file": "Vyberte soubor",
+      "file_help_cloud": "Soubory .md ve složce „{folder}“ vašeho cloudového úložiště. Formulář tam napište v Markdownu se zástupnými symboly.",
+      "file_help_local": "Cloudové úložiště není nastaveno, Parcella proto formuláře uchovává sama. Nahrajte soubor .md níže.",
+      "no_files": "Zatím zde není žádný soubor .md. Nahrajte ho níže.",
+      "upload_file": "Nahrát formulář (.md)",
+      "upload_file_button": "Nahrát",
+      "upload_file_help": "Uloží se do složky šablon. Soubor se stejným názvem bude nahrazen."
     },
     "lease": {
       "header": "Nájemní smlouva",
       "sent": "Odesláno. Každý nájemce dostane smlouvu e-mailem; výbor podepisuje po nich.",
       "send": "Odeslat smlouvu k podpisu",
       "goes_to": "Komu: {people}, potom výbor.",
-      "no_documents": "Zatím žádná smlouva napsaná v Parcelle a nahraná (Integrace → Podpisy).",
+      "no_documents": "Zatím nebyla nahrána žádná nájemní smlouva ze souboru Markdown (Integrace → Podpisy).",
       "board": "Výbor",
       "plot": "Parcela {plot}",
       "applicant": "Uchazeč"

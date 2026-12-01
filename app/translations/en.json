@@ -4184,7 +4184,6 @@
       "not_configured": "No signing service is set up.",
       "not_uploaded": "This form hasn't been uploaded to DocuSeal yet.",
       "no_board_email": "There's no board email address (Settings → club data).",
-      "note_missing": "The template note is missing.",
       "slots_in_personal": "{{#leaseholders}} belongs in leases only.",
       "no_slots_in_lease": "A lease needs a {{#leaseholders}} … {{/leaseholders}} block.",
       "board_signature_missing": "“The board signs too” is ticked, but the note has no {{board_signature}}.",
@@ -4194,7 +4193,12 @@
       "master_changed": "The note changed after the PDF was downloaded. Download the new PDF and upload that one.",
       "no_leaseholders": "There's nobody to send the lease to.",
       "too_many_leaseholders": "The plot has more leaseholders than the lease has slots. Raise “Leaseholder slots” and upload the new PDF.",
-      "invalid_kind": "Unknown kind of document."
+      "invalid_kind": "Unknown kind of document.",
+      "template_missing": "The form file is missing.",
+      "templates_unreachable": "The templates folder in the cloud storage can't be read.",
+      "template_not_markdown": "Please upload a Markdown file (.md, UTF-8).",
+      "template_too_large": "The file is too large (1 MB at most).",
+      "document_in_use": "This document was already sent: archive it instead."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4219,7 +4223,9 @@
       "archived": "Archived",
       "archive": "Archive",
       "unarchive": "Restore",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "delete": "Delete",
+      "delete_confirm": "Delete “{name}”? It was never sent."
     },
     "handover": {
       "takeover": "From signed documents:"
@@ -4245,11 +4251,8 @@
       "ticked_by_help": "With the Signatures module: the process page gets a button to send this document to the process's member or applicant, and signing it ticks the box. If nothing else is missing in the stage, the process moves on by itself."
     },
     "markdown": {
-      "new_title": "New form written in Parcella",
+      "new_title": "New form from a Markdown file",
       "settings_header": "Settings",
-      "note": "Template (note)",
-      "choose_note": "Choose a note",
-      "note_help": "Notes in the folder “{folder}” of the notes folder. Write the form there in Markdown, with placeholders.",
       "board_signs": "The board signs too (after the person)",
       "board_signs_help": "The board signs with {email} (Settings → club data).",
       "board_email_missing": "No board email address yet: set it under Settings → club data.",
@@ -4271,24 +4274,31 @@
       "upload_step": "In DocuSeal, upload the PDF as a new template. Don't add any fields: Parcella places them.",
       "pick_step": "Choose that template here and confirm.",
       "confirm_upload": "Uploaded",
-      "add": "Form written in Parcella",
+      "add": "Form from a Markdown file",
       "upload_badge": "upload needed",
       "templates_folder_header": "Templates folder",
-      "templates_folder_help": "The top folder of the notes folder that holds the forms written in Markdown.",
-      "no_notes": "There's no note in the folder “{folder}” yet. Put the form there, or change the folder:",
+      "templates_folder_help": "The folder in your cloud storage that holds the forms as .md files. Without cloud storage, Parcella keeps them itself: upload them on the form's page.",
       "kind": "Kind",
       "kind_PERSONAL": "Personal (one person)",
       "kind_LEASE": "Lease (all leaseholders of a plot)",
       "max_signers": "Leaseholder slots",
       "kind_help": "A lease has a {{#leaseholders}} block; the PDF reserves this many slots, and each sending fills as many as the plot has leaseholders.",
-      "lease_placeholders": "Leases also:"
+      "lease_placeholders": "Leases also:",
+      "file": "Form file (.md)",
+      "choose_file": "Choose a file",
+      "file_help_cloud": "The .md files in the folder “{folder}” of your cloud storage. Write the form there in Markdown, with placeholders.",
+      "file_help_local": "No cloud storage is set up, so Parcella keeps the forms itself. Upload the .md file below.",
+      "no_files": "There's no .md file yet. Upload one below.",
+      "upload_file": "Upload a form (.md)",
+      "upload_file_button": "Upload",
+      "upload_file_help": "Goes into the templates folder. A file with the same name is replaced."
     },
     "lease": {
       "header": "Lease",
       "sent": "Sent. Every leaseholder gets the lease by email; the board signs after them.",
       "send": "Send lease for signature",
       "goes_to": "Goes to: {people}, then the board.",
-      "no_documents": "No lease written in Parcella and uploaded yet (Integrations → Signatures).",
+      "no_documents": "No lease from a Markdown file uploaded yet (Integrations → Signatures).",
       "board": "Board",
       "plot": "Plot {plot}",
       "applicant": "An applicant"

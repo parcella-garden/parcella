@@ -69,17 +69,23 @@ Klick unter **Integrationen → Unterschriften → Dokumente** auf
 6. **Speichern**.
 
 **Archivieren** nimmt ein Dokument aus der Auswahl; bereits gesendete
-Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück.
+Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück. Ein
+Dokument, das nie verschickt wurde, kannst du auch **löschen** (der
+Papierkorb daneben), etwa wenn du es versehentlich angelegt hast.
 
-## In Parcella geschriebene Formulare {#forms-written-in-parcella}
+## Formulare aus einer Markdown-Datei {#forms-from-a-markdown-file}
 
-Statt ein Formular in DocuSeal zu bauen, kannst du es als **Notiz** in
-Parcella schreiben, in Markdown, mit Platzhaltern. Parcella setzt den
-Briefkopf des Vereins dazu, und du lädst nur das fertige PDF in DocuSeal
-hoch: Felder setzt du dort nie.
+Statt ein Formular in DocuSeal zu bauen, kannst du es als
+**Markdown-Datei** schreiben (`.md`, mit jedem Texteditor), mit
+Platzhaltern. Parcella setzt den Briefkopf des Vereins dazu, und du lädst
+nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
 
-1. Leg die Notiz im Ordner **Signature templates** des Notizen-Ordners ab
-   (den Ordnernamen kannst du auf der Karte Unterschriften ändern).
+1. Leg die Datei im **Vorlagen-Ordner** deines Cloud-Speichers ab. Den
+   Ordner wählst du frei auf der Karte Unterschriften (Standard:
+   **Signature templates**). Ohne Cloud-Speicher bewahrt Parcella die
+   Dateien selbst auf: Nimm **Formular hochladen (.md)** auf der Seite
+   des Formulars. Das Hochladen klappt auch mit Cloud-Speicher; eine
+   Datei mit gleichem Namen wird ersetzt.
 2. Schreib den Text und setz Platzhalter, wo das Formular Daten braucht:
 
     | Platzhalter | Gefüllt mit |
@@ -93,8 +99,8 @@ hoch: Felder setzt du dort nie.
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
 
 3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
-   **In Parcella geschriebenes Formular**, gib einen Namen, wähl die Notiz
-   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Notiz
+   **Formular aus einer Markdown-Datei**, gib einen Namen, wähl die Datei
+   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Datei
    `{{board_signature}}` hat; der Vorstand unterschreibt mit der
    **Vorstands-E-Mail (für Unterschriften)** aus den
    [Einstellungen](settings.md).
@@ -105,7 +111,7 @@ hoch: Felder setzt du dort nie.
 Beim Senden werden die Daten der Person eingetragen, und was sie ändert,
 kommt zurück, wie bei jedem Dokument.
 
-**Wenn du die Notiz änderst**, zeigt Parcella auf der Karte Unterschriften
+**Wenn du die Datei änderst**, zeigt Parcella auf der Karte Unterschriften
 neben dem Dokument **hochladen nötig** und auf der Seite des Dokuments, was
 sich geändert hat (neue, entfernte, verschobene Felder oder nur Text). Bis du
 das neue PDF hochlädst, wird die bisherige Version gesendet, sodass nie eine
