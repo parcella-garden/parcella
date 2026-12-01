@@ -101,8 +101,11 @@ place a field there.
    board signs with the **Board email (for signatures)** from
    [Settings](settings.md).
 4. Under **Form for DocuSeal**: **Download the PDF for DocuSeal**, upload it
-   in DocuSeal as a new template (without adding fields), then choose that
-   template here and click **Uploaded**.
+   in DocuSeal as a new template and leave it as it is: no fields, and
+   don't send it from DocuSeal (it has no fields, so the person couldn't
+   fill anything in). Then choose that template here and click **Uploaded**.
+5. Send it from Parcella, on a member's or applicant's **Signatures** card.
+   Each sending gets its own copy of the template with the fields on it.
 
 The person's data is filled in when sending, and what they change comes
 back, as for any document.

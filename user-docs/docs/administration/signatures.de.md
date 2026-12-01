@@ -108,8 +108,13 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
    **Vorstands-E-Mail (für Unterschriften)** aus den
    [Einstellungen](settings.md).
 4. Unter **Formular für DocuSeal**: **PDF für DocuSeal herunterladen**, in
-   DocuSeal als neue Vorlage hochladen (ohne Felder anzulegen), dann diese
-   Vorlage hier wählen und **Hochgeladen** klicken.
+   DocuSeal als neue Vorlage hochladen und so lassen: keine Felder, und
+   nicht aus DocuSeal verschicken (sie hat keine Felder, die Person könnte
+   nichts ausfüllen). Dann diese Vorlage hier wählen und **Hochgeladen**
+   klicken.
+5. Verschick es aus Parcella, über die Karte **Unterschriften** eines
+   Mitglieds oder Bewerbers. Jede Versendung bekommt ihre eigene Kopie der
+   Vorlage mit den Feldern darauf.
 
 Beim Senden werden die Daten der Person eingetragen, und was sie ändert,
 kommt zurück, wie bei jedem Dokument.
