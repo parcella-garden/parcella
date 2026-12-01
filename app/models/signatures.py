@@ -52,8 +52,8 @@ class SignatureRequestStatus(str, enum.Enum):
 class SignatureDocument(Base):
     """A document the board can send: a template in the signing service and
     which of its fields carry which member data (`field_map`: field name ->
-    source key, see app/signatures/fields.py). Archived once sent (requests
-    keep pointing at it); deleted only while nothing was ever sent."""
+    source key, see app/signatures/fields.py). Archive hides it and keeps
+    its sendings; delete removes it with all its sendings."""
     __tablename__ = "signature_documents"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)

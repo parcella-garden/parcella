@@ -475,11 +475,12 @@
       "signatures_type_hint": "Vždy jedna služba.",
       "signatures_webhook_header": "Adresa webhooku",
       "signatures_webhook_help": "Zadejte tuto adresu jako webhook v podpisové službě, s událostmi pro podepsané, odmítnuté a vypršelé dokumenty.",
-      "signatures_folder_header": "Složka pro podepsané dokumenty",
-      "signatures_folder_help": "Podepsané dokumenty se ukládají do složky parcely člena. Pro členy bez právě jedné složky parcely a pro uchazeče se ukládají do podsložky této složky. Bez cloudového úložiště zůstávají v Parcelle.",
+      "signatures_folder_header": "Složka výsledků v cloudu (podepsané dokumenty)",
+      "signatures_folder_help": "Podepsané dokumenty (PDF a auditní záznam) se ukládají do vašeho cloudového úložiště: do složky parcely člena, u nájemní smlouvy do složky parcely. Pro uchazeče a členy bez právě jedné složky parcely se ukládají do podsložky této složky. Pokud ji necháte prázdnou, zůstanou jen v Parcelle.",
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Přidat dokument",
-      "signatures_no_documents": "Zatím žádné dokumenty."
+      "signatures_no_documents": "Zatím žádné dokumenty.",
+      "signatures_folder_help_local": "Cloudové úložiště není nastaveno: podepsané dokumenty zůstávají v Parcelle. Stáhněte si je na stránce člena, uchazeče nebo parcely."
     },
     "system": {
       "page_title": "Systém",
@@ -4197,8 +4198,7 @@
       "template_missing": "Soubor formuláře chybí.",
       "templates_unreachable": "Složku šablon v cloudovém úložišti nelze načíst.",
       "template_not_markdown": "Nahrajte prosím soubor Markdown (.md, UTF-8).",
-      "template_too_large": "Soubor je příliš velký (max. 1 MB).",
-      "document_in_use": "Tento dokument už byl odeslán: místo toho ho archivujte."
+      "template_too_large": "Soubor je příliš velký (max. 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Obnovit",
       "saved": "Uloženo.",
       "delete": "Smazat",
-      "delete_confirm": "Smazat „{name}“? Nikdy nebyl odeslán."
+      "delete_confirm": "Smazat „{name}“? Nikdy nebyl odeslán.",
+      "delete_confirm_sent": "Smazat „{name}“ se všemi odesláními ({count})? Jejich záznamy zmizí z karet členů a uchazečů. Soubory už uložené v cloudu tam zůstanou. Nelze to vrátit zpět."
     },
     "handover": {
       "takeover": "Z podepsaných dokumentů:"

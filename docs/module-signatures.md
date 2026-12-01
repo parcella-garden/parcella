@@ -15,10 +15,11 @@ public webhook). User docs: `user-docs/docs/administration/signatures.md`.
 - **`SignatureDocument`** -- a template in the signing service
   (`provider`, `template_id`) plus `field_map` (template field name ->
   source key), `audience` (MEMBER / APPLICANT / BOTH),
-  `sets_email_consent`. Archived (`archived_at`) once sent: requests keep
-  pointing at it. A document never sent can be deleted
-  (`delete_document()`; process fields naming it fall back to "ticked by
-  hand" via `ON DELETE SET NULL`).
+  `sets_email_consent`. Archive (`archived_at`) hides it and keeps its
+  requests. `delete_document()` removes it with all its requests (signers
+  by cascade, local files under `LOCAL_DIR` too; cloud files stay), and
+  process fields naming it fall back to "ticked by hand" (`ON DELETE SET
+  NULL`).
 - **`SignatureRequest`** -- one document sent to one member *or*
   applicant (check constraint), `email`, `status` SENT / COMPLETED /
   DECLINED / EXPIRED, `provider_submission_id`, `returned_values`

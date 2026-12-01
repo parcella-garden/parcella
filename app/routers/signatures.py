@@ -499,12 +499,7 @@ async def document_save(request: Request, db: AsyncSession = Depends(get_db)):
 @admin_router.post("/documents/{document_id}/delete")
 async def document_delete(document_id: str, request: Request, db: AsyncSession = Depends(get_db)):
     await require_system_admin(request, db)
-    document = await _document_or_404(request, db, document_id)
-    try:
-        await svc.delete_document(db, document)
-    except ServiceError as e:
-        return RedirectResponse(f"/admin/integrations?signatures_error={quote(t_for(request, e.key))}#signatures",
-                                status_code=303)
+    await svc.delete_document(db, await _document_or_404(request, db, document_id))
     return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
 
 

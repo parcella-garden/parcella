@@ -722,6 +722,8 @@ async def test_markdown_form_uploaded_into_parcella_without_cloud(client, admin_
     assert (svc.LOCAL_TEMPLATES_DIR / "einverstaendnis-ae.md").read_text(encoding="utf-8") == CONSENT_MD
     page = await client.get("/admin/signatures/documents/new?source=MARKDOWN")
     assert "einverstaendnis-ae.md" in page.text and "No cloud storage is set up" in page.text
+    integrations = await client.get("/admin/integrations")
+    assert 'action="/admin/integrations/signatures/folder"' not in integrations.text  # no cloud, no results folder
     for name, content in (("evil.exe", b"MZ"), ("big.md", b"x" * (svc.MAX_TEMPLATE_BYTES + 1)), ("latin.md", b"\xff\xfe")):
         refused = await client.post("/admin/signatures/templates/upload", files={"file": (name, content, "text/plain")})
         assert refused.status_code == 400
@@ -791,9 +793,12 @@ async def test_templates_folder_picked_by_browsing_the_cloud(client, admin_user,
     page = await client.get("/admin/integrations?templates_pick=1&pick_path=Board#signatures")
     assert "pick_path=Board/Forms" in page.text and "x.md" not in page.text
     assert 'action="/admin/integrations/signatures/templates-folder"' in page.text
+    page = await client.get("/admin/integrations?results_pick=1&pick_path=Board#signatures")
+    assert "results_pick=1&pick_path=Board/Forms" in page.text
+    assert 'action="/admin/integrations/signatures/folder"' in page.text
 
 
-async def test_document_deleted_only_while_never_sent(client, admin_user, fake_docuseal):
+async def test_document_deleted_with_its_sendings(client, admin_user, fake_docuseal):
     await _enable()
     member_id = await _member()
     await web_login(client)
@@ -801,16 +806,22 @@ async def test_document_deleted_only_while_never_sent(client, admin_user, fake_d
     used = await _markdown_document(client, _template_file(name="other.md"))
     await _upload(client, used)
     await client.post(f"/signatures/members/{member_id}/send", data={"document_id": used})
+    (request,) = await _requests()
+    local_copy = svc.LOCAL_DIR / request.id
+    local_copy.mkdir(parents=True)
+    (local_copy / "signed.pdf").write_bytes(b"%PDF")
     integrations = await client.get("/admin/integrations")
     assert f"/admin/signatures/documents/{unused}/delete" in integrations.text
-    assert f"/admin/signatures/documents/{used}/delete" not in integrations.text
+    assert "with all its sendings (1)" in integrations.text
 
-    assert (await client.post(f"/admin/signatures/documents/{unused}/delete")).status_code == 303
-    refused = await client.post(f"/admin/signatures/documents/{used}/delete")
-    assert "signatures_error" in refused.headers["location"]
+    for document_id in (unused, used):
+        assert (await client.post(f"/admin/signatures/documents/{document_id}/delete")).status_code == 303
     async with AsyncSessionLocal() as db:
-        assert await db.get(SignatureDocument, unused) is None
-        assert await db.get(SignatureDocument, used) is not None
+        assert await db.get(SignatureDocument, unused) is None and await db.get(SignatureDocument, used) is None
+    assert await _requests() == [] and not local_copy.exists()
+    # DocuSeal reporting on the deleted sending later is ignored, not an error.
+    body = _completed(request.id, {"full_name": "Max Muster"}, submission_id="950")
+    assert (await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))).status_code == 200
 
 
 # -- part 3: leases (all leaseholders + the board, one contract) ---------------------------

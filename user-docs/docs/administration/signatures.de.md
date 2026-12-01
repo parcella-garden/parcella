@@ -69,9 +69,11 @@ Klick unter **Integrationen → Unterschriften → Dokumente** auf
 6. **Speichern**.
 
 **Archivieren** nimmt ein Dokument aus der Auswahl; bereits gesendete
-Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück. Ein
-Dokument, das nie verschickt wurde, kannst du auch **löschen** (der
-Papierkorb daneben), etwa wenn du es versehentlich angelegt hast.
+Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück. **Löschen**
+(der Papierkorb) entfernt ein Dokument endgültig, mit allen Versendungen:
+Die verschwinden von den Karten der Mitglieder und Bewerber. Bereits in
+der Cloud abgelegte Dateien bleiben dort. Parcella fragt vorher nach und
+sagt, wie viele Versendungen mitgehen.
 
 ## Formulare aus einer Markdown-Datei {#forms-from-a-markdown-file}
 
@@ -177,9 +179,10 @@ listet jedes gesendete Dokument mit seinem Status: **Gesendet**,
 - **Die unterschriebene PDF und das Prüfprotokoll werden abgelegt**: im
   Parzellenordner des Mitglieds in der Cloud. Bei einem Mitglied ohne
   genau einen Parzellenordner oder bei einem Bewerber landen sie in einem
-  Unterordner des **Ordners für unterschriebene Dokumente**
-  (Integrationen → Unterschriften); ohne Cloud-Speicher bleiben sie in
-  Parcella. In jedem Fall öffnest du sie über die Karte
+  Unterordner des **Ergebnis-Ordners in der Cloud (unterschriebene
+  Dokumente)** (Integrationen → Unterschriften; eintippen oder mit
+  **Durchsuchen…** auswählen). Ist der Ordner leer oder gibt es keinen
+  Cloud-Speicher, bleiben sie nur in Parcella. In jedem Fall öffnest du sie über die Karte
   (**Unterschriebenes Dokument**, **Prüfprotokoll**).
 - Die **E-Mail-Einwilligung** wird eingeschaltet, wenn das Dokument so
   eingerichtet ist.

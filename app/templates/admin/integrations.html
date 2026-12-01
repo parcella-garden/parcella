@@ -413,7 +413,7 @@
     </div>
 </div>
 
-{% set signatures_card_open = templates_picker or signatures_saved or signatures_error or signatures_test_result %}
+{% set signatures_card_open = templates_picker or results_picker or signatures_saved or signatures_error or signatures_test_result %}
 <div class="card mb-3" id="signatures">
     <div class="card-header settings-card-toggle{% if not signatures_card_open %} collapsed{% endif %}" role="button" data-bs-toggle="collapse"
          data-bs-target="#integration-card-signatures" aria-expanded="{{ 'true' if signatures_card_open else 'false' }}">
@@ -451,8 +451,6 @@
         <input type="text" class="form-control font-monospace mb-3" readonly
                value="{{ base_url }}/api/v1/signatures/webhook/{{ signatures.active_type }}" aria-label="{{ t('admin.integrations.signatures_webhook_header') }}">
 
-        <h6 class="fw-semibold">{{ t('admin.integrations.signatures_folder_header') }}</h6>
-        <p class="text-muted" style="font-size: 0.88rem;">{{ t('admin.integrations.signatures_folder_help') }}</p>
         <h6 class="fw-semibold">{{ t('signatures.markdown.templates_folder_header') }}</h6>
         <p class="text-muted" style="font-size: 0.88rem;">{{ t('signatures.markdown.templates_folder_help') }}</p>
         <form method="post" action="/admin/integrations/signatures/templates-folder" class="d-flex gap-2 mb-3">
@@ -469,12 +467,23 @@
         </form>
         {% if templates_picker %}<div class="mb-3">{{ folder_picker(templates_picker, "templates_pick", "signatures", "/admin/integrations/signatures/templates-folder") }}</div>{% endif %}
 
+        <h6 class="fw-semibold">{{ t('admin.integrations.signatures_folder_header') }}</h6>
+        <p class="text-muted" style="font-size: 0.88rem;">{{ t('admin.integrations.signatures_folder_help') if cloud_storage_active else t('admin.integrations.signatures_folder_help_local') }}</p>
+        {% if cloud_storage_active %}
         <form method="post" action="/admin/integrations/signatures/folder" class="d-flex gap-2 mb-3">
             {{ csrf_field() }}
             <input type="text" name="relative_path" class="form-control" value="{{ signatures_folder_path or '' }}"
-                   placeholder="Board/Signatures" aria-label="{{ t('admin.integrations.signatures_folder_header') }}">
+                   aria-label="{{ t('admin.integrations.signatures_folder_header') }}">
             <button type="submit" class="btn btn-outline-primary text-nowrap">{{ t('admin.integrations.website_save_button') }}</button>
+            {% if not results_picker %}
+            <a href="/admin/integrations?results_pick=1&pick_path={{ (signatures_folder_path or '') | urlencode }}#signatures"
+               class="btn btn-outline-secondary text-nowrap">
+                <i class="bi bi-folder2-open me-1"></i>{{ t('parcels.detail.cloud_browse_folder_button') }}
+            </a>
+            {% endif %}
         </form>
+        {% if results_picker %}<div class="mb-3">{{ folder_picker(results_picker, "results_pick", "signatures", "/admin/integrations/signatures/folder") }}</div>{% endif %}
+        {% endif %}
 
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-semibold mb-0">{{ t('admin.integrations.signatures_documents_header') }}</h6>
@@ -501,13 +510,12 @@
                     <input type="hidden" name="archived" value="{{ '0' if d.archived_at else '1' }}">
                     <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('signatures.admin.unarchive') if d.archived_at else t('signatures.admin.archive') }}</button>
                 </form>
-                {% if d.id not in signature_sent_ids %}
+                {% set sent = signature_sent_counts.get(d.id, 0) %}
                 <form method="post" action="/admin/signatures/documents/{{ d.id }}/delete"
-                      onsubmit="return confirm({{ t('signatures.admin.delete_confirm', name=d.name)|tojson|forceescape }});">
+                      onsubmit="return confirm({{ (t('signatures.admin.delete_confirm_sent', name=d.name, count=sent) if sent else t('signatures.admin.delete_confirm', name=d.name))|tojson|forceescape }});">
                     {{ csrf_field() }}
                     <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ t('signatures.admin.delete') }}" title="{{ t('signatures.admin.delete') }}"><i class="bi bi-trash"></i></button>
                 </form>
-                {% endif %}
                 </span>
             </li>
             {% endfor %}

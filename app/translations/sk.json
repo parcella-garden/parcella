@@ -475,11 +475,12 @@
       "signatures_type_hint": "Vždy jedna služba.",
       "signatures_webhook_header": "Adresa webhooku",
       "signatures_webhook_help": "Zadajte túto adresu ako webhook v podpisovej službe, s udalosťami pre podpísané, odmietnuté a vypršané dokumenty.",
-      "signatures_folder_header": "Priečinok pre podpísané dokumenty",
-      "signatures_folder_help": "Podpísané dokumenty sa ukladajú do priečinka parcely člena. Pre členov bez práve jedného priečinka parcely a pre uchádzačov sa ukladajú do podpriečinka tohto priečinka. Bez cloudového úložiska zostávajú v Parcelle.",
+      "signatures_folder_header": "Priečinok výsledkov v cloude (podpísané dokumenty)",
+      "signatures_folder_help": "Podpísané dokumenty (PDF a auditný záznam) sa ukladajú do vášho cloudového úložiska: do priečinka parcely člena, pri nájomnej zmluve do priečinka parcely. Pre uchádzačov a členov bez práve jedného priečinka parcely sa ukladajú do podpriečinka tohto priečinka. Ak ho necháte prázdny, zostanú len v Parcelle.",
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Pridať dokument",
-      "signatures_no_documents": "Zatiaľ žiadne dokumenty."
+      "signatures_no_documents": "Zatiaľ žiadne dokumenty.",
+      "signatures_folder_help_local": "Cloudové úložisko nie je nastavené: podpísané dokumenty zostávajú v Parcelle. Stiahnite si ich na stránke člena, uchádzača alebo parcely."
     },
     "system": {
       "page_title": "Systém",
@@ -4197,8 +4198,7 @@
       "template_missing": "Súbor formulára chýba.",
       "templates_unreachable": "Priečinok šablón v cloudovom úložisku sa nedá načítať.",
       "template_not_markdown": "Nahrajte prosím súbor Markdown (.md, UTF-8).",
-      "template_too_large": "Súbor je príliš veľký (max. 1 MB).",
-      "document_in_use": "Tento dokument už bol odoslaný: namiesto toho ho archivujte."
+      "template_too_large": "Súbor je príliš veľký (max. 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Obnoviť",
       "saved": "Uložené.",
       "delete": "Zmazať",
-      "delete_confirm": "Zmazať „{name}“? Nikdy nebol odoslaný."
+      "delete_confirm": "Zmazať „{name}“? Nikdy nebol odoslaný.",
+      "delete_confirm_sent": "Zmazať „{name}“ so všetkými odoslaniami ({count})? Ich záznamy zmiznú z kariet členov a uchádzačov. Súbory už uložené v cloude tam zostanú. Nedá sa to vrátiť späť."
     },
     "handover": {
       "takeover": "Z podpísaných dokumentov:"

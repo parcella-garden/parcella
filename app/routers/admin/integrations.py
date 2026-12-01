@@ -103,13 +103,19 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
             not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
         )
     # Same picker for the signature templates folder (ADR 0150).
-    templates_picker = None
-    if cloud_storage_active and request.query_params.get("templates_pick") == "1":
-        templates_picker = await browse_folder_picker(
-            db, request.query_params.get("pick_path", ""),
-            root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-            not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
-        )
+    # Same picker for the signature folders: templates (ADR 0150) and signed results.
+    templates_picker = results_picker = None
+    for param in ("templates_pick", "results_pick"):
+        if cloud_storage_active and request.query_params.get(param) == "1":
+            picker = await browse_folder_picker(
+                db, request.query_params.get("pick_path", ""),
+                root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
+                not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+            )
+            if param == "templates_pick":
+                templates_picker = picker
+            else:
+                results_picker = picker
 
 
     deck_result = await db.execute(
@@ -159,6 +165,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "print_folder_path": print_folder_path,
         "print_picker": print_picker,
         "templates_picker": templates_picker,
+        "results_picker": results_picker,
         "print_folder_saved": request.query_params.get("print_folder_saved"),
         "print_folder_error": request.query_params.get("print_folder_error"),
         "notes_folder_path": await load_notes_folder(db),
@@ -176,7 +183,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "signature_documents": await signatures_svc.list_documents(db, include_archived=True),
         "signature_upload_needed": await signatures_svc.documents_needing_upload(db, getattr(request.state, "language", "en")),
         "signature_templates_folder": await signatures_svc.templates_folder(db),
-        "signature_sent_ids": await signatures_svc.sent_document_ids(db),
+        "signature_sent_counts": await signatures_svc.sent_counts(db),
         "signatures_folder_path": await db.scalar(
             select(ClubSetting.value).where(ClubSetting.key == signatures_svc.CLOUD_FOLDER_SETTING)
         ),

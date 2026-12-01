@@ -44,9 +44,12 @@ version); text tags (not parsed by CE on upload).
 
 ## Consequences
 
-- A document is deleted (not archived) only while nothing was ever sent
-  with it: then there is no history to keep (ADR 0005). Once sent, Archive
-  is the only way out.
+- **Archive** hides a document and keeps its sendings (ADR 0005).
+  **Delete** removes it together with every sending of it (kermie,
+  2026-12-02: test documents must be removable): their records, signer
+  rows and locally kept files go; files already filed in the cloud stay.
+  A webhook for a deleted sending is ignored. The confirmation says how
+  many sendings go with it.
 - One manual step per form version (download, upload, pick).
 - `page.anchors` is WeasyPrint's public API (pinned to 70.0); a WeasyPrint
   update needs the render test to pass.

@@ -64,9 +64,11 @@ Under **Integrations → Signatures → Documents**, click **Add document**:
 6. **Save**.
 
 **Archive** takes a document out of the drop-down; documents already
-sent keep their history. **Restore** brings it back. A document that was
-never sent can also be **deleted** (the bin button next to it), for
-example one you set up by mistake.
+sent keep their history. **Restore** brings it back. **Delete** (the bin
+button) removes a document for good, together with every sending of it:
+those disappear from the members' and applicants' cards. Files already
+filed in the cloud stay there. Parcella asks first and says how many
+sendings go with it.
 
 ## Forms from a Markdown file {#forms-from-a-markdown-file}
 
@@ -165,8 +167,9 @@ status: **Sent**, **Signed**, **Declined** or **Expired**.
 - **The signed PDF and the audit log are filed**: in the member's plot
   folder in the cloud. For a member without exactly one plot folder, or
   for an applicant, they go into a subfolder of the
-  **Folder for signed documents** (Integrations → Signatures); without
-  cloud storage they're kept in Parcella. Either way you can open them
+  **Results folder in the cloud (signed documents)** (Integrations →
+  Signatures; type it or pick it with **Browse…**). Leave that folder
+  empty, or work without cloud storage, and they're kept in Parcella only. Either way you can open them
   from the card (**Signed document**, **Audit log**).
 - **Email consent** is switched on, if the document is set up that way.
 - **What the person filled in comes back:**

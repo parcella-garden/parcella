@@ -475,11 +475,12 @@
       "signatures_type_hint": "Un service à la fois.",
       "signatures_webhook_header": "Adresse du webhook",
       "signatures_webhook_help": "Saisissez cette adresse comme webhook dans le service de signature, avec les événements pour les documents signés, refusés et expirés.",
-      "signatures_folder_header": "Dossier des documents signés",
-      "signatures_folder_help": "Les documents signés vont dans le dossier de la parcelle du membre. Pour les membres sans exactement un dossier de parcelle, et pour les candidats, ils vont dans un sous-dossier de ce dossier. Sans stockage cloud, ils restent dans Parcella.",
+      "signatures_folder_header": "Dossier des résultats dans le cloud (documents signés)",
+      "signatures_folder_help": "Les documents signés (PDF et piste d'audit) sont enregistrés dans votre stockage cloud : dans le dossier de la parcelle du membre ou, pour un bail, dans celui de la parcelle. Pour les candidats et les membres sans exactement un dossier de parcelle, ils vont dans un sous-dossier de ce dossier. Laissé vide, ils restent uniquement dans Parcella.",
       "signatures_documents_header": "Documents",
       "signatures_document_add": "Ajouter un document",
-      "signatures_no_documents": "Aucun document pour l'instant."
+      "signatures_no_documents": "Aucun document pour l'instant.",
+      "signatures_folder_help_local": "Aucun stockage cloud n'est configuré : les documents signés restent dans Parcella. Téléchargez-les depuis la page du membre, du candidat ou de la parcelle."
     },
     "system": {
       "page_title": "Système",
@@ -4197,8 +4198,7 @@
       "template_missing": "Le fichier du formulaire est introuvable.",
       "templates_unreachable": "Le dossier des modèles du stockage cloud est illisible.",
       "template_not_markdown": "Veuillez téléverser un fichier Markdown (.md, UTF-8).",
-      "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum).",
-      "document_in_use": "Ce document a déjà été envoyé : archivez-le plutôt."
+      "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum)."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Restaurer",
       "saved": "Enregistré.",
       "delete": "Supprimer",
-      "delete_confirm": "Supprimer « {name} » ? Il n'a jamais été envoyé."
+      "delete_confirm": "Supprimer « {name} » ? Il n'a jamais été envoyé.",
+      "delete_confirm_sent": "Supprimer « {name} » avec tous ses envois ({count}) ? Leurs traces disparaissent des fiches des membres et des candidats. Les fichiers déjà classés dans le cloud y restent. Cette action est irréversible."
     },
     "handover": {
       "takeover": "Issu des documents signés :"

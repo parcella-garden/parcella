@@ -475,11 +475,12 @@
       "signatures_type_hint": "Ein Dienst zur Zeit.",
       "signatures_webhook_header": "Webhook-Adresse",
       "signatures_webhook_help": "Trag diese Adresse im Signaturdienst als Webhook ein, mit den Ereignissen für unterschriebene, abgelehnte und abgelaufene Dokumente.",
-      "signatures_folder_header": "Ordner für unterschriebene Dokumente",
-      "signatures_folder_help": "Unterschriebene Dokumente landen im Parzellenordner des Mitglieds. Für Mitglieder ohne genau einen Parzellenordner und für Bewerber landen sie in einem Unterordner dieses Ordners. Ohne Cloud-Speicher bleiben sie in Parcella.",
+      "signatures_folder_header": "Ergebnis-Ordner in der Cloud (unterschriebene Dokumente)",
+      "signatures_folder_help": "Unterschriebene Dokumente (PDF und Prüfprotokoll) werden in deinem Cloud-Speicher abgelegt: im Parzellenordner des Mitglieds bzw. bei einem Pachtvertrag im Ordner der Parzelle. Für Bewerber und Mitglieder ohne genau einen Parzellenordner landen sie in einem Unterordner dieses Ordners. Lässt du ihn leer, bleiben diese nur in Parcella.",
       "signatures_documents_header": "Dokumente",
       "signatures_document_add": "Dokument hinzufügen",
-      "signatures_no_documents": "Noch keine Dokumente."
+      "signatures_no_documents": "Noch keine Dokumente.",
+      "signatures_folder_help_local": "Es ist kein Cloud-Speicher eingerichtet: Unterschriebene Dokumente bleiben in Parcella. Du lädst sie auf der Seite des Mitglieds, Bewerbers oder der Parzelle herunter."
     },
     "system": {
       "page_title": "System",
@@ -4197,8 +4198,7 @@
       "template_missing": "Die Formular-Datei fehlt.",
       "templates_unreachable": "Der Vorlagen-Ordner im Cloud-Speicher kann nicht gelesen werden.",
       "template_not_markdown": "Bitte lade eine Markdown-Datei hoch (.md, UTF-8).",
-      "template_too_large": "Die Datei ist zu groß (höchstens 1 MB).",
-      "document_in_use": "Dieses Dokument wurde schon verschickt: Archiviere es stattdessen."
+      "template_too_large": "Die Datei ist zu groß (höchstens 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Wiederherstellen",
       "saved": "Gespeichert.",
       "delete": "Löschen",
-      "delete_confirm": "„{name}“ löschen? Es wurde nie verschickt."
+      "delete_confirm": "„{name}“ löschen? Es wurde nie verschickt.",
+      "delete_confirm_sent": "„{name}“ mit allen Versendungen ({count}) löschen? Ihre Einträge verschwinden von den Karten der Mitglieder und Bewerber. Bereits in der Cloud abgelegte Dateien bleiben dort. Das lässt sich nicht rückgängig machen."
     },
     "handover": {
       "takeover": "Aus unterschriebenen Dokumenten:"

@@ -475,11 +475,12 @@
       "signatures_type_hint": "Jedna usługa naraz.",
       "signatures_webhook_header": "Adres webhooka",
       "signatures_webhook_help": "Wpisz ten adres jako webhook w usłudze podpisu, ze zdarzeniami dla podpisanych, odrzuconych i wygasłych dokumentów.",
-      "signatures_folder_header": "Folder na podpisane dokumenty",
-      "signatures_folder_help": "Podpisane dokumenty trafiają do folderu działki członka. Dla członków bez dokładnie jednego folderu działki i dla kandydatów trafiają do podfolderu tego folderu. Bez chmury pozostają w Parcelli.",
+      "signatures_folder_header": "Folder wyników w chmurze (podpisane dokumenty)",
+      "signatures_folder_help": "Podpisane dokumenty (PDF i ścieżka audytu) są zapisywane w Twojej chmurze: w folderze działki członka, a w przypadku umowy dzierżawy w folderze działki. Dla kandydatów i członków bez dokładnie jednego folderu działki trafiają do podfolderu tego folderu. Jeśli zostawisz go pusty, pozostaną tylko w Parcelli.",
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Dodaj dokument",
-      "signatures_no_documents": "Brak dokumentów."
+      "signatures_no_documents": "Brak dokumentów.",
+      "signatures_folder_help_local": "Nie skonfigurowano chmury: podpisane dokumenty pozostają w Parcelli. Pobierz je ze strony członka, kandydata lub działki."
     },
     "system": {
       "page_title": "System",
@@ -4197,8 +4198,7 @@
       "template_missing": "Brak pliku formularza.",
       "templates_unreachable": "Nie można odczytać folderu szablonów w chmurze.",
       "template_not_markdown": "Prześlij plik Markdown (.md, UTF-8).",
-      "template_too_large": "Plik jest za duży (maks. 1 MB).",
-      "document_in_use": "Ten dokument został już wysłany: zarchiwizuj go."
+      "template_too_large": "Plik jest za duży (maks. 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Przywróć",
       "saved": "Zapisano.",
       "delete": "Usuń",
-      "delete_confirm": "Usunąć „{name}”? Nigdy nie został wysłany."
+      "delete_confirm": "Usunąć „{name}”? Nigdy nie został wysłany.",
+      "delete_confirm_sent": "Usunąć „{name}” wraz ze wszystkimi wysyłkami ({count})? Ich wpisy znikną z kart członków i kandydatów. Pliki zapisane już w chmurze pozostaną. Tego nie można cofnąć."
     },
     "handover": {
       "takeover": "Z podpisanych dokumentów:"

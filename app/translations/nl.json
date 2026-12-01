@@ -475,11 +475,12 @@
       "signatures_type_hint": "Eén dienst tegelijk.",
       "signatures_webhook_header": "Webhook-adres",
       "signatures_webhook_help": "Vul dit adres in als webhook in de ondertekeningsdienst, met de gebeurtenissen voor ondertekende, geweigerde en verlopen documenten.",
-      "signatures_folder_header": "Map voor ondertekende documenten",
-      "signatures_folder_help": "Ondertekende documenten komen in de perceelmap van het lid. Voor leden zonder precies één perceelmap en voor aanmelders komen ze in een submap van deze map. Zonder cloudopslag blijven ze in Parcella.",
+      "signatures_folder_header": "Resultatenmap in de cloud (ondertekende documenten)",
+      "signatures_folder_help": "Ondertekende documenten (pdf en audittrail) worden in je cloudopslag bewaard: in de perceelmap van het lid of, bij een pachtcontract, in de map van het perceel. Voor aanmelders en leden zonder precies één perceelmap komen ze in een submap van deze map. Laat je hem leeg, dan blijven die alleen in Parcella.",
       "signatures_documents_header": "Documenten",
       "signatures_document_add": "Document toevoegen",
-      "signatures_no_documents": "Nog geen documenten."
+      "signatures_no_documents": "Nog geen documenten.",
+      "signatures_folder_help_local": "Er is geen cloudopslag ingesteld: ondertekende documenten blijven in Parcella. Download ze op de pagina van het lid, de aanmelder of het perceel."
     },
     "system": {
       "page_title": "Systeem",
@@ -4197,8 +4198,7 @@
       "template_missing": "Het formulierbestand ontbreekt.",
       "templates_unreachable": "De sjablonenmap in de cloudopslag kan niet worden gelezen.",
       "template_not_markdown": "Upload een Markdown-bestand (.md, UTF-8).",
-      "template_too_large": "Het bestand is te groot (maximaal 1 MB).",
-      "document_in_use": "Dit document is al verstuurd: archiveer het in plaats daarvan."
+      "template_too_large": "Het bestand is te groot (maximaal 1 MB)."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4225,7 +4225,8 @@
       "unarchive": "Herstellen",
       "saved": "Opgeslagen.",
       "delete": "Verwijderen",
-      "delete_confirm": "‘{name}’ verwijderen? Het is nooit verstuurd."
+      "delete_confirm": "‘{name}’ verwijderen? Het is nooit verstuurd.",
+      "delete_confirm_sent": "‘{name}’ met alle verzendingen ({count}) verwijderen? Hun gegevens verdwijnen van de kaarten van leden en aanmelders. Bestanden die al in de cloud staan, blijven daar. Dit kan niet ongedaan worden gemaakt."
     },
     "handover": {
       "takeover": "Uit ondertekende documenten:"

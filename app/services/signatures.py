@@ -10,6 +10,7 @@ empty member fields are filled, differing ones are offered to the board
 """
 import logging
 import re
+import shutil
 from dataclasses import dataclass
 import unicodedata
 import uuid
@@ -17,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -158,18 +159,25 @@ async def set_archived(db: AsyncSession, document: SignatureDocument, archived: 
     await db.commit()
 
 
-async def sent_document_ids(db: AsyncSession) -> set:
-    """Documents that were sent at least once: those can only be archived."""
-    return set((await db.scalars(select(SignatureRequest.document_id).distinct())).all())
+async def sent_counts(db: AsyncSession) -> dict:
+    """How often each document was sent: {document_id: count}."""
+    rows = await db.execute(select(SignatureRequest.document_id, func.count()).group_by(SignatureRequest.document_id))
+    return dict(rows.all())
 
 
 async def delete_document(db: AsyncSession, document: SignatureDocument) -> None:
-    """Only a document nothing was ever sent with (process fields that
-    named it fall back to "ticked by hand" via ON DELETE SET NULL)."""
-    if document.id in await sent_document_ids(db):
-        raise ServiceError(_ERR + "document_in_use", http_status=409)
+    """The document and every sending of it (kermie, 2026-12-02): their
+    records and locally kept files go; files already filed in the cloud
+    stay. Signers go by ON DELETE CASCADE; process fields that named the
+    document fall back to "ticked by hand" (SET NULL); a late webhook for
+    a deleted request is ignored."""
+    request_ids = list((await db.scalars(
+        select(SignatureRequest.id).where(SignatureRequest.document_id == document.id))).all())
+    await db.execute(delete(SignatureRequest).where(SignatureRequest.document_id == document.id))
     await db.delete(document)
     await db.commit()
+    for request_id in request_ids:
+        shutil.rmtree(LOCAL_DIR / request_id, ignore_errors=True)
 
 
 # -- sending -------------------------------------------------------------------
