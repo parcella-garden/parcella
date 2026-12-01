@@ -81,7 +81,8 @@ Platzhaltern. Parcella setzt den Briefkopf des Vereins dazu, und du lädst
 nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
 
 1. Leg die Datei im **Vorlagen-Ordner** deines Cloud-Speichers ab. Den
-   Ordner wählst du frei auf der Karte Unterschriften (Standard:
+   Ordner wählst du frei auf der Karte Unterschriften -- tipp ihn ein oder
+   klick auf **Durchsuchen…** und wähl ihn aus (Standard:
    **Signature templates**). Ohne Cloud-Speicher bewahrt Parcella die
    Dateien selbst auf: Nimm **Formular hochladen (.md)** auf der Seite
    des Formulars. Das Hochladen klappt auch mit Cloud-Speicher; eine

@@ -756,15 +756,41 @@ async def test_markdown_form_read_from_any_cloud_folder(client, admin_user, fake
     monkeypatch.setattr(svc, "templates_storage", storage)
     await _enable()
     await web_login(client)
-    response = await client.post("/admin/integrations/signatures/templates-folder", data={"folder": "/Board/Forms/"})
+    response = await client.post("/admin/integrations/signatures/templates-folder", data={"relative_path": "/Board/Forms/"})
     assert response.status_code == 303
     assert (await client.post("/admin/integrations/signatures/templates-folder",
-                              data={"folder": "../x"})).headers["location"].count("signatures_error")
+                              data={"relative_path": "../x"})).headers["location"].count("signatures_error")
     page = await client.get("/admin/signatures/documents/new?source=MARKDOWN")
     assert "consent.md" in page.text and "notes.txt" not in page.text and "sub.md" not in page.text
     document_id = await _markdown_document(client, "consent.md")
     page = await client.get(f"/admin/signatures/documents/{document_id}")
     assert "Not uploaded to DocuSeal yet." in page.text and "Board/Forms/consent.md" in seen
+
+
+async def test_templates_folder_picked_by_browsing_the_cloud(client, admin_user, fake_docuseal, monkeypatch):
+    from app.cloud_storage import CloudFileEntry
+
+    class Listing:
+        async def list_files(self, path):
+            return [CloudFileEntry("Forms", True), CloudFileEntry("x.md", False)]
+
+        async def aclose(self):
+            pass
+
+    async def provider(db):
+        return Listing()
+
+    monkeypatch.setattr("app.parcel_cloud_folders.get_cloud_storage_provider", provider)
+    await _enable()
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="modul_cloud_storage", value="true", description="test"))
+        await db.commit()
+    await web_login(client)
+    page = await client.get("/admin/integrations")
+    assert "templates_pick=1" in page.text  # the Browse button
+    page = await client.get("/admin/integrations?templates_pick=1&pick_path=Board#signatures")
+    assert "pick_path=Board/Forms" in page.text and "x.md" not in page.text
+    assert 'action="/admin/integrations/signatures/templates-folder"' in page.text
 
 
 async def test_document_deleted_only_while_never_sent(client, admin_user, fake_docuseal):

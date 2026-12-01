@@ -76,8 +76,8 @@ letterhead, and you only upload the finished PDF to DocuSeal: you never
 place a field there.
 
 1. Put the file in the **Templates folder** of your cloud storage. You
-   choose that folder freely on the Signatures card (default
-   **Signature templates**). Without cloud storage, Parcella keeps the
+   choose that folder freely on the Signatures card -- type it, or click
+   **Browse…** and pick it (default **Signature templates**). Without cloud storage, Parcella keeps the
    files itself: use **Upload a form (.md)** on the form's page. The
    same upload also works with cloud storage; a file with the same name
    is replaced.
