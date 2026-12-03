@@ -15,6 +15,7 @@ from app.l10n import (
     jinja_address_html, jinja_currency_symbol,
 )
 from app.html_sanitizer import sanitize_email_html
+from app.task_links import extract_links, linkify
 from app.permissions import jinja_has_perm, jinja_is_full_access, jinja_is_system_admin
 from app.services.work_hours import jinja_new_participations_count
 from app.nav_counts import jinja_nav_count
@@ -48,3 +49,6 @@ templates.env.filters["number"] = jinja_number
 # cheap and harmless on already-clean HTML, but a safety net in case
 # some future code path lets unchecked content reach a template.
 templates.env.filters["sanitize_html"] = sanitize_email_html
+# "/" links in task descriptions and comments (issue #455, app/task_links.py).
+templates.env.filters["task_links"] = linkify
+templates.env.filters["task_link_list"] = extract_links

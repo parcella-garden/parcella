@@ -362,7 +362,19 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ t('tasks.form.label_description') }}</label>
-                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% endif %}>{{ task.description if task else '' }}</textarea>
+                            <div class="position-relative">
+                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% else %}data-link-picker{% endif %}>{{ task.description if task else '' }}</textarea>
+                            </div>
+                            {% if not is_synced %}<div class="form-text">{{ t('tasks.links.hint') }}</div>{% endif %}
+                            {% set desc_links = (task.description if task else '')|task_link_list %}
+                            {% if desc_links %}
+                            <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
+                                <span class="small text-muted me-1"><i class="bi bi-link-45deg"></i> {{ t('tasks.links.label') }}:</span>
+                                {% for label, url in desc_links %}
+                                <a href="{{ url }}" class="badge rounded-pill text-bg-light border text-decoration-none fw-normal">{{ label }}</a>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label fw-semibold">{{ t('tasks.form.label_due_date') }}</label>
@@ -458,7 +470,7 @@
                         </span>
                         <span class="text-muted" style="font-size: 0.78rem;">{{ comment.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
                     </div>
-                    <div style="white-space: pre-wrap; font-size: 0.9rem;">{{ comment.content }}</div>
+                    <div style="white-space: pre-wrap; font-size: 0.9rem;">{{ comment.content|task_links }}</div>
                     <form method="post" action="/tasks/{{ task.id }}/comments/{{ comment.id }}/delete"
                           onsubmit="return confirm({{ t('tasks.form.delete_comment_confirm')|tojson|forceescape }})" class="mt-1">
                         {{ csrf_field() }}
@@ -474,7 +486,7 @@
                 <form method="post" action="/tasks/{{ task.id }}/comments">
                     {{ csrf_field() }}
                     <label class="form-label fw-semibold">{{ t('tasks.form.label_new_comment') }}</label>
-                    <textarea name="content" class="form-control mb-2" rows="2" required></textarea>
+                    <div class="position-relative mb-2"><textarea name="content" class="form-control" rows="2" required data-link-picker></textarea></div>
                     <button type="submit" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus-lg me-1"></i>{{ t('tasks.form.button_add_comment') }}
                     </button>
@@ -921,6 +933,161 @@
             const firstEnabled = [...select.options].find(o => !o.disabled);
             if (firstEnabled) select.value = firstEnabled.value;
         }
+    });
+})();
+</script>
+<script>
+// "/" link picker (issue #455, app/task_links.py): typing "/" at the start
+// of a word in a [data-link-picker] textarea opens a menu of link kinds,
+// then search results (or a cloud folder browser); picking one inserts a
+// Markdown link. Labels go in with textContent only, never innerHTML.
+(function () {
+    {% set mf = request.state.module_flags %}
+    const ALL_KINDS = [
+        {kind: 'support', on: {{ (mf.freescout_bridge or false)|tojson }}, icon: 'bi-headset', label: {{ t('tasks.links.kind_support')|tojson }}},
+        {kind: 'calendar', on: {{ (mf.calendar or false)|tojson }}, icon: 'bi-calendar-event', label: {{ t('tasks.links.kind_calendar')|tojson }}},
+        {kind: 'announcement', on: {{ (mf.announcements or false)|tojson }}, icon: 'bi-megaphone', label: {{ t('tasks.links.kind_announcement')|tojson }}},
+        {kind: 'inventory', on: {{ (mf.inventory or false)|tojson }}, icon: 'bi-box-seam', label: {{ t('tasks.links.kind_inventory')|tojson }}},
+        {kind: 'work_session', on: {{ (mf.work_hours or false)|tojson }}, icon: 'bi-tools', label: {{ t('tasks.links.kind_work_session')|tojson }}},
+        {kind: 'cloud_file', on: {{ (mf.cloud_storage or false)|tojson }}, icon: 'bi-cloud', label: {{ t('tasks.links.kind_cloud_file')|tojson }}},
+    ];
+    const KINDS = ALL_KINDS.filter(k => k.on);
+    const T = {
+        none: {{ t('tasks.links.no_results')|tojson }},
+        up: {{ t('tasks.links.up')|tojson }},
+        error: {{ t('tasks.links.error')|tojson }},
+    };
+    let st = null, menu = null, timer = null;
+
+    function close() {
+        if (menu) menu.remove();
+        menu = null; st = null; clearTimeout(timer);
+    }
+    function query() { return st.ta.value.slice(st.start + 1, st.ta.selectionStart); }
+    function clearQuery() { st.ta.setRangeText('', st.start + 1, st.ta.selectionStart, 'end'); }
+
+    function render(items, note) {
+        menu.replaceChildren();
+        st.items = items; st.active = 0;
+        if (!items.length) {
+            const d = document.createElement('div');
+            d.className = 'dropdown-item-text text-muted small';
+            d.textContent = note || T.none;
+            menu.append(d);
+            return;
+        }
+        items.forEach((it, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'dropdown-item text-truncate' + (i === 0 ? ' active' : '');
+            const ic = document.createElement('i');
+            ic.className = 'bi ' + it.icon + ' me-2';
+            b.append(ic, document.createTextNode(it.label));
+            b.addEventListener('mousedown', e => { e.preventDefault(); it.act(); });
+            menu.append(b);
+        });
+    }
+    function highlight() {
+        menu.querySelectorAll('.dropdown-item').forEach((b, i) => {
+            b.classList.toggle('active', i === st.active);
+            if (i === st.active) b.scrollIntoView({block: 'nearest'});
+        });
+    }
+    function insert(label, url) {
+        const ta = st.ta;
+        ta.setRangeText('[' + label + '](' + url + ')', st.start, ta.selectionStart, 'end');
+        close();
+        ta.focus();
+    }
+    async function getJson(url, mine) {
+        try {
+            const r = await fetch(url, {credentials: 'same-origin'});
+            if (!r.ok) throw new Error(r.status);
+            const data = await r.json();
+            return st === mine ? data : null;
+        } catch (e) {
+            if (st === mine) render([], T.error);
+            return null;
+        }
+    }
+    async function search(q) {
+        const mine = st;
+        const data = await getJson('/tasks/link-search?kind=' + encodeURIComponent(st.kind.kind) + '&q=' + encodeURIComponent(q), mine);
+        if (data) render(data.map(r => ({label: r.label, icon: st.kind.icon, act: () => insert(r.label, r.url)})));
+    }
+    async function browse(path) {
+        const mine = st;
+        const data = await getJson('/tasks/cloud-browse?path=' + encodeURIComponent(path), mine);
+        if (!data) return;
+        st.cloud = data;
+        clearQuery();
+        refresh();
+    }
+    function refresh() {
+        const q = query();
+        const ql = q.toLowerCase();
+        if (st.step === 'kind') {
+            render(KINDS.filter(k => k.label.toLowerCase().includes(ql))
+                .map(k => ({label: k.label, icon: k.icon, act: () => pickKind(k)})));
+        } else if (st.kind.kind === 'cloud_file') {
+            if (!st.cloud) return;
+            const c = st.cloud, items = [];
+            if (c.path) items.push({label: T.up, icon: 'bi-arrow-90deg-up',
+                act: () => browse(c.path.split('/').slice(0, -1).join('/'))});
+            c.folders.filter(f => f.toLowerCase().includes(ql)).forEach(f =>
+                items.push({label: f, icon: 'bi-folder', act: () => browse(c.path ? c.path + '/' + f : f)}));
+            c.files.filter(f => f.label.toLowerCase().includes(ql)).forEach(f =>
+                items.push({label: f.label, icon: 'bi-file-earmark', act: () => insert(f.label.replace(/[\[\]]/g, ''), f.url)}));
+            render(items);
+        } else {
+            clearTimeout(timer);
+            timer = setTimeout(() => search(q), 200);
+        }
+    }
+    function pickKind(k) {
+        st.step = 'item'; st.kind = k;
+        clearQuery();
+        if (k.kind === 'cloud_file') browse(''); else refresh();
+        st.ta.focus();
+    }
+    function open(ta, start) {
+        close();
+        if (!KINDS.length) return;
+        st = {ta, start, step: 'kind'};
+        menu = document.createElement('div');
+        menu.className = 'dropdown-menu show w-100 shadow-sm';
+        menu.style.cssText = 'top: 100%; left: 0; max-height: 240px; overflow-y: auto;';
+        ta.parentElement.append(menu);
+        refresh();
+    }
+
+    document.querySelectorAll('textarea[data-link-picker]').forEach(ta => {
+        ta.addEventListener('input', () => {
+            const pos = ta.selectionStart, v = ta.value;
+            if (st && st.ta === ta) {
+                if (pos <= st.start || v[st.start] !== '/' || /\n/.test(query())) close();
+                else refresh();
+            } else if (v[pos - 1] === '/' && (pos === 1 || /\s/.test(v[pos - 2]))) {
+                open(ta, pos - 1);
+            }
+        });
+        ta.addEventListener('keydown', e => {
+            if (!st || st.ta !== ta) return;
+            if (e.key === 'Escape') {
+                // Keep the Bootstrap modal open: only the menu closes.
+                e.preventDefault(); e.stopPropagation(); close();
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!st.items || !st.items.length) return;
+                st.active = (st.active + (e.key === 'ArrowDown' ? 1 : -1) + st.items.length) % st.items.length;
+                highlight();
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                if (!st.items || !st.items.length) return;
+                e.preventDefault();
+                st.items[st.active].act();
+            }
+        });
+        ta.addEventListener('blur', () => { if (st && st.ta === ta) close(); });
     });
 })();
 </script>

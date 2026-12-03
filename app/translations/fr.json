@@ -2428,6 +2428,19 @@
       "color_teal": "Turquoise",
       "color_blue": "Bleu",
       "color_purple": "Violet"
+    },
+    "links": {
+      "kind_support": "Ticket de support",
+      "kind_calendar": "Entrée de calendrier",
+      "kind_announcement": "Annonce",
+      "kind_inventory": "Inventaire",
+      "kind_work_session": "Session de travail",
+      "kind_cloud_file": "Fichier cloud",
+      "label": "Liens",
+      "hint": "Tapez / pour lier un ticket, une entrée de calendrier, une annonce, un objet d'inventaire, une session de travail ou un fichier cloud.",
+      "no_results": "Aucun résultat",
+      "up": "Dossier parent",
+      "error": "Chargement impossible"
     }
   },
   "email": {

@@ -382,6 +382,42 @@ per-field history it now records. Whoever reads the exported file
 (human or LLM) needs that caveat to avoid inventing a precise timeline
 the data doesn't support.
 
+## "/" links to other things (issue #455)
+
+Typing `/` at the start of a word in a card's description or the new
+comment box opens a picker (JS at the end of `tasks/board.html`):
+support ticket, calendar entry, announcement, inventory item, work
+session, cloud file -- each only when its module flag is on. Picking a
+result inserts a plain Markdown link `[label](/same/site/path)` into the
+text. Modelled on the Nextcloud Deck smart picker.
+
+**No link table, on purpose.** The link is part of the text, so there is
+no migration, the REST API returns it unchanged, and the Markdown report
+export carries it as-is. The price: no backlinks ("which tasks point at
+this item"), and a link to something deleted later just 404s. A
+`task_links` table was the rejected alternative.
+
+**Rendering** (`app/task_links.py`, Jinja filters `task_links` and
+`task_link_list`): comments are escaped and only `[label](/path)` with a
+whitelisted path character set becomes an `<a>`; `//host` and `/\host`
+(protocol-relative) are excluded. The description stays a plain textarea;
+its links show as chips below it.
+
+**Endpoints** (board/admin, `require_admin` like the rest of the board):
+`GET /tasks/link-search?kind=&q=` (JSON, 20 results), `GET
+/tasks/cloud-browse?path=` (one folder of the provider root) and `GET
+/tasks/cloud-file?path=&name=` (download through Parcella, so it works
+for every storage backend -- no Nextcloud-only share links). Paths go
+through `sanitize_browse_subpath()`, the filename is rejected if it
+contains a slash, and the header is built with `content_disposition()`.
+
+**Known gaps:** calendar links point at `/calendar/community#event-<id>`
+(or the custom calendar page); that page lists upcoming entries only, so
+a past entry's link opens the page without jumping anywhere. Members,
+parcels, notes and other tasks aren't linkable yet. The cloud picker
+browses from the provider root: fine while the board is board-only,
+must be revisited if non-board users get board access (#456).
+
 ## A full REST API, alongside the web UI
 
 `/api/v1/tasks` covers list (with an optional `list_id` filter),

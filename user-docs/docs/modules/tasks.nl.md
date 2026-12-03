@@ -140,6 +140,28 @@ opslaan terug naar het bord.
 | **Aanmaken** / **Wijzigingen opslaan** | Slaat de kaart op en brengt u terug naar het bord. |
 | **Taak verwijderen** | Alleen bij bestaande kaarten. Verwijdert de kaart met haar reacties na **Deze taak verwijderen? Dit kan niet ongedaan worden gemaakt.** |
 
+### Links {#links}
+
+In de beschrijving en in een nieuwe reactie kun je andere dingen in
+Parcella koppelen: typ **/** aan het begin van een woord. Er opent een
+klein menu met **Supportticket**, **Agenda-item**, **Mededeling**,
+**Inventaris**, **Werkbeurt** en **Cloudbestand**. Alleen de soorten
+waarvan de module aan staat, verschijnen.
+
+- Typ verder om het menu te verkleinen en kies met de pijltjestoetsen en
+  Enter, of met een klik.
+- Typ een paar letters van wat je zoekt en kies een resultaat. De link
+  komt als `[naam](adres)` in de tekst.
+- **Cloudbestand** toont de mappen van de gekoppelde cloudopslag. Klik
+  door naar het bestand; **Map omhoog** gaat terug. De link downloadt het
+  bestand via Parcella.
+- Escape sluit het menu zonder het taakvenster te sluiten.
+
+Onder de beschrijving toont een rij **Links** elke link uit de
+beschrijving als klikbaar label. In reacties zijn de links direct in
+de tekst klikbaar. Een link naar een agenda-item opent de agenda en
+springt naar het item, zolang het nog moet komen.
+
 ### Reacties {#comments}
 
 Bestaande kaarten hebben een gedeelte **Reacties**: een doorlopend logboek

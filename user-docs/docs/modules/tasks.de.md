@@ -137,6 +137,28 @@ daneben) führt ohne Speichern zum Board zurück.
 | **Erstellen** / **Änderungen speichern** | Speichert die Karte und führt zum Board zurück. |
 | **Aufgabe löschen** | Nur bei bestehenden Karten. Löscht die Karte mit ihren Kommentaren nach **Diese Aufgabe löschen? Das kann nicht rückgängig gemacht werden.** |
 
+### Verknüpfungen {#links}
+
+In der Beschreibung und in einem neuen Kommentar kannst du andere Dinge
+in Parcella verlinken: Tippe **/** am Anfang eines Worts. Ein kleines
+Menü öffnet sich mit **Support-Ticket**, **Kalendereintrag**,
+**Mitteilung**, **Inventar**, **Arbeitseinsatz** und **Cloud-Datei**. Es
+erscheinen nur die Arten, deren Modul eingeschaltet ist.
+
+- Tipp weiter, um das Menü einzugrenzen, und wähle mit den Pfeiltasten
+  und Enter oder per Klick.
+- Tippe ein paar Buchstaben des Gesuchten und wähle einen Treffer. Der
+  Link landet als `[Name](Adresse)` im Text.
+- **Cloud-Datei** zeigt die Ordner des verbundenen Cloud-Speichers.
+  Klick dich bis zur Datei durch; **Einen Ordner nach oben** geht zurück.
+  Der Link lädt die Datei über Parcella herunter.
+- Escape schließt das Menü, ohne das Aufgabenfenster zu schließen.
+
+Unter der Beschreibung zeigt eine Zeile **Verknüpfungen** jeden Link der
+Beschreibung als anklickbares Kärtchen. In Kommentaren sind die Links
+direkt im Text anklickbar. Ein Link auf einen Kalendereintrag öffnet den
+Kalender und springt zum Eintrag, solange er noch bevorsteht.
+
 ### Kommentare {#comments}
 
 Bestehende Karten haben einen Bereich **Kommentare**: ein fortlaufendes

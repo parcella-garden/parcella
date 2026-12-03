@@ -149,6 +149,30 @@ tableau sans enregistrer.
 | **Créer** / **Enregistrer les modifications** | Enregistre la carte et revient au tableau. |
 | **Supprimer la tâche** | Seulement sur les cartes existantes. Supprime la carte avec ses commentaires après **Supprimer cette tâche ? Cette action est irréversible.** |
 
+### Liens {#links}
+
+Dans la description et dans un nouveau commentaire, vous pouvez lier
+d'autres éléments de Parcella : tapez **/** au début d'un mot. Un petit
+menu s'ouvre avec **Ticket de support**, **Entrée de calendrier**,
+**Annonce**, **Inventaire**, **Session de travail** et **Fichier cloud**.
+Seuls les types dont le module est activé apparaissent.
+
+- Continuez à taper pour filtrer le menu, puis choisissez avec les
+  flèches et Entrée, ou d'un clic.
+- Tapez quelques lettres de ce que vous cherchez et choisissez un
+  résultat. Le lien est inséré dans le texte sous la forme
+  `[nom](adresse)`.
+- **Fichier cloud** affiche les dossiers du stockage cloud connecté.
+  Naviguez jusqu'au fichier ; **Dossier parent** revient en arrière. Le
+  lien télécharge le fichier via Parcella.
+- Échap ferme le menu sans fermer la fenêtre de la tâche.
+
+Sous la description, une ligne **Liens** affiche chaque lien de la
+description comme une pastille cliquable. Dans les commentaires, les
+liens sont cliquables directement dans le texte. Un lien vers une entrée
+de calendrier ouvre le calendrier et va à l'entrée, tant qu'elle est à
+venir.
+
 ### Commentaires {#comments}
 
 Les cartes existantes ont une section **Commentaires** : un journal de

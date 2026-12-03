@@ -136,6 +136,27 @@ kliknięcie obok) wraca do tablicy bez zapisywania.
 | **Utwórz** / **Zapisz zmiany** | Zapisuje kartę i wraca do tablicy. |
 | **Usuń zadanie** | Tylko przy istniejących kartach. Usuwa kartę wraz z komentarzami po **Usunąć to zadanie? Tej operacji nie można cofnąć.** |
 
+### Linki {#links}
+
+W opisie i w nowym komentarzu możesz dodać link do innych rzeczy w
+Parcelli: wpisz **/** na początku słowa. Otworzy się małe menu z
+pozycjami **Zgłoszenie**, **Wpis w kalendarzu**, **Ogłoszenie**,
+**Inwentarz**, **Akcja robocza** i **Plik w chmurze**. Widoczne są tylko
+rodzaje, których moduł jest włączony.
+
+- Pisz dalej, aby zawęzić menu, i wybierz strzałkami i Enterem albo
+  kliknięciem.
+- Wpisz kilka liter szukanej rzeczy i wybierz wynik. Link trafia do
+  tekstu jako `[nazwa](adres)`.
+- **Plik w chmurze** pokazuje foldery podłączonej chmury. Przejdź do
+  pliku; **Folder wyżej** cofa. Link pobiera plik przez Parcellę.
+- Escape zamyka menu, nie zamykając okna zadania.
+
+Pod opisem wiersz **Linki** pokazuje każdy link z opisu jako klikalną
+etykietę. W komentarzach linki są klikalne bezpośrednio w tekście. Link
+do wpisu w kalendarzu otwiera kalendarz i przewija do wpisu, o ile jest
+on jeszcze przed nami.
+
 ### Komentarze {#comments}
 
 Istniejące karty mają sekcję **Komentarze**: bieżący dziennik notatek

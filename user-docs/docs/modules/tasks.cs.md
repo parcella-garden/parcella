@@ -135,6 +135,27 @@ kliknutím vedle) se vrátíte na tabuli bez uložení.
 | **Vytvořit** / **Uložit změny** | Uloží kartu a vrátí se na tabuli. |
 | **Smazat úkol** | Jen u existujících karet. Po dotazu **Smazat tento úkol? Tuto akci nelze vrátit zpět.** smaže kartu i s komentáři. |
 
+### Odkazy {#links}
+
+V popisu a v novém komentáři můžete odkazovat na jiné věci v Parcelle:
+napište **/** na začátku slova. Otevře se malá nabídka s položkami
+**Tiket podpory**, **Záznam v kalendáři**, **Oznámení**, **Inventář**,
+**Pracovní brigáda** a **Soubor v cloudu**. Zobrazí se jen druhy, jejichž
+modul je zapnutý.
+
+- Pište dál a nabídku zúžíte; vyberte šipkami a Enterem, nebo kliknutím.
+- Napište pár písmen hledané věci a vyberte výsledek. Odkaz se vloží do
+  textu jako `[název](adresa)`.
+- **Soubor v cloudu** ukazuje složky připojeného cloudového úložiště.
+  Proklikejte se k souboru; **O složku výš** vrací zpět. Odkaz stáhne
+  soubor přes Parcellu.
+- Escape zavře nabídku, ale okno úkolu nechá otevřené.
+
+Pod popisem ukazuje řádek **Odkazy** každý odkaz z popisu jako
+klikací štítek. V komentářích jsou odkazy klikací přímo v textu. Odkaz
+na záznam v kalendáři otevře kalendář a skočí na záznam, pokud ještě
+nenastal.
+
 ### Komentáře {#comments}
 
 Existující karty mají sekci **Komentáře**: průběžný záznam poznámek pro

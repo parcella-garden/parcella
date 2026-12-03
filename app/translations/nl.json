@@ -2428,6 +2428,19 @@
       "color_teal": "Turkoois",
       "color_blue": "Blauw",
       "color_purple": "Paars"
+    },
+    "links": {
+      "kind_support": "Supportticket",
+      "kind_calendar": "Agenda-item",
+      "kind_announcement": "Mededeling",
+      "kind_inventory": "Inventaris",
+      "kind_work_session": "Werkbeurt",
+      "kind_cloud_file": "Cloudbestand",
+      "label": "Links",
+      "hint": "Typ / om een ticket, agenda-item, mededeling, inventarisitem, werkbeurt of cloudbestand te koppelen.",
+      "no_results": "Niets gevonden",
+      "up": "Map omhoog",
+      "error": "Laden mislukt"
     }
   },
   "email": {

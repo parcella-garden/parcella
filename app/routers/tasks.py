@@ -33,6 +33,10 @@ from app.task_board import (
     TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_ids, set_task_tags,
 )
 from app.task_report import build_report_markdown
+from app.task_links import KIND_MODULES, cloud_file_url, search_link_targets
+from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
+from app.parcel_cloud_folders import sanitize_browse_subpath
+from app.security_headers import content_disposition
 
 EXPORT_DEFAULT_WINDOW_DAYS = 30
 # Scalar fields tracked in the change-history table (app/models/'s
@@ -239,6 +243,65 @@ async def export_report(request: Request, db: AsyncSession = Depends(get_db)):
         content=markdown,
         media_type="text/markdown",
         headers={"Content-Disposition": f'attachment; filename="tasks_report_{date_from}_{date_to}.md"'},
+    )
+
+
+def _require_link_kind(request: Request, kind: str) -> None:
+    module = KIND_MODULES.get(kind)
+    if not module or not request.state.module_flags.get(module):
+        raise HTTPException(status_code=404)
+
+
+@router.get("/link-search")
+async def link_search(request: Request, kind: str, q: str = "", db: AsyncSession = Depends(get_db)):
+    """JSON for the "/" link picker (issue #455): [{label, url}]."""
+    await require_admin(request, db)
+    _require_link_kind(request, kind)
+    return await search_link_targets(db, kind, q)
+
+
+@router.get("/cloud-browse")
+async def cloud_browse(request: Request, path: str = "", db: AsyncSession = Depends(get_db)):
+    """One cloud folder for the "/" picker: its subfolders, and its files with link URLs."""
+    await require_admin(request, db)
+    _require_link_kind(request, "cloud_file")
+    folder = sanitize_browse_subpath(path)
+    provider = await get_cloud_storage_provider(db)
+    if provider is None:
+        raise HTTPException(status_code=400, detail=t_for(request, "parcels.detail.cloud_not_configured"))
+    try:
+        entries = await provider.list_files(folder)
+    except CloudStorageError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    finally:
+        await provider.aclose()
+    entries = sorted(entries, key=lambda e: (not e.is_directory, e.name.lower()))
+    return {
+        "path": folder,
+        "folders": [e.name for e in entries if e.is_directory],
+        "files": [{"label": e.name, "url": cloud_file_url(folder, e.name)} for e in entries if not e.is_directory],
+    }
+
+
+@router.get("/cloud-file")
+async def cloud_file(request: Request, name: str, path: str = "", db: AsyncSession = Depends(get_db)):
+    """Downloads a cloud file linked from a task, through Parcella so it works for every backend."""
+    await require_admin(request, db)
+    _require_link_kind(request, "cloud_file")
+    if not name or "/" in name or "\\" in name or name in (".", ".."):
+        raise HTTPException(status_code=400)
+    provider = await get_cloud_storage_provider(db)
+    if provider is None:
+        raise HTTPException(status_code=400, detail=t_for(request, "parcels.detail.cloud_not_configured"))
+    try:
+        content = await provider.download_file(sanitize_browse_subpath(path), name)
+    except CloudStorageError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    finally:
+        await provider.aclose()
+    return Response(
+        content=content, media_type="application/octet-stream",
+        headers={"Content-Disposition": content_disposition(name)},
     )
 
 

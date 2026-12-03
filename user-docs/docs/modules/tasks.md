@@ -130,6 +130,28 @@ back to the board without saving.
 | **Create** / **Save changes** | Saves the card and returns to the board. |
 | **Delete task** | Only on existing cards. Deletes the card with its comments after **Delete this task? This cannot be undone.** |
 
+### Links
+
+In the description and in a new comment you can link other things in
+Parcella: type **/** at the start of a word. A small menu opens with
+**Support ticket**, **Calendar entry**, **Announcement**, **Inventory**,
+**Work session** and **Cloud file**. Only the kinds whose module is
+switched on appear.
+
+- Keep typing to narrow the menu, then pick with the arrow keys and
+  Enter, or with a click.
+- Type a few letters of what you are looking for and pick a result. The
+  link goes into the text as `[name](address)`.
+- **Cloud file** shows the folders of the connected cloud storage. Click
+  through to the file; **Up one folder** goes back. The link downloads
+  the file through Parcella.
+- Escape closes the menu without closing the task window.
+
+Under the description, a **Links** row shows every link of the
+description as a clickable chip. In comments, the links are clickable
+right in the text. A link to a calendar entry opens the calendar and
+jumps to the entry, as long as it is still upcoming.
+
 ### Comments
 
 Existing cards have a **Comments** section: a running log of notes for

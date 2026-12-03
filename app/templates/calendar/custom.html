@@ -83,7 +83,7 @@
                         </tr></thead>
                         <tbody>
                             {% for e in events %}
-                            <tr>
+                            <tr id="event-{{ e.id }}">
                                 <td class="fw-semibold text-nowrap">
                                     {{ e.start_date.strftime('%d.%m.%Y') }}{% if e.end_date and e.end_date != e.start_date %} – {{ e.end_date.strftime('%d.%m.%Y') }}{% endif %}
                                     {% if e.start_time %}<span class="text-muted" style="font-size: 0.8rem;">{{ e.start_time }}{% if e.end_time %}-{{ e.end_time }}{% endif %}</span>{% endif %}

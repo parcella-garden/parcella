@@ -1523,3 +1523,40 @@ async def test_readonly_member_cannot_manage_tags(client, admin_user):
     assert (await client.get("/tasks/tags")).status_code == 403
     assert (await client.post(f"/tasks/tags/{tag_id}/delete")).status_code == 403
     assert (await client.get("/api/v1/tasks/tags", headers=headers)).json()[0]["name"] == "secret"
+
+
+# --- "/" links (issue #455) -------------------------------------------------
+
+def test_task_links_only_render_safe_same_site_paths():
+    from app.task_links import linkify, extract_links
+
+    text = "See [Mower <b>](/inventory/abc) and [x](//evil.example) [y](/\\evil) [z](javascript:alert(1)) <i>"
+    html = str(linkify(text))
+    assert '<a href="/inventory/abc">Mower &lt;b&gt;</a>' in html
+    assert "evil" in html and 'href="//' not in html and 'href="/\\' not in html
+    assert 'href="javascript' not in html
+    assert "&lt;i&gt;" in html
+    assert extract_links(text) == [("Mower <b>", "/inventory/abc")]
+
+
+async def test_link_search_finds_inventory_and_respects_module_flags(client, admin_user):
+    from app.models import InventoryItem
+
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    await _enable_module(client, headers)
+    async with AsyncSessionLocal() as session:
+        item = InventoryItem(name="Lawnmower [big]")
+        session.add(item)
+        await session.commit()
+        item_id = item.id
+
+    await web_login(client, "admin@example.com")
+    response = await client.get("/tasks/link-search", params={"kind": "inventory", "q": "mower"})
+    assert response.status_code == 200
+    assert response.json() == [{"label": "Lawnmower (big)", "url": f"/inventory/{item_id}"}]
+
+    # cloud_storage is off by default: browsing and downloading are 404.
+    assert (await client.get("/tasks/cloud-browse")).status_code == 404
+    assert (await client.get("/tasks/cloud-file", params={"name": "a.pdf"})).status_code == 404
+    assert (await client.get("/tasks/link-search", params={"kind": "nope"})).status_code == 404
