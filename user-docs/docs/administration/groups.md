@@ -58,8 +58,10 @@ their ticks take effect when the module is switched on.
     Tick **Read** wherever you tick **Write** or **Delete**. Without
     Read the module doesn't even appear in the person's sidebar.
 
-The task board and announcements are not in the table: they are only
-ever available with full access.
+**Task Board** is in the table too, with a twist: a group only ever sees
+the cards its members created or are assigned to (see [Task
+board](../modules/tasks.md)). Announcements are not in the table: they
+are only ever available with full access.
 
 ### Assigned Users
 

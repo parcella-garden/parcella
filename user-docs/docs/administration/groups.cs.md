@@ -63,8 +63,10 @@ projeví, jakmile se modul zapne.
     **Mazání**. Bez Čtení se modul v postranním panelu dané osoby vůbec
     neobjeví.
 
-Nástěnka úkolů a oznámení v tabulce nejsou: jsou dostupné vždy jen s
-plným přístupem.
+**Nástěnka úkolů** v tabulce také je, s jedním rozdílem: skupina vidí
+jen karty, které její členové vytvořili nebo které jsou jim přiřazené
+(viz [Nástěnka úkolů](../modules/tasks.md)). Oznámení v tabulce nejsou:
+jsou dostupná vždy jen s plným přístupem.
 
 ### Přiřazení uživatelé {#assigned-users}
 

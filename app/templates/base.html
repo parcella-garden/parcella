@@ -469,10 +469,10 @@
         {% endmacro %}
 
         {% macro nav_tasks(request) %}
-        {% if request.state.module_flags.tasks and is_full_access(request) %}
+        {% if request.state.module_flags.tasks and has_perm(request, 'tasks') %}
         <a href="/tasks/" class="nav-top-link {% if '/tasks' in request.url.path %}aktiv{% endif %}">
             <i class="bi bi-kanban"></i> {{ t('nav.tasks') }}
-            {% if nav_count(request, 'tasks_overdue') > 0 %}
+            {% if is_full_access(request) and nav_count(request, 'tasks_overdue') > 0 %}
             <span class="badge rounded-pill bg-danger ms-1" title="{{ t('nav.tasks_overdue_badge_title', count=nav_count(request, 'tasks_overdue')) }}">{{ nav_count(request, 'tasks_overdue') }}</span>
             {% endif %}
         </a>

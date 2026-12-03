@@ -64,8 +64,10 @@ ich zaznaczenia zaczynają działać po włączeniu modułu.
     **Usuwanie**. Bez Odczytu moduł nawet nie pojawi się na pasku
     bocznym tej osoby.
 
-Tablicy zadań i ogłoszeń nie ma w tabeli: są dostępne wyłącznie z
-pełnym dostępem.
+**Tablica zadań** też jest w tabeli, z jednym zastrzeżeniem: grupa widzi
+tylko karty utworzone przez jej członków lub do nich przypisane (zob.
+[Tablica zadań](../modules/tasks.md)). Ogłoszeń nie ma w tabeli: są
+dostępne wyłącznie z pełnym dostępem.
 
 ### Przypisani użytkownicy {#assigned-users}
 

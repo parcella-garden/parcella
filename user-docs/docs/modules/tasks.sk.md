@@ -13,8 +13,14 @@ elektrikára“, „ozvať sa pokrývačovi“. Úlohy sú karty v stĺpcoch, kt
       Zapínanie a vypínanie modulov**. Predvolene je **zapnutý**.
     - **Nástenku úloh** v menu vidia len roly **Výbor** a
       **Administrátor** a členovia skupiny s **Plný prístup ku každému
-      modulu**. Neexistuje oprávnenie skupiny, ktoré by ju sprístupnilo
-      iným používateľom, ani na čítanie, ani na zápis.
+      modulu**.
+    - Skupina, ktorá má v tabuľke oprávnení zaškrtnutú **Nástenku
+      úloh**, vidí položku v ponuke tiež, ale len karty, ktoré jej
+      členovia vytvorili alebo ktoré sú im priradené. **Čítanie**:
+      prezerať a komentovať. **Zápis**: navyše vytvárať, upravovať,
+      presúvať a priraďovať karty. **Mazanie**: mazať karty, ktoré ste
+      sami vytvorili. Zoznamy, štítky, prehľad aktivít a prevzatie
+      kariet z Deck zostávajú len s plným prístupom.
     - Voliteľne sa karty dajú preberať z nástenky Nextcloud Deck
       (prepínač modulu **Synchronizácia Nextcloud Deck**, predvolene
       vypnutý). Pozri [Karty z Nextcloud Deck](#cards-from-nextcloud-deck).

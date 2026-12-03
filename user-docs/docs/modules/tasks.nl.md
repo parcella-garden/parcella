@@ -13,8 +13,14 @@ links naar rechts sleept naarmate het werk vordert.
       Modules in- en uitschakelen**. Ze staat standaard **aan**.
     - Alleen de rollen **Bestuur** en **Beheerder**, en leden van een
       groep met **Volledige toegang tot elke module**, zien **Takenbord**
-      in het menu. Er is geen groepsrecht om het voor andere gebruikers
-      open te stellen, om te lezen of te schrijven.
+      in het menu.
+    - Een groep waarbij **Takenbord** in de rechtentabel is aangevinkt,
+      ziet het menu-item ook, maar alleen de kaarten die de leden zelf
+      hebben gemaakt of die aan hen zijn toegewezen. **Lezen**: bekijken
+      en reageren. **Schrijven**: ook kaarten maken, bewerken,
+      verplaatsen en toewijzen. **Verwijderen**: zelf gemaakte kaarten
+      verwijderen. Lijsten, labels, het activiteitenrapport en het
+      overnemen van Deck-kaarten blijven bij volledige toegang.
     - Optioneel kunnen kaarten uit een bord in Nextcloud Deck worden
       overgenomen (moduleschakelaar **Nextcloud Deck-synchronisatie**,
       standaard uit). Zie [Kaarten uit Nextcloud Deck](#cards-from-nextcloud-deck).

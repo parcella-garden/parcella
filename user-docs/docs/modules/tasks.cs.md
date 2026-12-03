@@ -12,9 +12,14 @@ zleva doprava, jak práce postupuje.
     - Přepínač modulu je **Nástěnka úkolů** v **Administrace → Zapínání
       a vypínání modulů**. Ve výchozím stavu je **zapnutý**.
     - **Nástěnka úkolů** v menu vidí jen role **Výbor** a **Správce** a
-      členové skupiny s **Plný přístup ke každému modulu**. Žádné
-      oprávnění skupiny ji neotevře dalším uživatelům, ke čtení ani k
-      zápisu.
+      členové skupiny s **Plný přístup ke každému modulu**.
+    - Skupina, která má v tabulce oprávnění zaškrtnutou **Nástěnku
+      úkolů**, vidí položku v nabídce také, ale jen karty, které její
+      členové vytvořili nebo které jsou jim přiřazené. **Čtení**:
+      prohlížet a komentovat. **Zápis**: navíc vytvářet, upravovat,
+      přesouvat a přiřazovat karty. **Mazání**: mazat karty, které jste
+      sami vytvořili. Seznamy, štítky, přehled aktivit a převzetí karet
+      z Deck zůstávají jen s plným přístupem.
     - Volitelně lze karty převzít z tabule Nextcloud Deck (přepínač
       modulu **Synchronizace Nextcloud Deck**, ve výchozím stavu
       vypnutý). Viz [Karty z Nextcloud Deck](#cards-from-nextcloud-deck).

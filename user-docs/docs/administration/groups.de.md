@@ -61,8 +61,11 @@ das Modul eingeschaltet wird.
     Ohne Lesen erscheint das Modul nicht einmal in der Seitenleiste der
     Person.
 
-Aufgabenboard und Mitteilungen stehen nicht in der Tabelle: Sie gibt es
-immer nur mit vollem Zugriff.
+**Aufgabenboard** steht auch in der Tabelle, mit einer Besonderheit:
+Eine Gruppe sieht immer nur die Karten, die ihre Mitglieder angelegt
+haben oder die ihnen zugewiesen sind (siehe
+[Aufgabenboard](../modules/tasks.md)). Mitteilungen stehen nicht in der
+Tabelle: Sie gibt es immer nur mit vollem Zugriff.
 
 ### Zugewiesene Benutzer {#assigned-users}
 
