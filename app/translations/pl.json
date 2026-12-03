@@ -2428,6 +2428,19 @@
       "color_teal": "Turkusowy",
       "color_blue": "Niebieski",
       "color_purple": "Fioletowy"
+    },
+    "links": {
+      "kind_support": "Zgłoszenie",
+      "kind_calendar": "Wpis w kalendarzu",
+      "kind_announcement": "Ogłoszenie",
+      "kind_inventory": "Inwentarz",
+      "kind_work_session": "Akcja robocza",
+      "kind_cloud_file": "Plik w chmurze",
+      "label": "Linki",
+      "hint": "Wpisz /, aby dodać link do zgłoszenia, wpisu w kalendarzu, ogłoszenia, przedmiotu z inwentarza, akcji roboczej lub pliku w chmurze.",
+      "no_results": "Nic nie znaleziono",
+      "up": "Folder wyżej",
+      "error": "Nie udało się wczytać"
     }
   },
   "email": {

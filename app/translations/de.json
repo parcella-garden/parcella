@@ -2428,6 +2428,19 @@
       "color_teal": "Türkis",
       "color_blue": "Blau",
       "color_purple": "Lila"
+    },
+    "links": {
+      "kind_support": "Support-Ticket",
+      "kind_calendar": "Kalendereintrag",
+      "kind_announcement": "Mitteilung",
+      "kind_inventory": "Inventar",
+      "kind_work_session": "Arbeitseinsatz",
+      "kind_cloud_file": "Cloud-Datei",
+      "label": "Verknüpfungen",
+      "hint": "Tippe /, um ein Ticket, einen Kalendereintrag, eine Mitteilung, einen Inventargegenstand, einen Arbeitseinsatz oder eine Cloud-Datei zu verlinken.",
+      "no_results": "Nichts gefunden",
+      "up": "Einen Ordner nach oben",
+      "error": "Konnte nicht geladen werden"
     }
   },
   "email": {

@@ -136,6 +136,27 @@ uloženia.
 | **Vytvoriť** / **Uložiť zmeny** | Uloží kartu a vráti sa na nástenku. |
 | **Odstrániť úlohu** | Len pri existujúcich kartách. Zmaže kartu s jej komentármi po otázke **Odstrániť túto úlohu? Túto akciu nemožno vrátiť späť.** |
 
+### Odkazy {#links}
+
+V popise a v novom komentári môžete odkazovať na iné veci v Parcelle:
+napíšte **/** na začiatku slova. Otvorí sa malá ponuka s položkami
+**Tiket podpory**, **Záznam v kalendári**, **Oznámenie**, **Inventár**,
+**Pracovná brigáda** a **Súbor v cloude**. Zobrazia sa len druhy, ktorých
+modul je zapnutý.
+
+- Píšte ďalej a ponuku zúžite; vyberte šípkami a Enterom alebo kliknutím.
+- Napíšte pár písmen hľadanej veci a vyberte výsledok. Odkaz sa vloží do
+  textu ako `[názov](adresa)`.
+- **Súbor v cloude** ukazuje priečinky pripojeného cloudového úložiska.
+  Preklikajte sa k súboru; **O priečinok vyššie** vracia späť. Odkaz
+  stiahne súbor cez Parcellu.
+- Escape zatvorí ponuku, ale okno úlohy nechá otvorené.
+
+Pod popisom ukazuje riadok **Odkazy** každý odkaz z popisu ako
+klikací štítok. V komentároch sú odkazy klikacie priamo v texte. Odkaz
+na záznam v kalendári otvorí kalendár a skočí na záznam, ak ešte
+nenastal.
+
 ### Komentáre {#comments}
 
 Existujúce karty majú sekciu **Komentáre**: priebežný záznam poznámok

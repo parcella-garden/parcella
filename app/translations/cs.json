@@ -2428,6 +2428,19 @@
       "color_teal": "Tyrkysová",
       "color_blue": "Modrá",
       "color_purple": "Fialová"
+    },
+    "links": {
+      "kind_support": "Tiket podpory",
+      "kind_calendar": "Záznam v kalendáři",
+      "kind_announcement": "Oznámení",
+      "kind_inventory": "Inventář",
+      "kind_work_session": "Pracovní brigáda",
+      "kind_cloud_file": "Soubor v cloudu",
+      "label": "Odkazy",
+      "hint": "Napište / a vložte odkaz na tiket, záznam v kalendáři, oznámení, položku inventáře, brigádu nebo soubor v cloudu.",
+      "no_results": "Nic nenalezeno",
+      "up": "O složku výš",
+      "error": "Nepodařilo se načíst"
     }
   },
   "email": {

@@ -92,7 +92,7 @@
                         </thead>
                         <tbody>
                             {% for kind, item_date, item in combined %}
-                            <tr>
+                            <tr{% if kind == "event" %} id="event-{{ item.id }}"{% endif %}>
                                 <td class="fw-semibold">
                                     {{ item_date.strftime('%d.%m.%Y') }}
                                     {% if kind == 'event' and item.start_time %}
