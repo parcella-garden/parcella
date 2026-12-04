@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
-    ChangeHistory, Task, TaskAssignee, TaskList, TaskPriority, TaskTag,
+    ChangeHistory, Task, TaskAssignee, TaskList, TaskPriority, TaskTag, User,
     TASK_TAG_COLORS, TASK_TAG_DEFAULT_COLOR,
 )
 
@@ -125,6 +125,37 @@ def set_task_tags(db: AsyncSession, task: Task, tags: List[TaskTag], changed_by_
             entity_type="Task", entity_id=task.id, field_name="tags",
             old_value=old_value, new_value=new_value, changed_by_id=changed_by_id,
         ))
+
+
+async def set_task_assignees(
+    db: AsyncSession, task: Task, user_ids: List[str], changed_by_id: Optional[str] = None,
+) -> None:
+    """Resyncs a card's assignees (Task.assignees must already be loaded)
+    and logs the change as an `assignees` ChangeHistory row with user
+    names, same shape as set_task_tags() -- see docs/ADR/0152.
+
+    uq_task_assignee is a unique constraint, so the deletes must flush
+    before re-adding -- otherwise re-selecting an already-assigned user
+    inserts before the matching delete lands and trips the constraint."""
+    old_ids = {assignee.user_id for assignee in task.assignees}
+    new_ids = set(user_ids)
+    for assignee in list(task.assignees):
+        await db.delete(assignee)
+    await db.flush()
+    for user_id in user_ids:
+        db.add(TaskAssignee(task_id=task.id, user_id=user_id))
+    if old_ids == new_ids:
+        return
+    result = await db.execute(select(User.id, User.name).where(User.id.in_(old_ids | new_ids)))
+    names = dict(result.all())
+
+    def joined(ids: set) -> Optional[str]:
+        return ", ".join(sorted((names.get(i, "?") for i in ids), key=str.lower)) or None
+
+    db.add(ChangeHistory(
+        entity_type="Task", entity_id=task.id, field_name="assignees",
+        old_value=joined(old_ids), new_value=joined(new_ids), changed_by_id=changed_by_id,
+    ))
 
 
 def _history_timestamp(value: Optional[datetime]) -> Optional[str]:

@@ -341,13 +341,16 @@ names -- a relationship since issue #259, which `ChangeTracker` can't
 diff. Rows from before that store the old array's text form
 (`['a', 'b']`). `completed_at` is written by `set_completed()` (issue #257).
 
-**Not tracked, deliberately:** assignee changes (`assigned_to_ids` is a
-derived property over the `TaskAssignee` join table, not a plain
-column -- would need its own before/after-with-names diff to display
-sensibly, not a good fit for the generic field-diff mechanism as-is),
-and the bulk list reassignment `delete_list()` does when a list with
-cards is deleted (a side effect of deleting the list, not a deliberate
-per-card edit). Both are reasonable follow-ups, not done here.
+`assignees` is written by `set_task_assignees()` in `app/task_board.py`
+(web and API edit paths) as the sorted, comma-joined user names, only
+when the set actually changes -- since
+[ADR 0152](./ADR/0152-task-report-grouped-by-card-with-history.md),
+which reversed ADR 0085 on this point. Card creation writes no row (the
+initial assignees are in the card itself).
+
+**Not tracked, deliberately:** the bulk list reassignment
+`delete_list()` does when a list with cards is deleted (a side effect of
+deleting the list, not a deliberate per-card edit).
 
 History only exists from when this feature shipped onward -- there's no
 retroactive data for moves/edits that happened before it.
@@ -362,26 +365,32 @@ protocol. Defaults to the last 30 days if hit without query params.
 Admin/board only, same `require_admin` check as every other route in
 `app/routers/tasks.py`.
 
-The report has three sections:
+The report has one section (ADR 0152 -- it's the raw material for
+the monthly minutes the articles of association require, while the
+board actually meets by video every few days and protocols on the
+board):
 
-1. **Cards touched in the period** -- created or updated within the
-   range.
-2. **Comments in the period** -- the closest thing this module has to a
-   decision/discussion log.
-3. **Full board snapshot** -- every current card, any list, as of
-   generation time, for context regardless of the chosen window. Done
-   cards stay in the snapshot, with their done date in a "Done" column
-   and never marked overdue (issue #257, see "Done lists" above).
+1. **Activity by card** -- every card created, changed (a
+   `ChangeHistory` row) or commented on in the window. Per card: its
+   current state (list, assignees, tags, priority, due, done) and full
+   description, then one timeline, oldest first, of creation, every
+   change (`field label: old → new`, list ids resolved to names,
+   priorities translated) and every comment in full as a blockquote.
+   A description change shows as just "description edited" (the
+   current text is printed above), and rows whose old and new values
+   differ only in whitespace are skipped: before ADR 0152 the web form
+   stored CRLF line breaks, so the first web save of a Deck/API card
+   logged a no-op description change. `_form_text()` in
+   `app/routers/tasks.py` now stores LF.
 
-**Important limitation, stated in the generated file itself (not just
-here):** "Touched" in section 1 means created or updated in the window,
-not necessarily "moved to its current list on this date" -- the report
-itself doesn't read the change-history table described below (a
-reasonable follow-up, not done here), so it still can't reconstruct an
-exact move timeline from before this feature shipped or reflect the new
-per-field history it now records. Whoever reads the exported file
-(human or LLM) needs that caveat to avoid inventing a precise timeline
-the data doesn't support.
+There is no full-board snapshot any more: it repeated every card,
+including untouched ones, and added nothing to the minutes.
+
+**Limits, stated in the generated file itself:** history only exists
+from when each field started being recorded (ADR 0085; assignees since
+ADR 0152); deleted cards are left out (their history rows are orphaned
+and their comments cascade away); deleted comments are gone. Times are
+UTC.
 
 ## "/" links to other things (issue #455)
 

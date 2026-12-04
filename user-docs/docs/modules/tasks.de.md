@@ -184,8 +184,7 @@ Unter den Kommentaren listet **Änderungshistorie** jede festgehaltene
 Änderung, die neueste zuerst: **Zeitpunkt**, **Feld**, **Alter Wert**,
 **Neuer Wert** und **Geändert von**. Festgehalten werden Änderungen an
 Titel, Beschreibung, Fälligkeitsdatum, Priorität, Tags, Liste (mit dem Namen
-der Liste) und der Erledigt-Markierung. Änderungen daran, wem die Karte
-zugewiesen ist, werden nicht festgehalten. Gibt es noch keine: **Noch keine
+der Liste) und der Erledigt-Markierung. Auch Änderungen daran, wem die Karte zugewiesen ist, werden festgehalten, mit Namen. Gibt es noch keine: **Noch keine
 Änderungen erfasst.**
 
 ## Erledigt-Listen {#done-lists}
@@ -250,16 +249,18 @@ eine Monatsübersicht (auch mit Hilfe eines KI-Assistenten).
 | **Bis** | Ende des Zeitraums. Vorgabe: heute. |
 | **Herunterladen** | Lädt den Bericht herunter. |
 
-Der Bericht hat drei Teile: die im Zeitraum angelegten oder geänderten
-Karten, die im Zeitraum geschriebenen Kommentare und eine Momentaufnahme
-jeder Karte auf dem Board, wie sie jetzt ist (erledigte Karten mit ihrem
-Erledigt-Datum).
+Der Bericht listet unter **Aktivität nach Karte** jede Karte,
+die im Zeitraum angelegt, geändert oder kommentiert wurde: ihren
+aktuellen Stand und die Beschreibung, dann einen Zeitablauf, das Älteste
+zuerst, mit jeder festgehaltenen Änderung (alter Wert → neuer Wert, wer,
+wann) und jedem Kommentar im vollen Wortlaut.
 
-!!! warning "Was „im Zeitraum geändert“ heißt"
-    Eine Karte zählt als berührt, wenn sie im Zeitraum angelegt oder
-    bearbeitet wurde. Der Bericht kann nicht genau sagen, wann eine Karte
-    in ihre aktuelle Liste verschoben wurde. Die Datei sagt das selbst,
-    damit niemand beim Lesen einen Zeitablauf erfindet.
+!!! note "Was der Bericht nicht zeigen kann"
+    Änderungen erscheinen erst ab dem Zeitpunkt, seit dem das Board sie
+    festhält (Zuständigkeiten seit Dezember 2026). Gelöschte Karten und
+    gelöschte Kommentare fehlen. Die Zeiten sind in UTC. Die Datei sagt
+    das selbst, damit niemand beim Lesen etwas erfindet, das nicht
+    drinsteht.
 
 ## Karten aus Nextcloud Deck {#cards-from-nextcloud-deck}
 
