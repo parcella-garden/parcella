@@ -179,7 +179,7 @@ Pod komentáři **Historie změn** vypisuje každou zaznamenanou změnu,
 nejnovější první: **Časová značka**, **Pole**, **Původní hodnota**,
 **Nová hodnota** a **Změnil**. Zaznamenávají se změny názvu, popisu,
 termínu, priority, štítků, seznamu (zobrazeného názvem seznamu) a
-označení hotovo. Změny toho, komu je karta přidělena, se nezaznamenávají.
+označení hotovo. Zaznamenávají se i změny toho, komu je karta přidělena, se jmény.
 Pokud zatím žádné nejsou: **Zatím nebyly zaznamenány žádné změny.**
 
 ## Seznamy hotových {#done-lists}
@@ -240,15 +240,17 @@ shrnutí (i s pomocí asistenta AI).
 | **Do** | Konec období. Výchozí je dnešek. |
 | **Stáhnout** | Stáhne report. |
 
-Report má tři části: karty vytvořené nebo změněné v daném období,
-komentáře napsané v daném období a snímek všech karet na tabuli právě
-teď (hotové karty s datem dokončení).
+Report v části **Aktivita podle karet** uvádí každou kartu, která
+byla v daném období vytvořena, změněna nebo okomentována: její současný
+stav a popis, potom časovou osu od nejstaršího s každou zaznamenanou
+změnou (původní hodnota → nová hodnota, kdo, kdy) a každým komentářem v
+plném znění.
 
-!!! warning "Co znamená „změněno v období“"
-    Karta se počítá jako dotčená, pokud byla v daném období vytvořena
-    nebo upravena. Report nedokáže přesně říct, kdy byla karta přesunuta
-    do svého současného seznamu. Soubor to sám uvádí, aby si ten, kdo ho
-    čte, nevymýšlel časovou osu.
+!!! note "Co report ukázat nemůže"
+    Změny se objevují až od doby, kdy je tabule začala zaznamenávat
+    (přidělení od prosince 2026). Smazané karty a smazané komentáře
+    chybí. Časy jsou v UTC. Soubor to sám uvádí, aby si ten, kdo ho čte,
+    nevymýšlel, co v něm není.
 
 ## Karty z Nextcloud Deck {#cards-from-nextcloud-deck}
 

@@ -499,9 +499,9 @@ async def test_module_disabled_returns_404(client, admin_user):
 # Export report -- Markdown activity export (app/task_report.py)
 # ---------------------------------------------------------------------------
 
-async def test_export_report_includes_touched_and_full_snapshot(client, admin_user):
+async def test_export_report_groups_changes_and_comments_by_card(client, admin_user):
     from datetime import datetime, timedelta, timezone
-    from app.models import Task, TaskComment
+    from app.models import ChangeHistory, Task, TaskComment
 
     token = await login(client, "admin@example.com")
     headers = auth_header(token)
@@ -512,17 +512,36 @@ async def test_export_report_includes_touched_and_full_snapshot(client, admin_us
     old = now - timedelta(days=90)
 
     async with AsyncSessionLocal() as session:
-        touched = Task(
-            title="Touched Card", list_id=lists["To Do"], position=0,
-            created_at=now, updated_at=now,
+        active = Task(
+            title="Active Card", list_id=lists["In Progress"], position=0,
+            created_at=old, updated_at=now,
         )
         untouched = Task(
             title="Old Untouched Card", list_id=lists["Done"], position=0,
             created_at=old, updated_at=old,
         )
-        session.add_all([touched, untouched])
+        session.add_all([active, untouched])
         await session.flush()
-        session.add(TaskComment(task_id=touched.id, content="Discussed in the window", created_at=now))
+        session.add(TaskComment(
+            task_id=active.id, content="Discussed in the window\nSecond line kept", created_at=now,
+        ))
+        session.add(TaskComment(task_id=active.id, content="Too old to show", created_at=old))
+        session.add(ChangeHistory(
+            entity_type="Task", entity_id=active.id, field_name="list_id",
+            old_value=lists["To Do"], new_value=lists["In Progress"], changed_at=now,
+        ))
+        session.add(ChangeHistory(
+            entity_type="Task", entity_id=active.id, field_name="assignees",
+            old_value=None, new_value="Anna Admin", changed_at=now,
+        ))
+        session.add(ChangeHistory(
+            entity_type="Task", entity_id=active.id, field_name="title",
+            old_value="Same  title", new_value="Same title", changed_at=now,
+        ))
+        session.add(ChangeHistory(
+            entity_type="Task", entity_id=active.id, field_name="description",
+            old_value="Long old text", new_value="Long new text", changed_at=now,
+        ))
         await session.commit()
 
     await web_login(client, "admin@example.com")
@@ -534,13 +553,42 @@ async def test_export_report_includes_touched_and_full_snapshot(client, admin_us
     assert response.headers["content-type"].startswith("text/markdown")
     assert f'tasks_report_{date_from}_{date_to}.md' in response.headers["content-disposition"]
 
-    body = response.text
-    touched_section, _, remainder = body.partition("## Comments in this period")
-    assert "Touched Card" in touched_section
-    assert "Old Untouched Card" not in touched_section
-    assert "Discussed in the window" in remainder
-    # The full-board snapshot section lists every card regardless of window.
-    assert "Old Untouched Card" in body
+    activity = response.text
+    card = activity.split("### Active Card", 1)[1]
+    assert "**List:** To Do → In Progress" in card
+    assert "**Assigned to:** — → Anna Admin" in card
+    assert "Same title" not in card  # whitespace-only change is noise
+    assert ": description edited" in card and "Long old text" not in card
+    # Comments keep every line, so an AI can read the whole discussion.
+    assert "  > Discussed in the window\n  > Second line kept" in card
+    assert "Too old to show" not in card
+    assert "Old Untouched Card" not in activity  # no full-board snapshot either
+
+
+async def test_assignee_change_is_recorded_in_card_history(client, admin_user):
+    from sqlalchemy import select
+    from app.models import ChangeHistory
+
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    await _enable_module(client, headers)
+    lists = await _seed_lists()
+    admin = admin_user
+
+    created = (await client.post(
+        "/api/v1/tasks", json={"title": "Mow the lawn", "list_id": lists["To Do"]}, headers=headers,
+    )).json()
+    for _ in range(2):  # the second, identical update must not log again
+        response = await client.put(
+            f"/api/v1/tasks/{created['id']}", json={"assigned_to_ids": [admin.id]}, headers=headers,
+        )
+        assert response.status_code == 200
+
+    async with AsyncSessionLocal() as session:
+        rows = (await session.execute(
+            select(ChangeHistory).where(ChangeHistory.entity_id == created["id"], ChangeHistory.field_name == "assignees")
+        )).scalars().all()
+    assert [(row.old_value, row.new_value) for row in rows] == [(None, admin.name)]
 
 
 async def test_export_report_defaults_to_30_day_window_without_params(client, admin_user):

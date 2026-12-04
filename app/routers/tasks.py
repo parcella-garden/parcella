@@ -31,7 +31,7 @@ from app.task_board import (
     next_position, move_task, close_gap_after_delete,
     next_list_position, move_list, delete_list, create_task,
     set_completed, set_done_list,
-    TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_ids, set_task_tags,
+    TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_ids, set_task_tags, set_task_assignees,
 )
 from app.task_report import build_report_markdown
 from app.task_links import KIND_MODULES, cloud_file_url, search_link_targets
@@ -45,8 +45,8 @@ EXPORT_DEFAULT_WINDOW_DAYS = 30
 # directly inside app/task_board.py's move_task(), since that's the
 # single funnel every list change (web + API, drag-and-drop + form)
 # goes through. tags too, by set_task_tags() -- a relationship since
-# issue #259, which ChangeTracker can't diff. assigned_to_ids is
-# deliberately excluded -- see ADR 0085.
+# issue #259, which ChangeTracker can't diff -- and assignees by
+# set_task_assignees() (ADR 0152).
 TASK_TRACKED_FIELDS = ["title", "description", "due_date", "priority"]
 
 router = APIRouter(
@@ -125,6 +125,12 @@ async def _get_list_or_404(db: AsyncSession, list_id: str, request: Request) -> 
 async def _all_lists(db: AsyncSession):
     result = await db.execute(select(TaskList).order_by(TaskList.position))
     return result.scalars().all()
+
+
+def _form_text(value: str):
+    """Browsers post textarea line breaks as CRLF; store LF like the API and
+    Deck do, or the first web save logs a whitespace-only description change."""
+    return value.replace("\r\n", "\n").strip() or None
 
 
 async def _active_users(db: AsyncSession):
@@ -355,7 +361,7 @@ async def task_create(
     task = await create_task(
         db,
         title=title.strip(),
-        description=description.strip() or None,
+        description=_form_text(description),
         due_date=date.fromisoformat(due_date) if due_date.strip() else None,
         priority=TaskPriority(priority.strip()) if priority.strip() else None,
         tags=tags,
@@ -537,7 +543,7 @@ async def task_update(
     tracker = ChangeTracker(task, "Task", TASK_TRACKED_FIELDS)
 
     task.title = title.strip()
-    task.description = description.strip() or None
+    task.description = _form_text(description)
     task.due_date = date.fromisoformat(due_date) if due_date.strip() else None
     task.priority = TaskPriority(priority.strip()) if priority.strip() else None
     set_task_tags(db, task, tags, user.id)
@@ -552,17 +558,8 @@ async def task_update(
     else:
         set_completed(task, bool(completed), db, user.id)
 
-    # Always resync assignees to what was actually submitted, same as
-    # finances.py's parcel_scopes/member_scopes resync. Unlike those scope
-    # tables, task_assignees has a uq_task_assignee unique constraint, so
-    # the deletes must flush before re-adding -- otherwise re-selecting an
-    # already-assigned user inserts before the matching delete lands and
-    # trips the constraint.
-    for assignee in list(task.assignees):
-        await db.delete(assignee)
-    await db.flush()
-    for user_id in assigned_to_ids:
-        db.add(TaskAssignee(task_id=task.id, user_id=user_id))
+    # Always resync assignees to what was actually submitted.
+    await set_task_assignees(db, task, assigned_to_ids, user.id)
 
     await tracker.commit(db, user.id)
     await db.commit()

@@ -201,8 +201,7 @@ modification enregistrée, la plus récente en premier : **Horodatage**,
 **Champ**, **Ancienne valeur**, **Nouvelle valeur** et **Modifié par**.
 Sont enregistrés les changements de titre, de description, d'échéance,
 de priorité, d'étiquettes, de liste (affichée par son nom) et de la
-marque « terminé ». Les changements d'attribution ne sont pas
-enregistrés. S'il n'y en a encore aucun : **Aucune modification
+marque « terminé ». Les changements d'attribution sont aussi enregistrés, avec les noms. S'il n'y en a encore aucun : **Aucune modification
 enregistrée pour le moment.**
 
 ## Listes « terminé » {#done-lists}
@@ -268,17 +267,18 @@ IA).
 | **Au** | Fin de la période. Par défaut aujourd'hui. |
 | **Télécharger** | Télécharge le rapport. |
 
-Le rapport a trois parties : les cartes créées ou modifiées pendant la
-période, les commentaires écrits pendant la période, et un instantané de
-chaque carte du tableau à l'heure actuelle (les cartes terminées avec
-leur date de fin).
+Le rapport liste, sous **Activité par carte**, chaque carte
+créée, modifiée ou commentée pendant la période : son état actuel et sa
+description, puis une chronologie, de la plus ancienne à la plus
+récente, de chaque modification enregistrée (ancienne valeur → nouvelle
+valeur, qui, quand) et de chaque commentaire en entier.
 
-!!! warning "Ce que signifie « modifiée pendant la période »"
-    Une carte compte comme touchée si elle a été créée ou modifiée
-    pendant la période. Le rapport ne peut pas dire exactement quand une
-    carte a été déplacée dans sa liste actuelle. Le fichier l'indique
-    lui-même, pour que la personne qui le lit n'invente pas de
-    chronologie.
+!!! note "Ce que le rapport ne peut pas montrer"
+    Les modifications n'apparaissent qu'à partir du moment où le tableau
+    a commencé à les enregistrer (attributions depuis décembre 2026).
+    Les cartes et commentaires supprimés n'y figurent pas. Les heures
+    sont en UTC. Le fichier l'indique lui-même, pour que la personne qui
+    le lit n'invente pas ce qui n'y est pas.
 
 ## Cartes de Nextcloud Deck {#cards-from-nextcloud-deck}
 

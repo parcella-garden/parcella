@@ -181,7 +181,7 @@ Pod komentarzami **Historia zmian** pokazuje każdą zapisaną zmianę, od
 najnowszej: **Data i godzina**, **Pole**, **Stara wartość**, **Nowa
 wartość** i **Zmienione przez**. Zapisywane są zmiany tytułu, opisu,
 terminu, priorytetu, tagów, listy (pokazywanej po nazwie) i oznaczenia
-ukończenia. Zmiany przypisania karty nie są zapisywane. Jeśli jeszcze
+ukończenia. Zapisywane są też zmiany przypisania karty, z imionami i nazwiskami. Jeśli jeszcze
 nie ma żadnych: **Brak zarejestrowanych zmian.**
 
 ## Listy ukończonych {#done-lists}
@@ -243,15 +243,17 @@ podsumowania (także z pomocą asystenta AI).
 | **Do** | Koniec okresu. Domyślnie dziś. |
 | **Pobierz** | Pobiera raport. |
 
-Raport ma trzy części: karty utworzone lub zmienione w okresie,
-komentarze napisane w okresie oraz migawkę każdej karty na tablicy w tej
-chwili (ukończone karty z datą ukończenia).
+Raport w części **Aktywność według kart** pokazuje każdą kartę,
+która w okresie została utworzona, zmieniona lub skomentowana: jej
+obecny stan i opis, a potem oś czasu od najstarszych, z każdą zapisaną
+zmianą (stara wartość → nowa wartość, kto, kiedy) i każdym komentarzem w
+całości.
 
-!!! warning "Co znaczy „zmienione w okresie”"
-    Karta liczy się jako ruszona, jeśli została utworzona lub
-    edytowana w okresie. Raport nie potrafi powiedzieć, kiedy dokładnie
-    karta została przeniesiona na obecną listę. Plik sam to mówi, aby
-    czytający nie wymyślał osi czasu.
+!!! note "Czego raport nie pokaże"
+    Zmiany widać dopiero od chwili, gdy tablica zaczęła je zapisywać
+    (przypisania od grudnia 2026). Usuniętych kart i komentarzy brak.
+    Czas jest w UTC. Plik sam to mówi, aby czytający nie wymyślał tego,
+    czego w nim nie ma.
 
 ## Karty z Nextcloud Deck {#cards-from-nextcloud-deck}
 

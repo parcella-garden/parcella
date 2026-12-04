@@ -174,7 +174,7 @@ Below the comments, **Change history** lists every recorded change,
 newest first: **Timestamp**, **Field**, **Old value**, **New value** and
 **Changed by**. Recorded are changes to the title, description, due
 date, priority, tags, list (shown by list name) and the done mark.
-Changes to who the card is assigned to are not recorded. If there are
+Changes to who the card is assigned to are recorded too, as names. If there are
 none yet: **No changes recorded yet.**
 
 ## Done lists
@@ -231,15 +231,16 @@ activity, for example to draft the board minutes or a monthly summary
 | **To** | End of the period. Defaults to today. |
 | **Download** | Downloads the report. |
 
-The report has three parts: the cards created or changed in the period,
-the comments written in the period, and a snapshot of every card on the
-board right now (done cards with their done date).
+The report lists, under **Activity by card**, every card that was
+created, changed or commented on in the period: its current state and
+description, then a timeline, oldest first, of every recorded change
+(old value → new value, who, when) and every comment in full.
 
-!!! warning "What 'changed in the period' means"
-    A card counts as touched if it was created or edited in the period.
-    The report can't tell exactly when a card was moved to its current
-    list. The file says so itself, so whoever reads it doesn't invent a
-    timeline.
+!!! note "What the report can't show"
+    Changes only appear from the time the board started recording them
+    (who a card is assigned to: since December 2026). Deleted cards and
+    deleted comments are gone. Times are in UTC. The file says so
+    itself, so whoever reads it doesn't invent what isn't there.
 
 ## Cards from Nextcloud Deck
 

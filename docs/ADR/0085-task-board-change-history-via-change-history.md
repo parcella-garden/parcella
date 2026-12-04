@@ -53,7 +53,8 @@ never tracks an FK-valued field, so there was no prior art for it).
 
 **Explicitly out of scope, to avoid a half-baked result:**
 
-- **Assignee changes.** `assigned_to_ids` is a derived property over the
+- **Assignee changes.** *(Superseded by ADR 0152: now recorded by
+  `set_task_assignees()`.)* `assigned_to_ids` is a derived property over the
   `TaskAssignee` join table, not a plain column -- feeding it through
   `ChangeTracker` as-is would stringify a raw Python list of user UUIDs,
   worse than not showing it. Would need its own bespoke
@@ -66,5 +67,5 @@ never tracks an FK-valued field, so there was no prior art for it).
 
 **Consequence:** history only exists from when this feature shipped
 onward. There's no retroactive data for moves/edits that happened
-before it, and the activity-report export (Markdown) doesn't read this
-table either yet -- both are known, accepted gaps, not oversights.
+before it, and the activity-report export (Markdown) didn't read this
+table either (it does since ADR 0152) -- both are known, accepted gaps, not oversights.

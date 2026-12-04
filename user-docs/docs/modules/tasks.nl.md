@@ -187,8 +187,7 @@ Onder de reacties toont **Wijzigingsgeschiedenis** elke vastgelegde
 wijziging, de nieuwste eerst: **Tijdstempel**, **Veld**, **Oude
 waarde**, **Nieuwe waarde** en **Gewijzigd door**. Vastgelegd worden
 wijzigingen van titel, beschrijving, vervaldatum, prioriteit, tags, lijst
-(getoond met de naam van de lijst) en de markering klaar. Wijzigingen in
-aan wie de kaart is toegewezen, worden niet vastgelegd. Zijn er nog
+(getoond met de naam van de lijst) en de markering klaar. Ook wijzigingen in aan wie de kaart is toegewezen worden vastgelegd, met namen. Zijn er nog
 geen: **Nog geen wijzigingen geregistreerd.**
 
 ## Klaar-lijsten {#done-lists}
@@ -252,16 +251,17 @@ AI-assistent).
 | **Tot** | Einde van de periode. Standaard vandaag. |
 | **Downloaden** | Downloadt het rapport. |
 
-Het rapport heeft drie delen: de kaarten die in de periode zijn
-aangemaakt of gewijzigd, de reacties die in de periode zijn geschreven,
-en een momentopname van elke kaart die nu op het bord staat (afgeronde
-kaarten met hun klaardatum).
+Het rapport toont onder **Activiteit per kaart** elke kaart
+die in de periode is aangemaakt, gewijzigd of van een reactie voorzien:
+haar huidige stand en beschrijving, dan een tijdlijn, oudste eerst, met
+elke vastgelegde wijziging (oude waarde → nieuwe waarde, wie, wanneer)
+en elke reactie volledig.
 
-!!! warning "Wat „gewijzigd in de periode“ betekent"
-    Een kaart telt als aangeraakt als ze in de periode is aangemaakt of
-    bewerkt. Het rapport kan niet precies zeggen wanneer een kaart naar
-    haar huidige lijst is verplaatst. Het bestand zegt dat zelf, zodat
-    wie het leest geen tijdlijn verzint.
+!!! note "Wat het rapport niet kan tonen"
+    Wijzigingen staan er pas in vanaf het moment dat het bord ze
+    vastlegt (toewijzingen sinds december 2026). Verwijderde kaarten en
+    reacties ontbreken. Tijden zijn in UTC. Het bestand zegt dat zelf,
+    zodat wie het leest niets verzint wat er niet staat.
 
 ## Kaarten uit Nextcloud Deck {#cards-from-nextcloud-deck}
 

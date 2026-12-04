@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
-from app.models import Task, TaskAssignee, TaskComment, TaskList, TaskTag, User
+from app.models import Task, TaskComment, TaskList, TaskTag, User
 from app.api_auth import require_admin_api
 from app.change_tracker import ChangeTracker
 from app.module_flags import require_module
@@ -21,7 +21,7 @@ from app.task_board import (
     next_position, move_task, close_gap_after_delete,
     next_list_position, move_list, delete_list, create_task,
     set_completed, set_done_list,
-    TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_names, set_task_tags,
+    TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_names, set_task_tags, set_task_assignees,
 )
 from app.schemas import (
     KanbanTaskCreate, KanbanTaskUpdate, KanbanTaskMove, KanbanTaskOut,
@@ -314,15 +314,7 @@ async def task_update(
         set_completed(task, completed, db, user.id)
 
     if assigned_to_ids is not None:
-        # uq_task_assignee is a unique constraint, so the deletes must
-        # flush before re-adding -- otherwise re-selecting an already-
-        # assigned user inserts before the matching delete lands and
-        # trips the constraint.
-        for assignee in list(task.assignees):
-            await db.delete(assignee)
-        await db.flush()
-        for user_id in assigned_to_ids:
-            db.add(TaskAssignee(task_id=task.id, user_id=user_id))
+        await set_task_assignees(db, task, assigned_to_ids, user.id)
 
     await tracker.commit(db, user.id)
     await db.commit()
