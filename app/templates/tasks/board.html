@@ -4,6 +4,7 @@
 {% block page_title %}{{ t('tasks.board.title') }}{% endblock %}
 
 {% block topbar_actions %}
+{% if full_access %}
 <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addListModal">
     <i class="bi bi-layout-three-columns me-1"></i>{{ t('tasks.board.add_list_button') }}
 </button>
@@ -13,9 +14,12 @@
 <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#exportReportModal">
     <i class="bi bi-download me-1"></i>{{ t('tasks.board.export_report_button') }}
 </button>
+{% endif %}
+{% if can_write %}
 <a href="/tasks/new" class="btn btn-sm btn-primary">
     <i class="bi bi-plus-lg me-1"></i>{{ t('tasks.board.new_task_button') }}
 </a>
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -117,7 +121,7 @@
 {% endif %}
 {# Issue #257: "only done is done" -- without a flagged done list, moving a
    card never marks it done, and list names are never guessed from. #}
-{% if lists and not (lists | selectattr('is_done_list') | list) %}
+{% if full_access and lists and not (lists | selectattr('is_done_list') | list) %}
 <div class="alert alert-info d-flex gap-2 align-items-start py-2" id="no-done-list-hint">
     <i class="bi bi-info-circle mt-1"></i>
     <div>{{ t('tasks.board.no_done_list_hint') }}</div>
@@ -179,10 +183,11 @@
 <div class="kanban-scroll">
     {% for list in lists %}
     <div class="kanban-column" data-list-id="{{ list.id }}">
-        <div class="kanban-column-header" draggable="true">
+        <div class="kanban-column-header"{% if full_access %} draggable="true"{% endif %}>
             <span class="kanban-column-header-title">{{ list.name }}{% if list.is_done_list %} <i class="bi bi-check2-circle text-success" title="{{ t('tasks.lists.done_list_badge') }}"></i>{% endif %}</span>
             <div class="kanban-column-header-actions">
                 <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ list.tasks | length }}</span>
+                {% if full_access %}
                 <div class="dropdown">
                     <button class="btn btn-sm btn-link text-secondary p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-three-dots-vertical"></i>
@@ -213,12 +218,13 @@
                         </li>
                     </ul>
                 </div>
+                {% endif %}
             </div>
         </div>
         <div class="kanban-cards" data-list-id="{{ list.id }}">
             {% for task in list.tasks %}
             {% set is_overdue = task.due_date and task.due_date < today and not task.completed_at %}
-            <div class="kanban-card{% if task.completed_at %} kanban-card-done{% endif %}" draggable="true" data-task-id="{{ task.id }}"
+            <div class="kanban-card{% if task.completed_at %} kanban-card-done{% endif %}"{% if can_write %} draggable="true"{% endif %} data-task-id="{{ task.id }}"
                  data-search-text="{{ ([task.title, task.description or '', task.tags|map(attribute='name')|join(' '), task.comments|map(attribute='content')|join(' ')]|join(' '))|lower }}"
                  data-priority="{{ task.priority.value.lower() if task.priority else '' }}"
                  data-tags="{{ task.tags|map(attribute='id')|join(',') }}"
@@ -272,6 +278,7 @@
     {% endfor %}
 </div>
 
+{% if full_access %}
 <!-- Add list modal -->
 <div class="modal fade" id="addListModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -322,6 +329,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Task create/edit modal -- app/routers/tasks.py's _render_board() only
      renders open_task/is_new_task_open (and their required active_users/
@@ -346,10 +354,12 @@
                 <div class="alert alert-secondary d-flex align-items-center gap-2 mb-3">
                     <i class="bi bi-cloud-check"></i>
                     <div class="flex-grow-1">{{ t('tasks.form.synced_notice') }}</div>
+                    {% if full_access %}
                     <form method="post" action="/tasks/{{ task.id }}/adopt" class="m-0">
                         {{ csrf_field() }}
                         <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('tasks.form.adopt_button') }}</button>
                     </form>
+                    {% endif %}
                 </div>
                 {% endif %}
                 <form id="taskEditForm" method="post" action="{% if task %}/tasks/{{ task.id }}/edit{% else %}/tasks/new{% endif %}">
@@ -363,9 +373,9 @@
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ t('tasks.form.label_description') }}</label>
                             <div class="position-relative">
-                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% else %}data-link-picker{% endif %}>{{ task.description if task else '' }}</textarea>
+                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% elif full_access %}data-link-picker{% endif %}>{{ task.description if task else '' }}</textarea>
                             </div>
-                            {% if not is_synced %}<div class="form-text">{{ t('tasks.links.hint') }}</div>{% endif %}
+                            {% if full_access and not is_synced %}<div class="form-text">{{ t('tasks.links.hint') }}</div>{% endif %}
                             {% set desc_links = (task.description if task else '')|task_link_list %}
                             {% if desc_links %}
                             <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
@@ -409,7 +419,7 @@
                             </div>
                             {% else %}
                             <div class="form-text mt-0">{{ t('tasks.form.no_tags_defined') }}
-                                <a href="/tasks/tags">{{ t('tasks.board.manage_tags_button') }}</a></div>
+                                {% if full_access %}<a href="/tasks/tags">{{ t('tasks.board.manage_tags_button') }}</a>{% endif %}</div>
                             {% endif %}
                         </div>
                         <div class="col-sm-6">
@@ -471,6 +481,7 @@
                         <span class="text-muted" style="font-size: 0.78rem;">{{ comment.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
                     </div>
                     <div style="white-space: pre-wrap; font-size: 0.9rem;">{{ comment.content|task_links }}</div>
+                    {% if full_access or comment.created_by_id == user.id %}
                     <form method="post" action="/tasks/{{ task.id }}/comments/{{ comment.id }}/delete"
                           onsubmit="return confirm({{ t('tasks.form.delete_comment_confirm')|tojson|forceescape }})" class="mt-1">
                         {{ csrf_field() }}
@@ -478,6 +489,7 @@
                             <i class="bi bi-trash me-1"></i>{{ t('tasks.form.button_delete_comment') }}
                         </button>
                     </form>
+                    {% endif %}
                 </div>
                 {% endfor %}
                 {% else %}
@@ -486,7 +498,7 @@
                 <form method="post" action="/tasks/{{ task.id }}/comments">
                     {{ csrf_field() }}
                     <label class="form-label fw-semibold">{{ t('tasks.form.label_new_comment') }}</label>
-                    <div class="position-relative mb-2"><textarea name="content" class="form-control" rows="2" required data-link-picker></textarea></div>
+                    <div class="position-relative mb-2"><textarea name="content" class="form-control" rows="2" required{% if full_access %} data-link-picker{% endif %}></textarea></div>
                     <button type="submit" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus-lg me-1"></i>{{ t('tasks.form.button_add_comment') }}
                     </button>
@@ -532,7 +544,7 @@
                 {% endif %}
             </div>
             <div class="modal-footer justify-content-between">
-                {% if task %}
+                {% if task and (full_access or (can_delete and task.created_by_id == user.id)) %}
                 <form method="post" action="/tasks/{{ task.id }}/delete"
                       onsubmit="return confirm({{ t('tasks.form.delete_confirm')|tojson|forceescape }})" class="m-0">
                     {{ csrf_field() }}
@@ -545,10 +557,12 @@
                 {% endif %}
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ t('tasks.form.cancel') }}</button>
+{% if can_write %}
                     <button type="submit" form="taskEditForm" class="btn btn-primary">
                         <i class="bi bi-check-lg me-1"></i>
                         {% if task %}{{ t('tasks.form.button_save_changes') }}{% else %}{{ t('tasks.form.button_create') }}{% endif %}
                     </button>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -592,6 +606,7 @@
 })();
 </script>
 
+{% if full_access %}
 <!-- Rename list modal -->
 <div class="modal fade" id="renameListModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -646,6 +661,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <script>
 (function () {
@@ -905,6 +921,7 @@
 
     sortSelect.addEventListener('change', applySort);
 
+    {% if full_access %}
     // Rename/delete modals: populate from the clicked dropdown item's data-* attrs.
     document.getElementById('renameListModal').addEventListener('show.bs.modal', (event) => {
         const trigger = event.relatedTarget;
@@ -934,8 +951,10 @@
             if (firstEnabled) select.value = firstEnabled.value;
         }
     });
+    {% endif %}
 })();
 </script>
+{% if full_access %}
 <script>
 // "/" link picker (issue #455, app/task_links.py): typing "/" at the start
 // of a word in a [data-link-picker] textarea opens a menu of link kinds,
@@ -1091,4 +1110,5 @@
     });
 })();
 </script>
+{% endif %}
 {% endblock %}

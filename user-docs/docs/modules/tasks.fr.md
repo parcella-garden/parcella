@@ -15,9 +15,15 @@ mesure que le travail avance.
       **activé** par défaut.
     - Seuls les rôles **Conseil d'administration** et **Administrateur**,
       et les membres d'un groupe avec **Accès complet à chaque module**,
-      voient **Tableau des tâches** dans le menu. Il n'existe pas de
-      droit de groupe pour l'ouvrir à d'autres utilisateurs, ni en
-      lecture ni en écriture.
+      voient **Tableau des tâches** dans le menu.
+    - Un groupe dont la ligne **Tableau des tâches** est cochée dans le
+      tableau des droits voit aussi l'entrée de menu, mais seulement les
+      cartes que ses membres ont créées ou qui leur sont assignées.
+      **Lecture** : les voir et commenter. **Écriture** : en plus créer,
+      modifier, déplacer et assigner des cartes. **Suppression** :
+      supprimer les cartes que vous avez créées. Les listes, les
+      étiquettes, le rapport d'activité et la reprise des cartes Deck
+      restent réservés à l'accès complet.
     - En option, des cartes peuvent être importées depuis un tableau
       Nextcloud Deck (interrupteur **Synchronisation Nextcloud Deck**,
       désactivé par défaut). Voir

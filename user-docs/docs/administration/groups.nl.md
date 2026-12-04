@@ -63,8 +63,11 @@ nog steeds in; hun vinkjes gelden zodra de module wordt ingeschakeld.
     aanvinkt. Zonder Lezen verschijnt de module niet eens in de zijbalk
     van de persoon.
 
-Het takenbord en de mededelingen staan niet in de tabel: die zijn alleen
-ooit beschikbaar met volledige toegang.
+Het **Takenbord** staat ook in de tabel, met één bijzonderheid: een
+groep ziet alleen de kaarten die de leden zelf hebben gemaakt of die aan
+hen zijn toegewezen (zie [Takenbord](../modules/tasks.md)). Mededelingen
+staan niet in de tabel: die zijn alleen beschikbaar met volledige
+toegang.
 
 ### Toegewezen gebruikers {#assigned-users}
 

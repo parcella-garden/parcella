@@ -2,8 +2,9 @@
 
 A general-purpose kanban board for club business that isn't tied to a
 work session -- "renew the insurance policy," "call the electrician,"
-"follow up with the roofer." Admin/board only, both for viewing and
-editing. Columns ("lists") are user-configurable: a board/admin user can
+"follow up with the roofer." Admin/board see and edit every card; a
+group with the `tasks` permission sees only the cards its members created
+or are assigned to (issue #456, [ADR 0151](./ADR/0151-task-board-for-groups-own-cards-only.md)). Columns ("lists") are user-configurable: a board/admin user can
 add, rename, reorder, and delete them (issue #100).
 
 ## Why a separate module from WorkTask
@@ -414,9 +415,29 @@ contains a slash, and the header is built with `content_disposition()`.
 **Known gaps:** calendar links point at `/calendar/community#event-<id>`
 (or the custom calendar page); that page lists upcoming entries only, so
 a past entry's link opens the page without jumping anywhere. Members,
-parcels, notes and other tasks aren't linkable yet. The cloud picker
-browses from the provider root: fine while the board is board-only,
-must be revisited if non-board users get board access (#456).
+parcels, notes and other tasks aren't linkable yet. The picker and its
+endpoints stay board only since #456 (group users see the links, not the
+picker), so the cloud picker browsing from the provider root exposes
+nothing new.
+
+## Group access: own and assigned cards (issue #456)
+
+See [ADR 0151](./ADR/0151-task-board-for-groups-own-cards-only.md) for
+the decision. In code: every card route calls `_board_user(request, db,
+level)` (`require_permission(..., "tasks", level)` plus the full-access
+flag) and passes the user to `_get_task_or_404()` when they aren't full
+access, which adds `_visible_to(user)` to the query. The board render
+loads the lists with `TaskList.tasks.and_(_visible_to(user))` -- a
+filtered relationship load, safe because that render never writes the
+collection back. The template gets `full_access`, `can_write` and
+`can_delete` and hides lists/tags/export/Deck adoption and the list
+modals (and their JS) without full access. `_absolute_position()`
+translates a drag-and-drop index on the filtered board.
+
+Known gaps: the REST API stays admin/board; cards created through the
+web before this change have no `created_by_id`, so a group user sees
+them only when assigned; the dashboard "Overdue Tasks" card and the nav
+badge stay board only.
 
 ## A full REST API, alongside the web UI
 

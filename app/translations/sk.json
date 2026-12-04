@@ -617,7 +617,8 @@
         "external_contacts": "Externé kontakty",
         "reporting": "Prehľady",
         "notes": "Poznámky",
-        "processes": "Procesy"
+        "processes": "Procesy",
+        "tasks": "Nástenka úloh"
       }
     },
     "email_log": {

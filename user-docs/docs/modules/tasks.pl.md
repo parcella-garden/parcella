@@ -13,8 +13,13 @@ w kolumnach, które przeciągasz od lewej do prawej w miarę postępu pracy.
       Włączanie i wyłączanie modułów**. Domyślnie jest **włączony**.
     - Tylko role **Zarząd** i **Administrator** oraz członkowie grupy z
       **Pełny dostęp do każdego modułu** widzą **Tablica zadań** w menu.
-      Nie ma uprawnienia grupy, które otwierałoby ją innym użytkownikom,
-      do odczytu ani do zapisu.
+    - Grupa, która ma zaznaczoną **Tablicę zadań** w tabeli uprawnień,
+      też widzi pozycję w menu, ale tylko karty utworzone przez jej
+      członków lub do nich przypisane. **Odczyt**: oglądanie i
+      komentowanie. **Zapis**: dodatkowo tworzenie, edycja, przenoszenie
+      i przypisywanie kart. **Usuwanie**: usuwanie kart utworzonych
+      przez siebie. Listy, tagi, raport aktywności i przejmowanie kart z
+      Deck pozostają przy pełnym dostępie.
     - Opcjonalnie karty można pobierać z tablicy Nextcloud Deck
       (przełącznik modułu **Synchronizacja Nextcloud Deck**, domyślnie
       wyłączony). Zob. [Karty z Nextcloud Deck](#cards-from-nextcloud-deck).

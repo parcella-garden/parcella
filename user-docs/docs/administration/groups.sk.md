@@ -62,8 +62,10 @@ ich zaškrtnutia začnú platiť, keď sa modul zapne.
     **Čítanie**. Bez Čítania sa modul v bočnom paneli danej osoby ani
     nezobrazí.
 
-Nástenka úloh a oznamy v tabuľke nie sú: sú dostupné vždy len s plným
-prístupom.
+**Nástenka úloh** v tabuľke tiež je, s jedným rozdielom: skupina vidí
+len karty, ktoré jej členovia vytvorili alebo ktoré sú im priradené
+(pozri [Nástenka úloh](../modules/tasks.md)). Oznamy v tabuľke nie sú:
+sú dostupné vždy len s plným prístupom.
 
 ### Priradení používatelia {#assigned-users}
 

@@ -10,8 +10,13 @@ from left to right as the work moves on.
       Turning modules on and off**. It is **on** by default.
     - Only the **Board** and **Administrator** roles, and members of a
       group with **Full access to every module**, see **Task Board** in
-      the menu. There is no group permission to open it to other users,
-      for reading or writing.
+      the menu.
+    - A group with **Task Board** ticked in its permission table also
+      sees the menu entry, but only the cards its members created or are
+      assigned to. **Read**: see them and comment. **Write**: also
+      create cards, edit, move and assign them. **Delete**: delete cards
+      you created yourself. Lists, tags, the activity report and taking
+      over Deck cards stay with full access.
     - Optionally, cards can be pulled in from a Nextcloud Deck board
       (module switch **Nextcloud Deck Sync**, off by default). See
       [Cards from Nextcloud Deck](#cards-from-nextcloud-deck).

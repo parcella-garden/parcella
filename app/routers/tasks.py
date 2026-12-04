@@ -14,7 +14,7 @@ from babel.dates import get_month_names
 from fastapi import APIRouter, Request, Form, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
@@ -26,6 +26,7 @@ from app.auth import require_admin
 from app.change_tracker import ChangeTracker
 from app.i18n import t_for, DEFAULT_LANGUAGE
 from app.module_flags import require_module
+from app.permissions import jinja_has_perm, jinja_is_full_access, require_permission
 from app.task_board import (
     next_position, move_task, close_gap_after_delete,
     next_list_position, move_list, delete_list, create_task,
@@ -70,7 +71,23 @@ _TAG_ERROR_KEYS = {
 }
 
 
-async def _get_task_or_404(db: AsyncSession, task_id: str, request: Request) -> Task:
+async def _board_user(request: Request, db: AsyncSession, level: str = "read") -> tuple[User, bool]:
+    """Issue #456: the board is open to anyone with the `tasks` group
+    permission. Returns (user, full_access): full access (admin/board)
+    sees every card, everyone else only cards they created or are
+    assigned to -- see _visible_to()."""
+    user = await require_permission(request, db, "tasks", level)
+    return user, jinja_is_full_access(request)
+
+
+def _visible_to(user: User):
+    return or_(Task.created_by_id == user.id, Task.assignees.any(TaskAssignee.user_id == user.id))
+
+
+async def _get_task_or_404(
+    db: AsyncSession, task_id: str, request: Request, user: Optional[User] = None,
+) -> Task:
+    """`user` given (a non-full-access viewer): a card they can't see is a 404, not a 403."""
     result = await db.execute(
         select(Task)
         .options(
@@ -79,7 +96,7 @@ async def _get_task_or_404(db: AsyncSession, task_id: str, request: Request) -> 
             selectinload(Task.external_link),
             selectinload(Task.tags),
         )
-        .where(Task.id == task_id)
+        .where(Task.id == task_id, *([_visible_to(user)] if user else []))
     )
     task = result.scalar_one_or_none()
     if not task:
@@ -144,15 +161,17 @@ async def _render_board(
     also render the #taskModal pre-opened on top of it. This gives every
     task a real, unique, bookmarkable/refreshable URL while presenting
     as a modal rather than a separate page -- see docs/ADR/0084."""
-    user = await require_admin(request, db)
+    user, full_access = await _board_user(request, db)
+    # Read-only render: the filtered collection is never written back.
+    tasks_rel = TaskList.tasks if full_access else TaskList.tasks.and_(_visible_to(user))
 
     result = await db.execute(
         select(TaskList)
         .options(
-            selectinload(TaskList.tasks).selectinload(Task.assignees).selectinload(TaskAssignee.user),
-            selectinload(TaskList.tasks).selectinload(Task.comments),
-            selectinload(TaskList.tasks).selectinload(Task.external_link),
-            selectinload(TaskList.tasks).selectinload(Task.tags),
+            selectinload(tasks_rel).selectinload(Task.assignees).selectinload(TaskAssignee.user),
+            selectinload(tasks_rel).selectinload(Task.comments),
+            selectinload(tasks_rel).selectinload(Task.external_link),
+            selectinload(tasks_rel).selectinload(Task.tags),
         )
         .order_by(TaskList.position)
     )
@@ -207,6 +226,9 @@ async def _render_board(
         "export_default_date_from": date.today() - timedelta(days=EXPORT_DEFAULT_WINDOW_DAYS),
         "open_task": open_task,
         "is_new_task_open": is_new,
+        "full_access": full_access,
+        "can_write": jinja_has_perm(request, "tasks", "write"),
+        "can_delete": jinja_has_perm(request, "tasks", "delete"),
     }
     if open_task or is_new:
         context["active_users"] = await _active_users(db)
@@ -307,7 +329,7 @@ async def cloud_file(request: Request, name: str, path: str = "", db: AsyncSessi
 
 @router.get("/new", response_class=HTMLResponse)
 async def task_new_page(request: Request, db: AsyncSession = Depends(get_db)):
-    await require_admin(request, db)
+    await _board_user(request, db, "write")
     return await _render_board(request, db, is_new=True)
 
 
@@ -324,7 +346,7 @@ async def task_create(
     completed: str = Form(""),
     db: AsyncSession = Depends(get_db),
 ):
-    await require_admin(request, db)
+    user, _ = await _board_user(request, db, "write")
     tags = await _tags_from_form(db, request, tag_ids)
 
     lists = await _all_lists(db)
@@ -339,6 +361,7 @@ async def task_create(
         tags=tags,
         list_id=target_list_id,
         assigned_to_ids=assigned_to_ids,
+        created_by_id=user.id,
     )
     # A card created straight into a done list is already done
     # (create_task); the checkbox can additionally mark one done anywhere.
@@ -488,8 +511,8 @@ async def list_delete(
 
 @router.get("/{task_id}/edit", response_class=HTMLResponse)
 async def task_edit_page(task_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    await require_admin(request, db)
-    task = await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db)
+    task = await _get_task_or_404(db, task_id, request, None if full_access else user)
     return await _render_board(request, db, open_task=task)
 
 
@@ -507,8 +530,8 @@ async def task_update(
     completed: str = Form(""),
     db: AsyncSession = Depends(get_db),
 ):
-    user = await require_admin(request, db)
-    task = await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db, "write")
+    task = await _get_task_or_404(db, task_id, request, None if full_access else user)
     tags = await _tags_from_form(db, request, tag_ids)
 
     tracker = ChangeTracker(task, "Task", TASK_TRACKED_FIELDS)
@@ -548,8 +571,8 @@ async def task_update(
 
 @router.post("/{task_id}/move")
 async def task_move(task_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    user = await require_admin(request, db)
-    task = await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db, "write")
+    task = await _get_task_or_404(db, task_id, request, None if full_access else user)
 
     body = await request.json()
     try:
@@ -558,14 +581,32 @@ async def task_move(task_id: str, request: Request, db: AsyncSession = Depends(g
     except (KeyError, ValueError):
         raise HTTPException(status_code=400, detail=t_for(request, "tasks.errors.invalid_move"))
 
+    if not full_access:
+        new_position = await _absolute_position(db, user, task, new_list_id, new_position)
     await move_task(db, task, new_list_id, new_position, changed_by_id=user.id)
     return JSONResponse({"ok": True})
 
 
+async def _absolute_position(db: AsyncSession, user: User, task: Task, list_id: str, visible_index: int) -> int:
+    """The drag-and-drop index a filtered board sends counts only the
+    viewer's own cards; move_task() wants the index among all cards. Drop
+    in front of the visible card at that index, or right after the last
+    visible one."""
+    others = (await db.execute(
+        select(Task.id, _visible_to(user)).where(Task.list_id == list_id, Task.id != task.id).order_by(Task.position)
+    )).all()
+    visible = [i for i, (_, is_visible) in enumerate(others) if is_visible]
+    if visible_index < len(visible):
+        return visible[max(visible_index, 0)]
+    return visible[-1] + 1 if visible else len(others)
+
+
 @router.post("/{task_id}/delete")
 async def task_delete(task_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    await require_admin(request, db)
-    task = await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db, "delete")
+    task = await _get_task_or_404(db, task_id, request, None if full_access else user)
+    if not full_access and task.created_by_id != user.id:
+        raise HTTPException(status_code=403, detail=t_for(request, "errors.no_permission"))
 
     list_id, position = task.list_id, task.position
     await db.delete(task)
@@ -597,8 +638,8 @@ async def task_adopt(task_id: str, request: Request, db: AsyncSession = Depends(
 async def comment_create(
     task_id: str, request: Request, content: str = Form(...), db: AsyncSession = Depends(get_db),
 ):
-    user = await require_admin(request, db)
-    task = await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db)
+    task = await _get_task_or_404(db, task_id, request, None if full_access else user)
 
     stripped = content.strip()
     if stripped:
@@ -612,9 +653,11 @@ async def comment_create(
 async def comment_delete(
     task_id: str, comment_id: str, request: Request, db: AsyncSession = Depends(get_db),
 ):
-    await require_admin(request, db)
-    await _get_task_or_404(db, task_id, request)
+    user, full_access = await _board_user(request, db)
+    await _get_task_or_404(db, task_id, request, None if full_access else user)
     comment = await _get_comment_or_404(db, task_id, comment_id, request)
+    if not full_access and comment.created_by_id != user.id:
+        raise HTTPException(status_code=403, detail=t_for(request, "errors.no_permission"))
 
     await db.delete(comment)
     await db.commit()

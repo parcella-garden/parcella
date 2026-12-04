@@ -40,3 +40,5 @@ building it:**
 See `docs/module-tasks.md` for the full module writeup, including a
 schema-class naming collision (`TaskCreate`/`TaskOut`/etc. already
 existed for `WorkTask`) found and fixed while building this.
+
+**Update (issue #456):** point 2 is superseded for the web UI by [ADR 0151](./0151-task-board-for-groups-own-cards-only.md) -- groups with the `tasks` permission see their own and assigned cards.

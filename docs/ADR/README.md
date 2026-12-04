@@ -154,3 +154,4 @@ in chronological order.
 148. [Release milestones derived from the release labels; a static roadmap page](./0148-release-milestones-from-labels.md)
 149. [Signatures via a signing service: templates there, data mapping here, a verified webhook](./0149-signatures-via-docuseal.md)
 150. [Signature forms written as Markdown; fields placed by Parcella on a per-sending copy](./0150-signature-forms-from-markdown.md)
+151. [Task board for groups: own and assigned cards only](./0151-task-board-for-groups-own-cards-only.md)

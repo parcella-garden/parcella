@@ -617,7 +617,8 @@
         "external_contacts": "Externe Kontakte",
         "reporting": "Auswertungen",
         "notes": "Notizen",
-        "processes": "Vorgänge"
+        "processes": "Vorgänge",
+        "tasks": "Aufgabenboard"
       }
     },
     "email_log": {

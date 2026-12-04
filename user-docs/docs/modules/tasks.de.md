@@ -11,8 +11,15 @@ vorangeht.
       Module ein- und ausschalten**. Er ist standardmäßig **an**.
     - Nur die Rollen **Vorstand** und **Administrator** sowie Mitglieder
       einer Gruppe mit **Voller Zugriff auf jedes Modul** sehen
-      **Aufgabenboard** im Menü. Ein Gruppenrecht, um es anderen Benutzern
-      zu öffnen, gibt es nicht, weder lesend noch schreibend.
+      **Aufgabenboard** im Menü.
+    - Eine Gruppe, bei der **Aufgabenboard** in der Rechtetabelle
+      angehakt ist, sieht den Menüeintrag auch, aber nur die Karten, die
+      ihre Mitglieder angelegt haben oder die ihnen zugewiesen sind.
+      **Lesen**: sehen und kommentieren. **Schreiben**: zusätzlich
+      Karten anlegen, bearbeiten, verschieben und zuweisen. **Löschen**:
+      selbst angelegte Karten löschen. Listen, Tags, der
+      Aktivitätsbericht und das Übernehmen von Deck-Karten bleiben beim
+      vollen Zugriff.
     - Auf Wunsch lassen sich Karten von einem Nextcloud-Deck-Board
       übernehmen (Modulschalter **Nextcloud-Deck-Synchronisierung**,
       standardmäßig aus). Siehe

@@ -1560,3 +1560,101 @@ async def test_link_search_finds_inventory_and_respects_module_flags(client, adm
     assert (await client.get("/tasks/cloud-browse")).status_code == 404
     assert (await client.get("/tasks/cloud-file", params={"name": "a.pdf"})).status_code == 404
     assert (await client.get("/tasks/link-search", params={"kind": "nope"})).status_code == 404
+
+
+# --- Group access: own and assigned cards only (issue #456) ------------------
+
+async def test_group_member_sees_and_works_on_own_and_assigned_cards_only(client, admin_user):
+    from app.auth import hash_password
+    from app.models import Group, GroupMembership, GroupModulePermission, Task, TaskAssignee, User, UserRole
+
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    lists = await _seed_lists()
+    async with AsyncSessionLocal() as db:
+        worker = User(email="water@example.com", name="Water Team", role=UserRole.READONLY,
+                      password_hash=hash_password("testpasswort123"))
+        group = Group(name="Water")
+        db.add_all([worker, group])
+        await db.flush()
+        db.add(GroupMembership(user_id=worker.id, group_id=group.id))
+        db.add(GroupModulePermission(group_id=group.id, module="tasks", can_read=True, can_write=True, can_delete=True))
+        todo = lists["To Do"]
+        foreign = Task(title="Board secret", list_id=todo, position=0)
+        assigned = Task(title="Fix the pump", list_id=todo, position=1)
+        foreign2 = Task(title="Board other", list_id=todo, position=2)
+        db.add_all([foreign, assigned, foreign2])
+        await db.flush()
+        db.add(TaskAssignee(task_id=assigned.id, user_id=worker.id))
+        await db.commit()
+        foreign_id, assigned_id, worker_id = foreign.id, assigned.id, worker.id
+
+    await web_login(client, "water@example.com")
+    board = (await client.get("/tasks/")).text
+    assert "Fix the pump" in board and "Board secret" not in board
+    assert "/tasks/export" not in board and "/tasks/lists/new" not in board and "/done\"" not in board
+    assert (await client.get(f"/tasks/{foreign_id}/edit")).status_code == 404
+    assert (await client.post(f"/tasks/{foreign_id}/comments", data={"content": "x"})).status_code == 404
+    assert (await client.post("/tasks/lists/new", data={"name": "Mine"})).status_code == 403
+    # Assigned but not created by them: no delete.
+    assert (await client.post(f"/tasks/{assigned_id}/delete")).status_code == 403
+
+    # Their own new card: visible, deletable.
+    response = await client.post("/tasks/new", data={"title": "Read the meters", "list_id": lists["To Do"]})
+    assert response.status_code == 302
+    async with AsyncSessionLocal() as db:
+        own = (await db.execute(select(Task).where(Task.title == "Read the meters"))).scalar_one()
+        assert own.created_by_id == worker_id
+        own_id = own.id
+    assert "Read the meters" in (await client.get("/tasks/")).text
+
+    # Drag to visible index 0 ("Fix the pump" is the only other visible card):
+    # lands in front of it, not at absolute position 0 before "Board secret".
+    response = await client.post(f"/tasks/{own_id}/move", json={"list_id": lists["To Do"], "position": 0})
+    assert response.status_code == 200
+    async with AsyncSessionLocal() as db:
+        order = (await db.execute(
+            select(Task.title).where(Task.list_id == lists["To Do"]).order_by(Task.position)
+        )).scalars().all()
+    assert order == ["Board secret", "Read the meters", "Fix the pump", "Board other"]
+
+    assert (await client.post(f"/tasks/{own_id}/delete")).status_code == 302
+
+
+async def test_user_without_tasks_permission_still_gets_403(client, admin_user):
+    from app.auth import hash_password
+    from app.models import User, UserRole
+
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    async with AsyncSessionLocal() as db:
+        db.add(User(email="nogroup@example.com", name="No Group", role=UserRole.READONLY,
+                    password_hash=hash_password("testpasswort123")))
+        await db.commit()
+    await web_login(client, "nogroup@example.com")
+    assert (await client.get("/tasks/")).status_code == 403
+
+
+async def test_link_picker_is_board_only(client, admin_user):
+    """#455 x #456: group users see links, but get no "/" picker -- its
+    endpoints (ticket subjects, the whole cloud) stay board only."""
+    from app.auth import hash_password
+    from app.models import Group, GroupMembership, GroupModulePermission, User, UserRole
+
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    await _seed_lists()
+    async with AsyncSessionLocal() as db:
+        worker = User(email="picker@example.com", name="Picker", role=UserRole.READONLY,
+                      password_hash=hash_password("testpasswort123"))
+        group = Group(name="Pickers")
+        db.add_all([worker, group])
+        await db.flush()
+        db.add(GroupMembership(user_id=worker.id, group_id=group.id))
+        db.add(GroupModulePermission(group_id=group.id, module="tasks", can_read=True, can_write=True))
+        await db.commit()
+
+    await web_login(client, "picker@example.com")
+    assert "data-link-picker" not in (await client.get("/tasks/new")).text
+    response = await client.get("/tasks/link-search", params={"kind": "inventory"})
+    assert response.status_code == 403

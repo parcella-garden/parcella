@@ -65,8 +65,11 @@ activé.
     **Suppression**. Sans Lecture, le module n'apparaît même pas dans la
     barre latérale de la personne.
 
-Le tableau des tâches et les annonces ne figurent pas dans le tableau :
-ils ne sont disponibles qu'avec l'accès complet.
+Le **Tableau des tâches** figure aussi dans le tableau, avec une
+particularité : un groupe ne voit que les cartes que ses membres ont
+créées ou qui leur sont assignées (voir [Tableau des
+tâches](../modules/tasks.md)). Les annonces ne figurent pas dans le
+tableau : elles ne sont disponibles qu'avec l'accès complet.
 
 ### Utilisateurs assignés {#assigned-users}
 
