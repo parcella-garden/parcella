@@ -361,7 +361,16 @@ A third header button ("Export report", next to "Add list"/"New task")
 opens a modal to pick a date range and downloads a Markdown file
 (`GET /tasks/export?date_from=...&date_to=...`, `app/task_report.py`)
 meant to be pasted into an LLM to draft board minutes or a monthly
-protocol. Defaults to the last 30 days if hit without query params.
+protocol. Defaults to the previous calendar month (the modal's
+fields and the route without query params alike, `previous_month()`).
+
+**Monthly reminder:** every export stores today's date in the
+`tasks_report_last_export` ClubSetting. Until that date falls in the
+current month, the `tasks_report_due` nav count (`app/nav_counts.py`)
+is 1 and admin/board see a red "!" bubble on the Tasks nav entry and on
+the "Export report" button. Club-wide on purpose: one export covers the
+minutes for everyone. Unlike the other nav counts this one needs stored
+state, since "exported this month" isn't derivable from task data.
 Admin/board only, same `require_admin` check as every other route in
 `app/routers/tasks.py`.
 

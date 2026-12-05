@@ -239,9 +239,14 @@ podsumowania (także z pomocą asystenta AI).
 
 | Pole / przycisk | Do czego służy |
 |---|---|
-| **Od** | Początek okresu. Domyślnie 30 dni temu. |
-| **Do** | Koniec okresu. Domyślnie dziś. |
+| **Od** | Początek okresu. Domyślnie pierwszy dzień poprzedniego miesiąca. |
+| **Do** | Koniec okresu. Domyślnie ostatni dzień poprzedniego miesiąca. |
 | **Pobierz** | Pobiera raport. |
+
+Od 1. dnia każdego miesiąca czerwony **!** przy **Tablica zadań** w menu i na
+przycisku **Eksportuj raport** przypomina, że czas na raport za poprzedni
+miesiąc. Znika dla wszystkich, gdy tylko ktoś w danym miesiącu pobierze
+raport.
 
 Raport w części **Aktywność według kart** pokazuje każdą kartę,
 która w okresie została utworzona, zmieniona lub skomentowana: jej

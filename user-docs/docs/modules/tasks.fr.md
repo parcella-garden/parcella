@@ -263,9 +263,14 @@ IA).
 
 | Champ / bouton | Ce qu'il fait |
 |---|---|
-| **Du** | Début de la période. Par défaut il y a 30 jours. |
-| **Au** | Fin de la période. Par défaut aujourd'hui. |
+| **Du** | Début de la période. Par défaut le premier jour du mois dernier. |
+| **Au** | Fin de la période. Par défaut le dernier jour du mois dernier. |
 | **Télécharger** | Télécharge le rapport. |
+
+À partir du 1er de chaque mois, un **!** rouge à côté de **Tableau des tâches**
+dans le menu et sur **Exporter le rapport** rappelle que le rapport du mois
+dernier est à faire. Il disparaît pour tout le monde dès que quelqu'un
+télécharge un rapport ce mois-là.
 
 Le rapport liste, sous **Activité par carte**, chaque carte
 créée, modifiée ou commentée pendant la période : son état actuel et sa

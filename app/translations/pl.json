@@ -50,6 +50,7 @@
     "purchase_requests_open_badge_title": "{count} wniosek(-ki) o zakup czeka(ją) na decyzję",
     "freescout_open_badge_title": "{count} otwarta(-e) rozmowa(-y) wsparcia",
     "tasks_overdue_badge_title": "{count} zaległe(-ych) zadanie(a)",
+    "tasks_report_due_badge_title": "W tym miesiącu nie wyeksportowano jeszcze raportu aktywności",
     "calendar_group": "Kalendarz",
     "calendar_community": "Kalendarz stowarzyszenia",
     "calendar_birthdays": "Urodziny",

@@ -475,6 +475,9 @@
             {% if is_full_access(request) and nav_count(request, 'tasks_overdue') > 0 %}
             <span class="badge rounded-pill bg-danger ms-1" title="{{ t('nav.tasks_overdue_badge_title', count=nav_count(request, 'tasks_overdue')) }}">{{ nav_count(request, 'tasks_overdue') }}</span>
             {% endif %}
+            {% if is_full_access(request) and nav_count(request, 'tasks_report_due') %}
+            <span class="badge rounded-pill bg-danger ms-1" title="{{ t('nav.tasks_report_due_badge_title') }}">!</span>
+            {% endif %}
         </a>
         {% endif %}
         {% endmacro %}

@@ -565,6 +565,40 @@ async def test_export_report_groups_changes_and_comments_by_card(client, admin_u
     assert "Old Untouched Card" not in activity  # no full-board snapshot either
 
 
+def test_export_default_period_is_the_previous_month():
+    from datetime import date
+    from app.task_report import previous_month
+
+    assert previous_month(date(2026, 12, 5)) == (date(2026, 11, 1), date(2026, 11, 30))
+    assert previous_month(date(2027, 1, 1)) == (date(2026, 12, 1), date(2026, 12, 31))
+    assert previous_month(date(2028, 3, 31)) == (date(2028, 2, 1), date(2028, 2, 29))
+
+
+async def test_monthly_report_reminder_clears_after_export(client, admin_user):
+    from datetime import date
+    from app.models import ClubSetting
+    from app.task_report import LAST_EXPORT_KEY
+
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    await _seed_lists()
+    async with AsyncSessionLocal() as session:
+        # Exported last month: due again from the 1st of this month.
+        session.add(ClubSetting(key=LAST_EXPORT_KEY, value="2000-01-31"))
+        await session.commit()
+    await web_login(client, "admin@example.com")
+    reminder = "No activity report exported this month yet"
+
+    board = await client.get("/tasks/")
+    assert board.text.count(reminder) == 2  # nav entry + "Export report" button
+
+    assert (await client.get("/tasks/export")).status_code == 200
+    assert reminder not in (await client.get("/tasks/")).text
+    async with AsyncSessionLocal() as session:
+        stored = await session.scalar(select(ClubSetting.value).where(ClubSetting.key == LAST_EXPORT_KEY))
+    assert stored == date.today().isoformat()
+
+
 async def test_assignee_change_is_recorded_in_card_history(client, admin_user):
     from sqlalchemy import select
     from app.models import ChangeHistory
@@ -591,8 +625,9 @@ async def test_assignee_change_is_recorded_in_card_history(client, admin_user):
     assert [(row.old_value, row.new_value) for row in rows] == [(None, admin.name)]
 
 
-async def test_export_report_defaults_to_30_day_window_without_params(client, admin_user):
-    from datetime import date, timedelta
+async def test_export_report_defaults_to_previous_month_without_params(client, admin_user):
+    from datetime import date
+    from app.task_report import previous_month
 
     token = await login(client, "admin@example.com")
     headers = auth_header(token)
@@ -603,8 +638,8 @@ async def test_export_report_defaults_to_30_day_window_without_params(client, ad
     response = await client.get("/tasks/export")
 
     assert response.status_code == 200
-    expected_from = date.today() - timedelta(days=30)
-    assert f'tasks_report_{expected_from}_{date.today()}.md' in response.headers["content-disposition"]
+    expected_from, expected_to = previous_month(date.today())
+    assert f'tasks_report_{expected_from}_{expected_to}.md' in response.headers["content-disposition"]
 
 
 async def test_readonly_member_gets_403_on_export_report(client, admin_user):

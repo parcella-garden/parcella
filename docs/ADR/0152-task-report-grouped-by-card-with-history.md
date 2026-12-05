@@ -21,6 +21,14 @@ recorded at all: ADR 0085 left it out.
   assigned to Y"), and a card is the board's agenda item. The
   full-board snapshot is dropped: it listed every card, touched or
   not, and was noise for the minutes.
+- **Monthly reminder, previous month by default.** The export defaults
+  to the previous calendar month, and from the 1st admin/board see a red
+  "!" on the Tasks nav entry and the export button until someone exports
+  that month. The last export date is one ClubSetting
+  (`tasks_report_last_export`), club-wide rather than per user, since one
+  export serves the minutes for the whole board. It is the only nav
+  count backed by stored state rather than a query over existing data
+  (ADR 0100): "exported this month" can't be derived from anything else.
 - **Assignee changes are now recorded** (reverses ADR 0085 on this
   point). `set_task_assignees()` in `app/task_board.py` replaces the
   duplicated resync loop in the web and API edit routes and writes one

@@ -21,8 +21,9 @@ from app.models import (
     Applicant, ApplicantStatus, HelpdeskConversationLink, PurchaseRequest,
     PurchaseRequestStatus, Task,
 )
+from app.task_report import report_reminder_due
 
-NAV_COUNT_KEYS = ("applicants_new", "purchase_requests_open", "freescout_open", "tasks_overdue")
+NAV_COUNT_KEYS = ("applicants_new", "purchase_requests_open", "freescout_open", "tasks_overdue", "tasks_report_due")
 
 
 async def load_nav_counts(db: AsyncSession) -> dict[str, int]:
@@ -57,6 +58,8 @@ async def load_nav_counts(db: AsyncSession) -> dict[str, int]:
         "purchase_requests_open": purchase_requests_open or 0,
         "freescout_open": freescout_open or 0,
         "tasks_overdue": tasks_overdue or 0,
+        # 1 until this month's activity report was exported (monthly minutes).
+        "tasks_report_due": int(await report_reminder_due(db)),
     }
 
 

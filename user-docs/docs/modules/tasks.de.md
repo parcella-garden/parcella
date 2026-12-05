@@ -245,9 +245,14 @@ eine Monatsübersicht (auch mit Hilfe eines KI-Assistenten).
 
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
-| **Von** | Beginn des Zeitraums. Vorgabe: vor 30 Tagen. |
-| **Bis** | Ende des Zeitraums. Vorgabe: heute. |
+| **Von** | Beginn des Zeitraums. Vorgabe: der erste Tag des Vormonats. |
+| **Bis** | Ende des Zeitraums. Vorgabe: der letzte Tag des Vormonats. |
 | **Herunterladen** | Lädt den Bericht herunter. |
+
+Ab dem 1. jedes Monats erinnert dich ein rotes **!** neben **Aufgabenboard**
+im Menü und an **Bericht exportieren** daran, dass der Bericht für den
+Vormonat fällig ist. Es verschwindet für alle, sobald jemand in diesem
+Monat einen Bericht herunterlädt.
 
 Der Bericht listet unter **Aktivität nach Karte** jede Karte,
 die im Zeitraum angelegt, geändert oder kommentiert wurde: ihren
