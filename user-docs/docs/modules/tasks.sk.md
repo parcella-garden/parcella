@@ -239,9 +239,13 @@ zhrnutie (aj s pomocou AI asistenta).
 
 | Pole / tlačidlo | Čo robí |
 |---|---|
-| **Od** | Začiatok obdobia. Predvolene pred 30 dňami. |
-| **Do** | Koniec obdobia. Predvolene dnes. |
+| **Od** | Začiatok obdobia. Predvolene prvý deň minulého mesiaca. |
+| **Do** | Koniec obdobia. Predvolene posledný deň minulého mesiaca. |
 | **Stiahnuť** | Stiahne report. |
+
+Od 1. dňa každého mesiaca vám červený **!** pri položke **Nástenka úloh** v menu
+a na tlačidle **Exportovať report** pripomenie, že je na rade report za minulý
+mesiac. Zmizne pre všetkých, len čo niekto v danom mesiaci report stiahne.
 
 Report v časti **Aktivita podľa kariet** uvádza každú kartu, ktorá
 bola v danom období vytvorená, zmenená alebo okomentovaná: jej aktuálny

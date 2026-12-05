@@ -247,9 +247,13 @@ AI-assistent).
 
 | Veld / knop | Wat het doet |
 |---|---|
-| **Van** | Begin van de periode. Standaard 30 dagen geleden. |
-| **Tot** | Einde van de periode. Standaard vandaag. |
+| **Van** | Begin van de periode. Standaard de eerste dag van vorige maand. |
+| **Tot** | Einde van de periode. Standaard de laatste dag van vorige maand. |
 | **Downloaden** | Downloadt het rapport. |
+
+Vanaf de 1e van elke maand herinnert een rood **!** naast **Takenbord** in het
+menu en op **Rapport exporteren** eraan dat het rapport over vorige maand klaar moet.
+Het verdwijnt voor iedereen zodra iemand die maand een rapport downloadt.
 
 Het rapport toont onder **Activiteit per kaart** elke kaart
 die in de periode is aangemaakt, gewijzigd of van een reactie voorzien:

@@ -10,6 +10,10 @@ ChangeHistory row -- ADR 0085/0152 -- or a comment) gets its current
 state plus a chronological timeline of changes and full comment texts.
 Cards deleted since are not included:
 their history rows are orphaned and their comments cascade away.
+
+Monthly reminder: the board writes minutes once a month, so from the 1st
+the Tasks nav entry and the "Export report" button carry a red bubble
+until someone exports a report that month (club-wide, one ClubSetting).
 """
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Optional
@@ -20,7 +24,30 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.i18n import t_for
-from app.models import ChangeHistory, Task, TaskAssignee, TaskComment, TaskList
+from app.models import ChangeHistory, ClubSetting, Task, TaskAssignee, TaskComment, TaskList
+
+LAST_EXPORT_KEY = "tasks_report_last_export"
+
+
+def previous_month(today: date) -> tuple[date, date]:
+    """First and last day of the month before `today`: the export's default period."""
+    last = today.replace(day=1) - timedelta(days=1)
+    return last.replace(day=1), last
+
+
+async def report_reminder_due(db: AsyncSession) -> bool:
+    """True until a report was exported in the current month."""
+    last = await db.scalar(select(ClubSetting.value).where(ClubSetting.key == LAST_EXPORT_KEY))
+    return not last or last < date.today().replace(day=1).isoformat()
+
+
+async def record_report_export(db: AsyncSession) -> None:
+    entry = await db.scalar(select(ClubSetting).where(ClubSetting.key == LAST_EXPORT_KEY))
+    if entry is None:
+        entry = ClubSetting(key=LAST_EXPORT_KEY, description="Date of the last task board report export")
+        db.add(entry)
+    entry.value = date.today().isoformat()
+    await db.commit()
 
 
 def _period_bounds(date_from: date, date_to: date) -> tuple[datetime, datetime]:

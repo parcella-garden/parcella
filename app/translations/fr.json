@@ -50,6 +50,7 @@
     "purchase_requests_open_badge_title": "{count} demande(s) d'achat en attente de décision",
     "freescout_open_badge_title": "{count} conversation(s) de support ouverte(s)",
     "tasks_overdue_badge_title": "{count} tâche(s) en retard",
+    "tasks_report_due_badge_title": "Aucun rapport d'activité exporté ce mois-ci",
     "calendar_group": "Calendrier",
     "calendar_community": "Calendrier communautaire",
     "calendar_birthdays": "Anniversaires",

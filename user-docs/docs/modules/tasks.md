@@ -227,9 +227,13 @@ activity, for example to draft the board minutes or a monthly summary
 
 | Field / button | What it does |
 |---|---|
-| **From** | Start of the period. Defaults to 30 days ago. |
-| **To** | End of the period. Defaults to today. |
+| **From** | Start of the period. Defaults to the first day of last month. |
+| **To** | End of the period. Defaults to the last day of last month. |
 | **Download** | Downloads the report. |
+
+From the 1st of each month, a red **!** next to **Task Board** in the menu and
+on **Export report** reminds you that last month's report is due. It goes
+away for everyone as soon as someone downloads a report that month.
 
 The report lists, under **Activity by card**, every card that was
 created, changed or commented on in the period: its current state and

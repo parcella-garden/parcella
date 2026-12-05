@@ -236,9 +236,13 @@ shrnutí (i s pomocí asistenta AI).
 
 | Pole / tlačítko | Co dělá |
 |---|---|
-| **Od** | Začátek období. Výchozí je před 30 dny. |
-| **Do** | Konec období. Výchozí je dnešek. |
+| **Od** | Začátek období. Výchozí je první den minulého měsíce. |
+| **Do** | Konec období. Výchozí je poslední den minulého měsíce. |
 | **Stáhnout** | Stáhne report. |
+
+Od 1. dne každého měsíce vám červený **!** u položky **Nástěnka úkolů** v menu
+a na tlačítku **Exportovat report** připomene, že je na řadě report za minulý
+měsíc. Zmizí pro všechny, jakmile někdo v daném měsíci report stáhne.
 
 Report v části **Aktivita podle karet** uvádí každou kartu, která
 byla v daném období vytvořena, změněna nebo okomentována: její současný

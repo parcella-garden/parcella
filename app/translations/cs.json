@@ -50,6 +50,7 @@
     "purchase_requests_open_badge_title": "{count} žádost(i) o nákup čeká na rozhodnutí",
     "freescout_open_badge_title": "{count} otevřená(-é) konverzace podpory",
     "tasks_overdue_badge_title": "{count} úkol(y) po termínu",
+    "tasks_report_due_badge_title": "Tento měsíc ještě nebyl exportován žádný report aktivity",
     "calendar_group": "Kalendář",
     "calendar_community": "Kalendář spolku",
     "calendar_birthdays": "Narozeniny",

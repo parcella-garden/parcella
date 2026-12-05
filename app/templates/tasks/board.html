@@ -13,6 +13,7 @@
 </a>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#exportReportModal">
     <i class="bi bi-download me-1"></i>{{ t('tasks.board.export_report_button') }}
+    {% if nav_count(request, 'tasks_report_due') %}<span class="badge rounded-pill bg-danger ms-1" title="{{ t('nav.tasks_report_due_badge_title') }}">!</span>{% endif %}
 </button>
 {% endif %}
 {% if can_write %}
@@ -314,11 +315,11 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">{{ t('tasks.export.date_from_label') }}</label>
-                        <input type="date" name="date_from" class="form-control" value="{{ export_default_date_from }}" required>
+                        <input type="date" name="date_from" class="form-control" value="{{ export_default_period[0] }}" required>
                     </div>
                     <div class="mb-0">
                         <label class="form-label fw-semibold">{{ t('tasks.export.date_to_label') }}</label>
-                        <input type="date" name="date_to" class="form-control" value="{{ today }}" required>
+                        <input type="date" name="date_to" class="form-control" value="{{ export_default_period[1] }}" required>
                     </div>
                 </div>
                 <div class="modal-footer">

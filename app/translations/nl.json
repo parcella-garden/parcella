@@ -50,6 +50,7 @@
     "purchase_requests_open_badge_title": "{count} aankoopaanvraag/-aanvragen wacht(en) op een besluit",
     "freescout_open_badge_title": "{count} open supportgesprek(ken)",
     "tasks_overdue_badge_title": "{count} achterstallige taak/taken",
+    "tasks_report_due_badge_title": "Deze maand is nog geen activiteitenrapport geëxporteerd",
     "calendar_group": "Kalender",
     "calendar_community": "Verenigingskalender",
     "calendar_birthdays": "Verjaardagen",
