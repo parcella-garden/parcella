@@ -481,7 +481,19 @@
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Dodaj dokument",
       "signatures_no_documents": "Brak dokumentów.",
-      "signatures_folder_help_local": "Nie skonfigurowano chmury: podpisane dokumenty pozostają w Parcelli. Pobierz je ze strony członka, kandydata lub działki."
+      "signatures_folder_help_local": "Nie skonfigurowano chmury: podpisane dokumenty pozostają w Parcelli. Pobierz je ze strony członka, kandydata lub działki.",
+      "handover_title": "Przenoś długotrwałe zgłoszenia na tablicę zadań",
+      "handover_desc": "Otwarte rozmowy bez aktualizacji przez podaną liczbę dni stają się jednorazowo kartą na tablicy zadań. Odpowiedzi nadal pisze się w helpdesku.",
+      "handover_saved": "Zapisano ustawienia przekazywania.",
+      "handover_days_label": "Dni bez aktualizacji",
+      "handover_days_hint": "0 lub puste = wyłączone.",
+      "handover_list_label": "Lista zadań",
+      "handover_list_none": "— wybierz listę —",
+      "handover_status_label": "Następnie w helpdesku",
+      "handover_status_leave": "Pozostaw zgłoszenie bez zmian",
+      "handover_status_closed": "Zamknij zgłoszenie",
+      "handover_status_pending": "Ustaw zgłoszenie jako oczekujące",
+      "handover_status_unsupported": "Aktywny helpdesk nie może zmienić statusu zgłoszenia przez API, więc zgłoszenie pozostaje bez zmian."
     },
     "system": {
       "page_title": "System",
@@ -2359,7 +2371,8 @@
       "adopt_button": "Przejmij do Parcelli",
       "label_completed": "Ukończone",
       "completed_hint": "Ukończone zadania nigdy nie są pokazywane jako zaległe. Przeniesienie karty na listę ukończonych automatycznie oznacza ją jako ukończoną.",
-      "no_tags_defined": "Nie zdefiniowano jeszcze tagów."
+      "no_tags_defined": "Nie zdefiniowano jeszcze tagów.",
+      "answer_in_helpdesk": "Odpowiedz w {name}"
     },
     "lists": {
       "add_modal_title": "Dodaj listę",
@@ -3028,7 +3041,8 @@
     },
     "task": {
       "source_line": "Źródło: rozmowa {name} #{conversation_id}",
-      "member_line": "Członek: {name}"
+      "member_line": "Członek: {name}",
+      "customer_replied": "Rozmowa {name} „{subject}” jest znowu aktywna, prawdopodobnie nowa odpowiedź. Odpowiedz w {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3492,13 @@
         "fields": {
           "base_url": "Adres FreeScout",
           "api_key": "Klucz API",
-          "mailbox_id": "ID skrzynki"
+          "mailbox_id": "ID skrzynki",
+          "user_id": "ID użytkownika (agenta)"
         },
         "hints": {
           "api_key": "Wygeneruj go w FreeScout: Zarządzaj -> API & Webhooks.",
-          "mailbox_id": "Skrzynka do synchronizacji (zob. jej adres, np. /mailbox/1). Domyślnie 1."
+          "mailbox_id": "Skrzynka do synchronizacji (zob. jej adres, np. /mailbox/1). Domyślnie 1.",
+          "user_id": "Potrzebne tylko do zamykania lub odkładania zgłoszeń przy przenoszeniu na tablicę zadań: FreeScout zapisuje zmianę jako ten użytkownik (zob. adres jego profilu, np. /users/profile/1)."
         }
       },
       "zammad": {

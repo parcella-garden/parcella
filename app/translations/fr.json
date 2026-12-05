@@ -481,7 +481,19 @@
       "signatures_documents_header": "Documents",
       "signatures_document_add": "Ajouter un document",
       "signatures_no_documents": "Aucun document pour l'instant.",
-      "signatures_folder_help_local": "Aucun stockage cloud n'est configuré : les documents signés restent dans Parcella. Téléchargez-les depuis la page du membre, du candidat ou de la parcelle."
+      "signatures_folder_help_local": "Aucun stockage cloud n'est configuré : les documents signés restent dans Parcella. Téléchargez-les depuis la page du membre, du candidat ou de la parcelle.",
+      "handover_title": "Déplacer les tickets de longue durée vers le tableau des tâches",
+      "handover_desc": "Les conversations ouvertes sans mise à jour depuis le nombre de jours indiqué deviennent une fois une carte du tableau des tâches. Les réponses s'écrivent toujours dans le helpdesk.",
+      "handover_saved": "Paramètres de transfert enregistrés.",
+      "handover_days_label": "Jours sans mise à jour",
+      "handover_days_hint": "0 ou vide = désactivé.",
+      "handover_list_label": "Liste de tâches",
+      "handover_list_none": "— choisir une liste —",
+      "handover_status_label": "Ensuite, dans le helpdesk",
+      "handover_status_leave": "Laisser le ticket tel quel",
+      "handover_status_closed": "Fermer le ticket",
+      "handover_status_pending": "Mettre le ticket en attente",
+      "handover_status_unsupported": "Le helpdesk actif ne peut pas changer le statut d'un ticket via son API ; le ticket reste donc tel quel."
     },
     "system": {
       "page_title": "Système",
@@ -2359,7 +2371,8 @@
       "adopt_button": "Adopter dans Parcella",
       "label_completed": "Terminé",
       "completed_hint": "Les tâches terminées ne sont jamais affichées en retard. Déplacer une carte dans une liste « terminé » la marque automatiquement comme terminée.",
-      "no_tags_defined": "Aucune étiquette définie pour l’instant."
+      "no_tags_defined": "Aucune étiquette définie pour l’instant.",
+      "answer_in_helpdesk": "Répondre dans {name}"
     },
     "lists": {
       "add_modal_title": "Ajouter une liste",
@@ -3028,7 +3041,8 @@
     },
     "task": {
       "source_line": "Source : conversation {name} #{conversation_id}",
-      "member_line": "Membre : {name}"
+      "member_line": "Membre : {name}",
+      "customer_replied": "La conversation {name} « {subject} » est de nouveau active, probablement une nouvelle réponse. Répondez dans {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3492,13 @@
         "fields": {
           "base_url": "Adresse FreeScout",
           "api_key": "Clé API",
-          "mailbox_id": "ID de la boîte"
+          "mailbox_id": "ID de la boîte",
+          "user_id": "ID de l'utilisateur (agent)"
         },
         "hints": {
           "api_key": "Générez-en une dans FreeScout : Gérer -> API & Webhooks.",
-          "mailbox_id": "La boîte à synchroniser (voir son adresse, p.ex. /mailbox/1). Par défaut 1."
+          "mailbox_id": "La boîte à synchroniser (voir son adresse, p.ex. /mailbox/1). Par défaut 1.",
+          "user_id": "Nécessaire uniquement pour fermer ou mettre en attente les tickets déplacés vers le tableau des tâches : FreeScout enregistre la modification au nom de cet utilisateur (voir l'adresse de son profil, p. ex. /users/profile/1)."
         }
       },
       "zammad": {

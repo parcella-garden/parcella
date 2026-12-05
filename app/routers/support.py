@@ -27,12 +27,12 @@ from app.helpdesk import (
     HELPDESK, HIDDEN_STATUSES, INBOX, READ, HelpdeskError, get_active_helpdesk_type,
     get_helpdesk,
 )
-from app.i18n import t_for
+from app.helpdesk.sync import promote_to_task
+from app.i18n import DEFAULT_LANGUAGE, t_for
 from app.member_matching import find_members_by_email
 from app.models import HelpdeskConversationLink, Member, MemberParcel, Parcel, TaskList
 from app.module_flags import require_module
 from app.permissions import require_permission
-from app.task_board import create_task
 from app.templating import templates
 
 router = APIRouter(
@@ -203,22 +203,7 @@ async def create_task_from_conversation(
         raise HTTPException(status_code=400, detail=t_for(request, "freescout.errors.no_lists"))
     target_list_id = list_id.strip() or lists[0].id
 
-    cls = HELPDESK.get_class(link.provider)
-    description_parts = [t_for(
-        request, "freescout.task.source_line",
-        name=cls.label if cls else link.provider, conversation_id=link.external_id,
-    )]
-    if link.member_id:
-        member = await db.get(Member, link.member_id)
-        if member:
-            description_parts.append(t_for(request, "freescout.task.member_line", name=member.full_name))
-
-    task = await create_task(
-        db, title=link.subject, description="\n".join(description_parts),
-        due_date=None, priority=None, tags=[], list_id=target_list_id,
-        assigned_to_ids=[], created_by_id=user.id,
-    )
-    link.task_id = task.id
+    await promote_to_task(db, link, target_list_id, user.id, getattr(request.state, "language", DEFAULT_LANGUAGE))
     await db.commit()
     return RedirectResponse(f"/support/{link_id}", status_code=302)
 

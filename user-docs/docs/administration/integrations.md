@@ -177,12 +177,24 @@ new requests there.
 
 | Helpdesk | Fields | Notes |
 |---|---|---|
-| **FreeScout** | **FreeScout address** *, **API key** *, **Mailbox ID** (default 1) | Everything works. Needs FreeScout's *API & Webhooks* module. |
+| **FreeScout** | **FreeScout address** *, **API key** *, **Mailbox ID** (default 1), **Agent user ID** | Everything works. Needs FreeScout's *API & Webhooks* module. The agent user ID is only needed to close or park tickets when they move to the task board. |
 | **Zammad** | **Zammad address** *, **Access token** *, **Group for new requests** * | Everything works. |
 | **Znuny / OTRS** | **Web service address** *, **Agent login** *, **Password** *, **Queue for new requests** *, **Agent interface address** | No renaming of customers. A Parcella web service has to be imported into Znuny once. |
 | **osTicket** | **osTicket address** *, **API key** * | Only the website contact form works; reading and answering happen in osTicket. |
 | **Zendesk** | **Zendesk address** *, **Agent email address** *, **API token** * | Everything works. |
 | **Freshdesk** | **Freshdesk address** *, **API key** * | Everything works. |
+
+### Move long-running tickets to the task board {#move-long-running-tickets}
+
+| Field / button | What it does |
+|---|---|
+| **Days without an update** | After this many days without an update, an open conversation becomes a card on the task board, once. 0 or empty = off. |
+| **Task list** | The list the cards go into. |
+| **Then, in the helpdesk** | **Leave the ticket as it is**, **Close the ticket** or **Set the ticket to pending**. Closing and parking only work with FreeScout, and only with its **Agent user ID** filled in; otherwise the ticket stays as it is. |
+| **Save** | Saves these three settings. |
+
+Answers are still written in the helpdesk: see
+[Support](../modules/support.md#long-running-requests).
 
 The hint under each field says where to find the key or token in your
 helpdesk. Also switch on the **Support (helpdesk)** module.

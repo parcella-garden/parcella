@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import func, select
 from app.database import get_db
-from app.models import ClubSetting, ExternalTaskLink
+from app.models import ClubSetting, ExternalTaskLink, TaskList
 from app.auth import require_system_admin
 from app.crypto_utils import encrypt
 from app.provider_registry import InvalidConnectorConfig, ProviderRegistry
@@ -16,7 +16,8 @@ from app.module_flags import load_module_flags
 from app.signatures.base import SignatureError
 from app.signatures.registry import SIGNATURES
 from app.services import signatures as signatures_svc
-from app.helpdesk import HELPDESK, HelpdeskError
+from app.helpdesk import HELPDESK, SET_STATUS, HelpdeskError, active_capabilities
+from app.helpdesk.sync import HANDOVER_DAYS_KEY, HANDOVER_LIST_KEY, HANDOVER_STATUS_KEY, HANDOVER_STATUSES
 from app.cloud_storage import CLOUD_STORAGE, CloudStorageError
 from app.task_sync import (
     DeckError,
@@ -196,6 +197,14 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "helpdesk_error": request.query_params.get("helpdesk_error"),
         "helpdesk_test_result": request.query_params.get("helpdesk_test"),
         "helpdesk_test_message": request.query_params.get("helpdesk_test_message"),
+        "handover": {
+            "days": await db.scalar(select(ClubSetting.value).where(ClubSetting.key == HANDOVER_DAYS_KEY)) or "",
+            "list_id": await db.scalar(select(ClubSetting.value).where(ClubSetting.key == HANDOVER_LIST_KEY)) or "",
+            "status": await db.scalar(select(ClubSetting.value).where(ClubSetting.key == HANDOVER_STATUS_KEY)) or "",
+            "lists": (await db.execute(select(TaskList).order_by(TaskList.position))).scalars().all(),
+            "can_set_status": SET_STATUS in await active_capabilities(db),
+            "saved": request.query_params.get("handover_saved"),
+        },
         "deck_base_url": deck_stored.get("deck_base_url", ""),
         "deck_username": deck_stored.get("deck_username", ""),
         "deck_app_password_set": bool(deck_stored.get("deck_app_password")),
@@ -556,6 +565,34 @@ async def integrations_helpdesk_save(request: Request, db: AsyncSession = Depend
 @router.post("/integrations/helpdesk/test")
 async def integrations_helpdesk_test(request: Request, db: AsyncSession = Depends(get_db)):
     return await _test_provider_card(request, db, HELPDESK, "helpdesk", (HelpdeskError,))
+
+
+@router.post("/integrations/helpdesk/handover")
+async def integrations_helpdesk_handover_save(
+    request: Request,
+    handover_days: str = Form(""),
+    handover_list_id: str = Form(""),
+    handover_status: str = Form(""),
+    db: AsyncSession = Depends(get_db),
+):
+    """Hand-over of stale conversations to the task board (ADR 0153)."""
+    await require_system_admin(request, db)
+    try:
+        days = max(0, min(int(handover_days.strip() or 0), 3650))
+    except ValueError:
+        days = 0
+    list_id = handover_list_id.strip()
+    if list_id and await db.get(TaskList, list_id) is None:
+        list_id = ""
+    status = handover_status.strip() if handover_status.strip() in HANDOVER_STATUSES else ""
+
+    await upsert_club_setting(db, HANDOVER_DAYS_KEY, str(days) if days else None,
+                              "Days without an update before a helpdesk conversation moves to the task board")
+    await upsert_club_setting(db, HANDOVER_LIST_KEY, list_id or None, "Task list for handed-over conversations")
+    await upsert_club_setting(db, HANDOVER_STATUS_KEY, status or None,
+                              "Helpdesk status after hand-over: closed, pending or empty (leave)")
+    await db.commit()
+    return RedirectResponse("/admin/integrations?handover_saved=1#helpdesk-handover", status_code=303)
 
 
 @router.post("/integrations/deck")

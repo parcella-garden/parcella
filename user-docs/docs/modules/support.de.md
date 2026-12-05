@@ -161,6 +161,20 @@ noch keine Listen auf dem Aufgabenboard“.
     antworte dort; die neue Nachricht erscheint in Parcella, wenn du die
     Konversation das nächste Mal öffnest.
 
+### Langläufer wandern auf das Aufgabenboard {#long-running-requests}
+
+Hat ein Administrator es eingerichtet (siehe
+[Integrationen](../administration/integrations.md#support-helpdesk)),
+wird eine offene Konversation, die einige Tage nicht aktualisiert wurde,
+von selbst einmalig zu einer Karte auf dem Aufgabenboard. Je nach
+Einstellung wird die Konversation danach im Helpdesk geschlossen, auf
+„wartend“ gesetzt oder so gelassen.
+
+Auf so einer Karte öffnet **In {helpdesk} antworten** die Konversation im
+Helpdesk. Schreibt der Kunde zurück und die Konversation wird wieder
+aktiv, bekommt die Karte einen Kommentar dazu, und die Konversation
+erscheint wieder unter Support.
+
 ## Das Kontaktformular der Website {#the-website-contact-form}
 
 Hat die Website deines Vereins ein Kontaktformular, kann es über Parcella

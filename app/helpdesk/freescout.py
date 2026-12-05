@@ -11,7 +11,7 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helpdesk.base import (
-    ALL_CAPABILITIES, ConfigField, HelpdeskConversation, HelpdeskError, HelpdeskMessage, HttpHelpdeskProvider,
+    ALL_CAPABILITIES, SET_STATUS, ConfigField, HelpdeskConversation, HelpdeskError, HelpdeskMessage, HttpHelpdeskProvider,
     STATUS_ACTIVE, STATUS_CLOSED, STATUS_PENDING, STATUS_SPAM, parse_iso,
 )
 
@@ -42,20 +42,28 @@ def extract_customer(conversation: dict) -> dict:
 class FreeScoutProvider(HttpHelpdeskProvider):
     type = "freescout"
     label = "FreeScout"
-    capabilities = ALL_CAPABILITIES
+    capabilities = ALL_CAPABILITIES | {SET_STATUS}
     config_fields = [
         ConfigField("base_url", kind="url", required=True, placeholder="https://support.example.org"),
         ConfigField("api_key", kind="secret", required=True, hint=True),
         ConfigField("mailbox_id", default=str(DEFAULT_MAILBOX_ID), placeholder="1", hint=True),
+        ConfigField("user_id", placeholder="1", hint=True),
     ]
 
     def __init__(
         self, base_url: str, api_key: str, mailbox_id: int = DEFAULT_MAILBOX_ID,
-        client: Optional[httpx.AsyncClient] = None,
+        client: Optional[httpx.AsyncClient] = None, user_id: Optional[int] = None,
     ):
         super().__init__(base_url, client)
         self.api_key = api_key
         self.mailbox_id = mailbox_id
+        self.user_id = user_id
+
+    def can(self, capability: str) -> bool:
+        # FreeScout only changes a status "byUser", so without an agent id there is no SET_STATUS.
+        if capability == SET_STATUS and self.user_id is None:
+            return False
+        return super().can(capability)
 
     @classmethod
     async def build(cls, config: dict, db: AsyncSession) -> "FreeScoutProvider":
@@ -63,7 +71,11 @@ class FreeScoutProvider(HttpHelpdeskProvider):
             mailbox_id = int(config.get("mailbox_id") or DEFAULT_MAILBOX_ID)
         except ValueError:
             mailbox_id = DEFAULT_MAILBOX_ID
-        return cls(base_url=config["base_url"], api_key=config["api_key"], mailbox_id=mailbox_id)
+        try:
+            user_id: Optional[int] = int(config.get("user_id") or "")
+        except ValueError:
+            user_id = None
+        return cls(base_url=config["base_url"], api_key=config["api_key"], mailbox_id=mailbox_id, user_id=user_id)
 
     def _auth(self) -> dict:
         return {"X-FreeScout-API-Key": self.api_key}
@@ -185,3 +197,10 @@ class FreeScoutProvider(HttpHelpdeskProvider):
             payload["lastName"] = last_name
         if payload:
             await self._request("PUT", f"/api/customers/{customer_id}", json=payload)
+
+    async def set_status(self, external_id: str, status: str) -> None:
+        if self.user_id is None:
+            raise HelpdeskError("FreeScout needs an agent user ID to change a conversation's status.")
+        await self._request(
+            "PUT", f"/api/conversations/{external_id}", json={"byUser": self.user_id, "status": status},
+        )

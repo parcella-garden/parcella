@@ -184,3 +184,20 @@ async def test_server_error_raises_helpdesk_error_with_truncated_body():
     await client.aclose()
 
     assert len(str(exc_info.value)) < 400
+
+
+async def test_set_status_sends_the_agent_user_id():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(method=request.method, path=request.url.path, body=json.loads(request.content))
+        return httpx.Response(204)
+
+    client = FreeScoutProvider(
+        base_url="https://service.example.org", api_key="secret", user_id=3,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    await client.set_status("7346", "closed")
+    await client.aclose()
+
+    assert captured == {"method": "PUT", "path": "/api/conversations/7346", "body": {"byUser": 3, "status": "closed"}}

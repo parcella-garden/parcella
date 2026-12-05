@@ -19,7 +19,7 @@ from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models import (
-    ChangeHistory, Task, TaskAssignee, TaskComment, TaskList, TaskPriority, TaskTag, User,
+    ChangeHistory, HelpdeskConversationLink, Task, TaskAssignee, TaskComment, TaskList, TaskPriority, TaskTag, User,
     TASK_TAG_COLORS, TASK_TAG_DEFAULT_COLOR,
 )
 from app.auth import require_admin
@@ -33,6 +33,7 @@ from app.task_board import (
     set_completed, set_done_list,
     TagError, UnknownTagsError, list_task_tags, create_tag, update_tag, tags_by_ids, set_task_tags, set_task_assignees,
 )
+from app.helpdesk import get_helpdesk
 from app.task_report import build_report_markdown, previous_month, record_report_export
 from app.task_links import KIND_MODULES, cloud_file_url, search_link_targets
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
@@ -156,6 +157,25 @@ async def _tags_from_form(db: AsyncSession, request: Request, tag_ids: list[str]
         raise HTTPException(status_code=400, detail=t_for(request, "tasks.errors.unknown_tags"))
 
 
+async def _helpdesk_answer_link(db: AsyncSession, task_id: str) -> Optional[dict]:
+    """Where to answer the conversation a card came from: in the helpdesk
+    itself, never from Parcella (ADR 0111). None if the card has none or
+    that helpdesk isn't the active one."""
+    link = await db.scalar(
+        select(HelpdeskConversationLink).where(HelpdeskConversationLink.task_id == task_id).limit(1)
+    )
+    if link is None:
+        return None
+    provider = await get_helpdesk(db)
+    if provider is None or provider.type != link.provider:
+        return None
+    try:
+        url = provider.conversation_url(link.external_id)
+    finally:
+        await provider.aclose()
+    return {"label": provider.label, "url": url} if url else None
+
+
 async def _render_board(
     request: Request, db: AsyncSession, *,
     open_task: Optional[Task] = None, is_new: bool = False,
@@ -241,6 +261,7 @@ async def _render_board(
         context["all_tags"] = await list_task_tags(db)
     if open_task:
         context["task_history"] = await _change_history(db, open_task.id)
+        context["helpdesk_answer"] = await _helpdesk_answer_link(db, open_task.id)
 
     return templates.TemplateResponse(request, "tasks/board.html", context)
 

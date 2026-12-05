@@ -160,6 +160,20 @@ lists exist on the task board yet".
     {helpdesk}** and answer there; the new message shows up in
     Parcella the next time you open the conversation.
 
+### Long-running requests move to the task board {#long-running-requests}
+
+If an administrator has set it up (see
+[Integrations](../administration/integrations.md#support-helpdesk)),
+an open conversation that hasn't been updated for a number of days
+becomes a card on the task board by itself, once. Depending on the
+setting, the conversation is then closed or set to pending in the
+helpdesk, or left as it is.
+
+On such a card, **Answer in {helpdesk}** opens the conversation in the
+helpdesk. When the customer writes back and the conversation becomes
+active again, the card gets a comment saying so, and the conversation
+shows up in **Support Conversations** again.
+
 ## The website contact form
 
 If your club's website has a contact form, it can create a

@@ -470,6 +470,11 @@
 
                 {% if task %}
                 <hr>
+                {% if helpdesk_answer %}
+                <a href="{{ helpdesk_answer.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm mb-3">
+                    <i class="bi bi-reply me-1"></i>{{ t('tasks.form.answer_in_helpdesk', name=helpdesk_answer.label) }}
+                </a>
+                {% endif %}
                 <h6><i class="bi bi-chat-left-text me-2"></i>{{ t('tasks.form.comments_header') }}</h6>
                 {% if task.comments %}
                 {% for comment in task.comments %}

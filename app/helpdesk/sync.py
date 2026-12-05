@@ -16,6 +16,7 @@ fetched live when a conversation's detail page is opened
 (app/routers/support.py) -- never duplicated into this table.
 """
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
 from sqlalchemy import func, select
@@ -23,10 +24,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import current_tenant_filter
 from app.helpdesk.base import (
-    HIDDEN_STATUSES, INBOX, STATUS_DELETED, HelpdeskConversation, HelpdeskError, HelpdeskProvider,
+    HIDDEN_STATUSES, INBOX, SET_STATUS, STATUS_ACTIVE, STATUS_CLOSED, STATUS_DELETED, STATUS_PENDING,
+    HelpdeskConversation, HelpdeskError, HelpdeskProvider,
 )
+from app.helpdesk.registry import HELPDESK
+from app.i18n import load_current_language, translate
 from app.member_matching import find_members_by_email
-from app.models import HelpdeskConversationLink, HelpdeskCustomerId, Member, MemberParcel
+from app.models import (
+    ClubSetting, HelpdeskConversationLink, HelpdeskCustomerId, Member, MemberParcel, Task, TaskComment, TaskList,
+)
+from app.task_board import create_task
+
+# Hand-over to the task board (ADR 0153): ClubSetting keys.
+HANDOVER_DAYS_KEY = "helpdesk_handover_days"
+HANDOVER_LIST_KEY = "helpdesk_handover_list_id"
+HANDOVER_STATUS_KEY = "helpdesk_handover_status"
+HANDOVER_STATUSES = (STATUS_CLOSED, STATUS_PENDING)
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +124,90 @@ async def sync_helpdesk_conversations(db: AsyncSession, provider: HelpdeskProvid
         await db.commit()
 
     await _reconcile_deletions(db, provider)
+    await hand_over_stale_conversations(db, provider)
     return len(conversations)
+
+
+async def promote_to_task(
+    db: AsyncSession, link: HelpdeskConversationLink, list_id: str, created_by_id: Optional[str], lang: str,
+) -> Task:
+    """Creates a card pre-filled from the conversation (title = subject,
+    description names the helpdesk and the member) and links it. Used by
+    the "Create task" button and the automatic hand-over. Caller commits."""
+    cls = HELPDESK.get_class(link.provider)
+    description_parts = [translate(
+        "freescout.task.source_line", lang,
+        name=cls.label if cls else link.provider, conversation_id=link.external_id,
+    )]
+    if link.member_id:
+        member = await db.get(Member, link.member_id)
+        if member:
+            description_parts.append(translate("freescout.task.member_line", lang, name=member.full_name))
+
+    task = await create_task(
+        db, title=link.subject, description="\n".join(description_parts),
+        due_date=None, priority=None, tags=[], list_id=list_id,
+        assigned_to_ids=[], created_by_id=created_by_id,
+    )
+    link.task_id = task.id
+    return task
+
+
+async def _setting(db: AsyncSession, key: str) -> str:
+    return (await db.scalar(select(ClubSetting.value).where(ClubSetting.key == key)) or "").strip()
+
+
+async def hand_over_stale_conversations(db: AsyncSession, provider: HelpdeskProvider) -> int:
+    """Open conversations without an update for N days become task-board
+    cards, once each; then, if configured and possible, the conversation
+    is closed or set to pending in the helpdesk. Off unless N > 0 and the
+    target list exists. Returns the number of cards created."""
+    try:
+        days = int(await _setting(db, HANDOVER_DAYS_KEY) or 0)
+    except ValueError:
+        days = 0
+    list_id = await _setting(db, HANDOVER_LIST_KEY)
+    if days <= 0 or not list_id or await db.get(TaskList, list_id) is None:
+        return 0
+    new_status = await _setting(db, HANDOVER_STATUS_KEY)
+    if new_status not in HANDOVER_STATUSES or not provider.can(SET_STATUS):
+        new_status = ""
+
+    result = await db.execute(select(HelpdeskConversationLink).where(
+        HelpdeskConversationLink.provider == provider.type,
+        HelpdeskConversationLink.task_id.is_(None),
+        HelpdeskConversationLink.status.in_((STATUS_ACTIVE, STATUS_PENDING)),
+        HelpdeskConversationLink.external_updated_at < datetime.now(timezone.utc) - timedelta(days=days),
+    ))
+    links = result.scalars().all()
+    if not links:
+        return 0
+    lang = await load_current_language(db)
+    for link in links:
+        await promote_to_task(db, link, list_id, None, lang)
+        # Commit per card: a failing status change below must never lose or duplicate a card.
+        await db.commit()
+        if new_status and link.status != new_status:
+            try:
+                await provider.set_status(link.external_id, new_status)
+            except HelpdeskError as e:
+                logger.warning(f"Could not set {provider.label} conversation {link.external_id} to {new_status}: {e}")
+                continue
+            link.status = new_status
+            await db.commit()
+    logger.info(f"{provider.label}: {len(links)} stale conversation(s) moved to the task board.")
+    return len(links)
+
+
+async def _note_customer_reply(db: AsyncSession, link: HelpdeskConversationLink) -> None:
+    """A card's conversation became active again (the customer wrote
+    back): say so on the card, so it doesn't happen unnoticed. Answering
+    still happens in the helpdesk (ADR 0111)."""
+    cls = HELPDESK.get_class(link.provider)
+    db.add(TaskComment(task_id=link.task_id, created_by_id=None, content=translate(
+        "freescout.task.customer_replied", await load_current_language(db),
+        name=cls.label if cls else link.provider, subject=link.subject,
+    )))
 
 
 async def _reconcile_deletions(db: AsyncSession, provider: HelpdeskProvider) -> None:
@@ -178,6 +274,8 @@ async def _upsert_conversation(db: AsyncSession, provider: str, conversation: He
         link.subject = (conversation.subject or link.subject)[:255]
         link.customer_email = conversation.customer_email or link.customer_email
         link.customer_name = conversation.customer_name or link.customer_name
+        if link.task_id and conversation.status == STATUS_ACTIVE and link.status in (STATUS_CLOSED, STATUS_PENDING):
+            await _note_customer_reply(db, link)
         link.status = conversation.status
         if conversation.mailbox_id is not None:
             link.mailbox_id = conversation.mailbox_id

@@ -481,7 +481,19 @@
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Přidat dokument",
       "signatures_no_documents": "Zatím žádné dokumenty.",
-      "signatures_folder_help_local": "Cloudové úložiště není nastaveno: podepsané dokumenty zůstávají v Parcelle. Stáhněte si je na stránce člena, uchazeče nebo parcely."
+      "signatures_folder_help_local": "Cloudové úložiště není nastaveno: podepsané dokumenty zůstávají v Parcelle. Stáhněte si je na stránce člena, uchazeče nebo parcely.",
+      "handover_title": "Přesouvat dlouhodobé tikety na tabuli úkolů",
+      "handover_desc": "Otevřené konverzace bez aktualizace po zadaný počet dní se jednou stanou kartou na tabuli úkolů. Odpovědi se dál píší v helpdesku.",
+      "handover_saved": "Nastavení předání uloženo.",
+      "handover_days_label": "Dny bez aktualizace",
+      "handover_days_hint": "0 nebo prázdné = vypnuto.",
+      "handover_list_label": "Seznam úkolů",
+      "handover_list_none": "— vyberte seznam —",
+      "handover_status_label": "Poté v helpdesku",
+      "handover_status_leave": "Ponechat tiket beze změny",
+      "handover_status_closed": "Uzavřít tiket",
+      "handover_status_pending": "Nastavit tiket na čekající",
+      "handover_status_unsupported": "Aktivní helpdesk neumí přes své API změnit stav tiketu, tiket proto zůstane beze změny."
     },
     "system": {
       "page_title": "Systém",
@@ -2359,7 +2371,8 @@
       "adopt_button": "Převzít do Parcelly",
       "label_completed": "Hotovo",
       "completed_hint": "Hotové úkoly se nikdy nezobrazují jako po termínu. Přesunutím karty do seznamu hotových se automaticky označí jako hotová.",
-      "no_tags_defined": "Zatím nejsou definovány žádné štítky."
+      "no_tags_defined": "Zatím nejsou definovány žádné štítky.",
+      "answer_in_helpdesk": "Odpovědět v {name}"
     },
     "lists": {
       "add_modal_title": "Přidat seznam",
@@ -3028,7 +3041,8 @@
     },
     "task": {
       "source_line": "Zdroj: konverzace {name} #{conversation_id}",
-      "member_line": "Člen: {name}"
+      "member_line": "Člen: {name}",
+      "customer_replied": "Konverzace {name} „{subject}“ je znovu aktivní, pravděpodobně nová odpověď. Odpovězte v {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3492,13 @@
         "fields": {
           "base_url": "Adresa FreeScout",
           "api_key": "Klíč API",
-          "mailbox_id": "ID schránky"
+          "mailbox_id": "ID schránky",
+          "user_id": "ID uživatele (agenta)"
         },
         "hints": {
           "api_key": "Vygenerujte ho ve FreeScout: Spravovat -> API & Webhooks.",
-          "mailbox_id": "Schránka k synchronizaci (viz její adresa, např. /mailbox/1). Výchozí je 1."
+          "mailbox_id": "Schránka k synchronizaci (viz její adresa, např. /mailbox/1). Výchozí je 1.",
+          "user_id": "Potřeba jen k uzavírání nebo odkládání tiketů při přesunu na tabuli úkolů: FreeScout změnu zaznamená pod tímto uživatelem (viz adresa jeho profilu, např. /users/profile/1)."
         }
       },
       "zammad": {
