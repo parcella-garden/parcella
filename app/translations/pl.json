@@ -475,11 +475,12 @@
       "signatures_type_hint": "Jedna usługa naraz.",
       "signatures_webhook_header": "Adres webhooka",
       "signatures_webhook_help": "Wpisz ten adres jako webhook w usłudze podpisu, ze zdarzeniami dla podpisanych, odrzuconych i wygasłych dokumentów.",
-      "signatures_folder_header": "Folder na podpisane dokumenty",
-      "signatures_folder_help": "Podpisane dokumenty trafiają do folderu działki członka. Dla członków bez dokładnie jednego folderu działki i dla kandydatów trafiają do podfolderu tego folderu. Bez chmury pozostają w Parcelli.",
+      "signatures_folder_header": "Folder wyników w chmurze (podpisane dokumenty)",
+      "signatures_folder_help": "Podpisane dokumenty (PDF i ścieżka audytu) są zapisywane w Twojej chmurze: w folderze działki członka, a w przypadku umowy dzierżawy w folderze działki. Dla kandydatów i członków bez dokładnie jednego folderu działki trafiają do podfolderu tego folderu. Jeśli zostawisz go pusty, pozostaną tylko w Parcelli.",
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Dodaj dokument",
-      "signatures_no_documents": "Brak dokumentów."
+      "signatures_no_documents": "Brak dokumentów.",
+      "signatures_folder_help_local": "Nie skonfigurowano chmury: podpisane dokumenty pozostają w Parcelli. Pobierz je ze strony członka, kandydata lub działki."
     },
     "system": {
       "page_title": "System",
@@ -4184,7 +4185,6 @@
       "not_configured": "Nie skonfigurowano usługi podpisu.",
       "not_uploaded": "Ten formularz nie został jeszcze przesłany do DocuSeal.",
       "no_board_email": "Brak adresu e-mail zarządu (Ustawienia → dane stowarzyszenia).",
-      "note_missing": "Brakuje notatki z szablonem.",
       "slots_in_personal": "{{#leaseholders}} należy tylko do umów dzierżawy.",
       "no_slots_in_lease": "Umowa dzierżawy potrzebuje bloku {{#leaseholders}} … {{/leaseholders}}.",
       "board_signature_missing": "„Zarząd też podpisuje” jest zaznaczone, ale notatka nie ma {{board_signature}}.",
@@ -4194,7 +4194,11 @@
       "master_changed": "Notatka zmieniła się po pobraniu PDF. Pobierz nowy PDF i prześlij ten.",
       "no_leaseholders": "Nie ma do kogo wysłać umowy.",
       "too_many_leaseholders": "Działka ma więcej dzierżawców niż miejsc w umowie. Zwiększ „Miejsca dla dzierżawców” i prześlij nowy PDF.",
-      "invalid_kind": "Nieznany rodzaj dokumentu."
+      "invalid_kind": "Nieznany rodzaj dokumentu.",
+      "template_missing": "Brak pliku formularza.",
+      "templates_unreachable": "Nie można odczytać folderu szablonów w chmurze.",
+      "template_not_markdown": "Prześlij plik Markdown (.md, UTF-8).",
+      "template_too_large": "Plik jest za duży (maks. 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4219,7 +4223,10 @@
       "archived": "Zarchiwizowany",
       "archive": "Archiwizuj",
       "unarchive": "Przywróć",
-      "saved": "Zapisano."
+      "saved": "Zapisano.",
+      "delete": "Usuń",
+      "delete_confirm": "Usunąć „{name}”? Nigdy nie został wysłany.",
+      "delete_confirm_sent": "Usunąć „{name}” wraz ze wszystkimi wysyłkami ({count})? Ich wpisy znikną z kart członków i kandydatów. Pliki zapisane już w chmurze pozostaną. Tego nie można cofnąć."
     },
     "handover": {
       "takeover": "Z podpisanych dokumentów:"
@@ -4245,11 +4252,8 @@
       "ticked_by_help": "Z modułem Podpisy: strona procesu dostaje przycisk wysyłający ten dokument do członka lub kandydata procesu, a podpis zaznacza pole. Jeśli w etapie nic więcej nie brakuje, proces sam przechodzi dalej."
     },
     "markdown": {
-      "new_title": "Nowy formularz napisany w Parcelli",
+      "new_title": "Nowy formularz z pliku Markdown",
       "settings_header": "Ustawienia",
-      "note": "Szablon (notatka)",
-      "choose_note": "Wybierz notatkę",
-      "note_help": "Notatki w folderze „{folder}” folderu notatek. Napisz tam formularz w Markdown, z symbolami zastępczymi.",
       "board_signs": "Zarząd też podpisuje (po osobie)",
       "board_signs_help": "Zarząd podpisuje z {email} (Ustawienia → dane stowarzyszenia).",
       "board_email_missing": "Brak adresu e-mail zarządu: ustaw go w Ustawienia → dane stowarzyszenia.",
@@ -4268,27 +4272,34 @@
       "old_version_in_use": "Do tego czasu wysyłana jest poprzednia wersja.",
       "download": "Pobierz PDF dla DocuSeal",
       "version": "wersja {version}",
-      "upload_step": "W DocuSeal prześlij PDF jako nowy szablon. Nie dodawaj pól: ustawia je Parcella.",
-      "pick_step": "Wybierz ten szablon tutaj i potwierdź.",
+      "upload_step": "W DocuSeal prześlij PDF jako nowy szablon i zostaw go bez zmian: bez pól i nie wysyłaj go z DocuSeal.",
+      "pick_step": "Następnie wybierz tutaj ten szablon i kliknij Przesłano. Potem wyślij formularz z karty Podpisy członka lub kandydata: Parcella kopiuje szablon dla każdej osoby i umieszcza pola na kopii.",
       "confirm_upload": "Przesłano",
-      "add": "Formularz napisany w Parcelli",
+      "add": "Formularz z pliku Markdown",
       "upload_badge": "trzeba przesłać",
       "templates_folder_header": "Folder szablonów",
-      "templates_folder_help": "Główny folder w folderze notatek z formularzami napisanymi w Markdown.",
-      "no_notes": "W folderze „{folder}” nie ma jeszcze notatki. Umieść tam formularz albo zmień folder:",
+      "templates_folder_help": "Folder w Twojej chmurze z formularzami jako plikami .md. Bez chmury Parcella przechowuje je sama: prześlij je na stronie formularza.",
       "kind": "Rodzaj",
       "kind_PERSONAL": "Osobisty (jedna osoba)",
       "kind_LEASE": "Umowa dzierżawy (wszyscy dzierżawcy działki)",
       "max_signers": "Miejsca dla dzierżawców",
       "kind_help": "Umowa ma blok {{#leaseholders}}; PDF rezerwuje tyle miejsc, a każda wysyłka wypełnia tyle, ilu dzierżawców ma działka.",
-      "lease_placeholders": "W umowach także:"
+      "lease_placeholders": "W umowach także:",
+      "file": "Plik formularza (.md)",
+      "choose_file": "Wybierz plik",
+      "file_help_cloud": "Pliki .md w folderze „{folder}” w Twojej chmurze. Napisz tam formularz w Markdown, z symbolami zastępczymi.",
+      "file_help_local": "Nie skonfigurowano chmury, więc Parcella przechowuje formularze sama. Prześlij plik .md poniżej.",
+      "no_files": "Nie ma jeszcze pliku .md. Prześlij go poniżej.",
+      "upload_file": "Prześlij formularz (.md)",
+      "upload_file_button": "Prześlij",
+      "upload_file_help": "Trafia do folderu szablonów. Plik o tej samej nazwie zostanie zastąpiony."
     },
     "lease": {
       "header": "Umowa dzierżawy",
       "sent": "Wysłano. Każdy dzierżawca dostaje umowę e-mailem; zarząd podpisuje po nich.",
       "send": "Wyślij umowę do podpisu",
       "goes_to": "Do: {people}, potem zarząd.",
-      "no_documents": "Brak umowy napisanej w Parcelli i przesłanej (Integracje → Podpisy).",
+      "no_documents": "Nie przesłano jeszcze umowy dzierżawy z pliku Markdown (Integracje → Podpisy).",
       "board": "Zarząd",
       "plot": "Działka {plot}",
       "applicant": "Kandydat"

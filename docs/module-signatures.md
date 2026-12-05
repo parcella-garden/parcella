@@ -15,8 +15,11 @@ public webhook). User docs: `user-docs/docs/administration/signatures.md`.
 - **`SignatureDocument`** -- a template in the signing service
   (`provider`, `template_id`) plus `field_map` (template field name ->
   source key), `audience` (MEMBER / APPLICANT / BOTH),
-  `sets_email_consent`. Archived (`archived_at`), never deleted: sent
-  requests keep pointing at it.
+  `sets_email_consent`. Archive (`archived_at`) hides it and keeps its
+  requests. `delete_document()` removes it with all its requests (signers
+  by cascade, local files under `LOCAL_DIR` too; cloud files stay), and
+  process fields naming it fall back to "ticked by hand" (`ON DELETE SET
+  NULL`).
 - **`SignatureRequest`** -- one document sent to one member *or*
   applicant (check constraint), `email`, `status` SENT / COMPLETED /
   DECLINED / EXPIRED, `provider_submission_id`, `returned_values`
@@ -101,11 +104,14 @@ the module off it is an ordinary checkbox.
 
 ## Forms written as Markdown (#282 part 3, ADR 0150)
 
-`SignatureDocument.source` = MARKDOWN: `note_id` (a note in the
-`signature_templates_folder` category, default "Signature templates"),
+`SignatureDocument.source` = MARKDOWN: `template_file` (a `.md` file in
+the `signature_templates_folder` of the cloud storage, any backend, default
+"Signature templates"; without cloud storage in `LOCAL_TEMPLATES_DIR`;
+`template_files()` / `read_template()` / `store_template()`, upload route
+`/admin/signatures/templates/upload`),
 `kind` (PERSONAL now; LEASE with the lease PR), `board_signs`,
 `max_signers` (lease slots), `layout` + `uploaded_fingerprint` (the
-uploaded version). `app/signatures/markdown.py` renders the note
+uploaded version). `app/signatures/markdown.py` renders the file
 (placeholders -> tokens -> `render_markdown_to_html` -> spans with ids ->
 `wrap_document` -> WeasyPrint `render()`; positions from `page.anchors`) and
 returns `(pdf, layout, fingerprint, problems)`. `master_for()` adds checks
@@ -144,6 +150,7 @@ handover) and the plot page (`/signatures/parcels/{id}/lease`).
 - Hand-built templates (source TEMPLATE) still have one signer.
 - No reminders from Parcella (DocuSeal CE has none either); a request
   stays SENT until signed, declined or expired.
-- Drafts written in Parcella (Markdown + letterhead, rendered with
-  WeasyPrint form fields that DocuSeal imports) are not built.
+- No editor for the forms in Parcella: they're written outside (any text
+  editor) and dropped in the cloud folder or uploaded. Local templates
+  can be replaced (same name) but not deleted from the UI.
 - No screenshots in the user docs yet.

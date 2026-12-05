@@ -475,11 +475,12 @@
       "signatures_type_hint": "Vždy jedna služba.",
       "signatures_webhook_header": "Adresa webhooku",
       "signatures_webhook_help": "Zadajte túto adresu ako webhook v podpisovej službe, s udalosťami pre podpísané, odmietnuté a vypršané dokumenty.",
-      "signatures_folder_header": "Priečinok pre podpísané dokumenty",
-      "signatures_folder_help": "Podpísané dokumenty sa ukladajú do priečinka parcely člena. Pre členov bez práve jedného priečinka parcely a pre uchádzačov sa ukladajú do podpriečinka tohto priečinka. Bez cloudového úložiska zostávajú v Parcelle.",
+      "signatures_folder_header": "Priečinok výsledkov v cloude (podpísané dokumenty)",
+      "signatures_folder_help": "Podpísané dokumenty (PDF a auditný záznam) sa ukladajú do vášho cloudového úložiska: do priečinka parcely člena, pri nájomnej zmluve do priečinka parcely. Pre uchádzačov a členov bez práve jedného priečinka parcely sa ukladajú do podpriečinka tohto priečinka. Ak ho necháte prázdny, zostanú len v Parcelle.",
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Pridať dokument",
-      "signatures_no_documents": "Zatiaľ žiadne dokumenty."
+      "signatures_no_documents": "Zatiaľ žiadne dokumenty.",
+      "signatures_folder_help_local": "Cloudové úložisko nie je nastavené: podpísané dokumenty zostávajú v Parcelle. Stiahnite si ich na stránke člena, uchádzača alebo parcely."
     },
     "system": {
       "page_title": "Systém",
@@ -4184,7 +4185,6 @@
       "not_configured": "Podpisová služba nie je nastavená.",
       "not_uploaded": "Tento formulár zatiaľ nie je nahratý do DocuSealu.",
       "no_board_email": "Chýba e-mail výboru (Nastavenia → údaje spolku).",
-      "note_missing": "Poznámka so šablónou chýba.",
       "slots_in_personal": "{{#leaseholders}} patrí len do nájomných zmlúv.",
       "no_slots_in_lease": "Nájomná zmluva potrebuje blok {{#leaseholders}} … {{/leaseholders}}.",
       "board_signature_missing": "„Podpisuje aj výbor“ je zaškrtnuté, ale poznámka nemá {{board_signature}}.",
@@ -4194,7 +4194,11 @@
       "master_changed": "Poznámka sa zmenila po stiahnutí PDF. Stiahnite nové PDF a nahrajte to.",
       "no_leaseholders": "Nie je komu zmluvu poslať.",
       "too_many_leaseholders": "Parcela má viac nájomcov, ako má zmluva miest. Zvýšte „Miesta pre nájomcov“ a nahrajte nové PDF.",
-      "invalid_kind": "Neznámy druh dokumentu."
+      "invalid_kind": "Neznámy druh dokumentu.",
+      "template_missing": "Súbor formulára chýba.",
+      "templates_unreachable": "Priečinok šablón v cloudovom úložisku sa nedá načítať.",
+      "template_not_markdown": "Nahrajte prosím súbor Markdown (.md, UTF-8).",
+      "template_too_large": "Súbor je príliš veľký (max. 1 MB)."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4219,7 +4223,10 @@
       "archived": "Archivované",
       "archive": "Archivovať",
       "unarchive": "Obnoviť",
-      "saved": "Uložené."
+      "saved": "Uložené.",
+      "delete": "Zmazať",
+      "delete_confirm": "Zmazať „{name}“? Nikdy nebol odoslaný.",
+      "delete_confirm_sent": "Zmazať „{name}“ so všetkými odoslaniami ({count})? Ich záznamy zmiznú z kariet členov a uchádzačov. Súbory už uložené v cloude tam zostanú. Nedá sa to vrátiť späť."
     },
     "handover": {
       "takeover": "Z podpísaných dokumentov:"
@@ -4245,11 +4252,8 @@
       "ticked_by_help": "S modulom Podpisy: stránka procesu dostane tlačidlo na odoslanie tohto dokumentu členovi alebo uchádzačovi procesu a podpis pole zaškrtne. Ak v kroku nič iné nechýba, proces sám pokračuje."
     },
     "markdown": {
-      "new_title": "Nový formulár napísaný v Parcelle",
+      "new_title": "Nový formulár zo súboru Markdown",
       "settings_header": "Nastavenia",
-      "note": "Šablóna (poznámka)",
-      "choose_note": "Vyberte poznámku",
-      "note_help": "Poznámky v priečinku „{folder}“ priečinka poznámok. Napíšte tam formulár v Markdowne, so zástupnými symbolmi.",
       "board_signs": "Podpisuje aj výbor (po osobe)",
       "board_signs_help": "Výbor podpisuje s {email} (Nastavenia → údaje spolku).",
       "board_email_missing": "Zatiaľ chýba e-mail výboru: nastavte ho v Nastavenia → údaje spolku.",
@@ -4268,27 +4272,34 @@
       "old_version_in_use": "Dovtedy sa posiela predchádzajúca verzia.",
       "download": "Stiahnuť PDF pre DocuSeal",
       "version": "verzia {version}",
-      "upload_step": "V DocuSeale nahrajte PDF ako novú šablónu. Nepridávajte polia: tie umiestni Parcella.",
-      "pick_step": "Vyberte tú šablónu tu a potvrďte.",
+      "upload_step": "V DocuSeale nahrajte PDF ako novú šablónu a nechajte ju tak: bez polí a neodosielajte ju z DocuSealu.",
+      "pick_step": "Potom tu vyberte túto šablónu a kliknite na Nahraté. Formulár potom odošlite z karty Podpisy člena alebo uchádzača: Parcella šablónu pre každú osobu skopíruje a polia umiestni do kópie.",
       "confirm_upload": "Nahraté",
-      "add": "Formulár napísaný v Parcelle",
+      "add": "Formulár zo súboru Markdown",
       "upload_badge": "treba nahrať",
       "templates_folder_header": "Priečinok šablón",
-      "templates_folder_help": "Horný priečinok v priečinku poznámok s formulármi napísanými v Markdowne.",
-      "no_notes": "V priečinku „{folder}“ zatiaľ nie je žiadna poznámka. Uložte tam formulár alebo zmeňte priečinok:",
+      "templates_folder_help": "Priečinok vo vašom cloudovom úložisku s formulármi ako súbormi .md. Bez cloudového úložiska ich Parcella uchováva sama: nahrajte ich na stránke formulára.",
       "kind": "Druh",
       "kind_PERSONAL": "Osobný (jedna osoba)",
       "kind_LEASE": "Nájomná zmluva (všetci nájomcovia parcely)",
       "max_signers": "Miesta pre nájomcov",
       "kind_help": "Zmluva má blok {{#leaseholders}}; PDF rezervuje toľko miest a každé odoslanie vyplní toľko, koľko má parcela nájomcov.",
-      "lease_placeholders": "Pri zmluvách aj:"
+      "lease_placeholders": "Pri zmluvách aj:",
+      "file": "Súbor formulára (.md)",
+      "choose_file": "Vyberte súbor",
+      "file_help_cloud": "Súbory .md v priečinku „{folder}“ vášho cloudového úložiska. Formulár tam napíšte v Markdowne so zástupnými symbolmi.",
+      "file_help_local": "Cloudové úložisko nie je nastavené, Parcella preto formuláre uchováva sama. Nahrajte súbor .md nižšie.",
+      "no_files": "Zatiaľ tu nie je žiadny súbor .md. Nahrajte ho nižšie.",
+      "upload_file": "Nahrať formulár (.md)",
+      "upload_file_button": "Nahrať",
+      "upload_file_help": "Uloží sa do priečinka šablón. Súbor s rovnakým názvom bude nahradený."
     },
     "lease": {
       "header": "Nájomná zmluva",
       "sent": "Odoslané. Každý nájomca dostane zmluvu e-mailom; výbor podpisuje po nich.",
       "send": "Odoslať zmluvu na podpis",
       "goes_to": "Komu: {people}, potom výbor.",
-      "no_documents": "Zatiaľ žiadna zmluva napísaná v Parcelle a nahratá (Integrácie → Podpisy).",
+      "no_documents": "Zatiaľ nebola nahraná žiadna nájomná zmluva zo súboru Markdown (Integrácie → Podpisy).",
       "board": "Výbor",
       "plot": "Parcela {plot}",
       "applicant": "Uchádzač"

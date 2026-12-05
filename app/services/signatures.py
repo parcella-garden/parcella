@@ -10,6 +10,7 @@ empty member fields are filled, differing ones are offered to the board
 """
 import logging
 import re
+import shutil
 from dataclasses import dataclass
 import unicodedata
 import uuid
@@ -17,14 +18,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.database import AsyncSessionLocal
 from app.models import (
-    Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, Note, SignatureAudience, TaxonomyCategory,
+    Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, SignatureAudience,
     Parcel, SignatureDocument, SignatureKind, SignatureRequest, SignatureRequestStatus as S, SignatureSigner,
     SignatureSource, SignerRole, User,
 )
@@ -46,9 +47,13 @@ logger = logging.getLogger(__name__)
 
 _ERR = "signatures.errors."
 CLOUD_FOLDER_SETTING = "signatures_cloud_folder"
-# Signed files when no cloud storage is set up. Outside app/static, so
-# they're only reachable through the permission-checked download route.
-LOCAL_DIR = Path("uploads/private/signatures")
+# Signed files when no cloud storage is set up: on the persisted uploads
+# volume, but never served from /static (private_uploads_blocked in
+# app/main.py) -- only through the permission-checked download route.
+LOCAL_DIR = Path("app/static/uploads/private/signatures")
+# Markdown forms when no cloud storage is set up (uploaded on the form's page).
+LOCAL_TEMPLATES_DIR = Path("app/static/uploads/private/signature_templates")
+MAX_TEMPLATE_BYTES = 1024 * 1024
 MAX_FILE_BYTES = 30 * 1024 * 1024
 
 
@@ -121,10 +126,10 @@ async def save_document(
 
 
 async def save_markdown_document(
-    db: AsyncSession, document: Optional[SignatureDocument], *, provider: str, name: str, note_id: str,
+    db: AsyncSession, document: Optional[SignatureDocument], *, provider: str, name: str, template_file: str,
     audience: str, board_signs: bool, sets_email_consent: bool, kind: str = "PERSONAL", max_signers: int = 6,
 ) -> SignatureDocument:
-    """A form written as a note (ADR 0150): personal, or a lease for all
+    """A form from a .md file (ADR 0150): personal, or a lease for all
     leaseholders of a plot (`max_signers` slots)."""
     name = (name or "").strip()
     if not name:
@@ -138,7 +143,7 @@ async def save_markdown_document(
         db.add(document)
     elif document.source != SignatureSource.MARKDOWN:
         raise ServiceError(_ERR + "document_not_found", http_status=404)
-    document.name, document.note_id, document.audience = name[:200], note_id, audience_value
+    document.name, document.template_file, document.audience = name[:200], template_file, audience_value
     try:
         document.kind = SignatureKind(kind)
     except ValueError:
@@ -152,6 +157,27 @@ async def save_markdown_document(
 async def set_archived(db: AsyncSession, document: SignatureDocument, archived: bool) -> None:
     document.archived_at = _now() if archived else None
     await db.commit()
+
+
+async def sent_counts(db: AsyncSession) -> dict:
+    """How often each document was sent: {document_id: count}."""
+    rows = await db.execute(select(SignatureRequest.document_id, func.count()).group_by(SignatureRequest.document_id))
+    return dict(rows.all())
+
+
+async def delete_document(db: AsyncSession, document: SignatureDocument) -> None:
+    """The document and every sending of it (kermie, 2026-12-02): their
+    records and locally kept files go; files already filed in the cloud
+    stay. Signers go by ON DELETE CASCADE; process fields that named the
+    document fall back to "ticked by hand" (SET NULL); a late webhook for
+    a deleted request is ignored."""
+    request_ids = list((await db.scalars(
+        select(SignatureRequest.id).where(SignatureRequest.document_id == document.id))).all())
+    await db.execute(delete(SignatureRequest).where(SignatureRequest.document_id == document.id))
+    await db.delete(document)
+    await db.commit()
+    for request_id in request_ids:
+        shutil.rmtree(LOCAL_DIR / request_id, ignore_errors=True)
 
 
 # -- sending -------------------------------------------------------------------
@@ -346,20 +372,83 @@ async def board_signing_email(db: AsyncSession) -> Optional[str]:
 
 
 async def templates_folder(db: AsyncSession) -> str:
+    """The folder in the cloud storage that holds the .md forms (any backend)."""
     value = await db.scalar(select(ClubSetting.value).where(ClubSetting.key == TEMPLATES_FOLDER_SETTING))
-    return (value or "").strip().strip("/") or DEFAULT_TEMPLATES_FOLDER
+    try:
+        return sanitize_relative_path(value or "")
+    except InvalidCloudPathError:
+        return DEFAULT_TEMPLATES_FOLDER
 
 
-async def template_notes(db: AsyncSession) -> List[Note]:
-    """Notes in the signature-templates folder: its top folder in the notes
-    folder (= the note category of that name), whatever the cloud backend."""
+async def templates_storage(db: AsyncSession):
+    """The cloud storage holding the forms, or None: then they're kept in
+    LOCAL_TEMPLATES_DIR. The caller closes it."""
+    if not (await load_module_flags(db)).get("cloud_storage"):
+        return None
+    return await get_cloud_storage_provider(db)
+
+
+def _is_template_name(name: str) -> bool:
+    return bool(name) and name == Path(name).name and not name.startswith(".") and name.lower().endswith(".md")
+
+
+async def template_files(db: AsyncSession) -> tuple[List[str], Optional[str]]:
+    """The .md files in the templates folder, and an error key if the cloud
+    couldn't be read."""
+    storage = await templates_storage(db)
+    if storage is None:
+        if not LOCAL_TEMPLATES_DIR.is_dir():
+            return [], None
+        return sorted(p.name for p in LOCAL_TEMPLATES_DIR.iterdir() if p.is_file() and _is_template_name(p.name)), None
+    try:
+        entries = await storage.list_files(await templates_folder(db))
+    except CloudStorageError:
+        return [], _ERR + "templates_unreachable"
+    finally:
+        await storage.aclose()
+    return sorted(e.name for e in entries if not e.is_directory and _is_template_name(e.name)), None
+
+
+async def read_template(db: AsyncSession, name: str) -> Optional[str]:
+    if not _is_template_name(name or ""):
+        return None
+    storage = await templates_storage(db)
+    if storage is None:
+        path = LOCAL_TEMPLATES_DIR / name
+        return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+    try:
+        return (await storage.download_file(await templates_folder(db), name)).decode("utf-8", errors="replace")
+    except CloudStorageError:
+        return None
+    finally:
+        await storage.aclose()
+
+
+async def store_template(db: AsyncSession, filename: str, content: bytes) -> str:
+    """An uploaded .md form into the templates folder (same name replaces)."""
+    name = _slug(Path(filename or "").stem) + ".md"
+    if not (filename or "").lower().endswith(".md"):
+        raise ServiceError(_ERR + "template_not_markdown")
+    if len(content) > MAX_TEMPLATE_BYTES:
+        raise ServiceError(_ERR + "template_too_large")
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ServiceError(_ERR + "template_not_markdown")
+    storage = await templates_storage(db)
+    if storage is None:
+        LOCAL_TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+        (LOCAL_TEMPLATES_DIR / name).write_bytes(content)
+        return name
     folder = await templates_folder(db)
-    return list((await db.scalars(
-        select(Note).outerjoin(TaxonomyCategory, Note.category_id == TaxonomyCategory.id)
-        .where(Note.deleted_at.is_(None))
-        .where((TaxonomyCategory.name == folder) | Note.cloud_filename.like(f"{folder}/%"))
-        .order_by(Note.title)
-    )).all())
+    try:
+        await storage.create_folder(folder)
+        await storage.upload_file(folder, name, content)
+    except CloudStorageError:
+        raise ServiceError(_ERR + "templates_unreachable", http_status=502)
+    finally:
+        await storage.aclose()
+    return name
 
 
 @dataclass
@@ -371,15 +460,15 @@ class Master:
 
 
 async def master_for(db: AsyncSession, document: SignatureDocument, language: str) -> Master:
-    """The document's note rendered now, what's wrong with it, and whether it
+    """The document's file rendered now, what's wrong with it, and whether it
     differs from the version last uploaded to the signing service."""
-    note = await db.get(Note, document.note_id) if document.note_id else None
-    if note is None or note.deleted_at is not None:
-        return Master(None, [translate(_ERR + "note_missing", language)], False, {})
+    markdown = await read_template(db, document.template_file or "")
+    if markdown is None:
+        return Master(None, [translate(_ERR + "template_missing", language)], False, {})
     branding = await load_branding(db)
     logo_path = Path("app" + branding["logo_url"]) if branding["logo_url"] else None
     footer = await load_org_footer_context(db, branding["club_name"])
-    rendered = M.render_template(note.title, note.body_markdown or "", footer, logo_path, language,
+    rendered = M.render_template(Path(document.template_file).stem, markdown, footer, logo_path, language,
                                  slots=document.max_signers if document.kind == SignatureKind.LEASE else 0)
     problems = list(rendered.problems)
     keys = {f["key"] for f in rendered.layout}
@@ -399,7 +488,7 @@ async def master_for(db: AsyncSession, document: SignatureDocument, language: st
 
 
 async def documents_needing_upload(db: AsyncSession, language: str) -> set:
-    """Markdown documents whose note no longer matches the uploaded version
+    """Markdown documents whose file no longer matches the uploaded version
     (or that were never uploaded) -- the hint on the Integrations card."""
     needed = set()
     for document in await list_documents(db):
@@ -407,7 +496,7 @@ async def documents_needing_upload(db: AsyncSession, language: str) -> set:
             continue
         try:
             master = await master_for(db, document, language)
-        except Exception:  # noqa: BLE001 -- a broken note mustn't break the page
+        except Exception:  # noqa: BLE001 -- a broken file mustn't break the page
             logger.exception("Rendering signature document %s failed", document.id)
             needed.add(document.id)
             continue

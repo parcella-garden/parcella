@@ -29,7 +29,7 @@ class SignatureAudience(str, enum.Enum):
 
 class SignatureSource(str, enum.Enum):
     """TEMPLATE: a template built by hand in the signing service, fields
-    mapped in Parcella (part 1). MARKDOWN: a note rendered by Parcella;
+    mapped in Parcella (part 1). MARKDOWN: a .md file rendered by Parcella;
     the fields are placed by Parcella on each sending (part 3, ADR 0150)."""
     TEMPLATE = "TEMPLATE"
     MARKDOWN = "MARKDOWN"
@@ -52,8 +52,8 @@ class SignatureRequestStatus(str, enum.Enum):
 class SignatureDocument(Base):
     """A document the board can send: a template in the signing service and
     which of its fields carry which member data (`field_map`: field name ->
-    source key, see app/signatures/fields.py). Archived, never deleted: sent
-    requests keep pointing at it."""
+    source key, see app/signatures/fields.py). Archive hides it and keeps
+    its sendings; delete removes it with all its sendings."""
     __tablename__ = "signature_documents"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
@@ -68,12 +68,13 @@ class SignatureDocument(Base):
     kind: Mapped[SignatureKind] = mapped_column(
         SAEnum(SignatureKind), default=SignatureKind.PERSONAL, server_default="PERSONAL", nullable=False
     )
-    note_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("notes.id", ondelete="SET NULL"), nullable=True)
+    # MARKDOWN: the .md file in the templates folder (cloud, else local).
+    template_file: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     # LEASE: how many leaseholder slots the master reserves.
     max_signers: Mapped[int] = mapped_column(Integer, default=6, server_default="6", nullable=False)
     board_signs: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
     # MARKDOWN: where the fields sit on the *uploaded* master, and that
-    # version's fingerprint -- the current note may be newer (upload hint).
+    # version's fingerprint -- the current file may be newer (upload hint).
     layout: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     uploaded_fingerprint: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     audience: Mapped[SignatureAudience] = mapped_column(SAEnum(SignatureAudience), nullable=False)

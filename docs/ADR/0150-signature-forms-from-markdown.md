@@ -11,19 +11,23 @@ and fields (type, position as page fractions, default, read-only) via
 
 ## Decision
 
-- **Templates are notes** in a "Signature templates" top folder of the
-  notes folder, so any cloud backend works and they're edited like notes.
+- **Templates are `.md` files** in a templates folder the admin chooses
+  freely in the configured cloud storage (any backend, ADR 0106; default
+  "Signature templates"). Without cloud storage, Parcella keeps them in
+  its own private uploads folder (`app/static/uploads/private/signature_templates`,
+  never served from /static), filled by an upload on the form's page; the
+  same upload writes into the cloud folder when there is one.
   Markdown with placeholders (`{{street}}`, `{{signature}}`,
   `{{board_signature}}`, a `{{#leaseholders}}` slot block for leases).
 - **Parcella renders a master PDF** with the club letterhead and, from the
   same WeasyPrint render (`page.anchors`), the position of every
   placeholder. The admin uploads the master to DocuSeal once per version
   and picks it in Parcella; the layout of *that* render is stored with it.
-- **A fingerprint** of the render tells the admin when the note (or the
+- **A fingerprint** of the render tells the admin when the file (or the
   letterhead) no longer matches the uploaded version, with a field diff.
   Until a new upload, sendings use the old template + its layout, so a
   sending is always consistent. The confirmation checks the version, so a
-  note edited after downloading can't be paired with the wrong PDF.
+  file edited after downloading can't be paired with the wrong PDF.
 - **Each sending copies the master** and sets exactly the roles and fields
   it needs; the copy is archived when the request ends. The uploaded master
   has no fields at all.
@@ -31,12 +35,21 @@ and fields (type, position as page fractions, default, read-only) via
   person (DocuSeal order 1). A request completes on `submission.completed`
   (or on the person's signature if the board doesn't sign).
 
-Rejected: DocuSeal Pro or another service (kermie: the manual upload is fine
-if Parcella says when); field placement in DocuSeal (repeated work per
+Rejected: forms as notes in a top folder of the notes folder (the first
+version, replaced 2026-12-01). It tied the forms to the notes module and
+its folder, against the rule that storage stays backend-agnostic and that
+every folder is the club's own choice. DocuSeal Pro or another service
+(kermie: the manual upload is fine if Parcella says when); field placement in DocuSeal (repeated work per
 version); text tags (not parsed by CE on upload).
 
 ## Consequences
 
+- **Archive** hides a document and keeps its sendings (ADR 0005).
+  **Delete** removes it together with every sending of it (kermie,
+  2026-12-02: test documents must be removable): their records, signer
+  rows and locally kept files go; files already filed in the cloud stay.
+  A webhook for a deleted sending is ignored. The confirmation says how
+  many sendings go with it.
 - One manual step per form version (download, upload, pick).
 - `page.anchors` is WeasyPrint's public API (pinned to 70.0); a WeasyPrint
   update needs the render test to pass.

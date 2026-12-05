@@ -64,17 +64,25 @@ Under **Integrations → Signatures → Documents**, click **Add document**:
 6. **Save**.
 
 **Archive** takes a document out of the drop-down; documents already
-sent keep their history. **Restore** brings it back.
+sent keep their history. **Restore** brings it back. **Delete** (the bin
+button) removes a document for good, together with every sending of it:
+those disappear from the members' and applicants' cards. Files already
+filed in the cloud stay there. Parcella asks first and says how many
+sendings go with it.
 
-## Forms written in Parcella
+## Forms from a Markdown file {#forms-from-a-markdown-file}
 
-Instead of building a form in DocuSeal, you can write it as a **note** in
-Parcella, in Markdown, with placeholders. Parcella adds the club letterhead,
-and you only upload the finished PDF to DocuSeal: you never place a field
-there.
+Instead of building a form in DocuSeal, you can write it as a **Markdown
+file** (`.md`, any text editor), with placeholders. Parcella adds the club
+letterhead, and you only upload the finished PDF to DocuSeal: you never
+place a field there.
 
-1. Put the note in the folder **Signature templates** of the notes folder
-   (the folder name can be changed on the Signatures card).
+1. Put the file in the **Templates folder** of your cloud storage. You
+   choose that folder freely on the Signatures card -- type it, or click
+   **Browse…** and pick it (default **Signature templates**). Without cloud storage, Parcella keeps the
+   files itself: use **Upload a form (.md)** on the form's page. The
+   same upload also works with cloud storage; a file with the same name
+   is replaced.
 2. Write the text and put placeholders where the form needs data:
 
     | Placeholder | Filled with |
@@ -88,18 +96,21 @@ there.
     A width can follow a colon: `{{street:9cm}}`.
 
 3. Under **Integrations → Signatures → Documents**, click
-   **Form written in Parcella**, give it a name, choose the note and save.
-   Tick **The board signs too** if the note has `{{board_signature}}`; the
+   **Form from a Markdown file**, give it a name, choose the file and save.
+   Tick **The board signs too** if the file has `{{board_signature}}`; the
    board signs with the **Board email (for signatures)** from
    [Settings](settings.md).
 4. Under **Form for DocuSeal**: **Download the PDF for DocuSeal**, upload it
-   in DocuSeal as a new template (without adding fields), then choose that
-   template here and click **Uploaded**.
+   in DocuSeal as a new template and leave it as it is: no fields, and
+   don't send it from DocuSeal (it has no fields, so the person couldn't
+   fill anything in). Then choose that template here and click **Uploaded**.
+5. Send it from Parcella, on a member's or applicant's **Signatures** card.
+   Each sending gets its own copy of the template with the fields on it.
 
 The person's data is filled in when sending, and what they change comes
 back, as for any document.
 
-**When you change the note**, Parcella shows **upload needed** next to the
+**When you change the file**, Parcella shows **upload needed** next to the
 document on the Signatures card, and on the document's page what changed
 (fields added, removed, moved, or only the text). Until you upload the new
 PDF, the previous version is sent, so a half-finished edit never goes out.
@@ -159,8 +170,9 @@ status: **Sent**, **Signed**, **Declined** or **Expired**.
 - **The signed PDF and the audit log are filed**: in the member's plot
   folder in the cloud. For a member without exactly one plot folder, or
   for an applicant, they go into a subfolder of the
-  **Folder for signed documents** (Integrations → Signatures); without
-  cloud storage they're kept in Parcella. Either way you can open them
+  **Results folder in the cloud (signed documents)** (Integrations →
+  Signatures; type it or pick it with **Browse…**). Leave that folder
+  empty, or work without cloud storage, and they're kept in Parcella only. Either way you can open them
   from the card (**Signed document**, **Audit log**).
 - **Email consent** is switched on, if the document is set up that way.
 - **What the person filled in comes back:**

@@ -102,6 +102,20 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
             root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
             not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
         )
+    # Same picker for the signature templates folder (ADR 0150).
+    # Same picker for the signature folders: templates (ADR 0150) and signed results.
+    templates_picker = results_picker = None
+    for param in ("templates_pick", "results_pick"):
+        if cloud_storage_active and request.query_params.get(param) == "1":
+            picker = await browse_folder_picker(
+                db, request.query_params.get("pick_path", ""),
+                root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
+                not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+            )
+            if param == "templates_pick":
+                templates_picker = picker
+            else:
+                results_picker = picker
 
 
     deck_result = await db.execute(
@@ -150,6 +164,8 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "external_contacts_folder_error": request.query_params.get("external_contacts_folder_error"),
         "print_folder_path": print_folder_path,
         "print_picker": print_picker,
+        "templates_picker": templates_picker,
+        "results_picker": results_picker,
         "print_folder_saved": request.query_params.get("print_folder_saved"),
         "print_folder_error": request.query_params.get("print_folder_error"),
         "notes_folder_path": await load_notes_folder(db),
@@ -167,6 +183,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         "signature_documents": await signatures_svc.list_documents(db, include_archived=True),
         "signature_upload_needed": await signatures_svc.documents_needing_upload(db, getattr(request.state, "language", "en")),
         "signature_templates_folder": await signatures_svc.templates_folder(db),
+        "signature_sent_counts": await signatures_svc.sent_counts(db),
         "signatures_folder_path": await db.scalar(
             select(ClubSetting.value).where(ClubSetting.key == signatures_svc.CLOUD_FOLDER_SETTING)
         ),
@@ -483,19 +500,21 @@ async def integrations_signatures_test(request: Request, db: AsyncSession = Depe
 
 @router.post("/integrations/signatures/templates-folder")
 async def integrations_signature_templates_folder_save(
-    request: Request, folder: str = Form(""), db: AsyncSession = Depends(get_db),
+    request: Request, relative_path: str = Form(""), db: AsyncSession = Depends(get_db),
 ):
-    """Which top folder of the notes folder holds the signature templates
-    (ADR 0150). Blank = the default name."""
+    """Which cloud folder holds the .md signature forms (ADR 0150), any
+    backend. Blank = the default name."""
     await require_system_admin(request, db)
-    value = folder.strip().strip("/")[:200]
-    if "/" in value or ".." in value:
-        return RedirectResponse(
-            f"/admin/integrations?signatures_error={urllib.parse.quote('A single folder name, please.')}#signatures",
-            status_code=303,
-        )
-    await upsert_club_setting(db, signatures_svc.TEMPLATES_FOLDER_SETTING, value or None,
-                              "Notes folder with the signature templates")
+    value = None
+    if relative_path.strip():
+        try:
+            value = sanitize_relative_path(relative_path)[:200]
+        except InvalidCloudPathError as e:
+            return RedirectResponse(
+                f"/admin/integrations?signatures_error={urllib.parse.quote(str(e))}#signatures", status_code=303,
+            )
+    await upsert_club_setting(db, signatures_svc.TEMPLATES_FOLDER_SETTING, value,
+                              "Cloud folder with the signature forms (.md)")
     await db.commit()
     return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
 

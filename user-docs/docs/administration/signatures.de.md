@@ -69,17 +69,26 @@ Klick unter **Integrationen → Unterschriften → Dokumente** auf
 6. **Speichern**.
 
 **Archivieren** nimmt ein Dokument aus der Auswahl; bereits gesendete
-Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück.
+Dokumente behalten ihren Verlauf. **Wiederherstellen** holt es zurück. **Löschen**
+(der Papierkorb) entfernt ein Dokument endgültig, mit allen Versendungen:
+Die verschwinden von den Karten der Mitglieder und Bewerber. Bereits in
+der Cloud abgelegte Dateien bleiben dort. Parcella fragt vorher nach und
+sagt, wie viele Versendungen mitgehen.
 
-## In Parcella geschriebene Formulare {#forms-written-in-parcella}
+## Formulare aus einer Markdown-Datei {#forms-from-a-markdown-file}
 
-Statt ein Formular in DocuSeal zu bauen, kannst du es als **Notiz** in
-Parcella schreiben, in Markdown, mit Platzhaltern. Parcella setzt den
-Briefkopf des Vereins dazu, und du lädst nur das fertige PDF in DocuSeal
-hoch: Felder setzt du dort nie.
+Statt ein Formular in DocuSeal zu bauen, kannst du es als
+**Markdown-Datei** schreiben (`.md`, mit jedem Texteditor), mit
+Platzhaltern. Parcella setzt den Briefkopf des Vereins dazu, und du lädst
+nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
 
-1. Leg die Notiz im Ordner **Signature templates** des Notizen-Ordners ab
-   (den Ordnernamen kannst du auf der Karte Unterschriften ändern).
+1. Leg die Datei im **Vorlagen-Ordner** deines Cloud-Speichers ab. Den
+   Ordner wählst du frei auf der Karte Unterschriften -- tipp ihn ein oder
+   klick auf **Durchsuchen…** und wähl ihn aus (Standard:
+   **Signature templates**). Ohne Cloud-Speicher bewahrt Parcella die
+   Dateien selbst auf: Nimm **Formular hochladen (.md)** auf der Seite
+   des Formulars. Das Hochladen klappt auch mit Cloud-Speicher; eine
+   Datei mit gleichem Namen wird ersetzt.
 2. Schreib den Text und setz Platzhalter, wo das Formular Daten braucht:
 
     | Platzhalter | Gefüllt mit |
@@ -93,19 +102,24 @@ hoch: Felder setzt du dort nie.
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
 
 3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
-   **In Parcella geschriebenes Formular**, gib einen Namen, wähl die Notiz
-   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Notiz
+   **Formular aus einer Markdown-Datei**, gib einen Namen, wähl die Datei
+   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Datei
    `{{board_signature}}` hat; der Vorstand unterschreibt mit der
    **Vorstands-E-Mail (für Unterschriften)** aus den
    [Einstellungen](settings.md).
 4. Unter **Formular für DocuSeal**: **PDF für DocuSeal herunterladen**, in
-   DocuSeal als neue Vorlage hochladen (ohne Felder anzulegen), dann diese
-   Vorlage hier wählen und **Hochgeladen** klicken.
+   DocuSeal als neue Vorlage hochladen und so lassen: keine Felder, und
+   nicht aus DocuSeal verschicken (sie hat keine Felder, die Person könnte
+   nichts ausfüllen). Dann diese Vorlage hier wählen und **Hochgeladen**
+   klicken.
+5. Verschick es aus Parcella, über die Karte **Unterschriften** eines
+   Mitglieds oder Bewerbers. Jede Versendung bekommt ihre eigene Kopie der
+   Vorlage mit den Feldern darauf.
 
 Beim Senden werden die Daten der Person eingetragen, und was sie ändert,
 kommt zurück, wie bei jedem Dokument.
 
-**Wenn du die Notiz änderst**, zeigt Parcella auf der Karte Unterschriften
+**Wenn du die Datei änderst**, zeigt Parcella auf der Karte Unterschriften
 neben dem Dokument **hochladen nötig** und auf der Seite des Dokuments, was
 sich geändert hat (neue, entfernte, verschobene Felder oder nur Text). Bis du
 das neue PDF hochlädst, wird die bisherige Version gesendet, sodass nie eine
@@ -170,9 +184,10 @@ listet jedes gesendete Dokument mit seinem Status: **Gesendet**,
 - **Die unterschriebene PDF und das Prüfprotokoll werden abgelegt**: im
   Parzellenordner des Mitglieds in der Cloud. Bei einem Mitglied ohne
   genau einen Parzellenordner oder bei einem Bewerber landen sie in einem
-  Unterordner des **Ordners für unterschriebene Dokumente**
-  (Integrationen → Unterschriften); ohne Cloud-Speicher bleiben sie in
-  Parcella. In jedem Fall öffnest du sie über die Karte
+  Unterordner des **Ergebnis-Ordners in der Cloud (unterschriebene
+  Dokumente)** (Integrationen → Unterschriften; eintippen oder mit
+  **Durchsuchen…** auswählen). Ist der Ordner leer oder gibt es keinen
+  Cloud-Speicher, bleiben sie nur in Parcella. In jedem Fall öffnest du sie über die Karte
   (**Unterschriebenes Dokument**, **Prüfprotokoll**).
 - Die **E-Mail-Einwilligung** wird eingeschaltet, wenn das Dokument so
   eingerichtet ist.

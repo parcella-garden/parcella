@@ -475,11 +475,12 @@
       "signatures_type_hint": "Eén dienst tegelijk.",
       "signatures_webhook_header": "Webhook-adres",
       "signatures_webhook_help": "Vul dit adres in als webhook in de ondertekeningsdienst, met de gebeurtenissen voor ondertekende, geweigerde en verlopen documenten.",
-      "signatures_folder_header": "Map voor ondertekende documenten",
-      "signatures_folder_help": "Ondertekende documenten komen in de perceelmap van het lid. Voor leden zonder precies één perceelmap en voor aanmelders komen ze in een submap van deze map. Zonder cloudopslag blijven ze in Parcella.",
+      "signatures_folder_header": "Resultatenmap in de cloud (ondertekende documenten)",
+      "signatures_folder_help": "Ondertekende documenten (pdf en audittrail) worden in je cloudopslag bewaard: in de perceelmap van het lid of, bij een pachtcontract, in de map van het perceel. Voor aanmelders en leden zonder precies één perceelmap komen ze in een submap van deze map. Laat je hem leeg, dan blijven die alleen in Parcella.",
       "signatures_documents_header": "Documenten",
       "signatures_document_add": "Document toevoegen",
-      "signatures_no_documents": "Nog geen documenten."
+      "signatures_no_documents": "Nog geen documenten.",
+      "signatures_folder_help_local": "Er is geen cloudopslag ingesteld: ondertekende documenten blijven in Parcella. Download ze op de pagina van het lid, de aanmelder of het perceel."
     },
     "system": {
       "page_title": "Systeem",
@@ -4184,7 +4185,6 @@
       "not_configured": "Er is geen ondertekeningsdienst ingesteld.",
       "not_uploaded": "Dit formulier is nog niet naar DocuSeal geüpload.",
       "no_board_email": "Er is geen e-mailadres van het bestuur (Instellingen → verenigingsgegevens).",
-      "note_missing": "De sjabloonnotitie ontbreekt.",
       "slots_in_personal": "{{#leaseholders}} hoort alleen in huurovereenkomsten.",
       "no_slots_in_lease": "Een huurovereenkomst heeft een blok {{#leaseholders}} … {{/leaseholders}} nodig.",
       "board_signature_missing": "„Het bestuur tekent ook” is aangevinkt, maar de notitie heeft geen {{board_signature}}.",
@@ -4194,7 +4194,11 @@
       "master_changed": "De notitie is gewijzigd na het downloaden van de pdf. Download de nieuwe pdf en upload die.",
       "no_leaseholders": "Er is niemand om de overeenkomst naar te sturen.",
       "too_many_leaseholders": "Het perceel heeft meer huurders dan de overeenkomst plaatsen heeft. Verhoog „Plaatsen voor huurders” en upload de nieuwe pdf.",
-      "invalid_kind": "Onbekende soort document."
+      "invalid_kind": "Onbekende soort document.",
+      "template_missing": "Het formulierbestand ontbreekt.",
+      "templates_unreachable": "De sjablonenmap in de cloudopslag kan niet worden gelezen.",
+      "template_not_markdown": "Upload een Markdown-bestand (.md, UTF-8).",
+      "template_too_large": "Het bestand is te groot (maximaal 1 MB)."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4219,7 +4223,10 @@
       "archived": "Gearchiveerd",
       "archive": "Archiveren",
       "unarchive": "Herstellen",
-      "saved": "Opgeslagen."
+      "saved": "Opgeslagen.",
+      "delete": "Verwijderen",
+      "delete_confirm": "‘{name}’ verwijderen? Het is nooit verstuurd.",
+      "delete_confirm_sent": "‘{name}’ met alle verzendingen ({count}) verwijderen? Hun gegevens verdwijnen van de kaarten van leden en aanmelders. Bestanden die al in de cloud staan, blijven daar. Dit kan niet ongedaan worden gemaakt."
     },
     "handover": {
       "takeover": "Uit ondertekende documenten:"
@@ -4245,11 +4252,8 @@
       "ticked_by_help": "Met de module Handtekeningen: de procespagina krijgt een knop om dit document naar het lid of de aanmelder van het proces te sturen, en ondertekenen vinkt het vakje aan. Ontbreekt er verder niets in de stap, dan gaat het proces vanzelf verder."
     },
     "markdown": {
-      "new_title": "Nieuw formulier, geschreven in Parcella",
+      "new_title": "Nieuw formulier uit een Markdown-bestand",
       "settings_header": "Instellingen",
-      "note": "Sjabloon (notitie)",
-      "choose_note": "Kies een notitie",
-      "note_help": "Notities in de map „{folder}” van de notitiemap. Schrijf het formulier daar in Markdown, met tijdelijke aanduidingen.",
       "board_signs": "Het bestuur tekent ook (na de persoon)",
       "board_signs_help": "Het bestuur tekent met {email} (Instellingen → verenigingsgegevens).",
       "board_email_missing": "Nog geen e-mailadres van het bestuur: stel het in onder Instellingen → verenigingsgegevens.",
@@ -4268,27 +4272,34 @@
       "old_version_in_use": "Tot dan wordt de vorige versie verstuurd.",
       "download": "Pdf voor DocuSeal downloaden",
       "version": "versie {version}",
-      "upload_step": "Upload de pdf in DocuSeal als nieuw sjabloon. Voeg geen velden toe: die plaatst Parcella.",
-      "pick_step": "Kies dat sjabloon hier en bevestig.",
+      "upload_step": "Upload de pdf in DocuSeal als nieuw sjabloon en laat het zoals het is: geen velden, en verstuur het niet vanuit DocuSeal.",
+      "pick_step": "Kies daarna hier dat sjabloon en klik op Geüpload. Verstuur het formulier vervolgens via de kaart Handtekeningen van een lid of aanmelder: Parcella kopieert het sjabloon voor elke persoon en plaatst de velden op de kopie.",
       "confirm_upload": "Geüpload",
-      "add": "Formulier geschreven in Parcella",
+      "add": "Formulier uit een Markdown-bestand",
       "upload_badge": "uploaden nodig",
       "templates_folder_header": "Sjablonenmap",
-      "templates_folder_help": "De bovenste map in de notitiemap met de formulieren in Markdown.",
-      "no_notes": "In de map „{folder}” staat nog geen notitie. Zet het formulier daar of wijzig de map:",
+      "templates_folder_help": "De map in je cloudopslag met de formulieren als .md-bestanden. Zonder cloudopslag bewaart Parcella ze zelf: upload ze op de pagina van het formulier.",
       "kind": "Soort",
       "kind_PERSONAL": "Persoonlijk (één persoon)",
       "kind_LEASE": "Huurovereenkomst (alle huurders van een perceel)",
       "max_signers": "Plaatsen voor huurders",
       "kind_help": "Een huurovereenkomst heeft een blok {{#leaseholders}}; de pdf reserveert zoveel plaatsen, en elke verzending vult er zoveel als het perceel huurders heeft.",
-      "lease_placeholders": "Bij huurovereenkomsten ook:"
+      "lease_placeholders": "Bij huurovereenkomsten ook:",
+      "file": "Formulierbestand (.md)",
+      "choose_file": "Kies een bestand",
+      "file_help_cloud": "De .md-bestanden in de map ‘{folder}’ van je cloudopslag. Schrijf het formulier daar in Markdown, met plaatshouders.",
+      "file_help_local": "Er is geen cloudopslag ingesteld, dus Parcella bewaart de formulieren zelf. Upload het .md-bestand hieronder.",
+      "no_files": "Er is nog geen .md-bestand. Upload er hieronder een.",
+      "upload_file": "Formulier uploaden (.md)",
+      "upload_file_button": "Uploaden",
+      "upload_file_help": "Komt in de sjablonenmap. Een bestand met dezelfde naam wordt vervangen."
     },
     "lease": {
       "header": "Huurovereenkomst",
       "sent": "Verzonden. Elke huurder krijgt de overeenkomst per e-mail; het bestuur tekent daarna.",
       "send": "Huurovereenkomst ter ondertekening versturen",
       "goes_to": "Gaat naar: {people}, daarna het bestuur.",
-      "no_documents": "Nog geen huurovereenkomst geschreven in Parcella en geüpload (Integraties → Handtekeningen).",
+      "no_documents": "Nog geen pachtcontract uit een Markdown-bestand geüpload (Integraties → Handtekeningen).",
       "board": "Bestuur",
       "plot": "Perceel {plot}",
       "applicant": "Een aanmelder"

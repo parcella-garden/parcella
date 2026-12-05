@@ -11,7 +11,7 @@ from datetime import date
 from typing import Optional
 from urllib.parse import quote, urlencode
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -379,9 +379,14 @@ async def _render_markdown_document(request: Request, db: AsyncSession, user: Us
     if document and master and master.rendered and not master.problems and master.needs_upload:
         templates_list, list_error = await _template_choices(db)
         error = error or list_error
+    files, files_error = await svc.template_files(db)
+    storage = await svc.templates_storage(db)
+    if storage is not None:
+        await storage.aclose()
     return templates.TemplateResponse(request, "admin/signature_markdown.html", {
         "request": request, "user": user, "document": document, "master": master,
-        "notes": await svc.template_notes(db), "folder": await svc.templates_folder(db),
+        "files": files, "files_error": files_error, "folder": await svc.templates_folder(db),
+        "cloud": storage is not None,
         "audiences": [a.value for a in SignatureAudience], "templates": templates_list or [],
         "board_email": await svc.board_signing_email(db), "error": error,
         "saved": request.query_params.get("saved") == "1",
@@ -393,14 +398,14 @@ async def markdown_document_save(request: Request, db: AsyncSession = Depends(ge
     user = await require_system_admin(request, db)
     form = await request.form()
     document = await _document_or_404(request, db, form.get("document_id") or None)
-    note_id = form.get("note_id") or None
-    if note_id not in {n.id for n in await svc.template_notes(db)}:
-        return await _render_markdown_document(request, db, user, document, error=_ERR + "note_missing",
+    template_file = form.get("template_file") or None
+    if template_file not in (await svc.template_files(db))[0]:
+        return await _render_markdown_document(request, db, user, document, error=_ERR + "template_missing",
                                                status_code=400)
     try:
         document = await svc.save_markdown_document(
             db, document, provider=await SIGNATURES.get_active_type(db) or "docuseal",
-            name=form.get("name") or "", note_id=note_id, audience=form.get("audience") or "BOTH",
+            name=form.get("name") or "", template_file=template_file, audience=form.get("audience") or "BOTH",
             board_signs=bool(form.get("board_signs")), sets_email_consent=bool(form.get("sets_email_consent")),
             kind=form.get("kind") or "PERSONAL",
             max_signers=int(form.get("max_signers")) if (form.get("max_signers") or "").isdigit() else 6,
@@ -409,6 +414,20 @@ async def markdown_document_save(request: Request, db: AsyncSession = Depends(ge
         await db.rollback()
         return await _render_markdown_document(request, db, user, document, error=e.key, status_code=400)
     return RedirectResponse(f"/admin/signatures/documents/{document.id}?saved=1", status_code=303)
+
+
+@admin_router.post("/templates/upload")
+async def markdown_template_upload(request: Request, document_id: str = Form(""), file: UploadFile = File(...),
+                                   db: AsyncSession = Depends(get_db)):
+    """A .md form into the templates folder: the cloud's, else Parcella's own."""
+    user = await require_system_admin(request, db)
+    document = await _document_or_404(request, db, document_id or None)
+    try:
+        await svc.store_template(db, file.filename or "", await file.read(svc.MAX_TEMPLATE_BYTES + 1))
+    except ServiceError as e:
+        return await _render_markdown_document(request, db, user, document, error=e.key, status_code=400)
+    target = f"/admin/signatures/documents/{document.id}" if document else "/admin/signatures/documents/new?source=MARKDOWN"
+    return RedirectResponse(target, status_code=303)
 
 
 @admin_router.get("/documents/{document_id}/master.pdf")
@@ -474,6 +493,13 @@ async def document_save(request: Request, db: AsyncSession = Depends(get_db)):
     except ServiceError as e:
         await db.rollback()
         return await _render_document(request, db, user, document, template_id, error=e.key, status_code=400)
+    return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
+
+
+@admin_router.post("/documents/{document_id}/delete")
+async def document_delete(document_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    await require_system_admin(request, db)
+    await svc.delete_document(db, await _document_or_404(request, db, document_id))
     return RedirectResponse("/admin/integrations?signatures_saved=1#signatures", status_code=303)
 
 
