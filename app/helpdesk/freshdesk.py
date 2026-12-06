@@ -64,6 +64,7 @@ class FreshdeskProvider(HttpHelpdeskProvider):
             status=self._status(raw),
             raw_status=_STATUS_NAMES.get(raw.get("status"), str(raw.get("status"))),
             updated_at=parse_iso(raw.get("updated_at")) or datetime.now(timezone.utc),
+            created_at=parse_iso(raw.get("created_at")),
             mailbox_id=str(raw["group_id"]) if raw.get("group_id") else None,
         )
 

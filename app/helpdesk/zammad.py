@@ -79,6 +79,7 @@ class ZammadProvider(HttpHelpdeskProvider):
             status=_STATE_MAP.get(state, STATUS_ACTIVE),
             raw_status=state or "open",
             updated_at=parse_iso(raw.get("updated_at")) or datetime.now(timezone.utc),
+            created_at=parse_iso(raw.get("created_at")),
             mailbox_id=raw.get("group") if isinstance(raw.get("group"), str) else None,
             message_count=raw.get("article_count"),
         )

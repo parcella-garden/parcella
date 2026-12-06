@@ -3625,6 +3625,18 @@
       "with": "Avec raccordement électrique",
       "without": "Sans raccordement électrique",
       "series_plots": "Parcelles"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "Nouveaux tickets du helpdesk par trimestre",
+      "series_tickets": "Tickets",
+      "note_missing": "{count} ticket(s) n'ont pas encore de date d'arrivée ; elle sera complétée lors de la prochaine synchronisation du helpdesk."
+    },
+    "email_consent": {
+      "title": "Membres selon le consentement aux e-mails",
+      "with_address": "Accepte les e-mails, adresse enregistrée",
+      "without_address": "Accepte les e-mails, aucune adresse",
+      "no_consent": "Pas de consentement aux e-mails",
+      "series_members": "Membres"
     }
   },
   "notes": {

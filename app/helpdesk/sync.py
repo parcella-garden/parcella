@@ -121,10 +121,16 @@ async def sync_helpdesk_conversations(db: AsyncSession, provider: HelpdeskProvid
         select(func.max(HelpdeskConversationLink.external_updated_at))
         .where(HelpdeskConversationLink.provider == provider.type)
     )
-    conversations = await provider.list_conversations(updated_since=last_updated)
+    # Rows synced before issue #467 lack their creation date: one full
+    # re-sync per helpdesk fills it in, then the flag stops it.
+    backfill_key = f"helpdesk_created_at_filled_{provider.type}"
+    needs_backfill = await db.get(ClubSetting, backfill_key) is None
+    conversations = await provider.list_conversations(updated_since=None if needs_backfill else last_updated)
     for conversation in conversations:
         await _upsert_conversation(db, provider.type, conversation)
-    if conversations:
+    if needs_backfill:
+        db.add(ClubSetting(key=backfill_key, value="1", description="Helpdesk creation dates filled in (issue #467)"))
+    if conversations or needs_backfill:
         await db.commit()
 
     await _reconcile_deletions(db, provider)
@@ -306,6 +312,7 @@ async def _upsert_conversation(db: AsyncSession, provider: str, conversation: He
             member_id=member_id,
             parcel_id=parcel_id,
             external_updated_at=conversation.updated_at,
+            external_created_at=conversation.created_at,
         ))
     else:
         link.subject = (conversation.subject or link.subject)[:255]
@@ -319,6 +326,8 @@ async def _upsert_conversation(db: AsyncSession, provider: str, conversation: He
         if conversation.message_count is not None:
             link.message_count = conversation.message_count
         link.external_updated_at = conversation.updated_at
+        if conversation.created_at is not None:
+            link.external_created_at = conversation.created_at
         if member_id is not None:
             link.member_id = member_id
             link.parcel_id = parcel_id

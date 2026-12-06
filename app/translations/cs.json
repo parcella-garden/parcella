@@ -3625,6 +3625,18 @@
       "with": "S elektrickou přípojkou",
       "without": "Bez elektrické přípojky",
       "series_plots": "Parcely"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "Nové tikety helpdesku za čtvrtletí",
+      "series_tickets": "Tikety",
+      "note_missing": "{count} tiketů zatím nemá datum přijetí; doplní se při další synchronizaci helpdesku."
+    },
+    "email_consent": {
+      "title": "Členové podle souhlasu s e-mailem",
+      "with_address": "Souhlas s e-mailem, adresa uložena",
+      "without_address": "Souhlas s e-mailem, bez adresy",
+      "no_consent": "Bez souhlasu s e-mailem",
+      "series_members": "Členové"
     }
   },
   "notes": {

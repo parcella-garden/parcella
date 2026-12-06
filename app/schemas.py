@@ -746,6 +746,7 @@ class HelpdeskConversationLinkOut(BaseModel):
     parcel_id: Optional[str] = None
     task_id: Optional[str] = None
     external_updated_at: datetime
+    external_created_at: Optional[datetime] = None
     last_synced_at: datetime
 
 

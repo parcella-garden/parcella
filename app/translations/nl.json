@@ -3625,6 +3625,18 @@
       "with": "Met stroomaansluiting",
       "without": "Zonder stroomaansluiting",
       "series_plots": "Tuinen"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "Nieuwe helpdesktickets per kwartaal",
+      "series_tickets": "Tickets",
+      "note_missing": "{count} ticket(s) hebben nog geen binnenkomstdatum; die wordt bij de volgende helpdesksynchronisatie aangevuld."
+    },
+    "email_consent": {
+      "title": "Leden naar e-mailtoestemming",
+      "with_address": "Mag e-mail ontvangen, adres bekend",
+      "without_address": "Mag e-mail ontvangen, geen adres bekend",
+      "no_consent": "Geen e-mailtoestemming",
+      "series_members": "Leden"
     }
   },
   "notes": {

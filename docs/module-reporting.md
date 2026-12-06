@@ -12,8 +12,10 @@ from existing tables, with no stored snapshots. See [ADR 0118](./ADR/0118-report
   also require read access to work hours, applicants or metering.
 - **Sections follow their module.** The applicant figures need
   `applicants`, work hours and transfers need `work_hours`, and
-  electricity needs `electricity`. If that module is off, the section
-  is hidden.
+  electricity needs `electricity`, and the helpdesk tickets need
+  `freescout_bridge`. If that module is off, the section is hidden. A
+  builder can also return `None` to hide its section (the tickets chart
+  without a helpdesk that has the INBOX capability).
 
 ## Figures and their definitions
 
@@ -29,6 +31,8 @@ year with data and ending with the current year. A year is measured on
 | Applicants per quarter / per year | By `applied_at`. The quarter view shows the previous and the current year. |
 | Work hours per year | Only years with a `WorkHoursConfiguration`, using the rows of `evaluate_year()`. **Each row lands in exactly one category**, checked in this order: exempt → owes the fee (`outstanding_hours > 0`) → fulfilled with sponsorship hours → fulfilled by sessions. A row is a plot in PER_PARCEL years and a member in PER_MEMBER years, and a note names those years. |
 | Hours transfers per year | Number of `HoursTransfer` rows and their total hours, by `year`. |
+| Members by email consent | Today only: active members by `Member.email_notifications` ("May receive information by email") and whether they have any `MemberEmail`: `with_address`, `without_address` (consent but unreachable by email), `no_consent`. |
+| New helpdesk tickets per quarter | Conversation links of the active helpdesk by `external_created_at` (the helpdesk's own creation date, issue #467), status not `spam`/`deleted`. From the first quarter with a ticket (within `MAX_YEARS`) to the current quarter. Rows without the date yet (synced before #467, until the one full re-sync) are left out, and a note says how many. |
 | Plots with electricity | Today only: `ACTIVE` parcels with at least one `MeteringPoint` (medium ELECTRICITY, type PARCEL) vs. without. |
 
 ## How it's built
@@ -58,7 +62,7 @@ year with data and ending with the current year. A year is measured on
 
 ## Known gaps
 
-- Figures with no date history (electricity, generations) are shown
+- Figures with no date history (electricity, generations, email consent) are shown
   for today only. Answering "how was it in 2023" would need snapshots,
   which ADR 0118 rejects for now.
 - Soft-deleted members disappear from every past year.
