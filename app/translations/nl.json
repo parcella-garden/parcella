@@ -493,7 +493,8 @@
       "handover_status_leave": "Ticket laten zoals het is",
       "handover_status_closed": "Ticket sluiten",
       "handover_status_pending": "Ticket op wachtend zetten",
-      "handover_status_unsupported": "De actieve helpdesk kan de status van een ticket niet via zijn API wijzigen, dus het ticket blijft zoals het is."
+      "handover_status_unsupported": "De actieve helpdesk kan de status van een ticket niet via zijn API wijzigen, dus het ticket blijft zoals het is. Sommige helpdesks hebben hiervoor een extra verbindingsinstelling nodig (FreeScout: ‘Gebruikers-ID (agent)’): vul die hierboven in bij de verbindingsinstellingen en sla ze daar op.",
+      "handover_save_button": "Overdrachtsinstellingen opslaan"
     },
     "system": {
       "page_title": "Systeem",

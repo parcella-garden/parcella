@@ -190,8 +190,8 @@ new requests there.
 |---|---|
 | **Days without an update** | After this many days without an update, an open conversation becomes a card on the task board, once. 0 or empty = off. |
 | **Task list** | The list the cards go into. |
-| **Then, in the helpdesk** | **Leave the ticket as it is**, **Close the ticket** or **Set the ticket to pending**. Closing and parking only work with FreeScout, and only with its **Agent user ID** filled in; otherwise the ticket stays as it is. |
-| **Save** | Saves these three settings. |
+| **Then, in the helpdesk** | **Leave the ticket as it is**, **Close the ticket** or **Set the ticket to pending**. Closing and parking only work with FreeScout, and only with its **Agent user ID** filled in (in the connection settings above, saved with their own **Save** button); otherwise the ticket stays as it is. |
+| **Save hand-over settings** | Saves these three settings. |
 
 Answers are still written in the helpdesk: see
 [Support](../modules/support.md#long-running-requests).

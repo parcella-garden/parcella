@@ -493,7 +493,8 @@
       "handover_status_leave": "Leave the ticket as it is",
       "handover_status_closed": "Close the ticket",
       "handover_status_pending": "Set the ticket to pending",
-      "handover_status_unsupported": "The active helpdesk can't change a ticket's status through its API, so the ticket stays as it is."
+      "handover_status_unsupported": "The active helpdesk can't change a ticket's status through its API, so the ticket stays as it is. Some helpdesks need an extra connection setting for this (FreeScout: “Agent user ID”): enter it in the connection settings above and save them there.",
+      "handover_save_button": "Save hand-over settings"
     },
     "system": {
       "page_title": "System",

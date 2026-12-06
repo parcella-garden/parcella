@@ -493,7 +493,8 @@
       "handover_status_leave": "Pozostaw zgłoszenie bez zmian",
       "handover_status_closed": "Zamknij zgłoszenie",
       "handover_status_pending": "Ustaw zgłoszenie jako oczekujące",
-      "handover_status_unsupported": "Aktywny helpdesk nie może zmienić statusu zgłoszenia przez API, więc zgłoszenie pozostaje bez zmian."
+      "handover_status_unsupported": "Aktywny helpdesk nie może zmienić statusu zgłoszenia przez API, więc zgłoszenie pozostaje bez zmian. Niektóre helpdeski potrzebują do tego dodatkowego ustawienia połączenia (FreeScout: „ID użytkownika (agenta)”): wpisz je powyżej w ustawieniach połączenia i zapisz je tam.",
+      "handover_save_button": "Zapisz ustawienia przekazania"
     },
     "system": {
       "page_title": "System",

@@ -493,7 +493,8 @@
       "handover_status_leave": "Ponechať tiket bez zmeny",
       "handover_status_closed": "Uzavrieť tiket",
       "handover_status_pending": "Nastaviť tiket na čakajúci",
-      "handover_status_unsupported": "Aktívny helpdesk nevie cez svoje API zmeniť stav tiketu, tiket preto zostane bez zmeny."
+      "handover_status_unsupported": "Aktívny helpdesk nevie cez svoje API zmeniť stav tiketu, tiket preto zostane bez zmeny. Niektoré helpdesky na to potrebujú ďalšie nastavenie pripojenia (FreeScout: „ID používateľa (agenta)“): zadajte ho vyššie v nastaveniach pripojenia a uložte ho tam.",
+      "handover_save_button": "Uložiť nastavenia odovzdania"
     },
     "system": {
       "page_title": "Systém",
