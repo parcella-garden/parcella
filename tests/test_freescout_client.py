@@ -160,6 +160,13 @@ async def test_get_status_returns_none_when_state_field_says_deleted():
     await client.aclose()
 
 
+def test_listed_conversation_with_deleted_state_counts_as_deleted():
+    """The list must agree with get_status(): otherwise every sync flips a
+    deleted ticket between its old status and "deleted" (seen on #465)."""
+    raw = {"id": 8302, "status": "pending", "state": "deleted", "updatedAt": "2026-12-06T13:28:52Z"}
+    assert FreeScoutProvider._to_conversation(raw).status == "deleted"
+
+
 async def test_unauthorized_raises_helpdesk_error():
     client = _client(lambda r: httpx.Response(401))
     with pytest.raises(HelpdeskError, match="API key"):
@@ -184,3 +191,39 @@ async def test_server_error_raises_helpdesk_error_with_truncated_body():
     await client.aclose()
 
     assert len(str(exc_info.value)) < 400
+
+
+async def test_set_status_sends_the_agent_user_id():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(method=request.method, path=request.url.path, body=json.loads(request.content))
+        return httpx.Response(204)
+
+    client = FreeScoutProvider(
+        base_url="https://service.example.org", api_key="secret", user_id=3,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    await client.set_status("7346", "closed")
+    await client.aclose()
+
+    assert captured == {"method": "PUT", "path": "/api/conversations/7346", "body": {"byUser": 3, "status": "closed"}}
+
+
+async def test_add_note_posts_an_internal_note_as_the_agent():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(method=request.method, path=request.url.path, body=json.loads(request.content))
+        return httpx.Response(201)
+
+    client = FreeScoutProvider(
+        base_url="https://service.example.org", api_key="secret", user_id=3,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    await client.add_note("7346", "<a>card</a>")
+    await client.aclose()
+
+    assert captured == {"method": "POST", "path": "/api/conversations/7346/threads",
+                        "body": {"type": "note", "text": "<a>card</a>", "user": 3}}
+    assert not FreeScoutProvider("https://service.example.org", "secret").can("add_note")

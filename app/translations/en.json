@@ -481,7 +481,20 @@
       "signatures_documents_header": "Documents",
       "signatures_document_add": "Add document",
       "signatures_no_documents": "No documents yet.",
-      "signatures_folder_help_local": "No cloud storage is set up: signed documents stay in Parcella. Download them from the member's, applicant's or plot's page."
+      "signatures_folder_help_local": "No cloud storage is set up: signed documents stay in Parcella. Download them from the member's, applicant's or plot's page.",
+      "handover_title": "Move long-running tickets to the task board",
+      "handover_desc": "Open conversations without an update for the given number of days become a card on the task board, once each. Answers are still written in the helpdesk.",
+      "handover_saved": "Hand-over settings saved.",
+      "handover_days_label": "Days without an update",
+      "handover_days_hint": "0 or empty = off.",
+      "handover_list_label": "Task list",
+      "handover_list_none": "— choose a list —",
+      "handover_status_label": "Then, in the helpdesk",
+      "handover_status_leave": "Leave the ticket as it is",
+      "handover_status_closed": "Close the ticket",
+      "handover_status_pending": "Set the ticket to pending",
+      "handover_status_unsupported": "The active helpdesk can't change a ticket's status through its API, so the ticket stays as it is. Some helpdesks need an extra connection setting for this (FreeScout: “Agent user ID”): enter it in the connection settings above and save them there.",
+      "handover_save_button": "Save hand-over settings"
     },
     "system": {
       "page_title": "System",
@@ -2359,7 +2372,8 @@
       "adopt_button": "Adopt into Parcella",
       "label_completed": "Done",
       "completed_hint": "Done tasks are never shown as overdue. Moving a card into a done list marks it done automatically.",
-      "no_tags_defined": "No tags defined yet."
+      "no_tags_defined": "No tags defined yet.",
+      "answer_in_helpdesk": "Answer in {name}"
     },
     "lists": {
       "add_modal_title": "Add list",
@@ -3028,7 +3042,8 @@
     },
     "task": {
       "source_line": "Source: {name} conversation #{conversation_id}",
-      "member_line": "Member: {name}"
+      "member_line": "Member: {name}",
+      "customer_replied": "The {name} conversation \"{subject}\" is active again, probably a new reply. Answer it in {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3493,13 @@
         "fields": {
           "base_url": "FreeScout address",
           "api_key": "API key",
-          "mailbox_id": "Mailbox ID"
+          "mailbox_id": "Mailbox ID",
+          "user_id": "Agent user ID"
         },
         "hints": {
           "api_key": "Generate one under FreeScout's Manage -> API & Webhooks page.",
-          "mailbox_id": "The mailbox to sync (see its address, e.g. /mailbox/1). Defaults to 1."
+          "mailbox_id": "The mailbox to sync (see its address, e.g. /mailbox/1). Defaults to 1.",
+          "user_id": "Only needed to close or park tickets when they move to the task board: FreeScout records the change as this user (see the address of the user's profile, e.g. /users/profile/1)."
         }
       },
       "zammad": {
@@ -3551,6 +3568,9 @@
           "api_key": "Shown under your Freshdesk profile settings -> View API key."
         }
       }
+    },
+    "note": {
+      "card_created": "This conversation is now a card on the task board: {link}"
     }
   },
   "reporting": {

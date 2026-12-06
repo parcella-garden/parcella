@@ -481,7 +481,20 @@
       "signatures_documents_header": "Documenten",
       "signatures_document_add": "Document toevoegen",
       "signatures_no_documents": "Nog geen documenten.",
-      "signatures_folder_help_local": "Er is geen cloudopslag ingesteld: ondertekende documenten blijven in Parcella. Download ze op de pagina van het lid, de aanmelder of het perceel."
+      "signatures_folder_help_local": "Er is geen cloudopslag ingesteld: ondertekende documenten blijven in Parcella. Download ze op de pagina van het lid, de aanmelder of het perceel.",
+      "handover_title": "Langlopende tickets naar het takenbord verplaatsen",
+      "handover_desc": "Open gesprekken die het opgegeven aantal dagen niet zijn bijgewerkt, worden eenmalig een kaart op het takenbord. Antwoorden schrijf je nog steeds in de helpdesk.",
+      "handover_saved": "Instellingen voor overdracht opgeslagen.",
+      "handover_days_label": "Dagen zonder update",
+      "handover_days_hint": "0 of leeg = uit.",
+      "handover_list_label": "Takenlijst",
+      "handover_list_none": "— kies een lijst —",
+      "handover_status_label": "Daarna in de helpdesk",
+      "handover_status_leave": "Ticket laten zoals het is",
+      "handover_status_closed": "Ticket sluiten",
+      "handover_status_pending": "Ticket op wachtend zetten",
+      "handover_status_unsupported": "De actieve helpdesk kan de status van een ticket niet via zijn API wijzigen, dus het ticket blijft zoals het is. Sommige helpdesks hebben hiervoor een extra verbindingsinstelling nodig (FreeScout: ‘Gebruikers-ID (agent)’): vul die hierboven in bij de verbindingsinstellingen en sla ze daar op.",
+      "handover_save_button": "Overdrachtsinstellingen opslaan"
     },
     "system": {
       "page_title": "Systeem",
@@ -2359,7 +2372,8 @@
       "adopt_button": "Overnemen in Parcella",
       "label_completed": "Klaar",
       "completed_hint": "Afgeronde taken worden nooit als achterstallig getoond. Een kaart naar een klaar-lijst verplaatsen markeert hem automatisch als klaar.",
-      "no_tags_defined": "Nog geen labels aangemaakt."
+      "no_tags_defined": "Nog geen labels aangemaakt.",
+      "answer_in_helpdesk": "Antwoorden in {name}"
     },
     "lists": {
       "add_modal_title": "Lijst toevoegen",
@@ -3028,7 +3042,8 @@
     },
     "task": {
       "source_line": "Bron: {name}-gesprek #{conversation_id}",
-      "member_line": "Lid: {name}"
+      "member_line": "Lid: {name}",
+      "customer_replied": "Het {name}-gesprek \"{subject}\" is weer actief, waarschijnlijk een nieuw antwoord. Antwoord in {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3493,13 @@
         "fields": {
           "base_url": "FreeScout-adres",
           "api_key": "API-sleutel",
-          "mailbox_id": "Mailbox-ID"
+          "mailbox_id": "Mailbox-ID",
+          "user_id": "Gebruikers-ID (agent)"
         },
         "hints": {
           "api_key": "Maak er een aan in FreeScout: Beheren -> API & Webhooks.",
-          "mailbox_id": "De te synchroniseren mailbox (zie het adres, bijv. /mailbox/1). Standaard 1."
+          "mailbox_id": "De te synchroniseren mailbox (zie het adres, bijv. /mailbox/1). Standaard 1.",
+          "user_id": "Alleen nodig om tickets te sluiten of te parkeren wanneer ze naar het takenbord gaan: FreeScout legt de wijziging vast als deze gebruiker (zie het adres van het profiel, bijv. /users/profile/1)."
         }
       },
       "zammad": {
@@ -3551,6 +3568,9 @@
           "api_key": "Te vinden in je Freshdesk-profielinstellingen -> API-sleutel bekijken."
         }
       }
+    },
+    "note": {
+      "card_created": "Dit gesprek is nu een kaart op het takenbord: {link}"
     }
   },
   "reporting": {

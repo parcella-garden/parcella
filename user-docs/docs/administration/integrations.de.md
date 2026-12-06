@@ -181,12 +181,24 @@ Kontaktformular der Website legt dort neue Anfragen an.
 
 | Helpdesk | Felder | Hinweise |
 |---|---|---|
-| **FreeScout** | **FreeScout-Adresse** *, **API-Schlüssel** *, **Postfach-ID** (Vorgabe 1) | Alles funktioniert. Braucht das FreeScout-Modul *API & Webhooks*. |
+| **FreeScout** | **FreeScout-Adresse** *, **API-Schlüssel** *, **Postfach-ID** (Vorgabe 1), **Benutzer-ID des Agenten** | Alles funktioniert. Braucht das FreeScout-Modul *API & Webhooks*. Die Benutzer-ID des Agenten ist nur nötig, um Tickets beim Verschieben auf das Aufgabenboard zu schließen oder zu parken. |
 | **Zammad** | **Zammad-Adresse** *, **Zugriffstoken** *, **Gruppe für neue Anfragen** * | Alles funktioniert. |
 | **Znuny / OTRS** | **Webservice-Adresse** *, **Agenten-Login** *, **Passwort** *, **Queue für neue Anfragen** *, **Adresse der Agenten-Oberfläche** | Kein Umbenennen von Kunden. Ein Parcella-Webservice muss einmal in Znuny importiert werden. |
 | **osTicket** | **osTicket-Adresse** *, **API-Schlüssel** * | Nur das Kontaktformular der Website funktioniert; gelesen und geantwortet wird in osTicket. |
 | **Zendesk** | **Zendesk-Adresse** *, **E-Mail-Adresse des Agenten** *, **API-Token** * | Alles funktioniert. |
 | **Freshdesk** | **Freshdesk-Adresse** *, **API-Schlüssel** * | Alles funktioniert. |
+
+### Langläufer-Tickets auf das Aufgabenboard verschieben {#move-long-running-tickets}
+
+| Feld / Schaltfläche | Was es bewirkt |
+|---|---|
+| **Tage ohne Aktualisierung** | Nach so vielen Tagen ohne Aktualisierung wird eine offene Konversation einmalig zu einer Karte auf dem Aufgabenboard. 0 oder leer = aus. |
+| **Aufgabenliste** | Die Liste, in die die Karten kommen. |
+| **Danach im Helpdesk** | **Ticket unverändert lassen**, **Ticket schließen** oder **Ticket auf „wartend“ setzen**. Schließen und Parken gehen nur mit FreeScout und nur mit ausgefüllter **Benutzer-ID des Agenten** (oben in den Verbindungseinstellungen, gespeichert mit deren eigener Schaltfläche **Speichern**); sonst bleibt das Ticket, wie es ist. |
+| **Übergabe-Einstellungen speichern** | Speichert diese drei Einstellungen. Merkt sich außerdem die Adresse, unter der du Parcella gerade nutzt, für den Link zur Karte in Helpdesk-Notizen; speichere also einmal von der Adresse aus, die euer Vorstand nutzt. |
+
+Geantwortet wird weiterhin im Helpdesk: siehe
+[Support](../modules/support.md#long-running-requests).
 
 Der Hinweis unter jedem Feld sagt, wo du den Schlüssel oder das Token in
 deinem Helpdesk findest. Schalte außerdem das Modul **Support (Helpdesk)**

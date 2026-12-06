@@ -25,7 +25,8 @@ from app.schemas import (
     FreescoutAddToTaskBoardRequest, FreescoutConversationLinkMemberUpdate, FreescoutConversationLinkOut,
     FreescoutConversationLinkParcelUpdate, HelpdeskConversationLinkOut,
 )
-from app.task_board import create_task
+from app.helpdesk.sync import note_card_with_active_helpdesk, promote_to_task
+from app.i18n import DEFAULT_LANGUAGE
 
 settings_router = create_provider_settings_router(
     HELPDESK, prefix="/api/v1/helpdesk", tag="API: Helpdesk", types_path="providers", errors=(HelpdeskError,),
@@ -121,16 +122,11 @@ def create_conversations_router(prefix: str, out_model, tag: str, deprecated: bo
                 if first_list is None:
                     raise HTTPException(status_code=400, detail="No lists exist on the board yet")
                 target_list_id = first_list.id
-            cls = HELPDESK.get_class(link.provider)
-            task = await create_task(
-                db, title=link.subject,
-                description=f"Source: {cls.label if cls else link.provider} conversation #{link.external_id}",
-                due_date=None, priority=None, tags=[], list_id=target_list_id,
-                assigned_to_ids=[], created_by_id=user.id,
-            )
-            link.task_id = task.id
+            await promote_to_task(db, link, target_list_id, user.id, DEFAULT_LANGUAGE)
 
         await db.commit()
+        if not data.task_id:
+            await note_card_with_active_helpdesk(db, link)
         await db.refresh(link)
         return link
 

@@ -388,12 +388,12 @@
 </div>
 
 <div class="card mb-3">
-    <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"
-         data-bs-target="#integration-card-freescout" aria-expanded="false">
+    <div class="card-header settings-card-toggle{% if not handover.saved %} collapsed{% endif %}" role="button" data-bs-toggle="collapse"
+         data-bs-target="#integration-card-freescout" aria-expanded="{{ 'true' if handover.saved else 'false' }}">
         <span><i class="bi bi-headset me-2"></i>{{ t('admin.integrations.helpdesk_title') }}</span>
         <i class="bi bi-chevron-down settings-card-chevron"></i>
     </div>
-    <div class="collapse" id="integration-card-freescout" data-bs-parent="#integrations-accordion">
+    <div class="collapse{% if handover.saved %} show{% endif %}" id="integration-card-freescout" data-bs-parent="#integrations-accordion">
     <div class="card-body">
         <p class="text-muted">{{ t('admin.integrations.helpdesk_desc') }}</p>
 
@@ -409,6 +409,45 @@
                          t('admin.integrations.helpdesk_type_hint'), t('admin.integrations.website_save_button'),
                          t('admin.integrations.website_test_button'), t('admin.integrations.website_test_success'),
                          helpdesk_test_result, helpdesk_test_message) }}
+
+        <hr>
+        <h6 id="helpdesk-handover"><i class="bi bi-kanban me-2"></i>{{ t('admin.integrations.handover_title') }}</h6>
+        <p class="text-muted small">{{ t('admin.integrations.handover_desc') }}</p>
+        {% if handover.saved %}
+        <div class="alert alert-success">{{ t('admin.integrations.handover_saved') }}</div>
+        {% endif %}
+        <form method="post" action="/admin/integrations/helpdesk/handover">
+            {{ csrf_field() }}
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label" for="handover_days">{{ t('admin.integrations.handover_days_label') }}</label>
+                    <input type="number" min="0" max="3650" class="form-control" id="handover_days" name="handover_days"
+                           value="{{ handover.days }}" placeholder="0">
+                    <div class="form-text">{{ t('admin.integrations.handover_days_hint') }}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="handover_list_id">{{ t('admin.integrations.handover_list_label') }}</label>
+                    <select class="form-select" id="handover_list_id" name="handover_list_id">
+                        <option value="">{{ t('admin.integrations.handover_list_none') }}</option>
+                        {% for task_list in handover.lists %}
+                        <option value="{{ task_list.id }}" {% if task_list.id == handover.list_id %}selected{% endif %}>{{ task_list.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="handover_status">{{ t('admin.integrations.handover_status_label') }}</label>
+                    <select class="form-select" id="handover_status" name="handover_status">
+                        <option value="">{{ t('admin.integrations.handover_status_leave') }}</option>
+                        <option value="closed" {% if handover.status == 'closed' %}selected{% endif %}>{{ t('admin.integrations.handover_status_closed') }}</option>
+                        <option value="pending" {% if handover.status == 'pending' %}selected{% endif %}>{{ t('admin.integrations.handover_status_pending') }}</option>
+                    </select>
+                    {% if not handover.can_set_status %}
+                    <div class="form-text">{{ t('admin.integrations.handover_status_unsupported') }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">{{ t('admin.integrations.handover_save_button') }}</button>
+        </form>
     </div>
     </div>
 </div>

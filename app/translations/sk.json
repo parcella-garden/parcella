@@ -481,7 +481,20 @@
       "signatures_documents_header": "Dokumenty",
       "signatures_document_add": "Pridať dokument",
       "signatures_no_documents": "Zatiaľ žiadne dokumenty.",
-      "signatures_folder_help_local": "Cloudové úložisko nie je nastavené: podpísané dokumenty zostávajú v Parcelle. Stiahnite si ich na stránke člena, uchádzača alebo parcely."
+      "signatures_folder_help_local": "Cloudové úložisko nie je nastavené: podpísané dokumenty zostávajú v Parcelle. Stiahnite si ich na stránke člena, uchádzača alebo parcely.",
+      "handover_title": "Presúvať dlhodobé tikety na tabuľu úloh",
+      "handover_desc": "Otvorené konverzácie bez aktualizácie počas zadaného počtu dní sa raz stanú kartou na tabuli úloh. Odpovede sa naďalej píšu v helpdesku.",
+      "handover_saved": "Nastavenia odovzdania uložené.",
+      "handover_days_label": "Dni bez aktualizácie",
+      "handover_days_hint": "0 alebo prázdne = vypnuté.",
+      "handover_list_label": "Zoznam úloh",
+      "handover_list_none": "— vyberte zoznam —",
+      "handover_status_label": "Potom v helpdesku",
+      "handover_status_leave": "Ponechať tiket bez zmeny",
+      "handover_status_closed": "Uzavrieť tiket",
+      "handover_status_pending": "Nastaviť tiket na čakajúci",
+      "handover_status_unsupported": "Aktívny helpdesk nevie cez svoje API zmeniť stav tiketu, tiket preto zostane bez zmeny. Niektoré helpdesky na to potrebujú ďalšie nastavenie pripojenia (FreeScout: „ID používateľa (agenta)“): zadajte ho vyššie v nastaveniach pripojenia a uložte ho tam.",
+      "handover_save_button": "Uložiť nastavenia odovzdania"
     },
     "system": {
       "page_title": "Systém",
@@ -2359,7 +2372,8 @@
       "adopt_button": "Prevziať do Parcelly",
       "label_completed": "Hotovo",
       "completed_hint": "Hotové úlohy sa nikdy nezobrazujú ako po termíne. Presunutím karty do zoznamu hotových sa automaticky označí ako hotová.",
-      "no_tags_defined": "Zatiaľ nie sú definované žiadne štítky."
+      "no_tags_defined": "Zatiaľ nie sú definované žiadne štítky.",
+      "answer_in_helpdesk": "Odpovedať v {name}"
     },
     "lists": {
       "add_modal_title": "Pridať zoznam",
@@ -3028,7 +3042,8 @@
     },
     "task": {
       "source_line": "Zdroj: konverzácia {name} #{conversation_id}",
-      "member_line": "Člen: {name}"
+      "member_line": "Člen: {name}",
+      "customer_replied": "Konverzácia {name} „{subject}“ je opäť aktívna, pravdepodobne nová odpoveď. Odpovedzte v {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3493,13 @@
         "fields": {
           "base_url": "Adresa FreeScout",
           "api_key": "Kľúč API",
-          "mailbox_id": "ID schránky"
+          "mailbox_id": "ID schránky",
+          "user_id": "ID používateľa (agenta)"
         },
         "hints": {
           "api_key": "Vygenerujte ho vo FreeScout: Spravovať -> API & Webhooks.",
-          "mailbox_id": "Schránka na synchronizáciu (pozri jej adresu, napr. /mailbox/1). Predvolená je 1."
+          "mailbox_id": "Schránka na synchronizáciu (pozri jej adresu, napr. /mailbox/1). Predvolená je 1.",
+          "user_id": "Potrebné len na uzatváranie alebo odkladanie tiketov pri presune na tabuľu úloh: FreeScout zmenu zaznamená pod týmto používateľom (pozri adresu jeho profilu, napr. /users/profile/1)."
         }
       },
       "zammad": {
@@ -3551,6 +3568,9 @@
           "api_key": "Nájdete ho v nastaveniach profilu Freshdesk -> Zobraziť kľúč API."
         }
       }
+    },
+    "note": {
+      "card_created": "Táto konverzácia je teraz kartou na tabuli úloh: {link}"
     }
   },
   "reporting": {

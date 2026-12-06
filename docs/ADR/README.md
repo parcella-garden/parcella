@@ -156,3 +156,4 @@ in chronological order.
 150. [Signature forms written as Markdown; fields placed by Parcella on a per-sending copy](./0150-signature-forms-from-markdown.md)
 151. [Task board for groups: own and assigned cards only](./0151-task-board-for-groups-own-cards-only.md)
 152. [Task board report grouped by card from the change history; assignee changes recorded](./0152-task-report-grouped-by-card-with-history.md)
+153. [Stale helpdesk tickets hand over to the task board](./0153-stale-helpdesk-tickets-hand-over-to-the-task-board.md)

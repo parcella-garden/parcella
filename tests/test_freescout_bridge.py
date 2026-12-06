@@ -531,3 +531,199 @@ async def test_member_rename_updates_the_helpdesk_customer(client, admin_user, m
         await db.commit()
 
     assert calls == [("77", "New", "Name")]
+
+
+# ---------------------------------------------------------------------------
+# Hand-over of stale conversations to the task board (issue #465, ADR 0153)
+# ---------------------------------------------------------------------------
+
+from datetime import timedelta
+
+from app.helpdesk.base import ADD_NOTE, SET_STATUS
+from app.helpdesk.sync import hand_over_stale_conversations
+
+
+class _StatusSettingClient(_FakeFreeScoutClient):
+    capabilities = ALL_CAPABILITIES | {SET_STATUS, ADD_NOTE}
+
+    def __init__(self, conversations, states=None):
+        super().__init__(conversations, states)
+        self.status_calls = []
+        self.calls = []
+
+    async def set_status(self, external_id, status):
+        self.status_calls.append((external_id, status))
+        self.calls.append(("status", external_id, status))
+
+    async def add_note(self, external_id, html):
+        self.calls.append(("note", external_id, html))
+
+
+async def _handover_setup(days="7", status="closed"):
+    async with AsyncSessionLocal() as db:
+        task_list = TaskList(name="Long runners", position=0)
+        db.add(task_list)
+        await db.flush()
+        db.add(ClubSetting(key="helpdesk_handover_days", value=days))
+        db.add(ClubSetting(key="helpdesk_handover_list_id", value=task_list.id))
+        db.add(ClubSetting(key="helpdesk_handover_status", value=status))
+        for external_id, age_days, link_status in (("901", 10, "active"), ("902", 1, "active"), ("903", 30, "closed")):
+            db.add(HelpdeskConversationLink(
+                provider="freescout", external_id=external_id, subject=f"Ticket {external_id}",
+                customer_email="anna@example.com", status=link_status,
+                external_updated_at=datetime.now(timezone.utc) - timedelta(days=age_days),
+            ))
+        await db.commit()
+        return task_list.id
+
+
+async def test_stale_conversation_becomes_a_card_once_and_is_closed():
+    list_id = await _handover_setup()
+    client = _StatusSettingClient([])
+    async with AsyncSessionLocal() as db:
+        assert await hand_over_stale_conversations(db, client) == 1
+        assert await hand_over_stale_conversations(db, client) == 0  # never twice
+
+    assert client.status_calls == [("901", "closed")]
+    async with AsyncSessionLocal() as db:
+        links = {l.external_id: l for l in (await db.execute(select(HelpdeskConversationLink))).scalars().all()}
+        assert links["901"].task_id and links["901"].status == "closed"
+        assert links["902"].task_id is None and links["903"].task_id is None
+        task = await db.get(Task, links["901"].task_id)
+        assert task.list_id == list_id and task.title == "Ticket 901"
+
+
+async def test_handover_is_off_by_default_and_without_status_capability_leaves_the_ticket():
+    await _handover_setup(days="0")
+    async with AsyncSessionLocal() as db:
+        assert await hand_over_stale_conversations(db, _StatusSettingClient([])) == 0
+
+        (await db.execute(select(ClubSetting).where(ClubSetting.key == "helpdesk_handover_days"))).scalar_one().value = "7"
+        await db.commit()
+        # The plain fake has no SET_STATUS: the card is created, the ticket stays active.
+        assert await hand_over_stale_conversations(db, _FakeFreeScoutClient([])) == 1
+        link = (await db.execute(select(HelpdeskConversationLink).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+        assert link.task_id and link.status == "active"
+
+
+async def test_freescout_without_agent_user_id_cannot_set_status():
+    assert not FreeScoutProvider("https://fs.example.org", "key").can(SET_STATUS)
+    assert FreeScoutProvider("https://fs.example.org", "key", user_id=3).can(SET_STATUS)
+
+
+async def test_reopened_conversation_adds_a_comment_to_its_card():
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, _StatusSettingClient([]))
+
+    reopened = _conversation(901, subject="Ticket 901", status="active")
+    async with AsyncSessionLocal() as db:
+        await sync_freescout_conversations(db, _FakeFreeScoutClient([reopened]))
+        await sync_freescout_conversations(db, _FakeFreeScoutClient([reopened]))  # still active: no second comment
+        comments = (await db.execute(select(TaskComment))).scalars().all()
+        assert len(comments) == 1
+        assert "Ticket 901" in comments[0].content and comments[0].created_by_id is None
+
+
+async def test_restored_conversation_adds_a_comment_to_its_card():
+    """A ticket deleted in the helpdesk and brought back by a customer reply
+    is reopened too -- not only closed or pending ones (#465 smoke test)."""
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, _StatusSettingClient([]))
+        link = (await db.execute(select(HelpdeskConversationLink).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+        link.status = "deleted"
+        await db.commit()
+
+    async with AsyncSessionLocal() as db:
+        await sync_freescout_conversations(db, _FakeFreeScoutClient([_conversation(901, subject="Ticket 901", status="active")]))
+        assert len((await db.execute(select(TaskComment))).scalars().all()) == 1
+
+
+async def test_handover_settings_form_saves_and_validates(client, admin_user):
+    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
+    async with AsyncSessionLocal() as db:
+        task_list = TaskList(name="Long runners", position=0)
+        db.add(task_list)
+        await db.commit()
+        list_id = task_list.id
+
+    page = await client.get("/admin/integrations")
+    assert 'action="/admin/integrations/helpdesk/handover"' in page.text
+    response = await client.post("/admin/integrations/helpdesk/handover", data={
+        "handover_days": "14", "handover_list_id": list_id, "handover_status": "bogus",
+    })
+    assert response.status_code == 303
+    async with AsyncSessionLocal() as db:
+        stored = {s.key: s.value for s in (await db.execute(select(ClubSetting))).scalars().all()}
+    assert stored["helpdesk_handover_days"] == "14"
+    assert stored["helpdesk_handover_list_id"] == list_id
+    assert stored["helpdesk_handover_status"] is None
+    assert stored["helpdesk_parcella_base_url"] == "http://testserver"  # for the card link in helpdesk notes
+
+
+async def test_card_from_a_conversation_links_to_the_helpdesk_to_answer(client, admin_user, monkeypatch):
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, _StatusSettingClient([]))
+        task_id = (await db.execute(select(HelpdeskConversationLink.task_id).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+
+    async def _fake_get_helpdesk(db):
+        return FreeScoutProvider("https://fs.example.org", "key")
+
+    monkeypatch.setattr("app.routers.tasks.get_helpdesk", _fake_get_helpdesk)
+    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
+    page = await client.get(f"/tasks/{task_id}/edit")
+    assert page.status_code == 200
+    assert 'href="https://fs.example.org/conversation/901"' in page.text
+    assert "Answer in FreeScout" in page.text
+
+
+async def test_handed_over_ticket_gets_a_note_linking_to_its_card_before_it_is_closed():
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="helpdesk_parcella_base_url", value="https://parcella.example.org"))
+        await db.commit()
+    client = _StatusSettingClient([])
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, client)
+        task_id = (await db.execute(select(HelpdeskConversationLink.task_id).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+    # Note first: adding it must not reopen the ticket that is closed afterwards.
+    assert [c[0] for c in client.calls] == ["note", "status"]
+    url = f"https://parcella.example.org/tasks/{task_id}/edit"
+    assert f'<a href="{url}">{url}</a>' in client.calls[0][2]
+
+
+async def test_no_note_while_parcellas_address_is_unknown():
+    await _handover_setup()
+    client = _StatusSettingClient([])
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, client)
+    assert [c[0] for c in client.calls] == ["status"]
+
+
+async def test_card_made_by_hand_also_gets_the_note(client, admin_user, monkeypatch):
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    async with AsyncSessionLocal() as db:
+        db.add(TaskList(name="To Do", position=0))
+        await db.commit()
+    link_id = await _make_link()
+    fake = _StatusSettingClient([])
+
+    async def _fake_get_helpdesk(db):
+        return fake
+
+    monkeypatch.setattr("app.helpdesk.sync.get_helpdesk", _fake_get_helpdesk)
+    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
+    response = await client.post(f"/support/{link_id}/task", data={})
+    assert response.status_code == 302, response.text
+    async with AsyncSessionLocal() as db:
+        task_id = (await db.get(HelpdeskConversationLink, link_id)).task_id
+    # By hand the request knows Parcella's address; the ticket's status is left alone.
+    assert fake.calls == [("note", "100", fake.calls[0][2])]
+    assert f"http://testserver/tasks/{task_id}/edit" in fake.calls[0][2]

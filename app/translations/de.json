@@ -481,7 +481,20 @@
       "signatures_documents_header": "Dokumente",
       "signatures_document_add": "Dokument hinzufügen",
       "signatures_no_documents": "Noch keine Dokumente.",
-      "signatures_folder_help_local": "Es ist kein Cloud-Speicher eingerichtet: Unterschriebene Dokumente bleiben in Parcella. Du lädst sie auf der Seite des Mitglieds, Bewerbers oder der Parzelle herunter."
+      "signatures_folder_help_local": "Es ist kein Cloud-Speicher eingerichtet: Unterschriebene Dokumente bleiben in Parcella. Du lädst sie auf der Seite des Mitglieds, Bewerbers oder der Parzelle herunter.",
+      "handover_title": "Langläufer-Tickets auf das Aufgabenboard verschieben",
+      "handover_desc": "Offene Unterhaltungen, die so viele Tage nicht aktualisiert wurden, werden einmalig zu einer Karte auf dem Aufgabenboard. Antworten schreibst du weiterhin im Helpdesk.",
+      "handover_saved": "Einstellungen zur Übergabe gespeichert.",
+      "handover_days_label": "Tage ohne Aktualisierung",
+      "handover_days_hint": "0 oder leer = aus.",
+      "handover_list_label": "Aufgabenliste",
+      "handover_list_none": "— Liste wählen —",
+      "handover_status_label": "Danach im Helpdesk",
+      "handover_status_leave": "Ticket unverändert lassen",
+      "handover_status_closed": "Ticket schließen",
+      "handover_status_pending": "Ticket auf „wartend“ setzen",
+      "handover_status_unsupported": "Das aktive Helpdesk kann den Status eines Tickets nicht über seine API ändern, das Ticket bleibt also unverändert. Manche Helpdesks brauchen dafür eine zusätzliche Verbindungseinstellung (FreeScout: „Benutzer-ID des Agenten“): trag sie oben in den Verbindungseinstellungen ein und speichere sie dort.",
+      "handover_save_button": "Übergabe-Einstellungen speichern"
     },
     "system": {
       "page_title": "System",
@@ -2359,7 +2372,8 @@
       "adopt_button": "In Parcella übernehmen",
       "label_completed": "Erledigt",
       "completed_hint": "Erledigte Aufgaben werden nie als überfällig angezeigt. Wird eine Karte in eine Erledigt-Liste verschoben, gilt sie automatisch als erledigt.",
-      "no_tags_defined": "Noch keine Tags angelegt."
+      "no_tags_defined": "Noch keine Tags angelegt.",
+      "answer_in_helpdesk": "In {name} antworten"
     },
     "lists": {
       "add_modal_title": "Liste hinzufügen",
@@ -3028,7 +3042,8 @@
     },
     "task": {
       "source_line": "Quelle: {name}-Unterhaltung #{conversation_id}",
-      "member_line": "Mitglied: {name}"
+      "member_line": "Mitglied: {name}",
+      "customer_replied": "Die {name}-Unterhaltung „{subject}“ ist wieder aktiv, vermutlich eine neue Antwort. Antworte in {name}."
     }
   },
   "applicants": {
@@ -3478,11 +3493,13 @@
         "fields": {
           "base_url": "FreeScout-Adresse",
           "api_key": "API-Schlüssel",
-          "mailbox_id": "Postfach-ID"
+          "mailbox_id": "Postfach-ID",
+          "user_id": "Benutzer-ID des Agenten"
         },
         "hints": {
           "api_key": "Erstelle einen unter Verwalten -> API & Webhooks in FreeScout.",
-          "mailbox_id": "Das abzugleichende Postfach (siehe seine Adresse, z. B. /mailbox/1). Standard ist 1."
+          "mailbox_id": "Das abzugleichende Postfach (siehe seine Adresse, z. B. /mailbox/1). Standard ist 1.",
+          "user_id": "Nur nötig, um Tickets beim Verschieben auf das Aufgabenboard zu schließen oder zu parken: FreeScout vermerkt die Änderung unter diesem Benutzer (siehe Adresse seines Profils, z. B. /users/profile/1)."
         }
       },
       "zammad": {
@@ -3551,6 +3568,9 @@
           "api_key": "Steht in deinen Freshdesk-Profileinstellungen -> API-Schlüssel anzeigen."
         }
       }
+    },
+    "note": {
+      "card_created": "Diese Konversation ist jetzt eine Karte auf dem Aufgabenboard: {link}"
     }
   },
   "reporting": {
