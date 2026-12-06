@@ -86,6 +86,8 @@ class HelpdeskConversation:
     updated_at: datetime
     mailbox_id: Optional[str] = None
     message_count: Optional[int] = None
+    # When the conversation came in, by the helpdesk's own clock (reporting).
+    created_at: Optional[datetime] = None
 
 
 @dataclass

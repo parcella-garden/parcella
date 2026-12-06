@@ -22,9 +22,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import active_member_filter
+from app.helpdesk.base import INBOX, STATUS_DELETED, STATUS_SPAM
+from app.helpdesk.registry import HELPDESK
 from app.models import (
-    Applicant, HoursTransfer, Member, MemberParcel, MeteringMedium, MeteringPoint, MeteringPointType, Parcel,
-    ParcelStatus, WorkHoursConfiguration, WorkHoursMode,
+    Applicant, HelpdeskConversationLink, HoursTransfer, Member, MemberEmail, MemberParcel, MeteringMedium,
+    MeteringPoint, MeteringPointType, Parcel, ParcelStatus, WorkHoursConfiguration, WorkHoursMode,
 )
 from app.services.work_hours import evaluate_year
 
@@ -254,27 +256,86 @@ async def electricity_report(db: AsyncSession, today: date) -> Report:
     )
 
 
-ReportBuilder = Callable[[AsyncSession, date], Awaitable[Report]]
+def _quarter(d: date) -> Tuple[int, int]:
+    return d.year, (d.month - 1) // 3 + 1
+
+
+async def helpdesk_tickets_per_quarter_report(db: AsyncSession, today: date) -> Optional[Report]:
+    """Conversations that came into the connected helpdesk, by their
+    creation date there, from the first quarter with one (at most
+    MAX_YEARS back) to the current quarter. Spam and deleted ones don't
+    count. None (no section) without a helpdesk Parcella can list."""
+    provider_type = await HELPDESK.get_active_type(db)
+    cls = HELPDESK.get_class(provider_type)
+    if cls is None or INBOX not in cls.capabilities:
+        return None
+    rows = (await db.execute(
+        select(HelpdeskConversationLink.external_created_at).where(
+            HelpdeskConversationLink.provider == provider_type,
+            HelpdeskConversationLink.status.notin_((STATUS_DELETED, STATUS_SPAM)),
+        )
+    )).scalars().all()
+    created = [c.astimezone(timezone.utc).date() for c in rows if c is not None]
+    missing = len(rows) - len(created)
+    counts: Dict[Tuple[int, int], int] = {}
+    for d in created:
+        counts[_quarter(d)] = counts.get(_quarter(d), 0) + 1
+    first_year = _year_window(min((d.year for d in created), default=None), today)[0]
+    year, quarter = min((q for q in counts if q[0] >= first_year), default=_quarter(today))
+    labels, values = [], []
+    while (year, quarter) <= _quarter(today):
+        labels.append(f"{year} Q{quarter}")
+        values.append(counts.get((year, quarter), 0))
+        year, quarter = (year + 1, 1) if quarter == 4 else (year, quarter + 1)
+    return Report(
+        key="helpdesk_tickets_per_quarter", chart="bar", labels=labels, categorical=False,
+        series=[ReportSeries("tickets", values)],
+        note_key="reporting.helpdesk_tickets_per_quarter.note_missing" if missing else None,
+        note_params={"count": missing},
+    )
+
+
+async def email_consent_report(db: AsyncSession, today: date) -> Report:
+    """Active members by "May receive information by email": consent and
+    an address, consent without an address (unreachable by email), no
+    consent. Today only -- the flag has no history."""
+    has_address = select(MemberEmail.id).where(MemberEmail.member_id == Member.id).exists()
+    rows = (await db.execute(
+        select(Member.email_notifications, has_address).where(active_member_filter())
+    )).all()
+    counts = {"with_address": 0, "without_address": 0, "no_consent": 0}
+    for consent, address in rows:
+        counts["no_consent" if not consent else "with_address" if address else "without_address"] += 1
+    return Report(
+        key="email_consent", chart="pie", labels=list(counts), categorical=True,
+        series=[ReportSeries("members", list(counts.values()))],
+    )
+
+
+ReportBuilder = Callable[[AsyncSession, date], Awaitable[Optional[Report]]]
 
 # Page order. The second item is the module flag a section needs, or
 # None for core data (members, parcels).
 SECTIONS: List[Tuple[ReportBuilder, Optional[str]]] = [
     (generations_report, None),
     (members_per_year_report, None),
+    (email_consent_report, None),
     (cancelled_plots_report, None),
     (applicants_per_quarter_report, "applicants"),
     (applicants_per_year_report, "applicants"),
     (work_hours_report, "work_hours"),
     (hours_transfers_report, "work_hours"),
     (electricity_report, "electricity"),
+    (helpdesk_tickets_per_quarter_report, "freescout_bridge"),
 ]
 
 
 async def build_reports(db: AsyncSession, module_flags: Dict[str, bool], today: Optional[date] = None) -> List[Report]:
     """Every section whose module is switched on, in page order."""
     today = today or date.today()
-    return [
+    reports = [
         await builder(db, today)
         for builder, module in SECTIONS
         if module is None or module_flags.get(module, False)
     ]
+    return [r for r in reports if r is not None]  # a builder returns None when it has nothing to show

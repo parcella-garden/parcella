@@ -727,3 +727,25 @@ async def test_card_made_by_hand_also_gets_the_note(client, admin_user, monkeypa
     # By hand the request knows Parcella's address; the ticket's status is left alone.
     assert fake.calls == [("note", "100", fake.calls[0][2])]
     assert f"http://testserver/tasks/{task_id}/edit" in fake.calls[0][2]
+async def test_one_full_resync_fills_in_when_conversations_came_in():
+    """Issue #467: rows synced before had no creation date. The first sync
+    after the update lists everything once; later syncs are incremental."""
+    seen = []
+
+    class _Recording(_FakeFreeScoutClient):
+        async def list_conversations(self, updated_since):
+            seen.append(updated_since)
+            return await super().list_conversations(updated_since)
+
+    raw = dict(_conversation(1), createdAt="2025-03-04T08:00:00Z")
+    async with AsyncSessionLocal() as db:
+        db.add(HelpdeskConversationLink(
+            provider="freescout", external_id="1", subject="Question", customer_email="anna@example.com",
+            status="active", external_updated_at=datetime(2026, 9, 16, 10, tzinfo=timezone.utc),
+        ))
+        await db.commit()
+        await sync_freescout_conversations(db, _Recording([raw]))
+        await sync_freescout_conversations(db, _Recording([raw]))
+        link = (await db.execute(select(HelpdeskConversationLink))).scalar_one()
+        assert link.external_created_at == datetime(2025, 3, 4, 8, tzinfo=timezone.utc)
+    assert seen[0] is None and seen[1] is not None

@@ -3625,6 +3625,18 @@
       "with": "Z przyłączem prądu",
       "without": "Bez przyłącza prądu",
       "series_plots": "Działki"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "Nowe zgłoszenia helpdesku na kwartał",
+      "series_tickets": "Zgłoszenia",
+      "note_missing": "{count} zgłoszeń nie ma jeszcze daty wpływu; zostanie uzupełniona przy następnej synchronizacji helpdesku."
+    },
+    "email_consent": {
+      "title": "Członkowie według zgody na e-mail",
+      "with_address": "Zgoda na e-mail, adres zapisany",
+      "without_address": "Zgoda na e-mail, brak adresu",
+      "no_consent": "Brak zgody na e-mail",
+      "series_members": "Członkowie"
     }
   },
   "notes": {

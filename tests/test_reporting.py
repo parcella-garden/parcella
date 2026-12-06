@@ -8,12 +8,13 @@ import pytest
 
 from app.database import AsyncSessionLocal
 from app.models import (
-    Applicant, HoursTransfer, Member, MemberParcel, MeteringMedium, MeteringPoint, MeteringPointType, Parcel,
+    Applicant, ClubSetting, HelpdeskConversationLink, HoursTransfer, Member, MemberEmail, MemberParcel, MeteringMedium, MeteringPoint, MeteringPointType, Parcel,
     ParcelStatus,
 )
 from app.reporting import (
-    applicants_per_quarter_report, applicants_per_year_report, cancelled_plots_report, electricity_report,
-    generation_of, generations_report, hours_transfers_report, members_per_year_report, work_hours_category,
+    applicants_per_quarter_report, applicants_per_year_report, build_reports, cancelled_plots_report,
+    electricity_report, email_consent_report, generation_of, generations_report,
+    helpdesk_tickets_per_quarter_report, hours_transfers_report, members_per_year_report, work_hours_category,
 )
 from tests.conftest import auth_header, login
 
@@ -192,3 +193,46 @@ async def test_reporting_is_off_with_its_module_and_needs_permission(client, adm
         await session.commit()
     await client.post("/auth/login", data={"email": "readonly@example.com", "password": "testpasswort123"})
     assert (await client.get("/reporting/")).status_code == 403
+
+
+async def test_email_consent_splits_active_members_by_consent_and_address(client):
+    async with AsyncSessionLocal() as session:
+        reachable = Member(first_name="A", last_name="Mail", email_notifications=True)
+        no_address = Member(first_name="B", last_name="NoMail", email_notifications=True)
+        declined = Member(first_name="C", last_name="Letter", email_notifications=False)
+        session.add_all([reachable, no_address, declined])
+        await session.flush()
+        session.add_all([MemberEmail(member_id=reachable.id, address="a@example.com"),
+                         MemberEmail(member_id=declined.id, address="c@example.com")])
+        await session.commit()
+        report = await email_consent_report(session, TODAY)
+
+    assert _values(report) == {"with_address": 1, "without_address": 1, "no_consent": 1}
+
+
+def _ticket(external_id, created, status="closed"):
+    return HelpdeskConversationLink(
+        provider="freescout", external_id=external_id, subject="Q", customer_email="x@example.com",
+        status=status, external_updated_at=datetime.now(timezone.utc), external_created_at=created,
+    )
+
+
+async def test_helpdesk_tickets_per_quarter_skip_spam_and_deleted(client):
+    async with AsyncSessionLocal() as session:
+        assert await helpdesk_tickets_per_quarter_report(session, TODAY) is None  # no helpdesk connected
+        session.add(ClubSetting(key="helpdesk_provider", value="freescout"))
+        session.add_all([
+            _ticket("1", datetime(2026, 2, 3, tzinfo=timezone.utc)),
+            _ticket("2", datetime(2026, 2, 20, tzinfo=timezone.utc), status="active"),
+            _ticket("3", datetime(2026, 8, 1, tzinfo=timezone.utc), status="pending"),
+            _ticket("4", datetime(2026, 8, 2, tzinfo=timezone.utc), status="spam"),
+            _ticket("5", datetime(2026, 8, 3, tzinfo=timezone.utc), status="deleted"),
+            _ticket("6", None),  # synced before #467, not filled in yet
+        ])
+        await session.commit()
+        report = await helpdesk_tickets_per_quarter_report(session, TODAY)
+        assert [r.key for r in await build_reports(session, {"freescout_bridge": False}, TODAY)].count(
+            "helpdesk_tickets_per_quarter") == 0
+
+    assert _values(report) == {"2026 Q1": 2, "2026 Q2": 0, "2026 Q3": 1, "2026 Q4": 0}
+    assert report.note_params == {"count": 1}

@@ -67,6 +67,7 @@ class ZendeskProvider(HttpHelpdeskProvider):
             status=_STATUS_MAP.get(status, STATUS_ACTIVE),
             raw_status=status,
             updated_at=parse_iso(raw.get("updated_at")) or datetime.now(timezone.utc),
+            created_at=parse_iso(raw.get("created_at")),
             mailbox_id=str(raw["group_id"]) if raw.get("group_id") else None,
         )
 

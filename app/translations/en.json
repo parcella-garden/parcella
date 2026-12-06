@@ -3625,6 +3625,18 @@
       "with": "With electricity connection",
       "without": "Without electricity connection",
       "series_plots": "Plots"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "New helpdesk tickets per quarter",
+      "series_tickets": "Tickets",
+      "note_missing": "{count} ticket(s) have no arrival date yet; they are filled in by the next helpdesk sync."
+    },
+    "email_consent": {
+      "title": "Members by email consent",
+      "with_address": "May receive email, address on file",
+      "without_address": "May receive email, no address on file",
+      "no_consent": "No email consent",
+      "series_members": "Members"
     }
   },
   "notes": {

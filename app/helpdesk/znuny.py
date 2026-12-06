@@ -140,6 +140,7 @@ class ZnunyProvider(HttpHelpdeskProvider):
             status=_STATE_TYPE_MAP.get(state_type, STATUS_ACTIVE),
             raw_status=raw.get("State") or state_type,
             updated_at=_parse_local(raw.get("Changed")) or datetime.now(timezone.utc),
+            created_at=_parse_local(raw.get("Created")),
             mailbox_id=raw.get("Queue"),
         )
 

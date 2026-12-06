@@ -65,7 +65,8 @@ type, e.g. `freescout`) + `external_id` (string; unique together),
 `customer_email`, `customer_name`, `status` (one of the five above),
 `message_count` (a hint for staff, never a trigger), `member_id`,
 `parcel_id`, `task_id` (all nullable), `external_updated_at`,
-`last_synced_at`. Never a copy of the messages: the transcript is fetched
+`external_created_at` (the helpdesk's creation date, for reporting;
+nullable, issue #467), `last_synced_at`. Never a copy of the messages: the transcript is fetched
 live on every detail-page view (`app/routers/support.py`), so the
 helpdesk stays the only store of conversation content.
 
@@ -110,7 +111,10 @@ minutes for the active helpdesk (inbox capability only). Polling needs
 no inbound webhook endpoint and works when Parcella isn't reachable from
 the helpdesk. Upserts are idempotent on `(provider, external_id)`. The
 `updated_since` cursor is the newest `external_updated_at` of that
-helpdesk's rows.
+helpdesk's rows. Once per helpdesk, the sync lists everything instead
+(`updated_since=None`) to fill `external_created_at` on rows synced
+before it existed; the ClubSetting `helpdesk_created_at_filled_<type>`
+marks that as done.
 
 **Deletions need a reconciliation pass**: most helpdesks just stop
 returning a deleted conversation instead of reporting it as changed, so

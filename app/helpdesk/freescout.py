@@ -117,6 +117,7 @@ class FreeScoutProvider(HttpHelpdeskProvider):
             status=STATUS_DELETED if raw.get("state") == "deleted" else _STATUS_MAP.get(raw_status, STATUS_ACTIVE),
             raw_status=raw_status,
             updated_at=parse_iso(raw.get("updatedAt")) or datetime.now(timezone.utc),
+            created_at=parse_iso(raw.get("createdAt")),
             mailbox_id=str(raw["mailboxId"]) if raw.get("mailboxId") is not None else None,
             message_count=raw.get("threadsCount"),
         )

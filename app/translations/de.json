@@ -3625,6 +3625,18 @@
       "with": "Mit Stromanschluss",
       "without": "Ohne Stromanschluss",
       "series_plots": "Parzellen"
+    },
+    "helpdesk_tickets_per_quarter": {
+      "title": "Neue Helpdesk-Tickets pro Quartal",
+      "series_tickets": "Tickets",
+      "note_missing": "{count} Ticket(s) haben noch kein Eingangsdatum; es wird beim nächsten Helpdesk-Abgleich ergänzt."
+    },
+    "email_consent": {
+      "title": "Mitglieder nach E-Mail-Einwilligung",
+      "with_address": "Darf E-Mails erhalten, Adresse hinterlegt",
+      "without_address": "Darf E-Mails erhalten, keine Adresse hinterlegt",
+      "no_consent": "Keine E-Mail-Einwilligung",
+      "series_members": "Mitglieder"
     }
   },
   "notes": {

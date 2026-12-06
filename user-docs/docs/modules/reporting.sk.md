@@ -1,5 +1,8 @@
 # Prehľady {#reporting}
 
+!!! warning "Zatiaľ neaktualizované"
+    Táto stránka opisuje staršiu verziu. Aktuálna je anglická verzia (jazyk prepnete hore).
+
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 

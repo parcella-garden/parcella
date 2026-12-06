@@ -82,6 +82,9 @@ class HelpdeskConversationLink(Base):
     )
 
     external_updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    # When it came in, by the helpdesk's clock (reporting, issue #467).
+    # NULL for rows synced before that, until the one full re-sync fills it.
+    external_created_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     last_synced_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
