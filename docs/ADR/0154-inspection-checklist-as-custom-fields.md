@@ -31,10 +31,13 @@ members and parcels.
 - The **overall rating** is stored, not computed: left empty it becomes
   the worst checklist rating, but the board can overrule it. Filtering
   by it is then a plain column match.
-- The migration seeds four RATING items (in English, like all labels a
-  club types itself) as a starting point; the club renames or removes
-  them in Admin → Custom fields → Inspection checklist. That tab only
-  shows while the inspections module is on.
+- **Nothing is seeded** (kermie, after the first smoke test: "let me
+  define these by myself"). The club builds its checklist in Admin →
+  Custom fields → Inspection checklist, from the existing field types:
+  a traffic light for graded items (the overall rating follows the
+  worst one), a Choice "yes / no" for a finding where "not checked"
+  (empty) must differ from "no", a Group for "pool exists → too large".
+  That tab only shows while the inspections module is on.
 
 **Rejected:** separate `inspection_items` / `inspection_values` tables.
 They would have been a second field editor, second validation and

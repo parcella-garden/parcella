@@ -28,12 +28,19 @@ Every club checks different things, so the checklist is yours to set
 up. Open **Administration → Custom fields** and choose **Inspection
 checklist** (or click **Edit checklist** on the inspection list).
 
-A new installation starts with four items, each a **Traffic light
-(red/yellow/green)**: "Cultivated area", "Plants that don't belong
-(neophytes, conifers)", "Buildings (only one allowed)" and "Hedges and
-fences". Rename them, add your own, change the order, or archive the
-ones you don't need. Besides traffic lights, an item can be any other
-field type, for example **Long text** for a remark or **Yes/no**.
+The checklist starts empty; you add every item yourself. Pick the field
+type that fits what you want to record:
+
+| You want to record | Field type | Example |
+|---|---|---|
+| A grade from good to bad | **Traffic light (red/yellow/green)** | Cultivated area |
+| Something found or not, and also whether you checked it at all | **Choice** with the choices "yes" and "no" -- leaving it on "–" means not checked | Plants that don't belong (neophytes, conifers); More than one building; Hedges and fences as required |
+| Something that only matters if something else exists | **Group (yes/no with sub-fields)** | Pool exists → too large |
+| A remark | **Long text** | Remarks on the summer house |
+
+The **Overall rating** of an inspection follows the worst traffic light,
+so with a single traffic light such as "Cultivated area" it follows that
+one. You can always change it by hand.
 
 !!! tip
     Archiving an item hides it from new inspections, but the ratings

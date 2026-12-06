@@ -6,10 +6,9 @@ Create Date: 2026-12-06
 
 Issue #469 (ADR 0154): inspection rounds and inspections. The checklist is
 custom fields with the new target INSPECTION and the new kind RATING (a
-traffic light); their values hang off the inspection. Four rating fields
-are seeded as a starting point, editable in Admin -> Custom fields.
+traffic light); their values hang off the inspection. The club defines the
+checklist itself in Admin -> Custom fields; nothing is seeded (kermie).
 """
-import uuid
 from typing import Union
 
 from alembic import op
@@ -23,12 +22,6 @@ depends_on = None
 
 RATING = postgresql.ENUM("RED", "YELLOW", "GREEN", name="inspectionrating", create_type=False)
 
-CHECKLIST = [
-    ("cultivated-area", "Cultivated area"),
-    ("plants-that-dont-belong", "Plants that don't belong (neophytes, conifers)"),
-    ("buildings", "Buildings (only one allowed)"),
-    ("hedges-and-fences", "Hedges and fences"),
-]
 
 
 def upgrade() -> None:
@@ -78,20 +71,11 @@ def upgrade() -> None:
         "ck_custom_field_values_one_owner", "custom_field_values", "num_nonnulls(member_id, parcel_id, inspection_id) = 1",
     )
 
-    fields = sa.table(
-        "custom_fields", sa.column("id"), sa.column("target"), sa.column("key"), sa.column("label"),
-        sa.column("kind"), sa.column("required"), sa.column("position"),
-    )
-    op.bulk_insert(fields, [
-        {"id": str(uuid.uuid4()), "target": "INSPECTION", "key": key, "label": label, "kind": "RATING",
-         "required": False, "position": (i + 1) * 10}
-        for i, (key, label) in enumerate(CHECKLIST)
-    ])
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM custom_fields WHERE target = 'INSPECTION'")
     op.execute("DELETE FROM custom_field_values WHERE inspection_id IS NOT NULL")
+    op.execute("DELETE FROM custom_fields WHERE target = 'INSPECTION'")
     op.drop_constraint("ck_custom_field_values_one_owner", "custom_field_values", type_="check")
     op.create_check_constraint(
         "ck_custom_field_values_one_owner", "custom_field_values", "(member_id IS NULL) <> (parcel_id IS NULL)",

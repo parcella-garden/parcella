@@ -21,8 +21,8 @@ custom_field_values inspection_id = a checklist value (cascade on delete)
 
 - **Checklist = custom fields** (ADR 0154): defined in Admin → Custom
   fields → Inspection checklist, entered with the same form card, stored
-  and validated by `app/services/custom_fields.py`. Four RATING items are
-  seeded by migration 0140.
+  and validated by `app/services/custom_fields.py`. Nothing is seeded: the club
+  defines every item (see the user docs for which field type fits what).
 - **Overall rating** (kermie: "suggested, editable"): stored on the
   inspection. Left empty, it becomes the worst checklist rating
   (`worst_rating`); the form's script pre-selects that value until the

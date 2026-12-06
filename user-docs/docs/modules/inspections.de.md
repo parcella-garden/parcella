@@ -31,14 +31,19 @@ selbst ein. Öffne **Administration → Eigene Felder** und wähle
 **Checkliste Begehung** (oder klicke in der Liste der Begehungen auf
 **Checkliste bearbeiten**).
 
-Eine neue Installation startet mit vier Punkten, jeweils als **Ampel
-(rot/gelb/grün)**: „Cultivated area“, „Plants that don't belong
-(neophytes, conifers)“, „Buildings (only one allowed)“ und „Hedges and
-fences“. Benenne sie um (etwa „Kleingärtnerische Nutzung“,
-„Neophyten und Koniferen“, „Nur eine Laube“, „Hecken und Zäune“), füge
-eigene hinzu, ändere die Reihenfolge oder archiviere, was du nicht
-brauchst. Neben der Ampel kann ein Punkt jeden anderen Feldtyp haben,
-etwa **Langer Text** für eine Bemerkung oder **Ja/Nein**.
+Die Checkliste ist anfangs leer; du legst jeden Punkt selbst an. Wähle
+den Feldtyp, der zu dem passt, was du festhalten willst:
+
+| Du willst festhalten | Feldtyp | Beispiel |
+|---|---|---|
+| Eine Note von gut bis schlecht | **Ampel (rot/gelb/grün)** | Kleingärtnerische Nutzung |
+| Etwas gefunden oder nicht, und auch, ob du es überhaupt geprüft hast | **Auswahl** mit den Werten „ja“ und „nein“ -- bleibt sie auf „–“, ist der Punkt nicht geprüft | Neophyten und Koniferen; Mehr als eine Laube; Hecken und Zäune vorschriftsmäßig |
+| Etwas, das nur zählt, wenn etwas anderes da ist | **Gruppe (Ja/Nein mit Unterfeldern)** | Pool vorhanden → zu groß |
+| Eine Bemerkung | **Langer Text** | Bemerkungen zur Laube |
+
+Die **Gesamtbewertung** einer Begehung folgt der schlechtesten Ampel;
+mit einer einzigen Ampel wie „Kleingärtnerische Nutzung“ folgt sie also
+genau dieser. Du kannst sie jederzeit von Hand ändern.
 
 !!! tip
     Ein archivierter Punkt erscheint bei neuen Begehungen nicht mehr,
