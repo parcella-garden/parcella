@@ -274,7 +274,7 @@ async def _upsert_conversation(db: AsyncSession, provider: str, conversation: He
         link.subject = (conversation.subject or link.subject)[:255]
         link.customer_email = conversation.customer_email or link.customer_email
         link.customer_name = conversation.customer_name or link.customer_name
-        if link.task_id and conversation.status == STATUS_ACTIVE and link.status in (STATUS_CLOSED, STATUS_PENDING):
+        if link.task_id and conversation.status == STATUS_ACTIVE and link.status != STATUS_ACTIVE:
             await _note_customer_reply(db, link)
         link.status = conversation.status
         if conversation.mailbox_id is not None:

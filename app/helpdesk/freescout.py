@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helpdesk.base import (
     ALL_CAPABILITIES, SET_STATUS, ConfigField, HelpdeskConversation, HelpdeskError, HelpdeskMessage, HttpHelpdeskProvider,
-    STATUS_ACTIVE, STATUS_CLOSED, STATUS_PENDING, STATUS_SPAM, parse_iso,
+    STATUS_ACTIVE, STATUS_CLOSED, STATUS_DELETED, STATUS_PENDING, STATUS_SPAM, parse_iso,
 )
 
 DEFAULT_MAILBOX_ID = 1
@@ -113,7 +113,8 @@ class FreeScoutProvider(HttpHelpdeskProvider):
             customer_email=customer.get("email"),
             customer_name=customer.get("name"),
             customer_id=str(customer["id"]) if customer.get("id") is not None else None,
-            status=_STATUS_MAP.get(raw_status, STATUS_ACTIVE),
+            # Same rule as get_status(): otherwise the list and the reconciliation disagree and flip the row every sync.
+            status=STATUS_DELETED if raw.get("state") == "deleted" else _STATUS_MAP.get(raw_status, STATUS_ACTIVE),
             raw_status=raw_status,
             updated_at=parse_iso(raw.get("updatedAt")) or datetime.now(timezone.utc),
             mailbox_id=str(raw["mailboxId"]) if raw.get("mailboxId") is not None else None,

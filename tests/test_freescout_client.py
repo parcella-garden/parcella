@@ -160,6 +160,13 @@ async def test_get_status_returns_none_when_state_field_says_deleted():
     await client.aclose()
 
 
+def test_listed_conversation_with_deleted_state_counts_as_deleted():
+    """The list must agree with get_status(): otherwise every sync flips a
+    deleted ticket between its old status and "deleted" (seen on #465)."""
+    raw = {"id": 8302, "status": "pending", "state": "deleted", "updatedAt": "2026-12-06T13:28:52Z"}
+    assert FreeScoutProvider._to_conversation(raw).status == "deleted"
+
+
 async def test_unauthorized_raises_helpdesk_error():
     client = _client(lambda r: httpx.Response(401))
     with pytest.raises(HelpdeskError, match="API key"):

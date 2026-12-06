@@ -621,6 +621,22 @@ async def test_reopened_conversation_adds_a_comment_to_its_card():
         assert "Ticket 901" in comments[0].content and comments[0].created_by_id is None
 
 
+async def test_restored_conversation_adds_a_comment_to_its_card():
+    """A ticket deleted in the helpdesk and brought back by a customer reply
+    is reopened too -- not only closed or pending ones (#465 smoke test)."""
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, _StatusSettingClient([]))
+        link = (await db.execute(select(HelpdeskConversationLink).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+        link.status = "deleted"
+        await db.commit()
+
+    async with AsyncSessionLocal() as db:
+        await sync_freescout_conversations(db, _FakeFreeScoutClient([_conversation(901, subject="Ticket 901", status="active")]))
+        assert len((await db.execute(select(TaskComment))).scalars().all()) == 1
+
+
 async def test_handover_settings_form_saves_and_validates(client, admin_user):
     await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
     async with AsyncSessionLocal() as db:
