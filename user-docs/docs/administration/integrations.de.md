@@ -195,7 +195,7 @@ Kontaktformular der Website legt dort neue Anfragen an.
 | **Tage ohne Aktualisierung** | Nach so vielen Tagen ohne Aktualisierung wird eine offene Konversation einmalig zu einer Karte auf dem Aufgabenboard. 0 oder leer = aus. |
 | **Aufgabenliste** | Die Liste, in die die Karten kommen. |
 | **Danach im Helpdesk** | **Ticket unverändert lassen**, **Ticket schließen** oder **Ticket auf „wartend“ setzen**. Schließen und Parken gehen nur mit FreeScout und nur mit ausgefüllter **Benutzer-ID des Agenten** (oben in den Verbindungseinstellungen, gespeichert mit deren eigener Schaltfläche **Speichern**); sonst bleibt das Ticket, wie es ist. |
-| **Übergabe-Einstellungen speichern** | Speichert diese drei Einstellungen. |
+| **Übergabe-Einstellungen speichern** | Speichert diese drei Einstellungen. Merkt sich außerdem die Adresse, unter der du Parcella gerade nutzt, für den Link zur Karte in Helpdesk-Notizen; speichere also einmal von der Adresse aus, die euer Vorstand nutzt. |
 
 Geantwortet wird weiterhin im Helpdesk: siehe
 [Support](../modules/support.md#long-running-requests).

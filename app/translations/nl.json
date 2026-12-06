@@ -3568,6 +3568,9 @@
           "api_key": "Te vinden in je Freshdesk-profielinstellingen -> API-sleutel bekijken."
         }
       }
+    },
+    "note": {
+      "card_created": "Dit gesprek is nu een kaart op het takenbord: {link}"
     }
   },
   "reporting": {

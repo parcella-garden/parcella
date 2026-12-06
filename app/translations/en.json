@@ -3568,6 +3568,9 @@
           "api_key": "Shown under your Freshdesk profile settings -> View API key."
         }
       }
+    },
+    "note": {
+      "card_created": "This conversation is now a card on the task board: {link}"
     }
   },
   "reporting": {

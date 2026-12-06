@@ -3568,6 +3568,9 @@
           "api_key": "Steht in deinen Freshdesk-Profileinstellungen -> API-Schlüssel anzeigen."
         }
       }
+    },
+    "note": {
+      "card_created": "Diese Konversation ist jetzt eine Karte auf dem Aufgabenboard: {link}"
     }
   },
   "reporting": {

@@ -170,6 +170,11 @@ von selbst einmalig zu einer Karte auf dem Aufgabenboard. Je nach
 Einstellung wird die Konversation danach im Helpdesk geschlossen, auf
 „wartend“ gesetzt oder so gelassen.
 
+Mit FreeScout (und ausgefüllter **Benutzer-ID des Agenten**) bekommt die
+Konversation außerdem eine interne Notiz mit einem Link zur Karte. Das
+gilt auch für Karten, die du von Hand anlegst. Der Kunde sieht die Notiz
+nie.
+
 Auf so einer Karte öffnet **In {helpdesk} antworten** die Konversation im
 Helpdesk. Schreibt der Kunde zurück und die Konversation wird wieder
 aktiv, bekommt die Karte einen Kommentar dazu, und die Konversation

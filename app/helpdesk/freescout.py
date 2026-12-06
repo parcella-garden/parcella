@@ -11,7 +11,7 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.helpdesk.base import (
-    ALL_CAPABILITIES, SET_STATUS, ConfigField, HelpdeskConversation, HelpdeskError, HelpdeskMessage, HttpHelpdeskProvider,
+    ADD_NOTE, ALL_CAPABILITIES, SET_STATUS, ConfigField, HelpdeskConversation, HelpdeskError, HelpdeskMessage, HttpHelpdeskProvider,
     STATUS_ACTIVE, STATUS_CLOSED, STATUS_DELETED, STATUS_PENDING, STATUS_SPAM, parse_iso,
 )
 
@@ -42,7 +42,7 @@ def extract_customer(conversation: dict) -> dict:
 class FreeScoutProvider(HttpHelpdeskProvider):
     type = "freescout"
     label = "FreeScout"
-    capabilities = ALL_CAPABILITIES | {SET_STATUS}
+    capabilities = ALL_CAPABILITIES | {SET_STATUS, ADD_NOTE}
     config_fields = [
         ConfigField("base_url", kind="url", required=True, placeholder="https://support.example.org"),
         ConfigField("api_key", kind="secret", required=True, hint=True),
@@ -60,8 +60,8 @@ class FreeScoutProvider(HttpHelpdeskProvider):
         self.user_id = user_id
 
     def can(self, capability: str) -> bool:
-        # FreeScout only changes a status "byUser", so without an agent id there is no SET_STATUS.
-        if capability == SET_STATUS and self.user_id is None:
+        # FreeScout only changes a status "byUser" and writes notes as a user, so both need an agent id.
+        if capability in (SET_STATUS, ADD_NOTE) and self.user_id is None:
             return False
         return super().can(capability)
 
@@ -204,4 +204,12 @@ class FreeScoutProvider(HttpHelpdeskProvider):
             raise HelpdeskError("FreeScout needs an agent user ID to change a conversation's status.")
         await self._request(
             "PUT", f"/api/conversations/{external_id}", json={"byUser": self.user_id, "status": status},
+        )
+
+    async def add_note(self, external_id: str, html: str) -> None:
+        if self.user_id is None:
+            raise HelpdeskError("FreeScout needs an agent user ID to add a note.")
+        await self._request(
+            "POST", f"/api/conversations/{external_id}/threads",
+            json={"type": "note", "text": html, "user": self.user_id},
         )

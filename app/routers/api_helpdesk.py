@@ -25,7 +25,7 @@ from app.schemas import (
     FreescoutAddToTaskBoardRequest, FreescoutConversationLinkMemberUpdate, FreescoutConversationLinkOut,
     FreescoutConversationLinkParcelUpdate, HelpdeskConversationLinkOut,
 )
-from app.helpdesk.sync import promote_to_task
+from app.helpdesk.sync import note_card_with_active_helpdesk, promote_to_task
 from app.i18n import DEFAULT_LANGUAGE
 
 settings_router = create_provider_settings_router(
@@ -125,6 +125,8 @@ def create_conversations_router(prefix: str, out_model, tag: str, deprecated: bo
             await promote_to_task(db, link, target_list_id, user.id, DEFAULT_LANGUAGE)
 
         await db.commit()
+        if not data.task_id:
+            await note_card_with_active_helpdesk(db, link)
         await db.refresh(link)
         return link
 

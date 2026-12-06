@@ -19,15 +19,16 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
+from markupsafe import Markup, escape
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import current_tenant_filter
 from app.helpdesk.base import (
-    HIDDEN_STATUSES, INBOX, SET_STATUS, STATUS_ACTIVE, STATUS_CLOSED, STATUS_DELETED, STATUS_PENDING,
+    ADD_NOTE, HIDDEN_STATUSES, INBOX, SET_STATUS, STATUS_ACTIVE, STATUS_CLOSED, STATUS_DELETED, STATUS_PENDING,
     HelpdeskConversation, HelpdeskError, HelpdeskProvider,
 )
-from app.helpdesk.registry import HELPDESK
+from app.helpdesk.registry import HELPDESK, get_helpdesk
 from app.i18n import load_current_language, translate
 from app.member_matching import find_members_by_email
 from app.models import (
@@ -40,6 +41,9 @@ HANDOVER_DAYS_KEY = "helpdesk_handover_days"
 HANDOVER_LIST_KEY = "helpdesk_handover_list_id"
 HANDOVER_STATUS_KEY = "helpdesk_handover_status"
 HANDOVER_STATUSES = (STATUS_CLOSED, STATUS_PENDING)
+# Parcella's own address, remembered when the hand-over settings are saved:
+# the background sync has no request to build the card link from.
+BASE_URL_KEY = "helpdesk_parcella_base_url"
 
 logger = logging.getLogger(__name__)
 
@@ -157,6 +161,37 @@ async def _setting(db: AsyncSession, key: str) -> str:
     return (await db.scalar(select(ClubSetting.value).where(ClubSetting.key == key)) or "").strip()
 
 
+async def note_card_in_helpdesk(
+    db: AsyncSession, provider: Optional[HelpdeskProvider], link: HelpdeskConversationLink, lang: str,
+    base_url: Optional[str] = None,
+) -> None:
+    """Leaves an internal note on the conversation linking to its card, if
+    the helpdesk can and Parcella's address is known. A failure is only
+    logged: the card exists either way."""
+    base_url = (base_url or await _setting(db, BASE_URL_KEY)).rstrip("/")
+    if provider is None or not link.task_id or not base_url or not provider.can(ADD_NOTE):
+        return
+    url = escape(f"{base_url}/tasks/{link.task_id}/edit")
+    html = translate("helpdesk.note.card_created", lang, link=Markup(f'<a href="{url}">{url}</a>'))
+    try:
+        await provider.add_note(link.external_id, html)
+    except HelpdeskError as e:
+        logger.warning(f"Could not add a note to {provider.label} conversation {link.external_id}: {e}")
+
+
+async def note_card_with_active_helpdesk(
+    db: AsyncSession, link: HelpdeskConversationLink, base_url: Optional[str] = None,
+) -> None:
+    """note_card_in_helpdesk() for a card made by hand (support page, API)."""
+    provider = await get_helpdesk(db)
+    if provider is None or provider.type != link.provider:
+        return
+    try:
+        await note_card_in_helpdesk(db, provider, link, await load_current_language(db), base_url)
+    finally:
+        await provider.aclose()
+
+
 async def hand_over_stale_conversations(db: AsyncSession, provider: HelpdeskProvider) -> int:
     """Open conversations without an update for N days become task-board
     cards, once each; then, if configured and possible, the conversation
@@ -187,6 +222,8 @@ async def hand_over_stale_conversations(db: AsyncSession, provider: HelpdeskProv
         await promote_to_task(db, link, list_id, None, lang)
         # Commit per card: a failing status change below must never lose or duplicate a card.
         await db.commit()
+        # Before the status change, so a note can't reopen a ticket that was just closed.
+        await note_card_in_helpdesk(db, provider, link, lang)
         if new_status and link.status != new_status:
             try:
                 await provider.set_status(link.external_id, new_status)

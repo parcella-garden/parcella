@@ -3568,6 +3568,9 @@
           "api_key": "Affichée dans les paramètres de votre profil Freshdesk -> Voir la clé API."
         }
       }
+    },
+    "note": {
+      "card_created": "Cette conversation est désormais une carte sur le tableau des tâches : {link}"
     }
   },
   "reporting": {

@@ -17,7 +17,7 @@ from app.signatures.base import SignatureError
 from app.signatures.registry import SIGNATURES
 from app.services import signatures as signatures_svc
 from app.helpdesk import HELPDESK, SET_STATUS, HelpdeskError, active_capabilities
-from app.helpdesk.sync import HANDOVER_DAYS_KEY, HANDOVER_LIST_KEY, HANDOVER_STATUS_KEY, HANDOVER_STATUSES
+from app.helpdesk.sync import BASE_URL_KEY, HANDOVER_DAYS_KEY, HANDOVER_LIST_KEY, HANDOVER_STATUS_KEY, HANDOVER_STATUSES
 from app.cloud_storage import CLOUD_STORAGE, CloudStorageError
 from app.task_sync import (
     DeckError,
@@ -591,6 +591,8 @@ async def integrations_helpdesk_handover_save(
     await upsert_club_setting(db, HANDOVER_LIST_KEY, list_id or None, "Task list for handed-over conversations")
     await upsert_club_setting(db, HANDOVER_STATUS_KEY, status or None,
                               "Helpdesk status after hand-over: closed, pending or empty (leave)")
+    await upsert_club_setting(db, BASE_URL_KEY, str(request.base_url).rstrip("/"),
+                              "Parcella's address, for the card link in helpdesk notes")
     await db.commit()
     return RedirectResponse("/admin/integrations?handover_saved=1#helpdesk-handover", status_code=303)
 

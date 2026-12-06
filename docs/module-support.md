@@ -33,14 +33,14 @@ Not every helpdesk API offers everything. Each provider class in
 before using a feature -- a missing capability is hidden or explained,
 never a broken button or a 500:
 
-| | inbox (list, sync, badge) | read | create (contact form) | customer_sync | set_status (hand-over) |
-|---|---|---|---|---|---|
-| FreeScout | ✅ | ✅ | ✅ | ✅ | ✅ (needs the agent user ID) |
-| Zammad | ✅ | ✅ | ✅ | ✅ | – |
-| Znuny / OTRS | ✅ | ✅ | ✅ | – (no web-service operation for customer users) | – |
-| osTicket | – | – | ✅ (its API can only create tickets) | – | – |
-| Zendesk | ✅ | ✅ | ✅ | ✅ | – |
-| Freshdesk | ✅ | ✅ | ✅ | ✅ | – |
+| | inbox (list, sync, badge) | read | create (contact form) | customer_sync | set_status (hand-over) | add_note (card link) |
+|---|---|---|---|---|---|---|
+| FreeScout | ✅ | ✅ | ✅ | ✅ | ✅ (needs the agent user ID) | ✅ (needs the agent user ID) |
+| Zammad | ✅ | ✅ | ✅ | ✅ | – | – |
+| Znuny / OTRS | ✅ | ✅ | ✅ | – (no web-service operation for customer users) | – | – |
+| osTicket | – | – | ✅ (its API can only create tickets) | – | – | – |
+| Zendesk | ✅ | ✅ | ✅ | ✅ | – | – |
+| Freshdesk | ✅ | ✅ | ✅ | ✅ | – | – |
 
 There is deliberately no "reply" capability: see ADR 0111.
 
@@ -187,8 +187,13 @@ every sync. With `helpdesk_handover_days` > 0 and an existing
 whose `external_updated_at` is older than N days gets a card through
 `promote_to_task()` (shared with the button and the REST endpoint). Then,
 if `helpdesk_handover_status` is `closed`/`pending` and the provider can
-`SET_STATUS`, the conversation's status is changed in the helpdesk. A
-handed-over conversation going closed/pending → `active` adds a comment
+`SET_STATUS`, the conversation's status is changed in the helpdesk.
+Before that, a provider with `ADD_NOTE` gets an internal note linking to
+the card (`note_card_in_helpdesk()`; also after "Create task" and the
+REST endpoint). The background sync has no request, so the card URL uses
+`helpdesk_parcella_base_url`, stored from `request.base_url` whenever the
+hand-over settings are saved; while it's unset, no note is written. A
+handed-over conversation going from any other status to `active` adds a comment
 to its card; the card's modal shows **Answer in {helpdesk}**. Settings
 live on the helpdesk card in Admin → Integrations.
 
@@ -200,7 +205,7 @@ live on the helpdesk card in Admin → Integrations.
 - One mailbox/group/queue per helpdesk.
 - The only automatic task creation is the hand-over by age (ADR 0153);
   no rules by subject, member or mailbox.
-- `set_status` is implemented for FreeScout only.
+- `set_status` and `add_note` are implemented for FreeScout only.
 - osTicket can't be listed, read or answered from Parcella; a small
   osTicket plugin could add that later (the same ecosystem idea as the
   website plugins, ADR 0105).

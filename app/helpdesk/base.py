@@ -18,6 +18,8 @@ Not every helpdesk's API can do everything. Each provider declares its
 - CUSTOMER_SYNC: update a customer's name when a member is renamed
 - SET_STATUS: close or park a conversation when it moves to the task
   board (ADR 0153). Changing a status sends nothing to the customer.
+- ADD_NOTE: leave an internal note (never shown to the customer) that
+  links the conversation to its task-board card (ADR 0153).
 
 A missing capability means the feature is hidden or explained -- never
 a broken button or a 500.
@@ -41,6 +43,7 @@ CUSTOMER_SYNC = "customer_sync"
 ALL_CAPABILITIES = frozenset({INBOX, READ, CREATE, CUSTOMER_SYNC})
 # Not in ALL_CAPABILITIES: only providers that implement set_status() add it.
 SET_STATUS = "set_status"
+ADD_NOTE = "add_note"
 
 # Every provider maps its own states onto these. "deleted" is only ever
 # set by Parcella's reconciliation (the conversation is gone).
@@ -156,6 +159,10 @@ class HelpdeskProvider:
         """SET_STATUS: moves a conversation to STATUS_CLOSED or
         STATUS_PENDING. Never sends anything to the customer."""
         raise CapabilityMissing(f"{self.label} can't change a conversation's state through its API.")
+
+    async def add_note(self, external_id: str, html: str) -> None:
+        """ADD_NOTE: an internal note on the conversation. Never sent to the customer."""
+        raise CapabilityMissing(f"{self.label} can't add notes through its API.")
 
     async def aclose(self) -> None:
         """Releases network clients. Safe to call more than once."""

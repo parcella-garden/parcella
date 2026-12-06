@@ -3568,6 +3568,9 @@
           "api_key": "Widoczny w ustawieniach profilu Freshdesk -> Pokaż klucz API."
         }
       }
+    },
+    "note": {
+      "card_created": "Ta rozmowa jest teraz kartą na tablicy zadań: {link}"
     }
   },
   "reporting": {

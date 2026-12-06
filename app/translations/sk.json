@@ -3568,6 +3568,9 @@
           "api_key": "Nájdete ho v nastaveniach profilu Freshdesk -> Zobraziť kľúč API."
         }
       }
+    },
+    "note": {
+      "card_created": "Táto konverzácia je teraz kartou na tabuli úloh: {link}"
     }
   },
   "reporting": {

@@ -169,6 +169,10 @@ becomes a card on the task board by itself, once. Depending on the
 setting, the conversation is then closed or set to pending in the
 helpdesk, or left as it is.
 
+With FreeScout (and its **Agent user ID** filled in), the conversation
+also gets an internal note with a link to the card. This happens for
+cards made by hand, too. The customer never sees the note.
+
 On such a card, **Answer in {helpdesk}** opens the conversation in the
 helpdesk. When the customer writes back and the conversation becomes
 active again, the card gets a comment saying so, and the conversation

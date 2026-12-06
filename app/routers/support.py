@@ -27,7 +27,7 @@ from app.helpdesk import (
     HELPDESK, HIDDEN_STATUSES, INBOX, READ, HelpdeskError, get_active_helpdesk_type,
     get_helpdesk,
 )
-from app.helpdesk.sync import promote_to_task
+from app.helpdesk.sync import note_card_with_active_helpdesk, promote_to_task
 from app.i18n import DEFAULT_LANGUAGE, t_for
 from app.member_matching import find_members_by_email
 from app.models import HelpdeskConversationLink, Member, MemberParcel, Parcel, TaskList
@@ -205,6 +205,7 @@ async def create_task_from_conversation(
 
     await promote_to_task(db, link, target_list_id, user.id, getattr(request.state, "language", DEFAULT_LANGUAGE))
     await db.commit()
+    await note_card_with_active_helpdesk(db, link, str(request.base_url))
     return RedirectResponse(f"/support/{link_id}", status_code=302)
 
 

@@ -22,6 +22,14 @@ task"), and the data model said explicitly that signals like
   far, and only with an agent user ID configured (its API records every
   status change "by user"). Without the capability the card is still
   created and the ticket stays as it is.
+- The conversation gets an **internal note** linking to its card (new
+  capability `ADD_NOTE`; FreeScout, with the agent user ID), on the
+  automatic hand-over and when a card is made by hand. Notes are never
+  sent to the customer, so ADR 0111 stands here too. The note is written
+  before the status change, so it can't reopen a ticket just closed.
+  The background sync has no request to take Parcella's address from;
+  it's remembered (`helpdesk_parcella_base_url`) when an admin saves the
+  hand-over settings, with no extra field to fill in.
 - When the customer writes back and a handed-over conversation turns
   `active` again, the sync adds a comment to the card. The card shows an
   **Answer in {helpdesk}** button that opens the conversation there.
@@ -37,12 +45,12 @@ needs its own ADR and an opt-in setting.
 
 **Consequences:**
 
-- No migration: three `ClubSetting` keys. New behaviour and a new
+- No migration: four `ClubSetting` keys. New behaviour and a new
   setting, so a MINOR release.
 - The card is created before the status change and committed on its
   own, so a failing helpdesk call never loses or duplicates a card; the
   ticket then simply stays open.
-- "Active again" is detected from the status change closed/pending →
-  active. With "leave the ticket as it is" an active ticket stays active,
+- "Active again" is detected from any other status → active (a ticket
+  deleted in the helpdesk can come back with a reply, too). With "leave the ticket as it is" an active ticket stays active,
   so a reply produces no comment. An agent reopening the ticket by hand
   produces one too, so the comment says "probably a new reply".

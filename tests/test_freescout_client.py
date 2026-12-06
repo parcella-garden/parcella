@@ -208,3 +208,22 @@ async def test_set_status_sends_the_agent_user_id():
     await client.aclose()
 
     assert captured == {"method": "PUT", "path": "/api/conversations/7346", "body": {"byUser": 3, "status": "closed"}}
+
+
+async def test_add_note_posts_an_internal_note_as_the_agent():
+    captured = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(method=request.method, path=request.url.path, body=json.loads(request.content))
+        return httpx.Response(201)
+
+    client = FreeScoutProvider(
+        base_url="https://service.example.org", api_key="secret", user_id=3,
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    await client.add_note("7346", "<a>card</a>")
+    await client.aclose()
+
+    assert captured == {"method": "POST", "path": "/api/conversations/7346/threads",
+                        "body": {"type": "note", "text": "<a>card</a>", "user": 3}}
+    assert not FreeScoutProvider("https://service.example.org", "secret").can("add_note")

@@ -539,19 +539,24 @@ async def test_member_rename_updates_the_helpdesk_customer(client, admin_user, m
 
 from datetime import timedelta
 
-from app.helpdesk.base import SET_STATUS
+from app.helpdesk.base import ADD_NOTE, SET_STATUS
 from app.helpdesk.sync import hand_over_stale_conversations
 
 
 class _StatusSettingClient(_FakeFreeScoutClient):
-    capabilities = ALL_CAPABILITIES | {SET_STATUS}
+    capabilities = ALL_CAPABILITIES | {SET_STATUS, ADD_NOTE}
 
     def __init__(self, conversations, states=None):
         super().__init__(conversations, states)
         self.status_calls = []
+        self.calls = []
 
     async def set_status(self, external_id, status):
         self.status_calls.append((external_id, status))
+        self.calls.append(("status", external_id, status))
+
+    async def add_note(self, external_id, html):
+        self.calls.append(("note", external_id, html))
 
 
 async def _handover_setup(days="7", status="closed"):
@@ -656,6 +661,7 @@ async def test_handover_settings_form_saves_and_validates(client, admin_user):
     assert stored["helpdesk_handover_days"] == "14"
     assert stored["helpdesk_handover_list_id"] == list_id
     assert stored["helpdesk_handover_status"] is None
+    assert stored["helpdesk_parcella_base_url"] == "http://testserver"  # for the card link in helpdesk notes
 
 
 async def test_card_from_a_conversation_links_to_the_helpdesk_to_answer(client, admin_user, monkeypatch):
@@ -674,3 +680,50 @@ async def test_card_from_a_conversation_links_to_the_helpdesk_to_answer(client, 
     assert page.status_code == 200
     assert 'href="https://fs.example.org/conversation/901"' in page.text
     assert "Answer in FreeScout" in page.text
+
+
+async def test_handed_over_ticket_gets_a_note_linking_to_its_card_before_it_is_closed():
+    await _handover_setup()
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="helpdesk_parcella_base_url", value="https://parcella.example.org"))
+        await db.commit()
+    client = _StatusSettingClient([])
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, client)
+        task_id = (await db.execute(select(HelpdeskConversationLink.task_id).where(
+            HelpdeskConversationLink.external_id == "901"))).scalar_one()
+    # Note first: adding it must not reopen the ticket that is closed afterwards.
+    assert [c[0] for c in client.calls] == ["note", "status"]
+    url = f"https://parcella.example.org/tasks/{task_id}/edit"
+    assert f'<a href="{url}">{url}</a>' in client.calls[0][2]
+
+
+async def test_no_note_while_parcellas_address_is_unknown():
+    await _handover_setup()
+    client = _StatusSettingClient([])
+    async with AsyncSessionLocal() as db:
+        await hand_over_stale_conversations(db, client)
+    assert [c[0] for c in client.calls] == ["status"]
+
+
+async def test_card_made_by_hand_also_gets_the_note(client, admin_user, monkeypatch):
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    async with AsyncSessionLocal() as db:
+        db.add(TaskList(name="To Do", position=0))
+        await db.commit()
+    link_id = await _make_link()
+    fake = _StatusSettingClient([])
+
+    async def _fake_get_helpdesk(db):
+        return fake
+
+    monkeypatch.setattr("app.helpdesk.sync.get_helpdesk", _fake_get_helpdesk)
+    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
+    response = await client.post(f"/support/{link_id}/task", data={})
+    assert response.status_code == 302, response.text
+    async with AsyncSessionLocal() as db:
+        task_id = (await db.get(HelpdeskConversationLink, link_id)).task_id
+    # By hand the request knows Parcella's address; the ticket's status is left alone.
+    assert fake.calls == [("note", "100", fake.calls[0][2])]
+    assert f"http://testserver/tasks/{task_id}/edit" in fake.calls[0][2]
