@@ -77,7 +77,8 @@
     "api_tokens": "API tokens",
     "calendar_custom": "My calendars",
     "processes": "Processes",
-    "custom_fields": "Custom fields"
+    "custom_fields": "Custom fields",
+    "inspections": "Inspections"
   },
   "errors": {
     "user_not_found": "User not found",
@@ -351,7 +352,9 @@
         "processes_name": "Processes",
         "processes_desc": "Build your own step-by-step processes (e.g. a plot handover or member onboarding): stages with their own fields, run for a plot, a member or an applicant.",
         "signatures_name": "Signatures",
-        "signatures_desc": "Send documents for an electronic signature through a signing service (DocuSeal) and file the signed PDF. Opens a webhook for the service; set it up under Integrations."
+        "signatures_desc": "Send documents for an electronic signature through a signing service (DocuSeal) and file the signed PDF. Opens a webhook for the service; set it up under Integrations.",
+        "inspections_name": "Parcel inspections",
+        "inspections_desc": "Record the board's regular check-ups of the plots: rounds, a configurable checklist with red/yellow/green ratings, and a comparison with the previous check-up."
       },
       "region_header": "Region",
       "region_help": "Determines number and address format (e.g. thousands separator, order of postal code and city). Independent of the interface language.",
@@ -633,7 +636,8 @@
         "reporting": "Reporting",
         "notes": "Notes",
         "processes": "Processes",
-        "tasks": "Task Board"
+        "tasks": "Task Board",
+        "inspections": "Inspections"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "“{label}” expects true or false.",
       "invalid_value": "“{label}”: this value doesn't fit the field.",
       "unknown_keys": "Unknown custom field key(s): {keys}",
-      "invalid_year": "“{label}” must be a year with four digits, e.g. 2019."
+      "invalid_year": "“{label}” must be a year with four digits, e.g. 2019.",
+      "invalid_rating": "“{label}” must be red, yellow or green."
     },
     "filter": {
       "label": "Custom field",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Row {row}: {message}",
     "csv_existing_updated": " {count} existing parcel(s) got custom field values.",
-    "csv_errors_suffix": " {count} row(s) with custom field errors"
+    "csv_errors_suffix": " {count} row(s) with custom field errors",
+    "target_inspection": "Inspection checklist",
+    "kind_rating": "Traffic light (red/yellow/green)",
+    "rating_red": "Red",
+    "rating_yellow": "Yellow",
+    "rating_green": "Green"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Board",
       "plot": "Plot {plot}",
       "applicant": "An applicant"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Inspections",
+      "new": "New inspection",
+      "edit_checklist": "Edit checklist",
+      "all_rounds": "All rounds",
+      "all_parcels": "All plots",
+      "date_from": "From",
+      "date_to": "To",
+      "any_overall": "Any overall rating",
+      "filter": "Filter",
+      "reset": "Reset",
+      "empty": "No inspections found."
+    },
+    "fields": {
+      "parcel": "Plot",
+      "inspected_on": "Date",
+      "round": "Round",
+      "inspectors": "Checked by",
+      "member_present": "Member present",
+      "seen_inside": "Plot seen from the inside",
+      "overall": "Overall rating",
+      "notes": "Notes"
+    },
+    "form": {
+      "new_title": "New inspection",
+      "edit_title": "Edit inspection",
+      "no_round": "– no round –",
+      "not_recorded": "not recorded",
+      "yes": "Yes",
+      "no": "No",
+      "checklist": "Checklist",
+      "overall_hint": "Follows the worst checklist rating until you pick one yourself. Left empty, the worst rating is used.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "detail": {
+      "title": "Inspection {plot}, {date}",
+      "edit": "Edit",
+      "item": "Item",
+      "change": "Change",
+      "compared_with": "Compared with the inspection of {date}",
+      "no_previous": "No previous inspection of this plot",
+      "better": "better",
+      "worse": "worse",
+      "same": "unchanged",
+      "changed": "changed",
+      "new": "not set before",
+      "delete": "Delete inspection",
+      "delete_confirm": "Delete this inspection with its checklist for good?"
+    },
+    "rounds": {
+      "title": "Rounds",
+      "intro": "A round is one walk over the plots, e.g. “Spring walk 2027”. It shows which plots are already checked and which are still open.",
+      "name": "Name",
+      "name_placeholder": "e.g. Spring walk 2027",
+      "planned_on": "Planned for",
+      "checked": "Checked",
+      "status": "Status",
+      "open": "Open",
+      "closed": "Closed",
+      "empty": "No rounds yet.",
+      "new": "New round",
+      "create": "Create",
+      "in_list": "Show in list",
+      "progress": "{done} of {total} plots checked",
+      "open_plots": "Still open",
+      "checked_plots": "Checked",
+      "check_now": "Check now",
+      "all_checked": "All active plots are checked.",
+      "none_checked": "No plot checked yet.",
+      "edit": "Edit round",
+      "close": "Close round",
+      "reopen": "Reopen round",
+      "delete": "Delete round",
+      "delete_confirm": "Delete this empty round?"
+    },
+    "parcel_card": {
+      "title": "Last inspection",
+      "all": "All inspections of this plot"
+    },
+    "errors": {
+      "not_found": "Inspection not found.",
+      "round_not_found": "Round not found.",
+      "parcel_required": "Please choose a plot.",
+      "date_required": "Please enter a valid date.",
+      "invalid_date": "The date isn't valid.",
+      "invalid_rating": "The overall rating must be red, yellow or green.",
+      "already_checked": "Plot {plot} has already been checked in this round.",
+      "name_required": "Please enter a name.",
+      "name_too_long": "The name may have at most {max} characters.",
+      "inspectors_too_long": "“Checked by” may have at most {max} characters.",
+      "notes_too_long": "The notes may have at most {max} characters.",
+      "round_not_empty": "Only an empty round can be deleted; this one has inspections."
     }
   }
 }

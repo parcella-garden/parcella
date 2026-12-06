@@ -77,7 +77,8 @@
     "api_tokens": "API-Tokens",
     "calendar_custom": "Eigene Kalender",
     "processes": "Vorgänge",
-    "custom_fields": "Eigene Felder"
+    "custom_fields": "Eigene Felder",
+    "inspections": "Begehungen"
   },
   "errors": {
     "user_not_found": "Benutzer nicht gefunden",
@@ -351,7 +352,9 @@
         "processes_name": "Vorgänge",
         "processes_desc": "Eigene Abläufe Schritt für Schritt abbilden (z. B. Parzellenübergabe oder Aufnahme neuer Mitglieder): Stufen mit eigenen Feldern, für eine Parzelle, ein Mitglied oder einen Bewerber.",
         "signatures_name": "Unterschriften",
-        "signatures_desc": "Dokumente über einen Signaturdienst (DocuSeal) zur elektronischen Unterschrift senden und die unterschriebene PDF ablegen. Öffnet einen Webhook für den Dienst; Einrichtung unter Integrationen."
+        "signatures_desc": "Dokumente über einen Signaturdienst (DocuSeal) zur elektronischen Unterschrift senden und die unterschriebene PDF ablegen. Öffnet einen Webhook für den Dienst; Einrichtung unter Integrationen.",
+        "inspections_name": "Parzellenbegehungen",
+        "inspections_desc": "Halte die regelmäßigen Begehungen der Parzellen durch den Vorstand fest: Runden, eine anpassbare Checkliste mit Rot/Gelb/Grün-Bewertung und den Vergleich mit der letzten Begehung."
       },
       "region_header": "Region",
       "region_help": "Bestimmt Zahlen- und Adressformat (z.B. Tausendertrennzeichen, Reihenfolge von PLZ und Ort). Unabhängig von der Oberflächensprache.",
@@ -633,7 +636,8 @@
         "reporting": "Auswertungen",
         "notes": "Notizen",
         "processes": "Vorgänge",
-        "tasks": "Aufgabenboard"
+        "tasks": "Aufgabenboard",
+        "inspections": "Begehungen"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "„{label}“ erwartet true oder false.",
       "invalid_value": "„{label}“: Dieser Wert passt nicht zum Feld.",
       "unknown_keys": "Unbekannte Schlüssel eigener Felder: {keys}",
-      "invalid_year": "„{label}“ muss eine Jahreszahl mit vier Ziffern sein, z. B. 2019."
+      "invalid_year": "„{label}“ muss eine Jahreszahl mit vier Ziffern sein, z. B. 2019.",
+      "invalid_rating": "„{label}“ muss rot, gelb oder grün sein."
     },
     "filter": {
       "label": "Eigenes Feld",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Zeile {row}: {message}",
     "csv_existing_updated": " {count} bestehende Parzelle(n) haben Werte in eigenen Feldern bekommen.",
-    "csv_errors_suffix": " {count} Zeile(n) mit Fehlern in eigenen Feldern"
+    "csv_errors_suffix": " {count} Zeile(n) mit Fehlern in eigenen Feldern",
+    "target_inspection": "Checkliste Begehung",
+    "kind_rating": "Ampel (rot/gelb/grün)",
+    "rating_red": "Rot",
+    "rating_yellow": "Gelb",
+    "rating_green": "Grün"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Vorstand",
       "plot": "Parzelle {plot}",
       "applicant": "Ein Bewerber"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Begehungen",
+      "new": "Neue Begehung",
+      "edit_checklist": "Checkliste bearbeiten",
+      "all_rounds": "Alle Runden",
+      "all_parcels": "Alle Parzellen",
+      "date_from": "Von",
+      "date_to": "Bis",
+      "any_overall": "Jede Gesamtbewertung",
+      "filter": "Filtern",
+      "reset": "Zurücksetzen",
+      "empty": "Keine Begehungen gefunden."
+    },
+    "fields": {
+      "parcel": "Parzelle",
+      "inspected_on": "Datum",
+      "round": "Runde",
+      "inspectors": "Begangen von",
+      "member_present": "Mitglied anwesend",
+      "seen_inside": "Parzelle von innen gesehen",
+      "overall": "Gesamtbewertung",
+      "notes": "Notizen"
+    },
+    "form": {
+      "new_title": "Neue Begehung",
+      "edit_title": "Begehung bearbeiten",
+      "no_round": "– keine Runde –",
+      "not_recorded": "nicht erfasst",
+      "yes": "Ja",
+      "no": "Nein",
+      "checklist": "Checkliste",
+      "overall_hint": "Folgt der schlechtesten Bewertung der Checkliste, bis du selbst eine wählst. Bleibt sie leer, gilt die schlechteste Bewertung.",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "detail": {
+      "title": "Begehung {plot}, {date}",
+      "edit": "Bearbeiten",
+      "item": "Punkt",
+      "change": "Veränderung",
+      "compared_with": "Verglichen mit der Begehung vom {date}",
+      "no_previous": "Keine frühere Begehung dieser Parzelle",
+      "better": "besser",
+      "worse": "schlechter",
+      "same": "unverändert",
+      "changed": "geändert",
+      "new": "vorher nicht erfasst",
+      "delete": "Begehung löschen",
+      "delete_confirm": "Diese Begehung mit ihrer Checkliste endgültig löschen?"
+    },
+    "rounds": {
+      "title": "Runden",
+      "intro": "Eine Runde ist eine Begehung aller Parzellen, z. B. „Frühjahrsbegehung 2027“. Sie zeigt, welche Parzellen schon begangen sind und welche noch offen.",
+      "name": "Name",
+      "name_placeholder": "z. B. Frühjahrsbegehung 2027",
+      "planned_on": "Geplant am",
+      "checked": "Begangen",
+      "status": "Status",
+      "open": "Offen",
+      "closed": "Abgeschlossen",
+      "empty": "Noch keine Runden.",
+      "new": "Neue Runde",
+      "create": "Anlegen",
+      "in_list": "In der Liste zeigen",
+      "progress": "{done} von {total} Parzellen begangen",
+      "open_plots": "Noch offen",
+      "checked_plots": "Begangen",
+      "check_now": "Jetzt begehen",
+      "all_checked": "Alle aktiven Parzellen sind begangen.",
+      "none_checked": "Noch keine Parzelle begangen.",
+      "edit": "Runde bearbeiten",
+      "close": "Runde abschließen",
+      "reopen": "Runde wieder öffnen",
+      "delete": "Runde löschen",
+      "delete_confirm": "Diese leere Runde löschen?"
+    },
+    "parcel_card": {
+      "title": "Letzte Begehung",
+      "all": "Alle Begehungen dieser Parzelle"
+    },
+    "errors": {
+      "not_found": "Begehung nicht gefunden.",
+      "round_not_found": "Runde nicht gefunden.",
+      "parcel_required": "Bitte wähle eine Parzelle.",
+      "date_required": "Bitte gib ein gültiges Datum ein.",
+      "invalid_date": "Das Datum ist ungültig.",
+      "invalid_rating": "Die Gesamtbewertung muss rot, gelb oder grün sein.",
+      "already_checked": "Parzelle {plot} ist in dieser Runde schon begangen.",
+      "name_required": "Bitte gib einen Namen ein.",
+      "name_too_long": "Der Name darf höchstens {max} Zeichen haben.",
+      "inspectors_too_long": "„Begangen von“ darf höchstens {max} Zeichen haben.",
+      "notes_too_long": "Die Notizen dürfen höchstens {max} Zeichen haben.",
+      "round_not_empty": "Nur eine leere Runde kann gelöscht werden; diese hat Begehungen."
     }
   }
 }

@@ -1,4 +1,5 @@
-"""Custom fields on members and parcels (issue #443, ADR 0147).
+"""Custom fields on members and parcels (issue #443, ADR 0147), and the
+checklist of parcel inspections (issue #469, ADR 0154).
 
 Definitions are set up by a system admin (the routes check that); values
 are written by whoever may edit the member or parcel. No HTTP here: the
@@ -41,8 +42,18 @@ def parse_target(value: str) -> CustomFieldTarget:
         raise ServiceError("custom_fields.errors.unknown_target", http_status=404)
 
 
+OWNER_COLUMNS = {
+    CustomFieldTarget.MEMBER: CustomFieldValue.member_id,
+    CustomFieldTarget.PARCEL: CustomFieldValue.parcel_id,
+    CustomFieldTarget.INSPECTION: CustomFieldValue.inspection_id,
+}
+
+# A RATING field's three values, worst first (issue #469).
+RATINGS = ("RED", "YELLOW", "GREEN")
+
+
 def owner_column(target: CustomFieldTarget):
-    return CustomFieldValue.member_id if target == CustomFieldTarget.MEMBER else CustomFieldValue.parcel_id
+    return OWNER_COLUMNS[target]
 
 
 # ---------------------------------------------------------------------------
@@ -285,6 +296,10 @@ def parse_input(field: CustomField, text: Optional[str]):
         if text not in (field.options or []):
             raise ServiceError("custom_fields.errors.invalid_choice", label=field.label)
         return text
+    if field.kind == CustomFieldKind.RATING:
+        if text.upper() not in RATINGS:
+            raise ServiceError("custom_fields.errors.invalid_rating", label=field.label)
+        return text.upper()
     limit = LONG_TEXT_MAX if field.kind == CustomFieldKind.LONG_TEXT else TEXT_MAX
     if len(text) > limit:
         raise ServiceError("custom_fields.errors.text_too_long", label=field.label, max=limit)
@@ -502,7 +517,9 @@ async def import_values(db: AsyncSession, target: CustomFieldTarget, owner_id: s
 
 
 HISTORY_PREFIX = "cf:"  # ChangeHistory.field_name of a custom field: "cf:<key>"
-HISTORY_ENTITY = {CustomFieldTarget.MEMBER: "Member", CustomFieldTarget.PARCEL: "Parcel"}
+HISTORY_ENTITY = {
+    CustomFieldTarget.MEMBER: "Member", CustomFieldTarget.PARCEL: "Parcel", CustomFieldTarget.INSPECTION: "Inspection",
+}
 
 
 def history_text(field: CustomField, value) -> Optional[str]:

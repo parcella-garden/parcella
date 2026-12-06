@@ -95,6 +95,9 @@ MODULE_DEFAULTS: Dict[str, bool] = {
     # Club-defined process templates (issue #331, docs/module-processes.md).
     # No public endpoint, so on by default.
     "processes": True,
+    # Parcel inspections (issue #469, docs/module-inspections.md). Board
+    # only, no public endpoint, so on by default.
+    "inspections": True,
     # MCP connector for AI clients (issue #307, ADR 0132). Off by default:
     # it hands club notes to a third-party AI service, so a club opts in
     # deliberately -- and even then only notes released for AI go out.

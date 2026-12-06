@@ -32,6 +32,7 @@ ingeschakelde module mag gebruiken, stelt u in met
 | [Inventaris](inventory.md) | Alles wat de vereniging bezit (en spullen van leden op verenigingsgrond), met uitlenen. | Ja |
 | [Notities](notes.md) | Notulen en andere notities, met categorieën en tags, optioneel als bestanden in de cloud. | Ja |
 | [Processen](processes.md) | Uw eigen stapsgewijze procedures, zoals een perceeloverdracht, uitgevoerd voor een perceel, lid of aanmelder. | Ja |
+| [Inspecties](inspections.md) | De regelmatige controles van de percelen door het bestuur, met een eigen checklist, rood/geel/groen-beoordeling en rondes. | Ja |
 | [Externe contacten](external-contacts.md) | Leveranciers, vaklui en instanties, gekoppeld aan facturen en aankoopaanvragen. | Ja |
 | [Ondersteuning](support.md) | De helpdeskgesprekken van uw vereniging, gekoppeld aan leden, percelen en taken. | Nee |
 | [Rapportages](reporting.md) | Cijfers van de vereniging door de jaren heen als grafieken. Alleen lezen. | Ja |

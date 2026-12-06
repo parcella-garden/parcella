@@ -13,8 +13,9 @@ other field.
 
 ## The page
 
-At the top you choose the area: **Members** or **Parcels**. Each has its
-own fields.
+At the top you choose the area: **Members**, **Parcels** or, while the
+[inspections](../modules/inspections.md) module is on, **Inspection
+checklist**. Each has its own fields.
 
 The card **Fields** lists them in the order they appear on the forms.
 Fields inside a group are indented under it (↳).
@@ -41,6 +42,7 @@ Fields inside a group are indented under it (↳).
 | **Yes/no** | A checkbox | Has a rain barrel |
 | **Choice** | A dropdown with the choices you give | Type of pool: frame, inflatable |
 | **Group (yes/no with sub-fields)** | A checkbox; the fields inside it appear once it's ticked | Pool → diameter, height, removed in winter |
+| **Traffic light (red/yellow/green)** | Four buttons: –, **Green**, **Yellow**, **Red** | Hedges and fences |
 
 Numbers are kept with two decimal places. Use **Year** rather than
 **Date** when only the year is known ("built in 2019").
@@ -109,6 +111,8 @@ archive it instead.
   parcel lists.
 - **CSV export and import**: one column per field.
 - **REST API**: for developers, see the API documentation.
+- **Inspection checklist**: the items appear in the card **Checklist**
+  of every [inspection](../modules/inspections.md).
 
 Unticking a group on the form clears the fields inside it: no pool, no
 pool measurements.
@@ -122,4 +126,5 @@ history view yet.
 
 - [Members](../modules/members.md)
 - [Parcels](../modules/parcels.md)
+- [Inspections](../modules/inspections.md)
 - [Roles, groups and permissions](../getting-started/roles-and-permissions.md)

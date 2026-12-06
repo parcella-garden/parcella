@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_custom_fields.html" import rating_badge, custom_field_filter %}
+{% block title %}{{ t('inspections.list.title') }}{% endblock %}
+{% block page_title %}{{ t('inspections.list.title') }}{% endblock %}
+
+{% block topbar_actions %}
+<div class="d-flex gap-2 flex-wrap">
+    <a href="/inspections/rounds" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-signpost-split me-1"></i>{{ t('inspections.rounds.title') }}
+    </a>
+    {% if is_system_admin(request) %}
+    <a href="/admin/custom-fields?target=INSPECTION" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-ui-checks me-1"></i>{{ t('inspections.list.edit_checklist') }}
+    </a>
+    {% endif %}
+    {% if can_write %}
+    <a href="/inspections/new" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>{{ t('inspections.list.new') }}
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+            <select name="round_id" class="form-select form-select-sm" style="max-width: 220px;" aria-label="{{ t('inspections.fields.round') }}">
+                <option value="">{{ t('inspections.list.all_rounds') }}</option>
+                {% for r in rounds %}<option value="{{ r.id }}" {% if f.round_id == r.id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+            </select>
+            <select name="parcel_id" class="form-select form-select-sm" style="max-width: 160px;" aria-label="{{ t('inspections.fields.parcel') }}">
+                <option value="">{{ t('inspections.list.all_parcels') }}</option>
+                {% for p in parcels %}<option value="{{ p.id }}" {% if f.parcel_id == p.id %}selected{% endif %}>{{ p.plot_number }}</option>{% endfor %}
+            </select>
+            <input type="date" name="date_from" value="{{ f.date_from }}" class="form-control form-control-sm" style="max-width: 160px;" aria-label="{{ t('inspections.list.date_from') }}" title="{{ t('inspections.list.date_from') }}">
+            <input type="date" name="date_to" value="{{ f.date_to }}" class="form-control form-control-sm" style="max-width: 160px;" aria-label="{{ t('inspections.list.date_to') }}" title="{{ t('inspections.list.date_to') }}">
+            <select name="overall" class="form-select form-select-sm" style="max-width: 180px;" aria-label="{{ t('inspections.fields.overall') }}">
+                <option value="">{{ t('inspections.list.any_overall') }}</option>
+                {% for r in ('RED', 'YELLOW', 'GREEN') %}<option value="{{ r }}" {% if f.overall == r %}selected{% endif %}>{{ t('custom_fields.rating_' ~ r|lower) }}</option>{% endfor %}
+            </select>
+            {{ custom_field_filter(cf_fields, cf_picked, f.cf_field, f.cf_value) }}
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-funnel me-1"></i>{{ t('inspections.list.filter') }}</button>
+            <a href="/inspections/" class="btn btn-sm btn-link">{{ t('inspections.list.reset') }}</a>
+        </form>
+    </div>
+</div>
+
+{% if inspections %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>{{ t('inspections.fields.inspected_on') }}</th>
+                    <th>{{ t('inspections.fields.parcel') }}</th>
+                    <th>{{ t('inspections.fields.round') }}</th>
+                    <th>{{ t('inspections.fields.overall') }}</th>
+                    {% for rf in rating_fields %}<th class="small">{{ rf.label }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for i in inspections %}
+                {% set vals = values.get(i.id, {}) %}
+                <tr>
+                    <td><a href="/inspections/{{ i.id }}">{{ i.inspected_on.strftime('%d.%m.%Y') }}</a></td>
+                    <td>{{ i.parcel.plot_number }}</td>
+                    <td>{{ i.round.name if i.round else '' }}</td>
+                    <td>{{ rating_badge(i.overall.value if i.overall else '') }}</td>
+                    {% for rf in rating_fields %}<td>{{ rating_badge(vals[rf.id].value_text if rf.id in vals else '') }}</td>{% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<p class="text-muted">{{ t('inspections.list.empty') }}</p>
+{% endif %}
+{% endblock %}

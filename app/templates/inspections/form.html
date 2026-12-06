@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_custom_fields.html" import form_card, rating_input %}
+{% set page = t('inspections.form.edit_title') if inspection else t('inspections.form.new_title') %}
+{% block title %}{{ page }}{% endblock %}
+{% block page_title %}{{ page }}{% endblock %}
+
+{% block content %}
+{% if error %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> {{ error }}</div>{% endif %}
+<form method="post" action="{{ '/inspections/' ~ inspection.id ~ '/edit' if inspection else '/inspections/new' }}">
+    {{ csrf_field() }}
+    <div class="card">
+        <div class="card-body row g-3">
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label fw-semibold" for="i-parcel">{{ t('inspections.fields.parcel') }} <span class="text-danger">*</span></label>
+                <select name="parcel_id" id="i-parcel" class="form-select" required>
+                    <option value="">–</option>
+                    {% for p in parcels %}<option value="{{ p.id }}" {% if v.parcel_id == p.id %}selected{% endif %}>{{ p.plot_number }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label fw-semibold" for="i-date">{{ t('inspections.fields.inspected_on') }} <span class="text-danger">*</span></label>
+                <input type="date" name="inspected_on" id="i-date" class="form-control" required value="{{ v.inspected_on }}">
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label fw-semibold" for="i-round">{{ t('inspections.fields.round') }}</label>
+                <select name="round_id" id="i-round" class="form-select">
+                    <option value="">{{ t('inspections.form.no_round') }}</option>
+                    {% for r in rounds %}<option value="{{ r.id }}" {% if v.round_id == r.id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label fw-semibold" for="i-inspectors">{{ t('inspections.fields.inspectors') }}</label>
+                <input type="text" name="inspectors" id="i-inspectors" class="form-control" maxlength="300" value="{{ v.inspectors }}">
+            </div>
+            {% for name in ('member_present', 'seen_inside') %}
+            <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="i-{{ name }}">{{ t('inspections.fields.' ~ name) }}</label>
+                <select name="{{ name }}" id="i-{{ name }}" class="form-select">
+                    <option value="">{{ t('inspections.form.not_recorded') }}</option>
+                    <option value="yes" {% if v[name] == 'yes' %}selected{% endif %}>{{ t('inspections.form.yes') }}</option>
+                    <option value="no" {% if v[name] == 'no' %}selected{% endif %}>{{ t('inspections.form.no') }}</option>
+                </select>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {{ form_card(custom_fields, custom_values, t('inspections.form.checklist')) }}
+
+    <div class="card mt-3">
+        <div class="card-body row g-3">
+            <div class="col-12">
+                <span class="form-label fw-semibold d-block">{{ t('inspections.fields.overall') }}</span>
+                {{ rating_input('overall', v.overall) }}
+                <div class="form-text">{{ t('inspections.form.overall_hint') }}</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold" for="i-notes">{{ t('inspections.fields.notes') }}</label>
+                <textarea name="notes" id="i-notes" class="form-control" rows="4">{{ v.notes }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">{{ t('inspections.form.save') }}</button>
+        <a href="{{ '/inspections/' ~ inspection.id if inspection else '/inspections/' }}" class="btn btn-outline-secondary">{{ t('inspections.form.cancel') }}</a>
+    </div>
+</form>
+<script>
+// The overall rating follows the worst checklist rating until it is picked by hand.
+document.addEventListener('DOMContentLoaded', function () {
+    var order = ['RED', 'YELLOW', 'GREEN'];
+    var overall = document.querySelectorAll('input[name="overall"]');
+    var touched = Array.prototype.some.call(overall, function (r) { return r.checked && r.value; });
+    overall.forEach(function (r) { r.addEventListener('change', function () { touched = true; }); });
+    function suggest() {
+        if (touched) return;
+        var worst = null;
+        document.querySelectorAll('[data-rating-group^="cf_"] input:checked').forEach(function (r) {
+            if (r.value && (worst === null || order.indexOf(r.value) < order.indexOf(worst))) worst = r.value;
+        });
+        overall.forEach(function (r) { r.checked = (r.value === (worst || '')); });
+    }
+    document.querySelectorAll('[data-rating-group^="cf_"] input').forEach(function (r) { r.addEventListener('change', suggest); });
+});
+</script>
+{% endblock %}

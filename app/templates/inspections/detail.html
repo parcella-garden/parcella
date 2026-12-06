@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_custom_fields.html" import rating_badge, show_value %}
+{% set page = t('inspections.detail.title', plot=inspection.parcel.plot_number, date=inspection.inspected_on.strftime('%d.%m.%Y')) %}
+{% block title %}{{ page }}{% endblock %}
+{% block page_title %}{{ page }}{% endblock %}
+
+{% block topbar_actions %}
+<div class="d-flex gap-2 flex-wrap">
+    {% if inspection.round %}
+    <a href="/inspections/rounds/{{ inspection.round.id }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>{{ inspection.round.name }}</a>
+    {% endif %}
+    {% if can_write %}
+    <a href="/inspections/{{ inspection.id }}/edit" class="btn btn-sm btn-primary"><i class="bi bi-pencil me-1"></i>{{ t('inspections.detail.edit') }}</a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% macro tristate(value) %}{{ t('inspections.form.yes') if value == true else t('inspections.form.no') if value == false else '–' }}{% endmacro %}
+
+{% macro arrow(change) %}
+{%- if change == 'better' -%}<span class="text-success" title="{{ t('inspections.detail.better') }}"><i class="bi bi-arrow-up-circle-fill"></i> {{ t('inspections.detail.better') }}</span>
+{%- elif change == 'worse' -%}<span class="text-danger" title="{{ t('inspections.detail.worse') }}"><i class="bi bi-arrow-down-circle-fill"></i> {{ t('inspections.detail.worse') }}</span>
+{%- elif change == 'changed' -%}<span class="text-primary"><i class="bi bi-arrow-left-right"></i> {{ t('inspections.detail.changed') }}</span>
+{%- elif change == 'new' -%}<span class="text-muted"><i class="bi bi-plus-circle"></i> {{ t('inspections.detail.new') }}</span>
+{%- elif change == 'same' -%}<span class="text-muted"><i class="bi bi-dash-circle"></i> {{ t('inspections.detail.same') }}</span>
+{%- endif -%}
+{% endmacro %}
+
+{% macro cell(f, v) %}{% if v is not none and v != '' %}{{ show_value(f, v) }}{% else %}<span class="text-muted">–</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">{{ t('inspections.fields.parcel') }}</dt>
+            <dd class="col-sm-8"><a href="/parcels/{{ inspection.parcel.id }}">{{ inspection.parcel.plot_number }}</a></dd>
+            <dt class="col-sm-4">{{ t('inspections.fields.inspectors') }}</dt><dd class="col-sm-8">{{ inspection.inspectors or '–' }}</dd>
+            <dt class="col-sm-4">{{ t('inspections.fields.member_present') }}</dt><dd class="col-sm-8">{{ tristate(inspection.member_present) }}</dd>
+            <dt class="col-sm-4">{{ t('inspections.fields.seen_inside') }}</dt><dd class="col-sm-8">{{ tristate(inspection.seen_inside) }}</dd>
+            {% if inspection.notes %}
+            <dt class="col-sm-4">{{ t('inspections.fields.notes') }}</dt><dd class="col-sm-8" style="white-space: pre-line;">{{ inspection.notes }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between gap-2">
+        <span>{{ t('inspections.form.checklist') }}</span>
+        {% if previous %}
+        <a href="/inspections/{{ previous.id }}" class="small">{{ t('inspections.detail.compared_with', date=previous.inspected_on.strftime('%d.%m.%Y')) }}</a>
+        {% else %}
+        <span class="small text-muted">{{ t('inspections.detail.no_previous') }}</span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr>
+                <th>{{ t('inspections.detail.item') }}</th>
+                {% if previous %}<th>{{ previous.inspected_on.strftime('%d.%m.%Y') }}</th>{% endif %}
+                <th>{{ inspection.inspected_on.strftime('%d.%m.%Y') }}</th>
+                {% if previous %}<th>{{ t('inspections.detail.change') }}</th>{% endif %}
+            </tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr {% if not row.field %}class="fw-semibold"{% endif %}>
+                    <td {% if row.field and row.field.parent_id %}class="ps-4"{% endif %}>{{ row.field.label if row.field else t('inspections.fields.overall') }}</td>
+                    {% if row.field %}
+                    {% if previous %}<td>{{ cell(row.field, row.before) }}</td>{% endif %}
+                    <td>{{ cell(row.field, row.now) }}</td>
+                    {% else %}
+                    {% if previous %}<td>{{ rating_badge(row.before) }}</td>{% endif %}
+                    <td>{{ rating_badge(row.now) }}</td>
+                    {% endif %}
+                    {% if previous %}<td>{{ arrow(row.change) }}</td>{% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if can_delete %}
+<form method="post" action="/inspections/{{ inspection.id }}/delete" class="mt-3"
+      onsubmit="return confirm(this.dataset.confirm);" data-confirm="{{ t('inspections.detail.delete_confirm') }}">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>{{ t('inspections.detail.delete') }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -3,10 +3,10 @@
     hidden marker tells the route to save them. view_card: the detail
     page's "Further details". -#}
 
-{% macro form_card(fields, values) %}
+{% macro form_card(fields, values, header=None) %}
 {% if fields %}
 <div class="card mt-3" id="custom-fields">
-    <div class="card-header"><i class="bi bi-ui-checks me-2"></i>{{ t('custom_fields.form.card_header') }}</div>
+    <div class="card-header"><i class="bi bi-ui-checks me-2"></i>{{ header or t('custom_fields.form.card_header') }}</div>
     <div class="card-body">
         <input type="hidden" name="custom_fields_present" value="1">
         <div class="row g-3">
@@ -25,7 +25,9 @@
             {% else %}
                 <label class="form-label fw-semibold" for="{{ name }}">{{ f.label }}{% if f.unit %} ({{ f.unit }}){% endif %}
                     {% if f.required %}<span class="text-danger">*</span>{% endif %}</label>
-                {% if f.kind.name == 'LONG_TEXT' %}
+                {% if f.kind.name == 'RATING' %}
+                {{ rating_input(name, value, f.required) }}
+                {% elif f.kind.name == 'LONG_TEXT' %}
                 <textarea name="{{ name }}" id="{{ name }}" class="form-control" rows="3"
                           {% if f.required %}required data-cf-required{% endif %}>{{ value }}</textarea>
                 {% elif f.kind.name == 'CHOICE' %}
@@ -66,8 +68,31 @@ document.addEventListener('DOMContentLoaded', function () {
 {% endif %}
 {% endmacro %}
 
+{% macro rating_input(name, value, required=False) %}
+{#- Red / yellow / green as a button group; "–" = not rated. Used for
+    RATING fields and the inspection's overall rating (issue #469). -#}
+<div class="btn-group flex-wrap" role="radiogroup" data-rating-group="{{ name }}">
+    {% if not required %}
+    <input type="radio" class="btn-check" name="{{ name }}" id="{{ name }}-none" value="" {% if not value %}checked{% endif %}>
+    <label class="btn btn-outline-secondary" for="{{ name }}-none">–</label>
+    {% endif %}
+    {% for r, style in (('GREEN', 'success'), ('YELLOW', 'warning'), ('RED', 'danger')) %}
+    <input type="radio" class="btn-check" name="{{ name }}" id="{{ name }}-{{ r|lower }}" value="{{ r }}"
+           {% if value == r %}checked{% endif %} {% if required %}required{% endif %}>
+    <label class="btn btn-outline-{{ style }}" for="{{ name }}-{{ r|lower }}">{{ t('custom_fields.rating_' ~ r|lower) }}</label>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro rating_badge(value) %}
+{%- if value -%}
+<span class="badge text-bg-{{ {'GREEN': 'success', 'YELLOW': 'warning', 'RED': 'danger'}[value] }}">{{ t('custom_fields.rating_' ~ value|lower) }}</span>
+{%- endif -%}
+{% endmacro %}
+
 {% macro show_value(f, v) %}
 {%- if f.kind.name in ('CHECKBOX', 'GROUP') -%}{{ t('custom_fields.yes') }}
+{%- elif f.kind.name == 'RATING' -%}{{ rating_badge(v) }}
 {%- elif f.kind.name == 'DATE' -%}{{ v.strftime('%d.%m.%Y') }}
 {%- elif f.kind.name == 'NUMBER' -%}{{ v }}{% if f.unit %} {{ f.unit }}{% endif %}
 {%- else -%}{{ v }}{%- endif -%}
@@ -117,6 +142,11 @@ document.addEventListener('DOMContentLoaded', function () {
     {% for option in picked.options or [] %}
     <option value="={{ option }}" {% if value == '=' ~ option %}selected{% endif %}>{{ option }}</option>
     {% endfor %}
+    {% if picked.kind.name == 'RATING' %}
+    {% for r in ('RED', 'YELLOW', 'GREEN') %}
+    <option value="={{ r }}" {% if value == '=' ~ r %}selected{% endif %}>{{ t('custom_fields.rating_' ~ r|lower) }}</option>
+    {% endfor %}
+    {% endif %}
 </select>
 {% endif %}
 {% endif %}

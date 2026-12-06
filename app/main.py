@@ -60,6 +60,7 @@ from app.routers import external_contacts as external_contacts_router, api_exter
 from app.routers import reporting as reporting_router, api_reporting
 from app.routers import notes as notes_router, api_notes
 from app.routers import processes as processes_router, api_processes
+from app.routers import inspections as inspections_router, api_inspections
 from app.routers import mcp as mcp_router
 from app.routers import signatures as signatures_router, api_signatures
 from app.routers import api_public
@@ -468,6 +469,7 @@ app.include_router(external_contacts_router.router)
 app.include_router(reporting_router.router)
 app.include_router(notes_router.router)
 app.include_router(processes_router.router)
+app.include_router(inspections_router.router)
 app.include_router(signatures_router.router)
 app.include_router(signatures_router.admin_router)
 
@@ -502,6 +504,7 @@ app.include_router(api_reporting.router)
 app.include_router(api_notes.router)
 app.include_router(api_processes.router)
 app.include_router(api_processes.template_router)
+app.include_router(api_inspections.router)
 app.include_router(api_signatures.router)
 app.include_router(api_signatures.settings_router)
 app.include_router(mcp_router.router)

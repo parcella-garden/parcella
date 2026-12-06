@@ -32,6 +32,7 @@ peut utiliser un module activé se règle avec les
 | [Inventaire](inventory.md) | Tout ce que possède l'association (et les objets des membres gardés sur le terrain de l'association), avec les prêts. | Oui |
 | [Notes](notes.md) | Procès-verbaux de réunion et autres notes, avec catégories et étiquettes, éventuellement conservées sous forme de fichiers dans le cloud. | Oui |
 | [Procédures](processes.md) | Vos propres procédures pas à pas, comme la transmission d'une parcelle, menées pour une parcelle, un membre ou un candidat. | Oui |
+| [Inspections](inspections.md) | Les contrôles réguliers des parcelles par le bureau, avec votre propre liste de contrôle, des notes rouge/jaune/vert et des tournées. | Oui |
 | [Contacts externes](external-contacts.md) | Fournisseurs, artisans et administrations, liés aux factures et aux demandes d'achat. | Oui |
 | [Assistance](support.md) | Les conversations du helpdesk de votre association, liées aux membres, aux parcelles et aux tâches. | Non |
 | [Rapports](reporting.md) | Les chiffres de l'association au fil des années sous forme de graphiques. En lecture seule. | Oui |

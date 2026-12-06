@@ -31,6 +31,7 @@ zapnutý modul používat, se nastavuje pomocí
 | [Inventář](inventory.md) | Vše, co spolek vlastní (a věci členů uložené na pozemku spolku), včetně půjčování. | Ano |
 | [Poznámky](notes.md) | Zápisy ze schůzí a další poznámky, s kategoriemi a štítky, volitelně uložené jako soubory v cloudu. | Ano |
 | [Procesy](processes.md) | Vaše vlastní postupy krok za krokem, například předání parcely, spuštěné pro parcelu, člena nebo uchazeče. | Ano |
+| [Kontroly](inspections.md) | Pravidelné kontroly parcel výborem, s vlastním kontrolním seznamem, hodnocením červená/žlutá/zelená a koly. | Ano |
 | [Externí kontakty](external-contacts.md) | Dodavatelé, řemeslníci a úřady, propojení s fakturami a žádostmi o nákup. | Ano |
 | [Podpora](support.md) | Konverzace helpdesku vašeho spolku, propojené se členy, parcelami a úkoly. | Ne |
 | [Přehledy](reporting.md) | Údaje spolku v průběhu let jako grafy. Jen pro čtení. | Ano |

@@ -77,7 +77,8 @@
     "api_tokens": "API tokeny",
     "calendar_custom": "Vlastní kalendáře",
     "processes": "Procesy",
-    "custom_fields": "Vlastní pole"
+    "custom_fields": "Vlastní pole",
+    "inspections": "Kontroly"
   },
   "errors": {
     "user_not_found": "Uživatel nebyl nalezen",
@@ -351,7 +352,9 @@
         "processes_name": "Procesy",
         "processes_desc": "Vlastní postupy krok za krokem (např. předání zahrádky nebo přijetí nového člena): fáze s vlastními poli, pro zahrádku, člena nebo uchazeče.",
         "signatures_name": "Podpisy",
-        "signatures_desc": "Posílejte dokumenty k elektronickému podpisu přes podpisovou službu (DocuSeal) a ukládejte podepsané PDF. Otevírá webhook pro službu; nastavení v Integracích."
+        "signatures_desc": "Posílejte dokumenty k elektronickému podpisu přes podpisovou službu (DocuSeal) a ukládejte podepsané PDF. Otevírá webhook pro službu; nastavení v Integracích.",
+        "inspections_name": "Kontroly parcel",
+        "inspections_desc": "Zaznamenávejte pravidelné kontroly parcel výborem: kola, nastavitelný kontrolní seznam s hodnocením červená/žlutá/zelená a srovnání s předchozí kontrolou."
       },
       "region_header": "Region",
       "region_help": "Určuje formát čísel a adresy (např. oddělovač tisíců, pořadí PSČ a města). Nezávisle na jazyce rozhraní.",
@@ -633,7 +636,8 @@
         "reporting": "Přehledy",
         "notes": "Poznámky",
         "processes": "Procesy",
-        "tasks": "Nástěnka úkolů"
+        "tasks": "Nástěnka úkolů",
+        "inspections": "Kontroly"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "„{label}“ očekává true nebo false.",
       "invalid_value": "„{label}“: tato hodnota k poli nepasuje.",
       "unknown_keys": "Neznámé klíče vlastních polí: {keys}",
-      "invalid_year": "„{label}“ musí být rok se čtyřmi číslicemi, např. 2019."
+      "invalid_year": "„{label}“ musí být rok se čtyřmi číslicemi, např. 2019.",
+      "invalid_rating": "„{label}“ musí být červená, žlutá nebo zelená."
     },
     "filter": {
       "label": "Vlastní pole",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Řádek {row}: {message}",
     "csv_existing_updated": " {count} existujících parcel dostalo hodnoty vlastních polí.",
-    "csv_errors_suffix": " {count} řádků s chybami ve vlastních polích"
+    "csv_errors_suffix": " {count} řádků s chybami ve vlastních polích",
+    "target_inspection": "Kontrolní seznam",
+    "kind_rating": "Semafor (červená/žlutá/zelená)",
+    "rating_red": "Červená",
+    "rating_yellow": "Žlutá",
+    "rating_green": "Zelená"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Výbor",
       "plot": "Parcela {plot}",
       "applicant": "Uchazeč"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Kontroly",
+      "new": "Nová kontrola",
+      "edit_checklist": "Upravit kontrolní seznam",
+      "all_rounds": "Všechna kola",
+      "all_parcels": "Všechny parcely",
+      "date_from": "Od",
+      "date_to": "Do",
+      "any_overall": "Jakékoli celkové hodnocení",
+      "filter": "Filtrovat",
+      "reset": "Zrušit",
+      "empty": "Žádné kontroly nenalezeny."
+    },
+    "fields": {
+      "parcel": "Parcela",
+      "inspected_on": "Datum",
+      "round": "Kolo",
+      "inspectors": "Kontroloval(a)",
+      "member_present": "Člen přítomen",
+      "seen_inside": "Parcela prohlédnuta zevnitř",
+      "overall": "Celkové hodnocení",
+      "notes": "Poznámky"
+    },
+    "form": {
+      "new_title": "Nová kontrola",
+      "edit_title": "Upravit kontrolu",
+      "no_round": "– bez kola –",
+      "not_recorded": "nezaznamenáno",
+      "yes": "Ano",
+      "no": "Ne",
+      "checklist": "Kontrolní seznam",
+      "overall_hint": "Řídí se nejhorším hodnocením ze seznamu, dokud nevyberete vlastní. Zůstane-li prázdné, platí nejhorší hodnocení.",
+      "save": "Uložit",
+      "cancel": "Zrušit"
+    },
+    "detail": {
+      "title": "Kontrola {plot}, {date}",
+      "edit": "Upravit",
+      "item": "Položka",
+      "change": "Změna",
+      "compared_with": "Ve srovnání s kontrolou z {date}",
+      "no_previous": "Žádná předchozí kontrola této parcely",
+      "better": "lepší",
+      "worse": "horší",
+      "same": "beze změny",
+      "changed": "změněno",
+      "new": "dříve nevyplněno",
+      "delete": "Smazat kontrolu",
+      "delete_confirm": "Smazat tuto kontrolu i s kontrolním seznamem natrvalo?"
+    },
+    "rounds": {
+      "title": "Kola",
+      "intro": "Kolo je jedna obchůzka parcel, např. „Jarní obchůzka 2027“. Ukazuje, které parcely jsou zkontrolované a které ještě ne.",
+      "name": "Název",
+      "name_placeholder": "např. Jarní obchůzka 2027",
+      "planned_on": "Plánováno na",
+      "checked": "Zkontrolováno",
+      "status": "Stav",
+      "open": "Otevřené",
+      "closed": "Uzavřené",
+      "empty": "Zatím žádná kola.",
+      "new": "Nové kolo",
+      "create": "Vytvořit",
+      "in_list": "Zobrazit v seznamu",
+      "progress": "Zkontrolováno {done} z {total} parcel",
+      "open_plots": "Ještě otevřené",
+      "checked_plots": "Zkontrolované",
+      "check_now": "Zkontrolovat",
+      "all_checked": "Všechny aktivní parcely jsou zkontrolované.",
+      "none_checked": "Zatím žádná parcela nezkontrolována.",
+      "edit": "Upravit kolo",
+      "close": "Uzavřít kolo",
+      "reopen": "Znovu otevřít kolo",
+      "delete": "Smazat kolo",
+      "delete_confirm": "Smazat toto prázdné kolo?"
+    },
+    "parcel_card": {
+      "title": "Poslední kontrola",
+      "all": "Všechny kontroly této parcely"
+    },
+    "errors": {
+      "not_found": "Kontrola nenalezena.",
+      "round_not_found": "Kolo nenalezeno.",
+      "parcel_required": "Vyberte parcelu.",
+      "date_required": "Zadejte platné datum.",
+      "invalid_date": "Datum není platné.",
+      "invalid_rating": "Celkové hodnocení musí být červená, žlutá nebo zelená.",
+      "already_checked": "Parcela {plot} už byla v tomto kole zkontrolována.",
+      "name_required": "Zadejte název.",
+      "name_too_long": "Název může mít nejvýše {max} znaků.",
+      "inspectors_too_long": "Pole „Kontroloval(a)“ může mít nejvýše {max} znaků.",
+      "notes_too_long": "Poznámky mohou mít nejvýše {max} znaků.",
+      "round_not_empty": "Smazat lze jen prázdné kolo; toto obsahuje kontroly."
     }
   }
 }

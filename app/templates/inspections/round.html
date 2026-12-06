@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_custom_fields.html" import rating_badge %}
+{% block title %}{{ round.name }}{% endblock %}
+{% block page_title %}{{ round.name }}{% endblock %}
+
+{% block topbar_actions %}
+<div class="d-flex gap-2 flex-wrap">
+    <a href="/inspections/rounds" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ t('inspections.rounds.title') }}</a>
+    <a href="/inspections/?round_id={{ round.id }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-list-ul me-1"></i>{{ t('inspections.rounds.in_list') }}</a>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if error %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> {{ error }}</div>{% endif %}
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <span class="fs-5">{{ t('inspections.rounds.progress', done=progress.checked|length, total=progress.total) }}</span>
+    {% if round.planned_on %}<span class="text-muted">{{ t('inspections.rounds.planned_on') }}: {{ round.planned_on.strftime('%d.%m.%Y') }}</span>{% endif %}
+    {% if round.closed_at %}<span class="badge text-bg-secondary">{{ t('inspections.rounds.closed') }}</span>{% endif %}
+</div>
+{% if round.notes %}<p style="white-space: pre-line;">{{ round.notes }}</p>{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">{{ t('inspections.rounds.open_plots') }} ({{ progress.open_parcels|length }})</div>
+            <ul class="list-group list-group-flush">
+            {% for p in progress.open_parcels %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ p.plot_number }}</span>
+                    {% if can_write and not round.closed_at %}
+                    <a href="/inspections/new?round_id={{ round.id }}&parcel_id={{ p.id }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-clipboard-plus me-1"></i>{{ t('inspections.rounds.check_now') }}</a>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">{{ t('inspections.rounds.all_checked') }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">{{ t('inspections.rounds.checked_plots') }} ({{ progress.checked|length }})</div>
+            <ul class="list-group list-group-flush">
+            {% for i in progress.checked %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="/inspections/{{ i.id }}">{{ i.parcel.plot_number }} · {{ i.inspected_on.strftime('%d.%m.%Y') }}</a>
+                    {{ rating_badge(i.overall.value if i.overall else '') }}
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">{{ t('inspections.rounds.none_checked') }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% if can_write %}
+<div class="card mt-3">
+    <div class="card-header">{{ t('inspections.rounds.edit') }}</div>
+    <div class="card-body">
+        <form method="post" action="/inspections/rounds/{{ round.id }}/edit" class="row g-2">
+            {{ csrf_field() }}
+            <div class="col-md-6">
+                <label class="form-label" for="r-name">{{ t('inspections.rounds.name') }}</label>
+                <input type="text" name="name" id="r-name" class="form-control" maxlength="200" required value="{{ round.name }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="r-date">{{ t('inspections.rounds.planned_on') }}</label>
+                <input type="date" name="planned_on" id="r-date" class="form-control" value="{{ round.planned_on.isoformat() if round.planned_on else '' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="r-notes">{{ t('inspections.fields.notes') }}</label>
+                <textarea name="notes" id="r-notes" class="form-control" rows="2">{{ round.notes or '' }}</textarea>
+            </div>
+            <div class="col-12"><button type="submit" class="btn btn-primary">{{ t('inspections.form.save') }}</button></div>
+        </form>
+        <div class="d-flex gap-2 mt-3">
+            <form method="post" action="/inspections/rounds/{{ round.id }}/close">
+                {{ csrf_field() }}
+                <input type="hidden" name="closed" value="{{ '0' if round.closed_at else '1' }}">
+                <button type="submit" class="btn btn-outline-secondary">{{ t('inspections.rounds.reopen' if round.closed_at else 'inspections.rounds.close') }}</button>
+            </form>
+            {% if can_delete and not progress.checked %}
+            <form method="post" action="/inspections/rounds/{{ round.id }}/delete"
+                  onsubmit="return confirm(this.dataset.confirm);" data-confirm="{{ t('inspections.rounds.delete_confirm') }}">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-outline-danger">{{ t('inspections.rounds.delete') }}</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

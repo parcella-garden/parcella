@@ -13,8 +13,9 @@ Parzellen wie jedes andere Feld.
 
 ## Die Seite {#the-page}
 
-Oben wählst du den Bereich: **Mitglieder** oder **Parzellen**. Jeder hat
-seine eigenen Felder.
+Oben wählst du den Bereich: **Mitglieder**, **Parzellen** oder, solange
+das Modul [Begehungen](../modules/inspections.md) an ist, **Checkliste
+Begehung**. Jeder hat seine eigenen Felder.
 
 Die Karte **Felder** zeigt sie in der Reihenfolge, in der sie in den
 Formularen erscheinen. Felder in einer Gruppe stehen eingerückt darunter (↳).
@@ -41,6 +42,7 @@ Formularen erscheinen. Felder in einer Gruppe stehen eingerückt darunter (↳).
 | **Ja/Nein** | Ein Kästchen | Hat eine Regentonne |
 | **Auswahl** | Eine Liste mit den Werten, die du vorgibst | Poolart: Stahlwand, aufblasbar |
 | **Gruppe (Ja/Nein mit Unterfeldern)** | Ein Kästchen; die Felder darin erscheinen, sobald es angehakt ist | Pool → Durchmesser, Höhe, im Winter abgebaut |
+| **Ampel (rot/gelb/grün)** | Vier Knöpfe: –, **Grün**, **Gelb**, **Rot** | Hecken und Zäune |
 
 Zahlen werden mit zwei Nachkommastellen gespeichert. Nimm **Jahr**
 statt **Datum**, wenn nur das Jahr bekannt ist („gebaut 2019“).

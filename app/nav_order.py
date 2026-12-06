@@ -53,6 +53,7 @@ NAV_ORDER_DEFAULTS: Dict[str, int] = {
     "reporting": 1700,
     "notes": 1800,
     "processes": 1900,
+    "inspections": 2000,
 }
 
 

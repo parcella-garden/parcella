@@ -28,6 +28,7 @@ use a switched-on module is set with
 | [Inventory](inventory.md) | Everything the club owns (and members' items kept on club ground), with lending. | Yes |
 | [Notes](notes.md) | Meeting minutes and other notes, with categories and tags, optionally kept as files in the cloud. | Yes |
 | [Processes](processes.md) | Your own step-by-step procedures, such as a parcel handover, run for a parcel, member or applicant. | Yes |
+| [Inspections](inspections.md) | The board's regular check-ups of the plots, with your own checklist, red/yellow/green ratings and rounds. | Yes |
 | [External contacts](external-contacts.md) | Suppliers, craftsmen and authorities, linked to invoices and purchase requests. | Yes |
 | [Support](support.md) | Your club's helpdesk conversations, linked to members, parcels and tasks. | No |
 | [Reporting](reporting.md) | Club figures over the years as charts. Read-only. | Yes |

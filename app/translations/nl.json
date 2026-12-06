@@ -77,7 +77,8 @@
     "api_tokens": "API-tokens",
     "calendar_custom": "Eigen agenda's",
     "processes": "Processen",
-    "custom_fields": "Eigen velden"
+    "custom_fields": "Eigen velden",
+    "inspections": "Inspecties"
   },
   "errors": {
     "user_not_found": "Gebruiker niet gevonden",
@@ -351,7 +352,9 @@
         "processes_name": "Processen",
         "processes_desc": "Eigen stapsgewijze processen (bijv. overdracht van een tuin of het verwelkomen van een nieuw lid): fasen met eigen velden, voor een tuin, een lid of een kandidaat.",
         "signatures_name": "Handtekeningen",
-        "signatures_desc": "Verstuur documenten voor een elektronische handtekening via een ondertekeningsdienst (DocuSeal) en sla de ondertekende pdf op. Opent een webhook voor de dienst; instellen onder Integraties."
+        "signatures_desc": "Verstuur documenten voor een elektronische handtekening via een ondertekeningsdienst (DocuSeal) en sla de ondertekende pdf op. Opent een webhook voor de dienst; instellen onder Integraties.",
+        "inspections_name": "Perceelinspecties",
+        "inspections_desc": "Leg de regelmatige controles van de percelen door het bestuur vast: rondes, een instelbare checklist met rood/geel/groen-beoordeling en een vergelijking met de vorige controle."
       },
       "region_header": "Regio",
       "region_help": "Bepaalt het getal- en adresformaat (bijv. duizendtalscheidingsteken, volgorde van postcode en plaats). Onafhankelijk van de interfacetaal.",
@@ -633,7 +636,8 @@
         "reporting": "Rapportages",
         "notes": "Notities",
         "processes": "Processen",
-        "tasks": "Takenbord"
+        "tasks": "Takenbord",
+        "inspections": "Inspecties"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "'{label}' verwacht true of false.",
       "invalid_value": "'{label}': deze waarde past niet bij het veld.",
       "unknown_keys": "Onbekende sleutel(s) van eigen velden: {keys}",
-      "invalid_year": "'{label}' moet een jaartal van vier cijfers zijn, bijv. 2019."
+      "invalid_year": "'{label}' moet een jaartal van vier cijfers zijn, bijv. 2019.",
+      "invalid_rating": "‘{label}’ moet rood, geel of groen zijn."
     },
     "filter": {
       "label": "Eigen veld",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Regel {row}: {message}",
     "csv_existing_updated": " {count} bestaande perceel/percelen kregen waarden in eigen velden.",
-    "csv_errors_suffix": " {count} regel(s) met fouten in eigen velden"
+    "csv_errors_suffix": " {count} regel(s) met fouten in eigen velden",
+    "target_inspection": "Inspectiechecklist",
+    "kind_rating": "Stoplicht (rood/geel/groen)",
+    "rating_red": "Rood",
+    "rating_yellow": "Geel",
+    "rating_green": "Groen"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Bestuur",
       "plot": "Perceel {plot}",
       "applicant": "Een aanmelder"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Inspecties",
+      "new": "Nieuwe inspectie",
+      "edit_checklist": "Checklist bewerken",
+      "all_rounds": "Alle rondes",
+      "all_parcels": "Alle percelen",
+      "date_from": "Van",
+      "date_to": "Tot",
+      "any_overall": "Elke totaalbeoordeling",
+      "filter": "Filteren",
+      "reset": "Wissen",
+      "empty": "Geen inspecties gevonden."
+    },
+    "fields": {
+      "parcel": "Perceel",
+      "inspected_on": "Datum",
+      "round": "Ronde",
+      "inspectors": "Gecontroleerd door",
+      "member_present": "Lid aanwezig",
+      "seen_inside": "Perceel van binnen gezien",
+      "overall": "Totaalbeoordeling",
+      "notes": "Notities"
+    },
+    "form": {
+      "new_title": "Nieuwe inspectie",
+      "edit_title": "Inspectie bewerken",
+      "no_round": "– geen ronde –",
+      "not_recorded": "niet vastgelegd",
+      "yes": "Ja",
+      "no": "Nee",
+      "checklist": "Checklist",
+      "overall_hint": "Volgt de slechtste beoordeling van de checklist tot je er zelf een kiest. Leeg gelaten geldt de slechtste beoordeling.",
+      "save": "Opslaan",
+      "cancel": "Annuleren"
+    },
+    "detail": {
+      "title": "Inspectie {plot}, {date}",
+      "edit": "Bewerken",
+      "item": "Punt",
+      "change": "Verandering",
+      "compared_with": "Vergeleken met de inspectie van {date}",
+      "no_previous": "Geen eerdere inspectie van dit perceel",
+      "better": "beter",
+      "worse": "slechter",
+      "same": "ongewijzigd",
+      "changed": "gewijzigd",
+      "new": "eerder niet ingevuld",
+      "delete": "Inspectie verwijderen",
+      "delete_confirm": "Deze inspectie met haar checklist definitief verwijderen?"
+    },
+    "rounds": {
+      "title": "Rondes",
+      "intro": "Een ronde is één rondgang langs de percelen, bv. ‘Voorjaarsronde 2027’. Ze toont welke percelen al gecontroleerd zijn en welke nog open staan.",
+      "name": "Naam",
+      "name_placeholder": "bv. Voorjaarsronde 2027",
+      "planned_on": "Gepland op",
+      "checked": "Gecontroleerd",
+      "status": "Status",
+      "open": "Open",
+      "closed": "Afgesloten",
+      "empty": "Nog geen rondes.",
+      "new": "Nieuwe ronde",
+      "create": "Aanmaken",
+      "in_list": "In de lijst tonen",
+      "progress": "{done} van {total} percelen gecontroleerd",
+      "open_plots": "Nog open",
+      "checked_plots": "Gecontroleerd",
+      "check_now": "Nu controleren",
+      "all_checked": "Alle actieve percelen zijn gecontroleerd.",
+      "none_checked": "Nog geen perceel gecontroleerd.",
+      "edit": "Ronde bewerken",
+      "close": "Ronde afsluiten",
+      "reopen": "Ronde heropenen",
+      "delete": "Ronde verwijderen",
+      "delete_confirm": "Deze lege ronde verwijderen?"
+    },
+    "parcel_card": {
+      "title": "Laatste inspectie",
+      "all": "Alle inspecties van dit perceel"
+    },
+    "errors": {
+      "not_found": "Inspectie niet gevonden.",
+      "round_not_found": "Ronde niet gevonden.",
+      "parcel_required": "Kies een perceel.",
+      "date_required": "Vul een geldige datum in.",
+      "invalid_date": "De datum is ongeldig.",
+      "invalid_rating": "De totaalbeoordeling moet rood, geel of groen zijn.",
+      "already_checked": "Perceel {plot} is in deze ronde al gecontroleerd.",
+      "name_required": "Vul een naam in.",
+      "name_too_long": "De naam mag hoogstens {max} tekens hebben.",
+      "inspectors_too_long": "‘Gecontroleerd door’ mag hoogstens {max} tekens hebben.",
+      "notes_too_long": "De notities mogen hoogstens {max} tekens hebben.",
+      "round_not_empty": "Alleen een lege ronde kan worden verwijderd; deze bevat inspecties."
     }
   }
 }
