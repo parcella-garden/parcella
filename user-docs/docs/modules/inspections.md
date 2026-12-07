@@ -48,6 +48,8 @@ one. You can always change it by hand.
 
 ## Inspection list
 
+![Inspection list](../assets/screenshots/inspections/list.png)
+
 Open **Inspections** in the menu. The newest inspections come first.
 
 | Field / button | What it does |
@@ -72,12 +74,16 @@ Open **Inspections** in the menu. The newest inspections come first.
 
 ## Rounds
 
+![Rounds](../assets/screenshots/inspections/rounds.png)
+
 A round is one walk over the plots, for example "Spring walk 2027".
 **Inspections → Rounds** lists them, open rounds first, with the number
 of plots checked so far. Under **New round** enter a **Name** and, if
 you like, the date it's **Planned for**, then click **Create**.
 
 ### A round's page
+
+![A round's page](../assets/screenshots/inspections/round.png)
 
 The page shows "*n* of *m* plots checked", counting every active plot.
 
@@ -94,6 +100,8 @@ Common areas and terminated plots aren't counted as open, but you can
 still record an inspection for them.
 
 ## Recording an inspection
+
+![New inspection](../assets/screenshots/inspections/form.png)
 
 Click **New inspection**, or **Check now** on a round's page.
 
@@ -113,6 +121,8 @@ Click **Save**. If something is missing or wrong, the form shows why
 and keeps what you entered.
 
 ## An inspection's page
+
+![An inspection with the comparison](../assets/screenshots/inspections/detail.png)
 
 The top card shows the plot (linked to its page), **Checked by**,
 **Member present**, **Plot seen from the inside** and the **Notes**.

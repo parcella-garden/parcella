@@ -52,6 +52,8 @@ genau dieser. Du kannst sie jederzeit von Hand ändern.
 
 ## Liste der Begehungen {#inspection-list}
 
+![Liste der Begehungen](../assets/screenshots/inspections/list.png)
+
 Öffne **Begehungen** im Menü. Die neuesten stehen oben.
 
 | Feld / Knopf | Was es macht |
@@ -76,6 +78,8 @@ genau dieser. Du kannst sie jederzeit von Hand ändern.
 
 ## Runden {#rounds}
 
+![Runden](../assets/screenshots/inspections/rounds.png)
+
 Eine Runde ist eine Begehung aller Parzellen, zum Beispiel
 „Frühjahrsbegehung 2027“. **Begehungen → Runden** zeigt sie, offene
 zuerst, mit der Zahl der schon begangenen Parzellen. Unter **Neue
@@ -83,6 +87,8 @@ Runde** gibst du einen **Namen** und auf Wunsch das Datum ein, an dem
 sie **Geplant am** ist, und klickst auf **Anlegen**.
 
 ### Die Seite einer Runde {#a-rounds-page}
+
+![Die Seite einer Runde](../assets/screenshots/inspections/round.png)
 
 Die Seite zeigt „*n* von *m* Parzellen begangen“; gezählt werden alle
 aktiven Parzellen.
@@ -100,6 +106,8 @@ Gemeinschaftsflächen und gekündigte Parzellen zählen nicht als offen,
 du kannst sie aber trotzdem begehen.
 
 ## Eine Begehung erfassen {#recording-an-inspection}
+
+![Neue Begehung](../assets/screenshots/inspections/form.png)
 
 Klicke auf **Neue Begehung** oder auf der Seite einer Runde auf **Jetzt
 begehen**.
@@ -120,6 +128,8 @@ Klicke auf **Speichern**. Fehlt etwas oder stimmt etwas nicht, zeigt das
 Formular den Grund und behält deine Eingaben.
 
 ## Die Seite einer Begehung {#an-inspections-page}
+
+![Eine Begehung mit Vergleich](../assets/screenshots/inspections/detail.png)
 
 Die obere Karte zeigt die Parzelle (verlinkt), **Begangen von**,
 **Mitglied anwesend**, **Parzelle von innen gesehen** und die
