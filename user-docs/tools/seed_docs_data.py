@@ -2,7 +2,7 @@
 """Extra fake data for the user-docs screenshots, on top of the built-in
 sample data (Admin -> Sample data), which has no applicants, member
 tags, external contacts, bank bookings, invoices, announcements, notes,
-processes or custom calendars.
+processes, custom calendars or inspections.
 
 Goes through the app's own web routes (log in, POST forms with the CSRF
 token), like a board member clicking through the UI. Every section
@@ -248,6 +248,39 @@ def seed_calendar(cl: Client) -> None:
             "end_date": "", "end_time": end})
 
 
+def seed_inspections(cl: Client) -> None:
+    """A small checklist, one round and two inspections of the same plot (for the comparison;
+    it is the newest, so the detail screenshot opens it)."""
+    if not section("inspections", bool(cl.ids("/inspections/rounds", "/inspections/rounds/{id}"))):
+        return
+    admin = "/admin/custom-fields?target=INSPECTION"
+    if "Cultivated area" not in cl.get(admin):
+        cl.post("/admin/custom-fields", {"target": "INSPECTION", "label": "Cultivated area", "kind": "RATING"})
+        for label in ("Plants that don't belong (neophytes, conifers)", "More than one building",
+                      "Hedges and fences as per guidelines"):
+            cl.post("/admin/custom-fields", {"target": "INSPECTION", "label": label, "kind": "CHOICE",
+                                             "options": "yes\nno"})
+    rating, plants, buildings, hedges = cl.ids(admin, "/admin/custom-fields/{id}/edit")[:4]
+    cl.post("/inspections/rounds", {"name": "Autumn walk", "planned_on": (TODAY - timedelta(days=10)).isoformat()})
+    round_id = cl.ids("/inspections/rounds", "/inspections/rounds/{id}")[0]
+    parcel = cl.ids("/parcels/", "/parcels/{id}")[0]
+    for round_, days, values, overall, notes in [
+        ("", 380, (("RED", "yes", "no", "no")), "", "Lawn instead of beds on most of the plot. Talked to the tenant."),
+        (round_id, 8, (("YELLOW", "no", "no", "yes")), "", "Two new vegetable beds since last year. Keep it up."),
+    ]:
+        form = {"parcel_id": parcel, "round_id": round_, "inspected_on": (TODAY - timedelta(days=days)).isoformat(),
+                "inspectors": "Anna Board, Ben Board", "member_present": "yes", "seen_inside": "yes",
+                "overall": overall, "notes": notes, "custom_fields_present": "1"}
+        form.update({f"cf_{fid}": val for fid, val in zip((rating, plants, buildings, hedges), values)})
+        cl.post("/inspections/new", form)
+    for parcel in cl.ids("/parcels/", "/parcels/{id}")[1:3]:
+        cl.post("/inspections/new", {
+            "parcel_id": parcel, "round_id": round_id, "inspected_on": (TODAY - timedelta(days=9)).isoformat(),
+            "inspectors": "Anna Board", "member_present": "no", "seen_inside": "no", "overall": "",
+            "notes": "", "custom_fields_present": "1", f"cf_{rating}": "GREEN",
+            f"cf_{plants}": "no", f"cf_{buildings}": "no", f"cf_{hedges}": "yes"})
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
@@ -260,7 +293,8 @@ def main() -> int:
     for name, fn in [("applicants", seed_applicants), ("member tags", seed_member_tags),
                      ("external contacts", seed_contacts), ("finances", None),
                      ("announcement", seed_announcement), ("note", seed_note),
-                     ("process", seed_process), ("custom calendar", seed_calendar)]:
+                     ("process", seed_process), ("custom calendar", seed_calendar),
+                     ("inspections", seed_inspections)]:
         try:
             if name == "external contacts":
                 contacts = fn(cl) or {}
