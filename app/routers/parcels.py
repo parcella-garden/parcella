@@ -266,7 +266,7 @@ async def parcel_detail(
             picker = await browse_folder_picker(
                 db, pick_path,
                 root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-                not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+                not_configured_message=t_for(request, "parcels.detail.cloud_not_configured"),
             )
         provider = None if picking else await get_cloud_storage_provider(db)
         try:
@@ -282,7 +282,7 @@ async def parcel_detail(
                     full_path = f"{full_path}/{cloud_browse_path}"
 
                 if provider is None:
-                    cloud_error = t_for(request, "parcels.cloud_storage.not_configured")
+                    cloud_error = t_for(request, "parcels.detail.cloud_not_configured")
                 else:
                     try:
                         cloud_files = await provider.list_files(full_path)
@@ -624,7 +624,7 @@ async def parcel_cloud_folder_picker(parcel_id: str, request: Request, path: str
     picker = await browse_folder_picker(
         db, path,
         root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-        not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+        not_configured_message=t_for(request, "parcels.detail.cloud_not_configured"),
     )
     return JSONResponse({
         "path": picker["path"],

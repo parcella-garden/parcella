@@ -84,3 +84,29 @@ async def test_inventory_category_delete_button_needs_delete_permission(client, 
     page = await client.get("/inventory/categories/")
     assert page.status_code == 200 and "Werkzeug" in page.text
     assert "/delete" not in page.text
+
+
+# Issue #475: a key used in code but missing from every language file shows
+# up raw. Keys built by concatenation (ending in "_") are skipped.
+LITERAL_KEY = re.compile(
+    r"""\b(?:t|t_for|translate)\(\s*(?:[a-z_.]+\s*,\s*)?["']([a-z0-9_]+(?:\.[a-z0-9_]+)+)["']""")
+
+
+def _has_key(data, key):
+    for part in key.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return False
+        data = data[part]
+    return isinstance(data, str)
+
+
+def test_every_literal_translation_key_exists_in_all_languages():
+    app = Path(__file__).resolve().parent.parent / "app"
+    used = {key for f in [*app.rglob("*.py"), *(app / "templates").rglob("*.html")]
+            for key in LITERAL_KEY.findall(f.read_text(encoding="utf-8"))
+            if not key.endswith("_")}
+    assert "parcels.detail.cloud_not_configured" in used
+    for path in sorted((app / "translations").glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        missing = sorted(k for k in used if not _has_key(data, k))
+        assert not missing, f"{path.name}: {missing}"

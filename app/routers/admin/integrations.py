@@ -101,7 +101,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
         print_picker = await browse_folder_picker(
             db, request.query_params.get("pick_path", ""),
             root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-            not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+            not_configured_message=t_for(request, "parcels.detail.cloud_not_configured"),
         )
     # Same picker for the signature templates folder (ADR 0150).
     # Same picker for the signature folders: templates (ADR 0150) and signed results.
@@ -111,7 +111,7 @@ async def integrations_page(request: Request, db: AsyncSession = Depends(get_db)
             picker = await browse_folder_picker(
                 db, request.query_params.get("pick_path", ""),
                 root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-                not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+                not_configured_message=t_for(request, "parcels.detail.cloud_not_configured"),
             )
             if param == "templates_pick":
                 templates_picker = picker

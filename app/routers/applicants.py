@@ -299,7 +299,7 @@ async def _handover_context(
         picker = await browse_folder_picker(
             db, pick_path,
             root_label=t_for(request, "parcels.detail.cloud_picker_root_label"),
-            not_configured_message=t_for(request, "parcels.cloud_storage.not_configured"),
+            not_configured_message=t_for(request, "parcels.detail.cloud_not_configured"),
         )
     return {
         "request": request, "user": user, "applicant": applicant,
