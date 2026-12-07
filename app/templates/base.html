@@ -333,6 +333,14 @@
         {% endif %}
         {% endmacro %}
 
+        {% macro nav_inspections(request) %}
+        {% if request.state.module_flags.inspections and has_perm(request, 'inspections') %}
+        <a href="/inspections/" class="nav-top-link {% if request.url.path.startswith('/inspections') %}aktiv{% endif %}">
+            <i class="bi bi-clipboard-check"></i> {{ t('nav.inspections') }}
+        </a>
+        {% endif %}
+        {% endmacro %}
+
         {% macro nav_work_hours(request) %}
         {% if request.state.module_flags.work_hours and has_perm(request, 'work_hours') %}
         <div class="nav-group" data-group="work_hours">
@@ -523,6 +531,7 @@
             {% elif key == 'reporting' %}{{ nav_reporting(request) }}
             {% elif key == 'notes' %}{{ nav_notes(request) }}
             {% elif key == 'processes' %}{{ nav_processes(request) }}
+            {% elif key == 'inspections' %}{{ nav_inspections(request) }}
             {% endif %}
         {% endfor %}
 

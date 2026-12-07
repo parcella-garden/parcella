@@ -77,7 +77,8 @@
     "api_tokens": "Tokeny API",
     "calendar_custom": "Własne kalendarze",
     "processes": "Procesy",
-    "custom_fields": "Własne pola"
+    "custom_fields": "Własne pola",
+    "inspections": "Inspekcje"
   },
   "errors": {
     "user_not_found": "Nie znaleziono użytkownika",
@@ -351,7 +352,9 @@
         "processes_name": "Procesy",
         "processes_desc": "Własne procesy krok po kroku (np. przekazanie działki lub przyjęcie nowego członka): etapy z własnymi polami, dla działki, członka lub kandydata.",
         "signatures_name": "Podpisy",
-        "signatures_desc": "Wysyłaj dokumenty do podpisu elektronicznego przez usługę podpisu (DocuSeal) i zapisuj podpisany PDF. Otwiera webhook dla usługi; konfiguracja w Integracjach."
+        "signatures_desc": "Wysyłaj dokumenty do podpisu elektronicznego przez usługę podpisu (DocuSeal) i zapisuj podpisany PDF. Otwiera webhook dla usługi; konfiguracja w Integracjach.",
+        "inspections_name": "Inspekcje działek",
+        "inspections_desc": "Zapisuj regularne kontrole działek przez zarząd: rundy, konfigurowalna lista kontrolna z ocenami czerwony/żółty/zielony i porównanie z poprzednią kontrolą."
       },
       "region_header": "Region",
       "region_help": "Określa format liczb i adresu (np. separator tysięcy, kolejność kodu pocztowego i miejscowości). Niezależnie od języka interfejsu.",
@@ -633,7 +636,8 @@
         "reporting": "Raporty",
         "notes": "Notatki",
         "processes": "Procesy",
-        "tasks": "Tablica zadań"
+        "tasks": "Tablica zadań",
+        "inspections": "Inspekcje"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "„{label}” oczekuje true lub false.",
       "invalid_value": "„{label}”: ta wartość nie pasuje do pola.",
       "unknown_keys": "Nieznane klucze własnych pól: {keys}",
-      "invalid_year": "„{label}” musi być rokiem z czterema cyframi, np. 2019."
+      "invalid_year": "„{label}” musi być rokiem z czterema cyframi, np. 2019.",
+      "invalid_rating": "„{label}” musi być czerwony, żółty lub zielony."
     },
     "filter": {
       "label": "Własne pole",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Wiersz {row}: {message}",
     "csv_existing_updated": " {count} istniejących działek otrzymało wartości własnych pól.",
-    "csv_errors_suffix": " {count} wierszy z błędami we własnych polach"
+    "csv_errors_suffix": " {count} wierszy z błędami we własnych polach",
+    "target_inspection": "Lista kontrolna inspekcji",
+    "kind_rating": "Sygnalizacja (czerwony/żółty/zielony)",
+    "rating_red": "Czerwony",
+    "rating_yellow": "Żółty",
+    "rating_green": "Zielony"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Zarząd",
       "plot": "Działka {plot}",
       "applicant": "Kandydat"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Inspekcje",
+      "new": "Nowa inspekcja",
+      "edit_checklist": "Edytuj listę kontrolną",
+      "all_rounds": "Wszystkie rundy",
+      "all_parcels": "Wszystkie działki",
+      "date_from": "Od",
+      "date_to": "Do",
+      "any_overall": "Każda ocena ogólna",
+      "filter": "Filtruj",
+      "reset": "Resetuj",
+      "empty": "Nie znaleziono inspekcji."
+    },
+    "fields": {
+      "parcel": "Działka",
+      "inspected_on": "Data",
+      "round": "Runda",
+      "inspectors": "Sprawdził(a)",
+      "member_present": "Członek obecny",
+      "seen_inside": "Działka obejrzana od środka",
+      "overall": "Ocena ogólna",
+      "notes": "Notatki"
+    },
+    "form": {
+      "new_title": "Nowa inspekcja",
+      "edit_title": "Edytuj inspekcję",
+      "no_round": "– bez rundy –",
+      "not_recorded": "nie odnotowano",
+      "yes": "Tak",
+      "no": "Nie",
+      "checklist": "Lista kontrolna",
+      "overall_hint": "Przyjmuje najgorszą ocenę z listy, dopóki nie wybierzesz własnej. Pozostawiona pusta – obowiązuje najgorsza ocena.",
+      "save": "Zapisz",
+      "cancel": "Anuluj"
+    },
+    "detail": {
+      "title": "Inspekcja {plot}, {date}",
+      "edit": "Edytuj",
+      "item": "Punkt",
+      "change": "Zmiana",
+      "compared_with": "W porównaniu z inspekcją z {date}",
+      "no_previous": "Brak wcześniejszej inspekcji tej działki",
+      "better": "lepiej",
+      "worse": "gorzej",
+      "same": "bez zmian",
+      "changed": "zmieniono",
+      "new": "wcześniej brak",
+      "delete": "Usuń inspekcję",
+      "delete_confirm": "Usunąć tę inspekcję wraz z listą kontrolną na stałe?"
+    },
+    "rounds": {
+      "title": "Rundy",
+      "intro": "Runda to jeden obchód po działkach, np. „Obchód wiosenny 2027”. Pokazuje, które działki są już sprawdzone, a które jeszcze nie.",
+      "name": "Nazwa",
+      "name_placeholder": "np. Obchód wiosenny 2027",
+      "planned_on": "Planowana na",
+      "checked": "Sprawdzone",
+      "status": "Status",
+      "open": "Otwarta",
+      "closed": "Zamknięta",
+      "empty": "Brak rund.",
+      "new": "Nowa runda",
+      "create": "Utwórz",
+      "in_list": "Pokaż na liście",
+      "progress": "Sprawdzono {done} z {total} działek",
+      "open_plots": "Jeszcze otwarte",
+      "checked_plots": "Sprawdzone",
+      "check_now": "Sprawdź teraz",
+      "all_checked": "Wszystkie aktywne działki są sprawdzone.",
+      "none_checked": "Nie sprawdzono jeszcze żadnej działki.",
+      "edit": "Edytuj rundę",
+      "close": "Zamknij rundę",
+      "reopen": "Otwórz rundę ponownie",
+      "delete": "Usuń rundę",
+      "delete_confirm": "Usunąć tę pustą rundę?"
+    },
+    "parcel_card": {
+      "title": "Ostatnia inspekcja",
+      "all": "Wszystkie inspekcje tej działki"
+    },
+    "errors": {
+      "not_found": "Nie znaleziono inspekcji.",
+      "round_not_found": "Nie znaleziono rundy.",
+      "parcel_required": "Wybierz działkę.",
+      "date_required": "Podaj prawidłową datę.",
+      "invalid_date": "Data jest nieprawidłowa.",
+      "invalid_rating": "Ocena ogólna musi być czerwona, żółta lub zielona.",
+      "already_checked": "Działka {plot} została już sprawdzona w tej rundzie.",
+      "name_required": "Podaj nazwę.",
+      "name_too_long": "Nazwa może mieć maksymalnie {max} znaków.",
+      "inspectors_too_long": "Pole „Sprawdził(a)” może mieć maksymalnie {max} znaków.",
+      "notes_too_long": "Notatki mogą mieć maksymalnie {max} znaków.",
+      "round_not_empty": "Można usunąć tylko pustą rundę; ta zawiera inspekcje."
     }
   }
 }

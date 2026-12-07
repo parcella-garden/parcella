@@ -1,0 +1,18 @@
+# The sample data has no inspections. Before running the screenshots,
+# create a round and record two inspections of the same plot (one in the
+# round, one earlier), or the follow entries find no link.
+- name: inspections/list
+  url: /inspections/
+- name: inspections/rounds
+  url: /inspections/rounds
+- name: inspections/round
+  from: /inspections/rounds
+  follow: '^/inspections/rounds/[0-9a-f-]{36}$'
+  full_page: true
+- name: inspections/form
+  url: /inspections/new
+  full_page: true
+- name: inspections/detail
+  from: /inspections/
+  follow: '^/inspections/[0-9a-f-]{36}$'
+  full_page: true

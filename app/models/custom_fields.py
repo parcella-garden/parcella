@@ -19,6 +19,8 @@ class CustomFieldTarget(str, enum.Enum):
     """What a custom field is attached to."""
     MEMBER = "MEMBER"
     PARCEL = "PARCEL"
+    # The checklist of a parcel inspection (issue #469, ADR 0154).
+    INSPECTION = "INSPECTION"
 
 
 class CustomFieldKind(str, enum.Enum):
@@ -32,6 +34,8 @@ class CustomFieldKind(str, enum.Enum):
     # A yes/no whose sub-fields (parent_id = this field) only apply when
     # it is ticked: "has a pool" -> diameter, height, removed in winter.
     GROUP = "GROUP"
+    # Traffic light, stored in value_text as RED / YELLOW / GREEN (issue #469).
+    RATING = "RATING"
 
 
 class CustomField(Base):
@@ -68,14 +72,17 @@ class CustomField(Base):
 
 
 class CustomFieldValue(Base):
-    """A member's or parcel's value for one field -- exactly one of
-    member_id / parcel_id is set, one typed column per kind (as in
+    """A member's, parcel's or inspection's value for one field -- exactly
+    one of member_id / parcel_id / inspection_id is set, one typed column per kind (as in
     ProcessField). A GROUP's yes/no is a value_bool row like a CHECKBOX."""
     __tablename__ = "custom_field_values"
     __table_args__ = (
         UniqueConstraint("field_id", "member_id", name="uq_custom_field_values_member"),
         UniqueConstraint("field_id", "parcel_id", name="uq_custom_field_values_parcel"),
-        CheckConstraint("(member_id IS NULL) <> (parcel_id IS NULL)", name="ck_custom_field_values_one_owner"),
+        UniqueConstraint("field_id", "inspection_id", name="uq_custom_field_values_inspection"),
+        CheckConstraint(
+            "num_nonnulls(member_id, parcel_id, inspection_id) = 1", name="ck_custom_field_values_one_owner",
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
@@ -87,6 +94,9 @@ class CustomFieldValue(Base):
     )
     parcel_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("parcels.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    inspection_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("inspections.id", ondelete="CASCADE"), nullable=True, index=True
     )
     value_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     value_number: Mapped[Optional[float]] = mapped_column(Numeric(14, 2), nullable=True)

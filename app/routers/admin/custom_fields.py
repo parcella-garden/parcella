@@ -39,13 +39,19 @@ def _target_or_404(request: Request, value: str) -> CustomFieldTarget:
         raise HTTPException(status_code=404)
 
 
+def _targets(request: Request) -> list:
+    """The tabs: the inspection checklist only while that module is on."""
+    inspections_on = getattr(request.state, "module_flags", {}).get("inspections")
+    return [tg for tg in CustomFieldTarget if tg != CustomFieldTarget.INSPECTION or inspections_on]
+
+
 @router.get("/custom-fields", response_class=HTMLResponse)
 async def custom_fields_page(request: Request, target: str = "MEMBER", error: str = "", db: AsyncSession = Depends(get_db)):
     user = await require_system_admin(request, db)
     target = _target_or_404(request, target)
     fields = await cf.list_fields(db, target, include_archived=True)
     return templates.TemplateResponse(request, "admin/custom_fields.html", {
-        "request": request, "user": user, "target": target, "targets": list(CustomFieldTarget),
+        "request": request, "user": user, "target": target, "targets": _targets(request),
         "fields": fields, "groups": [f for f in fields if f.kind == CustomFieldKind.GROUP and not f.archived_at],
         "value_counts": await cf.value_counts(db, target),
         "kinds": list(CustomFieldKind), "sub_kinds": cf.SUB_FIELD_KINDS, "error": error[:300],

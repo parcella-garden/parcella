@@ -1,4 +1,4 @@
-# Custom fields (members and parcels)
+# Custom fields (members, parcels, inspection checklist)
 
 Issue #443, [ADR 0147](./ADR/0147-custom-fields.md). Fields of the club's
 own on members and parcels, set up by a system admin; not a toggleable
@@ -54,6 +54,15 @@ custom_field_values    field_id, exactly one of member_id / parcel_id,
   "Group: Field", yes/no as Ja/Nein). In the import the fields are
   mapping targets `cf:<field id>`. The parcel import still skips
   existing parcels' own fields but fills in their custom fields.
+
+## Third target: the inspection checklist
+
+Issue #469 ([ADR 0154](./ADR/0154-inspection-checklist-as-custom-fields.md))
+added the target `INSPECTION` (values in `custom_field_values.inspection_id`)
+and the kind `RATING` (red/yellow/green in `value_text`). See
+[module-inspections.md](./module-inspections.md). `owner_column()` reads
+`OWNER_COLUMNS`; the admin page shows the third tab only while the
+inspections module is on.
 
 ## Known gaps
 

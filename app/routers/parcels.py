@@ -27,7 +27,7 @@ from app.models import (
     Parcel, ParcelStatus, MemberParcel, Member, ChangeHistory
 )
 from app.auth import require_admin
-from app.permissions import require_permission
+from app.permissions import has_permission, require_permission
 from app.member_filters import clean_member_ids
 from app.i18n import t_for
 from app.module_flags import require_module
@@ -40,6 +40,7 @@ from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
 from app.services.errors import ServiceError
 from app.services import custom_fields as cf
+from app.services.inspections import latest_for_parcel as latest_inspection
 from app.models import CustomFieldTarget
 from app.paging import page_of, paginate, with_page
 from app.services.parcels import (
@@ -304,6 +305,8 @@ async def parcel_detail(
             "changes": changes,
             "custom_field_rows": await cf.view_rows(db, CustomFieldTarget.PARCEL, parcel.id),
             "custom_field_names": await cf.history_fields(db, CustomFieldTarget.PARCEL),
+            "last_inspection": await latest_inspection(db, parcel.id) if request.state.module_flags.get("inspections")
+            and has_permission(request.state.permissions, "inspections", "read") else None,
             "ParcelStatus": ParcelStatus,
             "cloud_storage_enabled": cloud_storage_enabled,
             "cloud_folder": cloud_folder,

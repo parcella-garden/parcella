@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_custom_fields.html" import view_card with context %}
+{% from "_custom_fields.html" import view_card, rating_badge with context %}
 {% block title %}{{ t('parcels.detail.page_title', plot_number=parcel.plot_number) }}{% endblock %}
 {% block page_title %}{{ t('parcels.detail.page_title', plot_number=parcel.plot_number) }}{% endblock %}
 
@@ -100,6 +100,16 @@
             </div>
         </div>
         {{ view_card(custom_field_rows) }}
+        {% if last_inspection %}
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-clipboard-check me-2"></i>{{ t('inspections.parcel_card.title') }}</div>
+            <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+                <a href="/inspections/{{ last_inspection.id }}">{{ last_inspection.inspected_on.strftime('%d.%m.%Y') }}</a>
+                {{ rating_badge(last_inspection.overall.value if last_inspection.overall else '') }}
+                <a href="/inspections/?parcel_id={{ parcel.id }}" class="ms-auto small">{{ t('inspections.parcel_card.all') }}</a>
+            </div>
+        </div>
+        {% endif %}
         <div class="mt-3">{% set subject_kind, subject_id = 'PARCEL', parcel.id %}{% include "processes/_subject_card.html" %}</div>
     </div>
 

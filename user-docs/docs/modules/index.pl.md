@@ -31,6 +31,7 @@ korzystać z włączonego modułu, ustala się za pomocą
 | [Inwentarz](inventory.md) | Wszystko, co należy do stowarzyszenia (oraz rzeczy członków przechowywane na terenie stowarzyszenia), z wypożyczaniem. | Tak |
 | [Notatki](notes.md) | Protokoły z zebrań i inne notatki, z kategoriami i tagami, opcjonalnie przechowywane jako pliki w chmurze. | Tak |
 | [Procesy](processes.md) | Własne procedury krok po kroku, np. przekazanie działki, prowadzone dla działki, członka lub kandydata. | Tak |
+| [Inspekcje](inspections.md) | Regularne kontrole działek przez zarząd, z własną listą kontrolną, ocenami czerwony/żółty/zielony i rundami. | Tak |
 | [Kontakty zewnętrzne](external-contacts.md) | Dostawcy, rzemieślnicy i urzędy, powiązani z fakturami i wnioskami zakupowymi. | Tak |
 | [Wsparcie](support.md) | Rozmowy z helpdesku stowarzyszenia, powiązane z członkami, działkami i zadaniami. | Nie |
 | [Raporty](reporting.md) | Dane stowarzyszenia na przestrzeni lat w formie wykresów. Tylko do odczytu. | Tak |

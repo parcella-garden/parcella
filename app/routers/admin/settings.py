@@ -75,6 +75,7 @@ MODULE_FIELDS = [
     ("modul_reporting", "admin.settings.modules.reporting_name", "admin.settings.modules.reporting_desc"),
     ("modul_notes", "admin.settings.modules.notes_name", "admin.settings.modules.notes_desc"),
     ("modul_processes", "admin.settings.modules.processes_name", "admin.settings.modules.processes_desc"),
+    ("modul_inspections", "admin.settings.modules.inspections_name", "admin.settings.modules.inspections_desc"),
     ("modul_mcp", "admin.settings.modules.mcp_name", "admin.settings.modules.mcp_desc"),
     ("modul_signatures", "admin.settings.modules.signatures_name", "admin.settings.modules.signatures_desc"),
     ("modul_public_signup_api", "admin.settings.modules.public_signup_api_name", "admin.settings.modules.public_signup_api_desc"),
@@ -128,6 +129,7 @@ NAV_ORDER_FIELDS = [
     ("reporting", "nav.reporting"),
     ("notes", "nav.notes"),
     ("processes", "nav.processes"),
+    ("inspections", "nav.inspections"),
 ]
 
 

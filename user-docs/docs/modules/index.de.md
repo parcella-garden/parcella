@@ -28,6 +28,7 @@ Wer ein eingeschaltetes Modul nutzen darf, legen
 | [Inventar](inventory.md) | Alles, was dem Verein gehört (und Gegenstände von Mitgliedern auf Vereinsgelände), mit Verleih. | Ja |
 | [Notizen](notes.md) | Protokolle und andere Notizen, mit Kategorien und Schlagwörtern, auf Wunsch als Dateien in der Cloud. | Ja |
 | [Vorgänge](processes.md) | Eigene Abläufe Schritt für Schritt, etwa eine Parzellenübergabe, für eine Parzelle, ein Mitglied oder einen Bewerber. | Ja |
+| [Begehungen](inspections.md) | Die regelmäßigen Begehungen der Parzellen durch den Vorstand, mit eigener Checkliste, Rot/Gelb/Grün-Bewertung und Runden. | Ja |
 | [Externe Kontakte](external-contacts.md) | Lieferanten, Handwerker und Behörden, verknüpft mit Rechnungen und Einkaufswünschen. | Ja |
 | [Support](support.md) | Die Helpdesk-Konversationen deines Vereins, verknüpft mit Mitgliedern, Parzellen und Aufgaben. | Nein |
 | [Auswertungen](reporting.md) | Vereinszahlen über die Jahre als Diagramme. Nur lesend. | Ja |

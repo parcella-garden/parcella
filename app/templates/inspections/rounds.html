@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ t('inspections.rounds.title') }}{% endblock %}
+{% block page_title %}{{ t('inspections.rounds.title') }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="/inspections/" class="btn btn-sm btn-outline-secondary"><i class="bi bi-list-ul me-1"></i>{{ t('inspections.list.title') }}</a>
+{% endblock %}
+
+{% block content %}
+{% if error %}<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> {{ error }}</div>{% endif %}
+<p class="text-muted">{{ t('inspections.rounds.intro') }}</p>
+{% if rounds %}
+<div class="card mb-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr>
+                <th>{{ t('inspections.rounds.name') }}</th>
+                <th>{{ t('inspections.rounds.planned_on') }}</th>
+                <th>{{ t('inspections.rounds.checked') }}</th>
+                <th>{{ t('inspections.rounds.status') }}</th>
+            </tr></thead>
+            <tbody>
+            {% for r in rounds %}
+                <tr>
+                    <td><a href="/inspections/rounds/{{ r.id }}">{{ r.name }}</a></td>
+                    <td>{{ r.planned_on.strftime('%d.%m.%Y') if r.planned_on else '' }}</td>
+                    <td>{{ counts.get(r.id, 0) }}</td>
+                    <td>{% if r.closed_at %}<span class="badge text-bg-secondary">{{ t('inspections.rounds.closed') }}</span>{% else %}<span class="badge text-bg-primary">{{ t('inspections.rounds.open') }}</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<p class="text-muted">{{ t('inspections.rounds.empty') }}</p>
+{% endif %}
+
+{% if can_write %}
+<div class="card">
+    <div class="card-header">{{ t('inspections.rounds.new') }}</div>
+    <div class="card-body">
+        <form method="post" action="/inspections/rounds" class="row g-2 align-items-end">
+            {{ csrf_field() }}
+            <div class="col-md-5">
+                <label class="form-label" for="r-name">{{ t('inspections.rounds.name') }}</label>
+                <input type="text" name="name" id="r-name" class="form-control" maxlength="200" required
+                       placeholder="{{ t('inspections.rounds.name_placeholder') }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="r-date">{{ t('inspections.rounds.planned_on') }}</label>
+                <input type="date" name="planned_on" id="r-date" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">{{ t('inspections.rounds.create') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

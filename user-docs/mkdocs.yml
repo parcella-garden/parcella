@@ -469,6 +469,7 @@ nav:
       - Inventory: modules/inventory.md
       - Notes: modules/notes.md
       - Processes: modules/processes.md
+      - Inspections: modules/inspections.md
       - External contacts: modules/external-contacts.md
       - Support: modules/support.md
       - Reporting: modules/reporting.md

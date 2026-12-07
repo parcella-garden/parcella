@@ -33,8 +33,9 @@ async def custom_field_definitions(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("members_parcels", "read")),
 ):
-    """The active custom fields of members (`target=MEMBER`) or parcels
-    (`target=PARCEL`), in display order."""
+    """The active custom fields of members (`target=MEMBER`), parcels
+    (`target=PARCEL`) or the inspection checklist (`target=INSPECTION`),
+    in display order."""
     try:
         target_enum = cf.parse_target(target.upper())
     except ServiceError as e:

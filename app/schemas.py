@@ -1563,3 +1563,59 @@ class SignatureRequestOut(BaseModel):
     completed_at: Optional[datetime] = None
     returned_values: Optional[List[SignatureReturnedValue]] = None
     filing_error: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Parcel inspections (issue #469, ADR 0154, docs/module-inspections.md)
+# ---------------------------------------------------------------------------
+
+class InspectionRoundIn(BaseModel):
+    name: str = Field(..., max_length=200)
+    planned_on: Optional[date] = None
+    notes: Optional[str] = None
+
+
+class InspectionRoundOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    planned_on: Optional[date] = None
+    notes: Optional[str] = None
+    closed_at: Optional[datetime] = None
+    created_at: datetime
+
+
+class InspectionIn(BaseModel):
+    """`checklist` is {field key: value} as GET /api/v1/custom-fields?target=INSPECTION
+    lists them; a RATING takes "RED", "YELLOW" or "GREEN". Leave `overall` out
+    to get the worst checklist rating."""
+    parcel_id: str
+    inspected_on: date
+    round_id: Optional[str] = None
+    inspectors: Optional[str] = Field(None, max_length=300)
+    member_present: Optional[bool] = None
+    seen_inside: Optional[bool] = None
+    overall: Optional[str] = Field(None, description="RED, YELLOW or GREEN")
+    notes: Optional[str] = None
+    checklist: Dict[str, object] = {}
+
+
+class InspectionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    parcel_id: str
+    round_id: Optional[str] = None
+    inspected_on: date
+    inspectors: Optional[str] = None
+    member_present: Optional[bool] = None
+    seen_inside: Optional[bool] = None
+    overall: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    checklist: Dict[str, object] = {}
+
+    @field_validator("overall", mode="before")
+    @classmethod
+    def _enum_name(cls, value):
+        return getattr(value, "value", value)

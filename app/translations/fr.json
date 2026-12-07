@@ -77,7 +77,8 @@
     "api_tokens": "Jetons API",
     "calendar_custom": "Mes calendriers",
     "processes": "Procédures",
-    "custom_fields": "Champs personnalisés"
+    "custom_fields": "Champs personnalisés",
+    "inspections": "Inspections"
   },
   "errors": {
     "user_not_found": "Utilisateur non trouvé",
@@ -351,7 +352,9 @@
         "processes_name": "Procédures",
         "processes_desc": "Vos propres procédures pas à pas (p. ex. passation d'une parcelle ou accueil d'un nouveau membre) : des étapes avec leurs propres champs, pour une parcelle, un membre ou un candidat.",
         "signatures_name": "Signatures",
-        "signatures_desc": "Envoyez des documents pour une signature électronique via un service de signature (DocuSeal) et classez le PDF signé. Ouvre un webhook pour le service ; configuration dans Intégrations."
+        "signatures_desc": "Envoyez des documents pour une signature électronique via un service de signature (DocuSeal) et classez le PDF signé. Ouvre un webhook pour le service ; configuration dans Intégrations.",
+        "inspections_name": "Inspections des parcelles",
+        "inspections_desc": "Enregistrez les contrôles réguliers des parcelles par le bureau : tournées, liste de contrôle configurable avec notes rouge/jaune/vert et comparaison avec le contrôle précédent."
       },
       "region_header": "Région",
       "region_help": "Détermine le format des nombres et de l'adresse (par ex. séparateur de milliers, ordre du code postal et de la ville). Indépendant de la langue de l'interface.",
@@ -633,7 +636,8 @@
         "reporting": "Rapports",
         "notes": "Notes",
         "processes": "Procédures",
-        "tasks": "Tableau des tâches"
+        "tasks": "Tableau des tâches",
+        "inspections": "Inspections"
       }
     },
     "email_log": {
@@ -4140,7 +4144,8 @@
       "expects_bool": "« {label} » attend true ou false.",
       "invalid_value": "« {label} » : cette valeur ne convient pas au champ.",
       "unknown_keys": "Clé(s) de champ personnalisé inconnue(s) : {keys}",
-      "invalid_year": "« {label} » doit être une année à quatre chiffres, par ex. 2019."
+      "invalid_year": "« {label} » doit être une année à quatre chiffres, par ex. 2019.",
+      "invalid_rating": "« {label} » doit être rouge, jaune ou vert."
     },
     "filter": {
       "label": "Champ personnalisé",
@@ -4153,7 +4158,12 @@
     },
     "csv_row_error": "Ligne {row} : {message}",
     "csv_existing_updated": " {count} parcelle(s) existante(s) ont reçu des valeurs de champs personnalisés.",
-    "csv_errors_suffix": " {count} ligne(s) avec des erreurs dans les champs personnalisés"
+    "csv_errors_suffix": " {count} ligne(s) avec des erreurs dans les champs personnalisés",
+    "target_inspection": "Liste de contrôle",
+    "kind_rating": "Feu (rouge/jaune/vert)",
+    "rating_red": "Rouge",
+    "rating_yellow": "Jaune",
+    "rating_green": "Vert"
   },
   "signatures": {
     "card": {
@@ -4336,6 +4346,102 @@
       "board": "Bureau",
       "plot": "Parcelle {plot}",
       "applicant": "Un candidat"
+    }
+  },
+  "inspections": {
+    "list": {
+      "title": "Inspections",
+      "new": "Nouvelle inspection",
+      "edit_checklist": "Modifier la liste",
+      "all_rounds": "Toutes les tournées",
+      "all_parcels": "Toutes les parcelles",
+      "date_from": "Du",
+      "date_to": "Au",
+      "any_overall": "Toute note globale",
+      "filter": "Filtrer",
+      "reset": "Réinitialiser",
+      "empty": "Aucune inspection trouvée."
+    },
+    "fields": {
+      "parcel": "Parcelle",
+      "inspected_on": "Date",
+      "round": "Tournée",
+      "inspectors": "Contrôlé par",
+      "member_present": "Membre présent",
+      "seen_inside": "Parcelle vue de l'intérieur",
+      "overall": "Note globale",
+      "notes": "Notes"
+    },
+    "form": {
+      "new_title": "Nouvelle inspection",
+      "edit_title": "Modifier l'inspection",
+      "no_round": "– sans tournée –",
+      "not_recorded": "non renseigné",
+      "yes": "Oui",
+      "no": "Non",
+      "checklist": "Liste de contrôle",
+      "overall_hint": "Suit la plus mauvaise note de la liste jusqu'à ce que vous en choisissiez une. Laissée vide, la plus mauvaise note s'applique.",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
+    },
+    "detail": {
+      "title": "Inspection {plot}, {date}",
+      "edit": "Modifier",
+      "item": "Point",
+      "change": "Évolution",
+      "compared_with": "Comparé à l'inspection du {date}",
+      "no_previous": "Aucune inspection précédente de cette parcelle",
+      "better": "mieux",
+      "worse": "moins bien",
+      "same": "inchangé",
+      "changed": "modifié",
+      "new": "non renseigné avant",
+      "delete": "Supprimer l'inspection",
+      "delete_confirm": "Supprimer définitivement cette inspection et sa liste de contrôle ?"
+    },
+    "rounds": {
+      "title": "Tournées",
+      "intro": "Une tournée est un passage sur les parcelles, p. ex. « Tournée de printemps 2027 ». Elle montre quelles parcelles sont déjà contrôlées et lesquelles restent à faire.",
+      "name": "Nom",
+      "name_placeholder": "p. ex. Tournée de printemps 2027",
+      "planned_on": "Prévue le",
+      "checked": "Contrôlées",
+      "status": "Statut",
+      "open": "Ouverte",
+      "closed": "Clôturée",
+      "empty": "Aucune tournée pour l'instant.",
+      "new": "Nouvelle tournée",
+      "create": "Créer",
+      "in_list": "Voir dans la liste",
+      "progress": "{done} parcelles contrôlées sur {total}",
+      "open_plots": "Restant à faire",
+      "checked_plots": "Contrôlées",
+      "check_now": "Contrôler",
+      "all_checked": "Toutes les parcelles actives sont contrôlées.",
+      "none_checked": "Aucune parcelle contrôlée pour l'instant.",
+      "edit": "Modifier la tournée",
+      "close": "Clôturer la tournée",
+      "reopen": "Rouvrir la tournée",
+      "delete": "Supprimer la tournée",
+      "delete_confirm": "Supprimer cette tournée vide ?"
+    },
+    "parcel_card": {
+      "title": "Dernière inspection",
+      "all": "Toutes les inspections de la parcelle"
+    },
+    "errors": {
+      "not_found": "Inspection introuvable.",
+      "round_not_found": "Tournée introuvable.",
+      "parcel_required": "Veuillez choisir une parcelle.",
+      "date_required": "Veuillez saisir une date valide.",
+      "invalid_date": "La date n'est pas valide.",
+      "invalid_rating": "La note globale doit être rouge, jaune ou vert.",
+      "already_checked": "La parcelle {plot} a déjà été contrôlée dans cette tournée.",
+      "name_required": "Veuillez saisir un nom.",
+      "name_too_long": "Le nom ne peut dépasser {max} caractères.",
+      "inspectors_too_long": "« Contrôlé par » ne peut dépasser {max} caractères.",
+      "notes_too_long": "Les notes ne peuvent dépasser {max} caractères.",
+      "round_not_empty": "Seule une tournée vide peut être supprimée ; celle-ci contient des inspections."
     }
   }
 }
