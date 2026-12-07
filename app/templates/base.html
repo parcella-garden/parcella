@@ -68,6 +68,13 @@
             border-left: 3px solid transparent;
             transition: all 0.15s;
         }
+        /* #474: line icons and labels up with the group headers -- the
+           3px active-bar border comes off the padding, and both kinds of
+           icon sit in the same 1rem box despite their different sizes. */
+        .sidebar-nav .nav-top-link { padding-left: calc(1rem - 3px); }
+        .nav-top-link > i, .nav-group-toggle > i:first-child {
+            width: 1rem; flex-shrink: 0; text-align: center;
+        }
         .nav-top-link:hover, .nav-top-link.aktiv {
             background: rgba(255,255,255,0.1);
             color: #fff;
