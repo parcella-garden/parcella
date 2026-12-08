@@ -48,7 +48,7 @@ gesorteerd.
 | **Eigenaar** | **Eigendom van vereniging** of **Eigendom van lid**. |
 | **Opslag** | De opslaglocatie. |
 | **Aantal** | Bij uitleenbare items beschikbaar / in bezit (bijv. **1 / 2** als een van de twee is uitgeleend); anders het aantal in bezit. |
-| **Waarde** | De huidige waarde, als die is ingevuld. |
+| **Waarde** | De huidige waarde van alle stuks samen (waarde per stuk × aantal), als die is ingevuld. Bij meer dan één stuk staat de berekening eronder. |
 | Oogknop | Opent het item. |
 
 ## Itempagina {#item-page}
@@ -87,6 +87,8 @@ uitgefaseerd -- niet meer in bezit/gebruik.“
 | **Aankoopprijs** | Wat het kostte. |
 | **Huidige waarde** | De huidige schatting van het bestuur, met „per“ en de datum waarop ze voor het laatst is gecontroleerd, als die is ingevuld. |
 | **Vervangingswaarde** | Wat vervangen zou kosten. |
+
+Alle drie bedragen gelden per stuk. Bij meer dan één stuk staat naast elk bedrag het totaal voor alle stuks.
 
 Lege velden tonen „-“.
 

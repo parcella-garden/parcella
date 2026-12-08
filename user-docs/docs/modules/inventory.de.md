@@ -46,7 +46,7 @@ sind die Gegenstände nach Namen sortiert.
 | **Eigentümer** | **Vereinseigentum** oder **Mitgliedseigentum**. |
 | **Lagerort** | Der Lagerort. |
 | **Menge** | Bei ausleihbaren Gegenständen verfügbar / vorhanden (z. B. **1 / 2**, wenn einer von zweien verliehen ist); sonst die vorhandene Menge. |
-| **Wert** | Der aktuelle Wert, falls eingetragen. |
+| **Wert** | Der aktuelle Wert aller Stücke zusammen (Wert pro Stück × Anzahl), falls eingetragen. Bei mehr als einem Stück steht die Rechnung darunter. |
 | Augen-Schaltfläche | Öffnet den Gegenstand. |
 
 ## Gegenstandsseite {#item-page}
@@ -85,6 +85,8 @@ ausgemustert -- nicht mehr im Besitz/Einsatz.“
 | **Kaufpreis** | Was er gekostet hat. |
 | **Aktueller Wert** | Die aktuelle Schätzung des Vorstands, mit „Stand“ und dem Datum der letzten Prüfung, falls eingetragen. |
 | **Wiederbeschaffungswert** | Was ein Ersatz kosten würde. |
+
+Alle drei Beträge gelten pro Stück. Bei mehr als einem Stück steht neben jedem Betrag die Summe für alle Stücke.
 
 Leere Felder zeigen „-“.
 
@@ -151,7 +153,7 @@ dem Titel **Inventargegenstand**.
 
 ### Finanzen {#financials_1}
 
-Den aktuellen Wert trägst du von Hand ein, wann immer jemand ihn prüft.
+Den aktuellen Wert trägst du von Hand ein, wann immer jemand ihn prüft. Alle Beträge gelten pro Stück; Summen werden aus der Anzahl berechnet.
 Parcella schreibt nichts automatisch ab.
 
 | Feld | Was es bewirkt |

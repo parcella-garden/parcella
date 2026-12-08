@@ -106,6 +106,9 @@
                            value="{{ item.current_value_updated_at.isoformat() if item and item.current_value_updated_at else '' }}">
                     <div class="form-text">{{ t('inventory.form.current_value_updated_at_hint') }}</div>
                 </div>
+                <div class="col-md-9 d-flex align-items-center">
+                    <div class="form-text">{{ t('inventory.form.per_piece_hint') }}</div>
+                </div>
             </div>
         </div>
     </div>

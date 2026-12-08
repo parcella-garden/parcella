@@ -82,18 +82,19 @@
 
         <div class="card mb-3">
             <div class="card-header">{{ t('inventory.detail.financials_header') }}</div>
+            {% macro total(amount) %}{% if amount is not none and item.quantity_total > 1 %} <span class="text-muted" style="font-size: 0.8rem;">× {{ item.quantity_total }} = {{ (amount * item.quantity_total)|float|money }} {{ t('inventory.detail.total') }}</span>{% endif %}{% endmacro %}
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-5">{{ t('inventory.detail.field_purchase_date') }}</dt>
                     <dd class="col-sm-7">{{ item.purchase_date.isoformat() if item.purchase_date else '-' }}</dd>
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_purchase_price') }}</dt>
-                    <dd class="col-sm-7">{{ item.purchase_price|float|money if item.purchase_price is not none else '-' }}</dd>
+                    <dd class="col-sm-7">{{ item.purchase_price|float|money if item.purchase_price is not none else '-' }}{{ total(item.purchase_price) }}</dd>
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_current_value') }}</dt>
                     <dd class="col-sm-7">
                         {% if item.current_value is not none %}
-                        {{ item.current_value|float|money }}
+                        {{ item.current_value|float|money }}{{ total(item.current_value) }}
                         {% if item.current_value_updated_at %}
                         <span class="text-muted" style="font-size: 0.8rem;">({{ t('inventory.detail.as_of') }} {{ item.current_value_updated_at.isoformat() }})</span>
                         {% endif %}
@@ -101,7 +102,7 @@
                     </dd>
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_replacement_cost') }}</dt>
-                    <dd class="col-sm-7">{{ item.replacement_cost|float|money if item.replacement_cost is not none else '-' }}</dd>
+                    <dd class="col-sm-7">{{ item.replacement_cost|float|money if item.replacement_cost is not none else '-' }}{{ total(item.replacement_cost) }}</dd>
                 </dl>
             </div>
         </div>
