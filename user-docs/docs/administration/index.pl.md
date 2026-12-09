@@ -32,7 +32,6 @@ Znajdziesz go na dole paska bocznego pod **Administracja**.
 | **Integracje** | [Integracje](integrations.md) | Formularze na stronie internetowej, szkice na stronę, magazyn w chmurze, helpdesk, Nextcloud Deck, linki do kanałów kalendarza. |
 | **Dziennik e-maili** | [Dziennik e-maili](email-log.md) | Sprawdzasz, czy e-mail został wysłany. |
 | **Dane przykładowe** | [Dane przykładowe](sample-data.md) | Wypełniasz nową instalację danymi demonstracyjnymi, aby coś wypróbować, i usuwasz je potem. |
-| **Dokumentacja API** | -- | Techniczny opis interfejsu programistycznego, dla deweloperów. |
 
 ## Konfiguracja nowej instalacji {#setting-up-a-new-installation}
 

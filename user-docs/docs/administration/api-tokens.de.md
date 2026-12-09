@@ -76,7 +76,7 @@ KI-Client steht in der
 
 Die REST-API selbst -- Endpunkte, Authentifizierung, Beispiele -- ist in der
 [REST-API-Referenz](../api/index.html) beschrieben, passend zum neuesten
-Release. **Administration → API-Dokumentation** öffnet sie ebenfalls.
+Release.
 Deine eigene Instanz stellt das Schema für API-Clients unter
 `/api/openapi.json` bereit.
 

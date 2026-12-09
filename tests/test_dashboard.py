@@ -23,14 +23,14 @@ async def test_dashboard_quick_access_hides_admin_links_from_board_member(client
     assert "docs.parcella.org/api/" not in page.text
 
 
-async def test_admin_sidebar_has_api_docs_link_instead_of_dashboard_card(client, admin_user):
+async def test_admin_sidebar_has_no_api_docs_link(client, admin_user):
+    """The API reference belongs to the docs site, not to the admin menu
+    (ADR 0155)."""
     await web_login(client, "admin@example.com")
 
     page = await client.get("/")
     assert page.status_code == 200
-    assert 'href="https://docs.parcella.org/api/"' in page.text
-    # only the sidebar's admin nav link remains -- the quick access card's copy was removed
-    assert page.text.count('href="https://docs.parcella.org/api/"') == 1
+    assert "docs.parcella.org/api/" not in page.text
 
 
 async def test_dashboard_returns_its_db_connection(client, admin_user):

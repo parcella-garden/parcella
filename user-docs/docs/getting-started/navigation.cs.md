@@ -40,7 +40,7 @@ Kliknutím na nadpis se rozbalí jeho stránky:
 | **Pojištění** | **Přehled**, **Parcely**, **Konfigurace**, **Vyhodnocení** |
 | **Kalendář** | **Kalendář spolku**, **Narozeniny**, **Přítomnost výboru**, **Nepřítomnost výboru**, **Vlastní kalendáře** |
 | **Finance** | **Přehled**, **Vydané faktury**, **Upomínky**, **Přijaté faktury** |
-| **Administrace** | **Systém**, **Uživatelé**, **Skupiny**, **API tokeny**, **Nastavení**, **Integrace**, **Protokol e-mailů**, **Ukázková data**, **API dokumentace** |
+| **Administrace** | **Systém**, **Uživatelé**, **Skupiny**, **API tokeny**, **Nastavení**, **Integrace**, **Protokol e-mailů**, **Ukázková data** |
 
 Otevřená je vždy **jen jedna skupina**: otevřením skupiny se dříve
 otevřená sbalí, takže postranní panel zůstává krátký. Skupina, která
@@ -48,10 +48,6 @@ obsahuje stránku, na které jste, se vždy otevře sama. Jinak si prohlížeč
 pamatuje, kterou skupinu jste otevřeli naposledy.
 
 Stránka, na které jste, je zvýrazněna světlým pruhem na levém okraji.
-
-**API dokumentace** otevře v nové záložce prohlížeče technický
-popis programového rozhraní Parcelly. Je určena lidem, kteří připojují
-jiný software, a jinak ji můžete ignorovat.
 
 ### Odznaky: věci, které vyžadují pozornost {#badges-things-that-need-attention}
 

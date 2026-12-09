@@ -33,7 +33,6 @@ Vous le trouvez en bas de la barre latérale, sous **Administration**.
 | **Intégrations** | [Intégrations](integrations.md) | Formulaires du site web, brouillons pour le site, stockage cloud, helpdesk, Nextcloud Deck, liens de flux de calendrier. |
 | **Journal des e-mails** | [Journal des e-mails](email-log.md) | Vérifier si un e-mail est bien parti. |
 | **Données d'exemple** | [Données d'exemple](sample-data.md) | Remplir une nouvelle installation avec des données de démonstration pour essayer, puis les supprimer. |
-| **Documentation API** | -- | La description technique de l'interface de programmation, pour les développeurs. |
 
 ## Configurer une nouvelle installation {#setting-up-a-new-installation}
 
