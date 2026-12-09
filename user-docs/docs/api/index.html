@@ -9,9 +9,11 @@
 <body>
   <!-- openapi.json is exported from the app by the User docs workflow at
        build time (ADR 0155), so this page matches the released version. -->
+  <!-- Redoc 2.x on purpose: 3.x's standalone bundle uses import.meta and
+       stays blank as a classic script. -->
   <redoc spec-url="openapi.json"></redoc>
-  <script src="https://cdn.jsdelivr.net/npm/redoc@3.3.0/bundles/redoc.standalone.js"
-          integrity="sha384-Rfu16aiv7fZU3kQ8ylXhha2QJ0QpWkhSVC7wp2Ri8A2F2rY900eOn0XRsjnugbpa"
+  <script src="https://cdn.jsdelivr.net/npm/redoc@2.5.4/bundles/redoc.standalone.js"
+          integrity="sha384-w447zOpYfw/1Tv/5AK9NfHTlQIqE3RVR6KY62jCyy9zNDgO64cMwGGP1Fj0zJVf5"
           crossorigin="anonymous"></script>
 </body>
 </html>
