@@ -138,6 +138,7 @@ plugins:
             Sample data: Beispieldaten
             System information and updates: Systeminfo und Updates
             API tokens: API-Tokens
+            REST API reference: "REST-API-Referenz"
             For gardeners: Für Gärtner
             Glossary: Glossar
         - locale: pl
@@ -196,6 +197,7 @@ plugins:
             Sample data: Dane przykładowe
             System information and updates: Informacje o systemie i aktualizacje
             API tokens: Tokeny API
+            REST API reference: "Dokumentacja REST API"
             For gardeners: Dla działkowców
             Glossary: Słowniczek
         - locale: cs
@@ -254,6 +256,7 @@ plugins:
             Sample data: Ukázková data
             System information and updates: Informace o systému a aktualizace
             API tokens: API tokeny
+            REST API reference: "Reference REST API"
             For gardeners: Pro zahrádkáře
             Glossary: Slovníček
         - locale: sk
@@ -312,6 +315,7 @@ plugins:
             Sample data: Ukážkové dáta
             System information and updates: Informácie o systéme a aktualizácie
             API tokens: API tokeny
+            REST API reference: "Referencia REST API"
             For gardeners: Pre záhradkárov
             Glossary: Slovník
         - locale: fr
@@ -370,6 +374,7 @@ plugins:
             Sample data: Données d'exemple
             System information and updates: Informations système et mises à jour
             API tokens: Jetons API
+            REST API reference: "Référence de l'API REST"
             For gardeners: Pour les jardiniers
             Glossary: Glossaire
         - locale: nl
@@ -428,6 +433,7 @@ plugins:
             Sample data: Voorbeeldgegevens
             System information and updates: Systeeminformatie en updates
             API tokens: API-tokens
+            REST API reference: "REST API-referentie"
             For gardeners: Voor tuinders
             Glossary: Woordenlijst
 
@@ -496,6 +502,7 @@ nav:
       - Sample data: administration/sample-data.md
       - System information and updates: administration/system.md
       - API tokens: administration/api-tokens.md
+      - REST API reference: https://docs.parcella.org/api/
   - For gardeners:
       - gardeners/index.md
   - Glossary: glossary.md

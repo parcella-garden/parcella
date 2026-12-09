@@ -48,3 +48,4 @@ vereniging gebeurt wanneer u opslaat.
 Zoekt u de installatie, de REST API of hoe Parcella is gebouwd? Dat staat
 in de [ontwikkelaarsdocumentatie op
 GitHub](https://github.com/parcella-garden/parcella/tree/main/docs).
+De eindpunten zelf staan in de [REST API-referentie](https://docs.parcella.org/api/).

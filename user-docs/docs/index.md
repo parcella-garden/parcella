@@ -42,3 +42,4 @@ club's data when you save.
 
 Looking for installation, the REST API or how Parcella is built? That's in the
 [developer documentation on GitHub](https://github.com/parcella-garden/parcella/tree/main/docs).
+The endpoints themselves are in the [REST API reference](https://docs.parcella.org/api/).
