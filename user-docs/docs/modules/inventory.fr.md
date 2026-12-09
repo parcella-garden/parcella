@@ -37,6 +37,8 @@ une carte par catégorie dans l'ordre alphabétique. Les objets sans
 catégorie viennent en dernier sous **Sans catégorie**. Dans une carte,
 les objets sont triés par nom.
 
+Les cartes sont repliées : un clic sur l'en-tête d'une catégorie l'ouvre, et toute autre carte ouverte se referme. Le nombre à côté du nom indique combien d'objets elle contient. Si une seule catégorie est affichée (par exemple après l'avoir choisie dans le filtre), sa carte est déjà ouverte. À droite de chaque en-tête figure la valeur de la catégorie : valeur actuelle × quantité de ses objets, sans les objets retirés. **Valeur totale** au-dessus des cartes additionne toutes les catégories affichées.
+
 | Champ / bouton | Ce qu'il fait |
 |---|---|
 | **Prêts en cours** | Ouvre la [liste de tout ce qui est actuellement prêté](#active-loans). |

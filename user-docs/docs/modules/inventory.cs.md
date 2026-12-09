@@ -33,6 +33,8 @@ karty na kategorii v abecedním pořadí. Předměty bez kategorie jsou
 poslední v **Bez kategorie**. V rámci karty jsou předměty seřazené podle
 názvu.
 
+Karty jsou sbalené: kliknutím na záhlaví kategorie ji otevřeš a každá jiná otevřená karta se zavře. Číslo vedle názvu udává počet předmětů v ní. Pokud se zobrazuje jen jedna kategorie (třeba po výběru ve filtru), její karta je už otevřená. Vpravo v každém záhlaví je hodnota kategorie: aktuální hodnota × množství jejích předmětů, bez vyřazených. **Celková hodnota** nad kartami sčítá všechny zobrazené kategorie.
+
 | Pole / tlačítko | Co dělá |
 |---|---|
 | **Aktivní výpůjčky** | Otevře [seznam všeho, co je právě zapůjčeno](#active-loans). |

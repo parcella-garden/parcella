@@ -2186,6 +2186,7 @@
       "col_storage": "Emplacement",
       "col_quantity": "Quantité",
       "col_value": "Valeur",
+      "total_value": "Valeur totale",
       "retired_badge": "Retiré",
       "borrowable_badge": "Empruntable",
       "owner_member": "Propriété d'un membre",

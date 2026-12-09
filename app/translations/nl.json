@@ -2186,6 +2186,7 @@
       "col_storage": "Opslag",
       "col_quantity": "Aantal",
       "col_value": "Waarde",
+      "total_value": "Totale waarde",
       "retired_badge": "Uitgefaseerd",
       "borrowable_badge": "Uitleenbaar",
       "owner_member": "Eigendom van lid",

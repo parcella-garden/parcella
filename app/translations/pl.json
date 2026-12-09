@@ -2186,6 +2186,7 @@
       "col_storage": "Miejsce przechowywania",
       "col_quantity": "Ilość",
       "col_value": "Wartość",
+      "total_value": "Wartość łączna",
       "retired_badge": "Wycofany",
       "borrowable_badge": "Do wypożyczenia",
       "owner_member": "Własność członka",

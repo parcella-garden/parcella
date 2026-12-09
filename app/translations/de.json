@@ -2186,6 +2186,7 @@
       "col_storage": "Lagerort",
       "col_quantity": "Menge",
       "col_value": "Wert",
+      "total_value": "Gesamtwert",
       "retired_badge": "Ausgemustert",
       "borrowable_badge": "Ausleihbar",
       "owner_member": "Mitgliedseigentum",

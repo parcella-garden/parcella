@@ -33,11 +33,21 @@
     </div>
 </form>
 
-{% for category, items in grouped %}
+{% if grouped %}
+<div class="d-flex justify-content-end mb-2 fw-semibold">{{ t('inventory.list.total_value') }}: {{ total_value|float|money }}</div>
+{% endif %}
+<div id="inventory-accordion">
+{% for category, items, value in grouped %}
+{% set open = grouped|length == 1 %}
 <div class="card mb-3">
-    <div class="card-header">
-        <i class="bi bi-tag me-2"></i>{{ category.name if category else t('inventory.list.uncategorized') }}
+    <div class="card-header settings-card-toggle{% if not open %} collapsed{% endif %}" role="button" data-bs-toggle="collapse"
+         data-bs-target="#inventory-group-{{ loop.index }}" aria-expanded="{{ 'true' if open else 'false' }}">
+        <span><i class="bi bi-tag me-2"></i>{{ category.name if category else t('inventory.list.uncategorized') }}
+            <span class="badge rounded-pill ms-1" style="background: #e5e7eb; color: #4b5563;">{{ items|length }}</span></span>
+        <span class="ms-auto me-2 text-muted" style="font-size: 0.85rem;">{{ value|float|money }}</span>
+        <i class="bi bi-chevron-down settings-card-chevron"></i>
     </div>
+    <div class="collapse{% if open %} show{% endif %}" id="inventory-group-{{ loop.index }}" data-bs-parent="#inventory-accordion">
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
@@ -91,6 +101,7 @@
             </table>
         </div>
     </div>
+    </div>
 </div>
 {% else %}
 <div class="card">
@@ -100,4 +111,5 @@
     </div>
 </div>
 {% endfor %}
+</div>
 {% endblock %}

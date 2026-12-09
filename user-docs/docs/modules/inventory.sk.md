@@ -33,6 +33,8 @@ karty na kategóriu v abecednom poradí. Položky bez kategórie sú na
 konci v **Bez kategórie**. V rámci karty sú položky zoradené podľa
 názvu.
 
+Karty sú zbalené: kliknutím na záhlavie kategórie ju otvoríš a každá iná otvorená karta sa zavrie. Číslo vedľa názvu udáva počet položiek v nej. Ak sa zobrazuje len jedna kategória (napríklad po výbere vo filtri), jej karta je už otvorená. Vpravo v každom záhlaví je hodnota kategórie: aktuálna hodnota × množstvo jej položiek, bez vyradených. **Celková hodnota** nad kartami sčítava všetky zobrazené kategórie.
+
 | Pole / tlačidlo | Čo robí |
 |---|---|
 | **Aktívne výpožičky** | Otvorí [zoznam všetkého, čo je momentálne požičané](#active-loans). |
