@@ -330,7 +330,7 @@
             </div>
             <div class="collapse" id="settings-card-club-data" data-bs-parent="#settings-accordion">
             <div class="card-body">
-                {% for key, label in fields[:6] %}
+                {% for key, label in fields[:7] %}
                 <div class="mb-3">
                     <label class="form-label fw-semibold">{{ label }}</label>
                     <input type="text" name="{{ key }}" class="form-control"
@@ -461,7 +461,7 @@
                 <p class="text-muted mb-3" style="font-size: 0.82rem;">
                     {{ t('admin.settings.email_help') }}
                 </p>
-                {% for key, label in fields[8:16] %}
+                {% for key, label in fields if key.startswith("smtp_") %}
                 <div class="mb-3">
                     <label class="form-label fw-semibold">{{ label }}</label>
                     <input type="{{ 'password' if ('password' in key or 'api_key' in key) else 'text' }}"
