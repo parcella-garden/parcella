@@ -51,3 +51,5 @@ integrations/dist/
 
 # User docs build output (mkdocs build -f user-docs/mkdocs.yml)
 /site/
+# Exported by the User docs workflow (ADR 0155), not committed
+/user-docs/docs/api/openapi.json

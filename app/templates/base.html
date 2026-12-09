@@ -560,7 +560,7 @@
                 <a href="/admin/integrations" class="{% if '/admin/integrations' in request.url.path %}aktiv{% endif %}">{{ t('nav.integrations') }}</a>
                 <a href="/admin/email-log" class="{% if '/admin/email-log' in request.url.path %}aktiv{% endif %}">{{ t('nav.email_log') }}</a>
                 <a href="/admin/sample-data" class="{% if '/admin/sample-data' in request.url.path %}aktiv{% endif %}">{{ t('nav.sample_data') }}</a>
-                <a href="/api/docs" target="_blank">{{ t('nav.api_docs') }}</a>
+                <a href="https://docs.parcella.org/api/" target="_blank" rel="noopener">{{ t('nav.api_docs') }}</a>
             </div>
         </div>
         {% endif %}

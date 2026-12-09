@@ -41,7 +41,7 @@ klein pijltje. Klikken op de kop klapt de pagina's uit:
 | **Verzekering** | **Overzicht**, **Perceel**, **Configuratie**, **Evaluatie** |
 | **Kalender** | **Verenigingskalender**, **Verjaardagen**, **Aanwezigheid bestuur**, **Afwezigheid bestuur**, **Eigen agenda's** |
 | **Financiën** | **Overzicht**, **Uitgaande facturen**, **Herinneringen**, **Inkomende facturen** |
-| **Administratie** | **Systeem**, **Gebruikers**, **Groepen**, **API-tokens**, **Instellingen**, **Integraties**, **E-maillogboek**, **Voorbeeldgegevens**, **API-documentatie (Swagger)** |
+| **Administratie** | **Systeem**, **Gebruikers**, **Groepen**, **API-tokens**, **Instellingen**, **Integraties**, **E-maillogboek**, **Voorbeeldgegevens**, **API-documentatie** |
 
 Er is **telkens maar één groep open**: een groep openen klapt de eerder
 geopende in, zodat de zijbalk kort blijft. De groep met de pagina
@@ -51,7 +51,7 @@ groep u het laatst opende.
 De pagina waarop u bent, is gemarkeerd met een lichte balk aan de
 linkerkant.
 
-**API-documentatie (Swagger)** opent de technische beschrijving van de
+**API-documentatie** opent de technische beschrijving van de
 programmeerinterface van Parcella in een nieuw browsertabblad. Die is
 bedoeld voor mensen die andere software koppelen; verder kunt u haar
 negeren.

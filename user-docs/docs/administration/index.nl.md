@@ -31,7 +31,7 @@ U vindt het onderaan de zijbalk onder **Administratie**.
 | **Integraties** | [Integraties](integrations.md) | Websiteformulieren, websiteconcepten, cloudopslag, helpdesk, Nextcloud Deck, links voor agendafeeds. |
 | **E-maillogboek** | [E-maillogboek](email-log.md) | Controleren of een e-mail is verstuurd. |
 | **Voorbeeldgegevens** | [Voorbeeldgegevens](sample-data.md) | Een nieuwe installatie vullen met demogegevens om dingen uit te proberen, en ze weer verwijderen. |
-| **API-documentatie (Swagger)** | -- | De technische beschrijving van de programmeerinterface, voor ontwikkelaars. |
+| **API-documentatie** | -- | De technische beschrijving van de programmeerinterface, voor ontwikkelaars. |
 
 ## Een nieuwe installatie inrichten {#setting-up-a-new-installation}
 

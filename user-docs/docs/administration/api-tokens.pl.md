@@ -77,8 +77,10 @@ opisuje
 ## Dla deweloperów {#for-developers}
 
 Samo REST API -- punkty końcowe, uwierzytelnianie, przykłady -- opisuje
-[dokumentacja dla deweloperów](https://github.com/parcella-garden/parcella#rest-api),
-a interaktywnie **Administracja → Dokumentacja API (Swagger)**.
+[dokumentacja referencyjna REST API](../api/index.html), zgodna z
+najnowszym wydaniem. Otwiera ją też **Administracja → Dokumentacja API**.
+Twoja instancja udostępnia surowy schemat dla klientów API pod
+`/api/openapi.json`.
 
 ## Powiązane {#related}
 

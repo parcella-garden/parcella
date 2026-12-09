@@ -78,9 +78,10 @@ in de [MCP-installatiehandleiding](https://github.com/parcella-garden/parcella/b
 ## Voor ontwikkelaars {#for-developers}
 
 De REST API zelf -- eindpunten, authenticatie, voorbeelden -- wordt
-beschreven in de
-[ontwikkelaarsdocumentatie](https://github.com/parcella-garden/parcella#rest-api),
-en interactief onder **Administratie → API-documentatie (Swagger)**.
+beschreven in de [REST API-referentie](../api/index.html), die bij de
+nieuwste release hoort. **Administratie → API-documentatie** opent die
+ook. Uw eigen instantie levert het ruwe schema voor API-clients onder
+`/api/openapi.json`.
 
 ## Gerelateerd {#related}
 

@@ -74,10 +74,10 @@ outside AI service. The step-by-step setup for each AI client is in the
 ## For developers
 
 The REST API itself -- endpoints, authentication, examples -- is
-described in the
-[developer documentation](https://github.com/parcella-garden/parcella#rest-api),
-and interactively under **Administration → API Documentation
-(Swagger)**.
+described in the [REST API reference](../api/index.html), which
+matches the latest release. **Administration → API Documentation**
+opens it too. Your own instance serves the raw schema for API clients
+at `/api/openapi.json`.
 
 ## Related
 

@@ -79,10 +79,10 @@ pour chaque client IA se trouve dans le
 ## Pour les développeurs {#for-developers}
 
 L'API REST elle-même -- points d'accès, authentification, exemples --
-est décrite dans la
-[documentation développeur](https://github.com/parcella-garden/parcella#rest-api),
-et de manière interactive sous **Administration → Documentation API
-(Swagger)**.
+est décrite dans la [référence de l'API REST](../api/index.html), qui
+correspond à la dernière version. **Administration → Documentation API**
+l'ouvre aussi. Votre propre instance fournit le schéma brut pour les
+clients de l'API sous `/api/openapi.json`.
 
 ## Voir aussi {#related}
 

@@ -28,7 +28,7 @@ You find it at the bottom of the sidebar under **Administration**.
 | **Integrations** | [Integrations](integrations.md) | Website forms, website drafts, cloud storage, helpdesk, Nextcloud Deck, calendar feed links. |
 | **Email log** | [E-mail log](email-log.md) | Check whether an e-mail went out. |
 | **Sample data** | [Sample data](sample-data.md) | Fill a fresh installation with demo data to try things out, and remove it again. |
-| **API Documentation (Swagger)** | -- | The technical description of the programming interface, for developers. |
+| **API Documentation** | -- | The technical description of the programming interface, for developers. |
 
 ## Setting up a new installation
 

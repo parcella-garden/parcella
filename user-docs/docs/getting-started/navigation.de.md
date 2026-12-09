@@ -37,7 +37,7 @@ einem kleinen Pfeil. Ein Klick auf die Überschrift klappt ihre Seiten auf:
 | **Versicherungen** | **Übersicht**, **Parzellen**, **Konfiguration**, **Auswertung** |
 | **Kalender** | **Vereinskalender**, **Geburtstage**, **Vorstandspräsenz**, **Vorstandsabwesenheit**, **Eigene Kalender** |
 | **Finanzen** | **Übersicht**, **Ausgangsrechnungen**, **Mahnungen**, **Eingangsrechnungen** |
-| **Administration** | **System**, **Benutzer**, **Gruppen**, **API-Tokens**, **Einstellungen**, **Integrationen**, **E-Mail-Protokoll**, **Beispieldaten**, **API-Dokumentation (Swagger)** |
+| **Administration** | **System**, **Benutzer**, **Gruppen**, **API-Tokens**, **Einstellungen**, **Integrationen**, **E-Mail-Protokoll**, **Beispieldaten**, **API-Dokumentation** |
 
 Es ist **immer nur eine Gruppe offen**: Wenn du eine Gruppe öffnest, klappt
 die vorher offene zu, damit die Seitenleiste kurz bleibt. Die Gruppe mit
@@ -46,7 +46,7 @@ merkt sich dein Browser, welche Gruppe du zuletzt geöffnet hast.
 
 Die aktuelle Seite ist mit einem hellen Balken am linken Rand markiert.
 
-**API-Dokumentation (Swagger)** öffnet die technische Beschreibung von
+**API-Dokumentation** öffnet die technische Beschreibung von
 Parcellas Programmierschnittstelle in einem neuen Browser-Tab. Sie ist für
 Leute gedacht, die andere Software anbinden; alle anderen können sie
 ignorieren.

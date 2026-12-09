@@ -75,9 +75,10 @@ KI-Client steht in der
 ## Für Entwickler {#for-developers}
 
 Die REST-API selbst -- Endpunkte, Authentifizierung, Beispiele -- ist in der
-[Entwicklerdokumentation](https://github.com/parcella-garden/parcella#rest-api)
-beschrieben und interaktiv unter **Administration → API-Dokumentation
-(Swagger)**.
+[REST-API-Referenz](../api/index.html) beschrieben, passend zum neuesten
+Release. **Administration → API-Dokumentation** öffnet sie ebenfalls.
+Deine eigene Instanz stellt das Schema für API-Clients unter
+`/api/openapi.json` bereit.
 
 ## Siehe auch {#related}
 

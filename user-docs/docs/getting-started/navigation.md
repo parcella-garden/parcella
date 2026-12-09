@@ -37,7 +37,7 @@ small arrow. Clicking the heading unfolds its pages:
 | **Insurance** | **Overview**, **Parcels**, **Configuration**, **Evaluation** |
 | **Calendar** | **Community Calendar**, **Birthdays**, **Council Presence**, **Council Absence**, **My calendars** |
 | **Finances** | **Overview**, **Outgoing Invoices**, **Reminders**, **Incoming Invoices** |
-| **Administration** | **System**, **Users**, **Groups**, **API tokens**, **Settings**, **Integrations**, **Email log**, **Sample data**, **API Documentation (Swagger)** |
+| **Administration** | **System**, **Users**, **Groups**, **API tokens**, **Settings**, **Integrations**, **Email log**, **Sample data**, **API Documentation** |
 
 Only **one group is open at a time**: opening a group folds the
 previously open one away, so the sidebar stays short. The group that
@@ -46,7 +46,7 @@ browser remembers which group you opened last.
 
 The page you are on is highlighted with a light bar on its left edge.
 
-**API Documentation (Swagger)** opens the technical description of
+**API Documentation** opens the technical description of
 Parcella's programming interface in a new browser tab. It is meant for
 people connecting other software and can be ignored otherwise.
 

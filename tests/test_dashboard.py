@@ -20,7 +20,7 @@ async def test_dashboard_quick_access_hides_admin_links_from_board_member(client
     page = await client.get("/")
     assert page.status_code == 200
     assert "/admin/users/" not in page.text
-    assert "/api/docs" not in page.text
+    assert "docs.parcella.org/api/" not in page.text
 
 
 async def test_admin_sidebar_has_api_docs_link_instead_of_dashboard_card(client, admin_user):
@@ -28,9 +28,9 @@ async def test_admin_sidebar_has_api_docs_link_instead_of_dashboard_card(client,
 
     page = await client.get("/")
     assert page.status_code == 200
-    assert 'href="/api/docs"' in page.text
+    assert 'href="https://docs.parcella.org/api/"' in page.text
     # only the sidebar's admin nav link remains -- the quick access card's copy was removed
-    assert page.text.count('href="/api/docs"') == 1
+    assert page.text.count('href="https://docs.parcella.org/api/"') == 1
 
 
 async def test_dashboard_returns_its_db_connection(client, admin_user):
@@ -99,3 +99,14 @@ async def test_vacant_count_ignores_ended_tenancies(client, admin_user):
     await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
     page = (await client.get("/")).text
     assert re.search(r">\s*2 vacant\s*<", page), "never let + tenancy ended = 2; notice and upcoming still count as let"
+
+
+async def test_api_reference_moved_to_docs_site_schema_stays(client):
+    """The Swagger/ReDoc pages loaded their assets from a CDN the CSP
+    blocks, so they rendered blank; the reference now lives on
+    docs.parcella.org/api/ (ADR 0155). The schema stays for API clients."""
+    assert (await client.get("/api/docs")).status_code == 404
+    assert (await client.get("/api/redoc")).status_code == 404
+    schema = await client.get("/api/openapi.json")
+    assert schema.status_code == 200
+    assert "/api/v1/auth/token" in schema.json()["paths"]
