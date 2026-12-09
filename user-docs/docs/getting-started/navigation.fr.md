@@ -48,6 +48,8 @@ Un **seul groupe est ouvert à la fois** : ouvrir un groupe referme celui
 qui était ouvert, pour que la barre latérale reste courte. Le groupe qui
 contient la page où vous êtes s'ouvre toujours de lui-même. Sinon, votre
 navigateur se souvient du dernier groupe que vous avez ouvert.
+Ouvrir une entrée sans sous-pages, comme **Inspections**, referme tous
+les groupes.
 
 La page où vous vous trouvez est mise en évidence par une barre claire
 sur son bord gauche.

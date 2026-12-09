@@ -46,6 +46,8 @@ Otevřená je vždy **jen jedna skupina**: otevřením skupiny se dříve
 otevřená sbalí, takže postranní panel zůstává krátký. Skupina, která
 obsahuje stránku, na které jste, se vždy otevře sama. Jinak si prohlížeč
 pamatuje, kterou skupinu jste otevřeli naposledy.
+Otevřením položky bez podstránek, například **Kontroly**, se sbalí
+všechny skupiny.
 
 Stránka, na které jste, je zvýrazněna světlým pruhem na levém okraji.
 

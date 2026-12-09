@@ -47,6 +47,8 @@ Er is **telkens maar één groep open**: een groep openen klapt de eerder
 geopende in, zodat de zijbalk kort blijft. De groep met de pagina
 waarop u bent, opent altijd vanzelf. Verder onthoudt uw browser welke
 groep u het laatst opende.
+Opent u een item zonder subpagina's, zoals **Inspecties**, dan klappen
+alle groepen in.
 
 De pagina waarop u bent, is gemarkeerd met een lichte balk aan de
 linkerkant.
