@@ -46,3 +46,4 @@ uložíte.
 Hledáte instalaci, REST API nebo informace o tom, jak je Parcella
 postavená? To najdete v
 [dokumentaci pro vývojáře na GitHubu](https://github.com/parcella-garden/parcella/tree/main/docs).
+Samotné koncové body popisuje [reference REST API](https://docs.parcella.org/api/).

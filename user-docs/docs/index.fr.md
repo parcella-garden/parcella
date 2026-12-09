@@ -47,3 +47,4 @@ des données de votre association quand vous enregistrez.
 Vous cherchez l'installation, l'API REST ou l'architecture de Parcella ?
 C'est dans la
 [documentation développeur sur GitHub](https://github.com/parcella-garden/parcella/tree/main/docs).
+Les points d'accès eux-mêmes sont décrits dans la [référence de l'API REST](https://docs.parcella.org/api/).
