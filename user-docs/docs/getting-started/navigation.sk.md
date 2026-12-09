@@ -46,6 +46,8 @@ Naraz je **otvorená len jedna skupina**: otvorenie skupiny zbalí tú,
 ktorá bola otvorená predtým, takže bočný panel zostáva krátky. Skupina,
 ktorá obsahuje stránku, na ktorej ste, sa vždy otvorí sama. Inak si váš
 prehliadač pamätá, ktorú skupinu ste otvorili naposledy.
+Otvorením položky bez podstránok, napríklad **Kontroly**, sa zbalia
+všetky skupiny.
 
 Stránka, na ktorej ste, je zvýraznená svetlým pruhom na ľavom okraji.
 

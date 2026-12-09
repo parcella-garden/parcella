@@ -46,6 +46,8 @@ Naraz **otwarta jest tylko jedna grupa**: otwarcie grupy zwija
 poprzednio otwartą, więc pasek boczny pozostaje krótki. Grupa
 zawierająca stronę, na której jesteś, zawsze otwiera się sama. Poza tym
 przeglądarka pamięta, którą grupę otworzyłeś ostatnio.
+Otwarcie pozycji bez podstron, np. **Inspekcje**, zwija wszystkie
+grupy.
 
 Strona, na której jesteś, jest wyróżniona jasnym paskiem przy lewej
 krawędzi.

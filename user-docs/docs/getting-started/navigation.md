@@ -43,6 +43,8 @@ Only **one group is open at a time**: opening a group folds the
 previously open one away, so the sidebar stays short. The group that
 contains the page you are on always opens by itself. Otherwise your
 browser remembers which group you opened last.
+Opening an entry without sub-pages, such as **Inspections**, closes every
+group.
 
 The page you are on is highlighted with a light bar on its left edge.
 

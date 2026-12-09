@@ -680,7 +680,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        var offeneGruppe = aktiveGruppe || localStorage.getItem('navGroupOffen');
+        // On a page that is a single menu entry (Inspections, Processes, ...)
+        // every group stays closed and the remembered one is forgotten; only
+        // pages outside the menu (profile, ...) reopen the last group.
+        var aufEinzelseite = !aktiveGruppe && document.querySelector('a.nav-top-link.aktiv');
+        if (aufEinzelseite) localStorage.removeItem('navGroupOffen');
+        var offeneGruppe = aktiveGruppe || (aufEinzelseite ? null : localStorage.getItem('navGroupOffen'));
 
         gruppen.forEach(function (gruppe) {
             var name = gruppe.dataset.group;
