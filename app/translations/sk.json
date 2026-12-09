@@ -2186,6 +2186,7 @@
       "col_storage": "Uloženie",
       "col_quantity": "Množstvo",
       "col_value": "Hodnota",
+      "total_value": "Celková hodnota",
       "retired_badge": "Vyradené",
       "borrowable_badge": "Na požičanie",
       "owner_member": "Vlastníctvo člena",

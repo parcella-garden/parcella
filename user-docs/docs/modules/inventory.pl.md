@@ -35,6 +35,8 @@ jedną kartę na kategorię w kolejności alfabetycznej. Przedmioty bez
 kategorii są na końcu w **Bez kategorii**. W obrębie karty przedmioty
 są posortowane według nazwy.
 
+Karty są zwinięte: kliknięcie nagłówka kategorii ją otwiera, a każda inna otwarta karta się zamyka. Liczba obok nazwy to liczba przedmiotów w niej. Jeśli pokazana jest tylko jedna kategoria (np. po wybraniu jej w filtrze), jej karta jest już otwarta. Po prawej stronie każdego nagłówka widać wartość kategorii: bieżąca wartość × ilość jej przedmiotów, bez wycofanych. **Wartość łączna** nad kartami sumuje wszystkie pokazane kategorie.
+
 | Pole / przycisk | Do czego służy |
 |---|---|
 | **Aktywne wypożyczenia** | Otwiera [listę wszystkiego, co jest obecnie wypożyczone](#active-loans). |

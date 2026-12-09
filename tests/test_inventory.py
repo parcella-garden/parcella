@@ -531,3 +531,37 @@ async def test_list_and_detail_show_value_times_quantity(client, admin_user):
         response = await client.get(url)
         assert response.status_code == 200
         assert re.search(r"123[.,]45", response.text), url
+
+
+async def test_list_categories_are_an_accordion(client, admin_user):
+    """Category cards fold, one open at a time; a single shown category starts open."""
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    for name in ("Tools", "Furniture"):
+        category = (await client.post("/api/v1/inventory/categories", json={"name": name}, headers=headers)).json()
+        await client.post("/api/v1/inventory/items", json={"name": f"{name} item", "owner_type": "CLUB",
+                                                          "category_id": category["id"]}, headers=headers)
+    await web_login(client, "admin@example.com")
+    both = (await client.get("/inventory/")).text
+    assert both.count('data-bs-parent="#inventory-accordion"') == 2
+    assert "collapse show" not in both
+    one = (await client.get(f"/inventory/?category_id={category['id']}")).text
+    assert 'class="collapse show"' in one
+
+
+async def test_list_shows_value_per_category_and_overall(client, admin_user):
+    """Value per piece × quantity, summed per category card and overall; retired items don't count."""
+    import re
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    category = (await client.post("/api/v1/inventory/categories", json={"name": "Tools"}, headers=headers)).json()
+    for body in (
+        {"name": "Rake", "current_value": "10.10", "quantity_total": 2, "category_id": category["id"]},
+        {"name": "Spade", "current_value": "100.00", "category_id": category["id"]},
+        {"name": "Bench", "current_value": "200.00"},
+    ):
+        await client.post("/api/v1/inventory/items", json={"owner_type": "CLUB", **body}, headers=headers)
+    await web_login(client, "admin@example.com")
+    page = (await client.get("/inventory/")).text
+    assert re.search(r"120[.,]20", page)   # Tools: 2 × 10.10 + 100
+    assert re.search(r"320[.,]20", page)   # overall

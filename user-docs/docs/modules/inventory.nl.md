@@ -34,6 +34,8 @@ per categorie in alfabetische volgorde. Items zonder categorie komen als
 laatste onder **Zonder categorie**. Binnen een kaart zijn de items op naam
 gesorteerd.
 
+De kaarten zijn ingeklapt: klik op de kop van een categorie om haar te openen, elke andere open kaart klapt dan dicht. Het getal naast de naam is het aantal items erin. Wordt maar één categorie getoond (bijvoorbeeld na het kiezen in het filter), dan is haar kaart al open. Rechts in elke kop staat de waarde van de categorie: huidige waarde × aantal van haar items, zonder uitgefaseerde. **Totale waarde** boven de kaarten telt alle getoonde categorieën op.
+
 | Veld / knop | Wat het doet |
 |---|---|
 | **Actieve uitleningen** | Opent de [lijst van alles wat nu is uitgeleend](#active-loans). |

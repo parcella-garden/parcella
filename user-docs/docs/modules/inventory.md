@@ -28,6 +28,8 @@ with a simple check-out and return system.
 per category in alphabetical order. Items without a category come last
 under **Uncategorized**. Within a card, items are sorted by name.
 
+The cards are folded: click a category's header to open it, and any other open card closes. The number next to the name is how many items it holds. If only one category is shown (for example after picking it in the filter), its card is already open. On the right of each header is the category's value: current value × quantity of its items, without retired items. **Total value** above the cards adds up all categories shown.
+
 | Field / button | What it does |
 |---|---|
 | **Active loans** | Opens the [list of everything currently lent out](#active-loans). |

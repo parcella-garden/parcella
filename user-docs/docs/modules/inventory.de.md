@@ -32,6 +32,8 @@ Karte pro Kategorie in alphabetischer Reihenfolge. Gegenstände ohne
 Kategorie stehen zuletzt unter **Ohne Kategorie**. Innerhalb einer Karte
 sind die Gegenstände nach Namen sortiert.
 
+Die Karten sind zugeklappt: Ein Klick auf die Kopfzeile einer Kategorie öffnet sie, jede andere offene Karte klappt dabei zu. Die Zahl neben dem Namen ist die Anzahl der Gegenstände darin. Wird nur eine Kategorie angezeigt (zum Beispiel nach Auswahl im Filter), ist ihre Karte schon offen. Rechts in jeder Kopfzeile steht der Wert der Kategorie: aktueller Wert × Anzahl ihrer Gegenstände, ohne ausgemusterte. **Gesamtwert** über den Karten zählt alle angezeigten Kategorien zusammen.
+
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
 | **Aktive Ausleihen** | Öffnet die [Liste von allem, was gerade verliehen ist](#active-loans). |

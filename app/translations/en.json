@@ -2186,6 +2186,7 @@
       "col_storage": "Storage",
       "col_quantity": "Quantity",
       "col_value": "Value",
+      "total_value": "Total value",
       "retired_badge": "Retired",
       "borrowable_badge": "Borrowable",
       "owner_member": "Member-owned",

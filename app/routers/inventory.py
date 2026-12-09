@@ -138,10 +138,16 @@ async def inventory_list(
     by_category = {}
     for item in items:
         by_category.setdefault(item.category, []).append(item)
-    grouped = sorted(by_category.items(), key=lambda pair: (pair[0].name if pair[0] else "\uffff"))
+    # (category-or-None, [items], value): value is per piece × quantity, retired items don't count.
+    grouped = [
+        (category, group, sum((i.current_value * i.quantity_total for i in group
+                               if i.current_value is not None and not i.retired_at), Decimal(0)))
+        for category, group in sorted(by_category.items(), key=lambda pair: (pair[0].name if pair[0] else "\uffff"))
+    ]
 
     return templates.TemplateResponse(request, "inventory/list.html", {
         "request": request, "user": user, "grouped": grouped, "categories": categories,
+        "total_value": sum((value for _, _, value in grouped), Decimal(0)),
         "category_id": category_id, "include_retired": include_retired,
     })
 
