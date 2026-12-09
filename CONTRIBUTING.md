@@ -49,8 +49,9 @@ docker compose -f docker-compose.dev.yml run --rm --entrypoint alembic web upgra
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-The app then runs at http://localhost:8000, API docs at
-http://localhost:8000/api/docs.
+The app then runs at http://localhost:8000, its OpenAPI schema at
+http://localhost:8000/api/openapi.json (the rendered API reference is
+https://docs.parcella.org/api/).
 
 ## Code conventions
 

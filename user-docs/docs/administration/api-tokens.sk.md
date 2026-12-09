@@ -75,9 +75,10 @@ Postup nastavenia krok za krokom pre každého klienta AI je v
 ## Pre vývojárov {#for-developers}
 
 Samotné REST API -- koncové body, autentifikácia, príklady -- je
-opísané v
-[dokumentácii pre vývojárov](https://github.com/parcella-garden/parcella#rest-api)
-a interaktívne v časti **Administrácia → API dokumentácia (Swagger)**.
+opísané v [referencii REST API](../api/index.html), ktorá zodpovedá
+najnovšiemu vydaniu. Otvorí ju aj **Administrácia → API dokumentácia**.
+Vaša vlastná inštancia poskytuje surovú schému pre klientov API na
+`/api/openapi.json`.
 
 ## Súvisiace {#related}
 

@@ -106,8 +106,8 @@ setting.
   days, see item 9 above.
 - **Upload size limits are checked after the body is read**
   (`app/avatars.py`, `app/routers/announcements.py`).
-- **`/api/docs`, `/api/redoc` and `/api/openapi.json` are public.** They
-  expose the API's shape, not its data.
+- **`/api/openapi.json` is public.** It exposes the API's shape, not its
+  data. (`/api/docs` and `/api/redoc` are gone, ADR 0155.)
 
 ## Running the audit yourself
 

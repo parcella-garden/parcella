@@ -200,11 +200,10 @@ An admin account is created automatically on first startup:
 
 Alongside the web UI, there is a full REST API under `/api/v1/`.
 
-**Interactive documentation:**
+**Documentation:**
 
-- Swagger UI: http://localhost:8000/api/docs
-- ReDoc: http://localhost:8000/api/redoc
-- OpenAPI schema (JSON): http://localhost:8000/api/openapi.json
+- API reference (latest release): https://docs.parcella.org/api/
+- OpenAPI schema of your own instance (JSON): http://localhost:8000/api/openapi.json
 
 ### Authentication (JWT)
 

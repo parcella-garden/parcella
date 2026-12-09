@@ -40,7 +40,7 @@ Kliknutím na nadpis sa rozbalia jej stránky:
 | **Poistenie** | **Prehľad**, **Parcely**, **Konfigurácia**, **Hodnotenie** |
 | **Kalendár** | **Kalendár klubu**, **Narodeniny**, **Prítomnosť výboru**, **Neprítomnosť výboru**, **Vlastné kalendáre** |
 | **Financie** | **Prehľad**, **Vydané faktúry**, **Upomienky**, **Prijaté faktúry** |
-| **Administrácia** | **Systém**, **Používatelia**, **Skupiny**, **API tokeny**, **Nastavenia**, **Integrácie**, **Protokol e-mailov**, **Ukážkové dáta**, **API dokumentácia (Swagger)** |
+| **Administrácia** | **Systém**, **Používatelia**, **Skupiny**, **API tokeny**, **Nastavenia**, **Integrácie**, **Protokol e-mailov**, **Ukážkové dáta**, **API dokumentácia** |
 
 Naraz je **otvorená len jedna skupina**: otvorenie skupiny zbalí tú,
 ktorá bola otvorená predtým, takže bočný panel zostáva krátky. Skupina,
@@ -49,7 +49,7 @@ prehliadač pamätá, ktorú skupinu ste otvorili naposledy.
 
 Stránka, na ktorej ste, je zvýraznená svetlým pruhom na ľavom okraji.
 
-**API dokumentácia (Swagger)** otvorí v novej karte prehliadača
+**API dokumentácia** otvorí v novej karte prehliadača
 technický popis programového rozhrania Parcelly. Je určená ľuďom, ktorí
 pripájajú iný softvér, inak ju môžete ignorovať.
 

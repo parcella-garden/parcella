@@ -31,7 +31,7 @@ Nájdete ju v dolnej časti bočného panela pod **Administrácia**.
 | **Integrácie** | [Integrácie](integrations.md) | Formuláre na webe, koncepty pre web, cloudové úložisko, helpdesk, Nextcloud Deck, odkazy na kalendárové kanály. |
 | **Protokol e-mailov** | [Protokol e-mailov](email-log.md) | Overenie, či e-mail odišiel. |
 | **Ukážkové dáta** | [Ukážkové dáta](sample-data.md) | Naplnenie novej inštalácie ukážkovými dátami na vyskúšanie a ich opätovné odstránenie. |
-| **API dokumentácia (Swagger)** | -- | Technický popis programového rozhrania pre vývojárov. |
+| **API dokumentácia** | -- | Technický popis programového rozhrania pre vývojárov. |
 
 ## Nastavenie novej inštalácie {#setting-up-a-new-installation}
 

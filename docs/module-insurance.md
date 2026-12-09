@@ -117,7 +117,7 @@ values that can change annually belong in a table, not in code.
 ## REST API
 
 This module has (added after the fact) a complete set of REST API
-endpoints for this module (JWT-authenticated, see `/api/docs`). See the
+endpoints for this module (JWT-authenticated, see https://docs.parcella.org/api/). See the
 README for the endpoint overview. Background: early modules were
 initially built as web UI only, with the API added later -- since then
 the rule is that every new module gets **both** the web UI and API

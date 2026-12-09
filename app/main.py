@@ -231,8 +231,10 @@ app = FastAPI(
         "`/members/`, `/parcels/`, etc., and uses separate, cookie-based "
         "session authentication."
     ),
-    docs_url="/api/docs",
-    redoc_url="/api/redoc",
+    # The API reference is published at docs.parcella.org/api/ (ADR 0155);
+    # the schema itself stays here for API clients and code generators.
+    docs_url=None,
+    redoc_url=None,
     openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )

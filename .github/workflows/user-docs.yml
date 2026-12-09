@@ -44,6 +44,15 @@ jobs:
       - name: Install MkDocs
         run: pip install -r user-docs/requirements.txt
 
+      # The REST API reference at /api/ (ADR 0155) renders the app's own
+      # OpenAPI schema, exported here so it matches this checkout. The app
+      # imports WeasyPrint at load time, hence Pango.
+      - name: Export the OpenAPI schema
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0
+          pip install -r requirements.txt
+          python -c "import json; from app.main import app; print(json.dumps(app.openapi()))" > user-docs/docs/api/openapi.json
+
       - name: Build (strict)
         run: mkdocs build --strict -f user-docs/mkdocs.yml -d ../site
 
