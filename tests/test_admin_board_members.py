@@ -102,3 +102,15 @@ async def test_board_members_api_returns_saved_members(client, admin_user):
     assert api_resp.status_code == 200
     body = api_resp.json()
     assert body == [{"member_id": alice.id, "full_name": "Alice Apiboard"}]
+
+
+async def test_each_settings_field_renders_exactly_once(client, admin_user):
+    """Regression: the template sliced SETTINGS_FIELDS by position, so
+    inserting board_signing_email (#453) dropped it from the form (every
+    save wiped it) and pushed Area C into the SMTP card."""
+    from app.routers.admin.settings import SETTINGS_FIELDS
+    await web_login(client, "admin@example.com")
+    page = await client.get("/admin/settings")
+    assert page.status_code == 200
+    for key, _ in SETTINGS_FIELDS:
+        assert page.text.count(f'name="{key}"') == 1, key
