@@ -40,7 +40,7 @@ strzałką. Kliknięcie nagłówka rozwija jego strony:
 | **Ubezpieczenia** | **Przegląd**, **Działki**, **Konfiguracja**, **Rozliczenie** |
 | **Kalendarz** | **Kalendarz stowarzyszenia**, **Urodziny**, **Obecność zarządu**, **Nieobecność zarządu**, **Własne kalendarze** |
 | **Finanse** | **Przegląd**, **Faktury wychodzące**, **Upomnienia**, **Faktury przychodzące** |
-| **Administracja** | **System**, **Użytkownicy**, **Grupy**, **Tokeny API**, **Ustawienia**, **Integracje**, **Dziennik e-maili**, **Dane przykładowe**, **Dokumentacja API** |
+| **Administracja** | **System**, **Użytkownicy**, **Grupy**, **Tokeny API**, **Ustawienia**, **Integracje**, **Dziennik e-maili**, **Dane przykładowe** |
 
 Naraz **otwarta jest tylko jedna grupa**: otwarcie grupy zwija
 poprzednio otwartą, więc pasek boczny pozostaje krótki. Grupa
@@ -49,10 +49,6 @@ przeglądarka pamięta, którą grupę otworzyłeś ostatnio.
 
 Strona, na której jesteś, jest wyróżniona jasnym paskiem przy lewej
 krawędzi.
-
-**Dokumentacja API** otwiera w nowej karcie techniczny opis
-interfejsu programistycznego Parcelli. Jest przeznaczona dla osób
-podłączających inne oprogramowanie; poza tym można ją pominąć.
 
 ### Oznaczenia liczbowe: sprawy wymagające uwagi {#badges-things-that-need-attention}
 

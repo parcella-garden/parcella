@@ -21,8 +21,11 @@ nothing flagged it.
   instance from the docs site, so Swagger's one advantage is gone, and
   ReDoc reads better.
 - Instances turn off `/api/docs` and `/api/redoc` (`docs_url=None`,
-  `redoc_url=None`). The admin menu's **API Documentation** link points
-  to the docs site.
+  `redoc_url=None`). The admin menu has **no API documentation entry**
+  any more: the reference is documentation, so it belongs to the docs
+  site (menu Administration → REST API reference, and the home page),
+  not to the app's administration. (For a few days after #486 the admin
+  entry linked to the docs site; kermie had it removed.)
 - **`/api/openapi.json` stays** on every instance, public as before,
   for API clients and code generators. It describes the instance's own
   version, which may differ from the latest release on the docs site.

@@ -76,7 +76,7 @@ Postup nastavenia krok za krokom pre každého klienta AI je v
 
 Samotné REST API -- koncové body, autentifikácia, príklady -- je
 opísané v [referencii REST API](../api/index.html), ktorá zodpovedá
-najnovšiemu vydaniu. Otvorí ju aj **Administrácia → API dokumentácia**.
+najnovšiemu vydaniu.
 Vaša vlastná inštancia poskytuje surovú schému pre klientov API na
 `/api/openapi.json`.
 

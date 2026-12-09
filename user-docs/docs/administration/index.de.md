@@ -28,7 +28,6 @@ Du findest sie unten in der Seitenleiste unter **Administration**.
 | **Integrationen** | [Integrationen](integrations.md) | Website-Formulare, Website-Entwürfe, Cloud-Speicher, Helpdesk, Nextcloud Deck, Links für Kalender-Feeds. |
 | **E-Mail-Protokoll** | [E-Mail-Protokoll](email-log.md) | Prüfen, ob eine E-Mail rausgegangen ist. |
 | **Beispieldaten** | [Beispieldaten](sample-data.md) | Eine frische Installation zum Ausprobieren mit Beispieldaten füllen und sie wieder entfernen. |
-| **API-Dokumentation** | -- | Die technische Beschreibung der Programmierschnittstelle, für Entwickler. |
 
 ## Eine neue Installation einrichten {#setting-up-a-new-installation}
 

@@ -42,7 +42,7 @@ avec une petite flèche. Cliquer sur le titre déplie ses pages :
 | **Assurance** | **Aperçu**, **Parcelles**, **Configuration**, **Évaluation** |
 | **Calendrier** | **Calendrier communautaire**, **Anniversaires**, **Présence du conseil**, **Absence du conseil**, **Mes calendriers** |
 | **Finances** | **Aperçu**, **Factures émises**, **Relances**, **Factures reçues** |
-| **Administration** | **Système**, **Utilisateurs**, **Groupes**, **Jetons API**, **Paramètres**, **Intégrations**, **Journal des e-mails**, **Données d'exemple**, **Documentation API** |
+| **Administration** | **Système**, **Utilisateurs**, **Groupes**, **Jetons API**, **Paramètres**, **Intégrations**, **Journal des e-mails**, **Données d'exemple** |
 
 Un **seul groupe est ouvert à la fois** : ouvrir un groupe referme celui
 qui était ouvert, pour que la barre latérale reste courte. Le groupe qui
@@ -51,11 +51,6 @@ navigateur se souvient du dernier groupe que vous avez ouvert.
 
 La page où vous vous trouvez est mise en évidence par une barre claire
 sur son bord gauche.
-
-**Documentation API** ouvre la description technique de
-l'interface de programmation de Parcella dans un nouvel onglet du
-navigateur. Elle s'adresse aux personnes qui connectent d'autres
-logiciels et peut être ignorée sinon.
 
 ### Badges : ce qui demande votre attention {#badges-things-that-need-attention}
 

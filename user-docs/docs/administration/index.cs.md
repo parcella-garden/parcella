@@ -31,7 +31,6 @@ Najdete ji dole v postranním panelu pod **Administrace**.
 | **Integrace** | [Integrace](integrations.md) | Formuláře na webu, koncepty pro web, cloudové úložiště, helpdesk, Nextcloud Deck, odkazy na kalendářové kanály. |
 | **Protokol e-mailů** | [Protokol e-mailů](email-log.md) | Kontrola, zda e-mail odešel. |
 | **Ukázková data** | [Ukázková data](sample-data.md) | Naplnění nové instalace ukázkovými daty na vyzkoušení a jejich opětovné odstranění. |
-| **API dokumentace** | -- | Technický popis programového rozhraní, pro vývojáře. |
 
 ## Nastavení nové instalace {#setting-up-a-new-installation}
 
