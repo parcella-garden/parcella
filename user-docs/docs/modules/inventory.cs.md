@@ -47,7 +47,7 @@ názvu.
 | **Vlastník** | **Vlastnictví klubu** nebo **Vlastnictví člena**. |
 | **Uložení** | Místo uložení. |
 | **Množství** | U předmětů k zapůjčení dostupné / vlastněné (např. **1 / 2**, když je jeden ze dvou zapůjčený); jinak vlastněné množství. |
-| **Hodnota** | Aktuální hodnota, pokud je zadána. |
+| **Hodnota** | Aktuální hodnota všech kusů dohromady (hodnota za kus × množství), pokud je zadána. Při více než jednom kusu je výpočet zobrazen pod ní. |
 | Tlačítko s okem | Otevře předmět. |
 
 ## Stránka předmětu {#item-page}
@@ -86,6 +86,8 @@ již ve vlastnictví/provozu.“ (tj. už není ve vlastnictví ani v provozu).
 | **Nákupní cena** | Kolik stál. |
 | **Aktuální hodnota** | Aktuální odhad výboru, s „k“ a datem poslední kontroly, pokud je zadán. |
 | **Cena za náhradu** | Kolik by stálo ho nahradit. |
+
+Všechny tři částky jsou za kus. Při více než jednom kusu je vedle každé částky zobrazen součet za všechny kusy.
 
 Prázdná pole ukazují „-“.
 

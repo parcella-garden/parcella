@@ -51,7 +51,7 @@ les objets sont triés par nom.
 | **Propriétaire** | **Propriété du club** ou **Propriété d'un membre**. |
 | **Emplacement** | L'emplacement de stockage. |
 | **Quantité** | Pour les objets empruntables, disponible / possédé (par ex. **1 / 2** quand l'un des deux est prêté) ; sinon la quantité possédée. |
-| **Valeur** | La valeur actuelle, si elle est saisie. |
+| **Valeur** | La valeur actuelle de toutes les unités ensemble (valeur par pièce × quantité), si elle est saisie. Avec plus d'une unité, le calcul est affiché en dessous. |
 | Bouton œil | Ouvre l'objet. |
 
 ## Page de l'objet {#item-page}
@@ -90,6 +90,8 @@ possédé/en service. » en haut.
 | **Prix d'achat** | Ce qu'il a coûté. |
 | **Valeur actuelle** | L'estimation actuelle du bureau, avec « au » et la date de la dernière vérification, si elle est saisie. |
 | **Coût de remplacement** | Ce que coûterait son remplacement. |
+
+Les trois montants sont par pièce. Avec plus d'une unité, le total pour toutes les unités est affiché à côté de chaque montant.
 
 Les champs vides affichent « - ».
 

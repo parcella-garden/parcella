@@ -42,7 +42,7 @@ under **Uncategorized**. Within a card, items are sorted by name.
 | **Owner** | **Club-owned** or **Member-owned**. |
 | **Storage** | The storage location. |
 | **Quantity** | For borrowable items, available / owned (e.g. **1 / 2** when one of two is lent out); otherwise the quantity owned. |
-| **Value** | The current value, if entered. |
+| **Value** | The current value of all units together (value per piece × quantity), if entered. With more than one unit, the calculation is shown underneath. |
 | Eye button | Opens the item. |
 
 ## Item page
@@ -81,6 +81,8 @@ owned/in service." at the top.
 | **Purchase price** | What it cost. |
 | **Current value** | The board's current estimate, with "as of" and the date it was last checked, if entered. |
 | **Replacement cost** | What it would cost to replace. |
+
+All three amounts are per piece. With more than one unit, the total for all units is shown next to each amount.
 
 Empty fields show "-".
 
@@ -147,7 +149,7 @@ Item**.
 
 ### Financials
 
-The current value is entered by hand whenever someone checks it.
+The current value is entered by hand whenever someone checks it. All amounts are per piece; totals are calculated from the quantity.
 Parcella doesn't depreciate anything automatically.
 
 | Field | What it does |

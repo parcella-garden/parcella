@@ -75,7 +75,10 @@
                             {% endif %}
                         </td>
                         <td style="font-size: 0.85rem;">
-                            {% if item.current_value is not none %}{{ item.current_value|float|money }}{% endif %}
+                            {% if item.current_value is not none %}
+                            {{ (item.current_value * item.quantity_total)|float|money }}
+                            {% if item.quantity_total > 1 %}<div class="text-muted" style="font-size: 0.75rem;">{{ item.quantity_total }} × {{ item.current_value|float|money }}</div>{% endif %}
+                            {% endif %}
                         </td>
                         <td class="text-end">
                             <a href="/inventory/{{ item.id }}" class="btn btn-sm btn-outline-secondary">

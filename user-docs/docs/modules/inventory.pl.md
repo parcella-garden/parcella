@@ -49,7 +49,7 @@ są posortowane według nazwy.
 | **Właściciel** | **Własność klubu** lub **Własność członka**. |
 | **Miejsce przechowywania** | Miejsce przechowywania. |
 | **Ilość** | Dla przedmiotów do wypożyczenia: dostępne / posiadane (np. **1 / 2**, gdy jeden z dwóch jest wypożyczony); w przeciwnym razie posiadana ilość. |
-| **Wartość** | Bieżąca wartość, jeśli wpisano. |
+| **Wartość** | Bieżąca wartość wszystkich sztuk razem (wartość za sztukę × ilość), jeśli wpisano. Przy więcej niż jednej sztuce obliczenie widać poniżej. |
 | Przycisk oka | Otwiera przedmiot. |
 
 ## Strona przedmiotu {#item-page}
@@ -88,6 +88,8 @@ Wycofany przedmiot pokazuje na górze notkę „Ten przedmiot jest wycofany
 | **Cena zakupu** | Ile kosztował. |
 | **Bieżąca wartość** | Bieżąca ocena zarządu, z „stan na” i datą ostatniego sprawdzenia, jeśli wpisano. |
 | **Koszt wymiany** | Ile kosztowałaby wymiana. |
+
+Wszystkie trzy kwoty dotyczą jednej sztuki. Przy więcej niż jednej sztuce obok każdej kwoty widać sumę dla wszystkich sztuk.
 
 Puste pola pokazują „-”.
 

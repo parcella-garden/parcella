@@ -514,3 +514,20 @@ async def test_item_form_with_text_in_an_amount_shows_a_message(client, admin_us
     })
     assert response.status_code == 400
     assert "Please enter amounts as a number only" in response.text
+
+
+async def test_list_and_detail_show_value_times_quantity(client, admin_user):
+    """Issue #479: the value is per piece, so the list showed only one
+    piece's worth for an item with a quantity above 1."""
+    import re
+    token = await login(client, "admin@example.com")
+    item = (await client.post(
+        "/api/v1/inventory/items",
+        json={"name": "Folding chair", "owner_type": "CLUB", "current_value": "41.15", "quantity_total": 3},
+        headers=auth_header(token),
+    )).json()
+    await web_login(client, "admin@example.com")
+    for url in ("/inventory/", f"/inventory/{item['id']}"):
+        response = await client.get(url)
+        assert response.status_code == 200
+        assert re.search(r"123[.,]45", response.text), url
