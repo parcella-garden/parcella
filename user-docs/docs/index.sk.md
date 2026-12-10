@@ -46,4 +46,4 @@ spolku, keď uložíte.
 Hľadáte inštaláciu, REST API alebo to, ako je Parcella postavená? To
 nájdete v [dokumentácii pre vývojárov na
 GitHube](https://github.com/parcella-garden/parcella/tree/main/docs).
-Samotné koncové body opisuje [referencia REST API](https://docs.parcella.org/api/).
+Samotné koncové body opisuje [referencia REST API](api/index.md).

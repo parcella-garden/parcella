@@ -49,4 +49,4 @@ mit den Daten deines Vereins passiert.
 Installation, REST-API oder der Aufbau von Parcella? Das steht in der
 [Entwicklerdokumentation auf GitHub](https://github.com/parcella-garden/parcella/tree/main/docs)
 (auf Englisch).
-Die Endpunkte selbst stehen in der [REST-API-Referenz](https://docs.parcella.org/api/).
+Die Endpunkte selbst stehen in der [REST-API-Referenz](api/index.md).

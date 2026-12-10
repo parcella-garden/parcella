@@ -11,8 +11,11 @@ nothing flagged it.
 **Decision:**
 
 - The reference is published at **https://docs.parcella.org/api/**: a
-  standalone ReDoc page (`user-docs/docs/api/index.html`, ReDoc pinned
-  with an SRI hash). The User docs workflow exports `openapi.json` from
+  docs page (`user-docs/docs/api/index.md`) with ReDoc embedded, pinned
+  with an SRI hash. It started as a standalone HTML page, but that page
+  had no docs header or menu, so readers lost their way back; as a
+  normal docs page it keeps the header, tabs and language switcher, and
+  sits in the Administration section next to API tokens. The User docs workflow exports `openapi.json` from
   the app (`app.openapi()`, no database needed) before every build, so
   PR builds fail if the export breaks, and the published reference
   matches the release tag the docs are built from. The export is

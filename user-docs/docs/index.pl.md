@@ -48,4 +48,4 @@ stowarzyszenia po zapisaniu.
 Szukasz instalacji, REST API albo informacji, jak zbudowana jest
 Parcella? To znajdziesz w
 [dokumentacji dla deweloperów na GitHubie](https://github.com/parcella-garden/parcella/tree/main/docs).
-Same punkty końcowe opisuje [dokumentacja REST API](https://docs.parcella.org/api/).
+Same punkty końcowe opisuje [dokumentacja REST API](api/index.md).

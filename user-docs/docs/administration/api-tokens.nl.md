@@ -78,7 +78,7 @@ in de [MCP-installatiehandleiding](https://github.com/parcella-garden/parcella/b
 ## Voor ontwikkelaars {#for-developers}
 
 De REST API zelf -- eindpunten, authenticatie, voorbeelden -- wordt
-beschreven in de [REST API-referentie](../api/index.html), die bij de
+beschreven in de [REST API-referentie](../api/index.md), die bij de
 nieuwste release hoort. Uw eigen instantie levert het ruwe schema voor API-clients onder
 `/api/openapi.json`.
 

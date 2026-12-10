@@ -77,7 +77,7 @@ opisuje
 ## Dla deweloperów {#for-developers}
 
 Samo REST API -- punkty końcowe, uwierzytelnianie, przykłady -- opisuje
-[dokumentacja referencyjna REST API](../api/index.html), zgodna z
+[dokumentacja referencyjna REST API](../api/index.md), zgodna z
 najnowszym wydaniem.
 Twoja instancja udostępnia surowy schemat dla klientów API pod
 `/api/openapi.json`.

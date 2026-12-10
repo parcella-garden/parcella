@@ -502,7 +502,7 @@ nav:
       - Sample data: administration/sample-data.md
       - System information and updates: administration/system.md
       - API tokens: administration/api-tokens.md
-      - REST API reference: https://docs.parcella.org/api/
+      - REST API reference: api/index.md
   - For gardeners:
       - gardeners/index.md
   - Glossary: glossary.md
