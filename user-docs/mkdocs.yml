@@ -8,6 +8,7 @@ copyright: Parcella is free software under the AGPL-3.0. Documentation licensed 
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   favicon: assets/favicon.png
   logo: assets/favicon.png
@@ -141,8 +142,6 @@ plugins:
             REST API reference: "REST-API-Referenz"
             For gardeners: Für Gärtner
             Glossary: Glossar
-            Website: Website
-            Roadmap: Roadmap
         - locale: pl
           name: Polski
           build: true
@@ -202,8 +201,6 @@ plugins:
             REST API reference: "Dokumentacja REST API"
             For gardeners: Dla działkowców
             Glossary: Słowniczek
-            Website: Strona projektu
-            Roadmap: Plan rozwoju
         - locale: cs
           name: Čeština
           build: true
@@ -263,8 +260,6 @@ plugins:
             REST API reference: "Reference REST API"
             For gardeners: Pro zahrádkáře
             Glossary: Slovníček
-            Website: Web projektu
-            Roadmap: Plán vývoje
         - locale: sk
           name: Slovenčina
           build: true
@@ -324,8 +319,6 @@ plugins:
             REST API reference: "Referencia REST API"
             For gardeners: Pre záhradkárov
             Glossary: Slovník
-            Website: Web projektu
-            Roadmap: Plán vývoja
         - locale: fr
           name: Français
           build: true
@@ -385,8 +378,6 @@ plugins:
             REST API reference: "Référence de l'API REST"
             For gardeners: Pour les jardiniers
             Glossary: Glossaire
-            Website: Site web
-            Roadmap: Feuille de route
         - locale: nl
           name: Nederlands
           build: true
@@ -446,8 +437,6 @@ plugins:
             REST API reference: "REST API-referentie"
             For gardeners: Voor tuinders
             Glossary: Woordenlijst
-            Website: Website
-            Roadmap: Roadmap
 
 validation:
   nav:
@@ -518,9 +507,3 @@ nav:
   - For gardeners:
       - gardeners/index.md
   - Glossary: glossary.md
-  # Way back to the rest of Parcella; Material shows these as tabs.
-  # shortcut: the roadmap link is the English page in every language (nav
-  # URLs can't vary per language); it has its own language switcher.
-  - Website: https://parcella.org/
-  - Roadmap: https://parcella.org/roadmap/
-  - Forum: https://forum.parcella.org/
