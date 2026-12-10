@@ -74,7 +74,7 @@ outside AI service. The step-by-step setup for each AI client is in the
 ## For developers
 
 The REST API itself -- endpoints, authentication, examples -- is
-described in the [REST API reference](../api/index.html), which
+described in the [REST API reference](../api/index.md), which
 matches the latest release. Your own instance serves the raw schema for API clients
 at `/api/openapi.json`.
 

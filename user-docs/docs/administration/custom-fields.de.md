@@ -112,7 +112,7 @@ archiviere es lieber.
 - **Listenfilter**: die Auswahl **– eigenes Feld –** in der Mitglieder-
   und der Parzellenliste.
 - **CSV-Export und -Import**: eine Spalte pro Feld.
-- **REST-API**: für Entwickler, siehe die [REST-API-Referenz](../api/index.html).
+- **REST-API**: für Entwickler, siehe die [REST-API-Referenz](../api/index.md).
 
 Nimmst du im Formular den Haken einer Gruppe weg, werden die Felder
 darin geleert: kein Pool, keine Poolmaße.

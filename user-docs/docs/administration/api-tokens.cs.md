@@ -75,7 +75,7 @@ je v [návodu k nastavení MCP](https://github.com/parcella-garden/parcella/blob
 ## Pro vývojáře {#for-developers}
 
 Samotné REST API -- koncové body, ověřování, příklady -- je popsáno v
-[referenci REST API](../api/index.html), která odpovídá nejnovějšímu
+[referenci REST API](../api/index.md), která odpovídá nejnovějšímu
 vydání. Vaše vlastní
 instance poskytuje surové schéma pro klienty API na `/api/openapi.json`.
 

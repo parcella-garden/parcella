@@ -110,7 +110,7 @@ archive it instead.
 - **List filter**: the dropdown **– custom field –** on the member and
   parcel lists.
 - **CSV export and import**: one column per field.
-- **REST API**: for developers, see the [REST API reference](../api/index.html).
+- **REST API**: for developers, see the [REST API reference](../api/index.md).
 - **Inspection checklist**: the items appear in the card **Checklist**
   of every [inspection](../modules/inspections.md).
 

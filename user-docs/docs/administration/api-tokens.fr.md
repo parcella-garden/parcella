@@ -79,7 +79,7 @@ pour chaque client IA se trouve dans le
 ## Pour les développeurs {#for-developers}
 
 L'API REST elle-même -- points d'accès, authentification, exemples --
-est décrite dans la [référence de l'API REST](../api/index.html), qui
+est décrite dans la [référence de l'API REST](../api/index.md), qui
 correspond à la dernière version. Votre propre instance fournit le schéma brut pour les
 clients de l'API sous `/api/openapi.json`.
 
