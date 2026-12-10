@@ -37,7 +37,7 @@ class Settings(BaseSettings):
 
     # App metadata
     app_name: str = "Parcella"
-    app_version: str = "7.2.1"
+    app_version: str = "7.3.0"
 
     @property
     def is_development(self) -> bool:
