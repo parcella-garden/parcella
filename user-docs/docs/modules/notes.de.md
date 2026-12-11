@@ -101,7 +101,7 @@ abgeglichene Stand: ...** mit dem Grund.
 | **Kategorie** | **Keine Kategorie** oder eine der Kategorien des Vereins. |
 | **Schlagworte** | Bestehende Schlagworte anhaken. |
 | **Neue Schlagworte, durch Komma getrennt** | Neue Schlagworte eintippen, getrennt durch Kommas. Sie entstehen beim Speichern und kommen in die Schlagwortliste des Vereins. |
-| **Quelle (Link)** | Freiwillig: die Webseite, um die es in dieser Notiz geht. Eine Notiz mit Quelle ist ein Lesezeichen. Muss mit `http://` oder `https://` beginnen. |
+| **Quelle (Link)** | Freiwillig: die Webseite, um die es in dieser Notiz geht. Eine Notiz mit Quelle ist ein Lesezeichen. Ein leerer Titel und Text werden aus Titel und Beschreibung der Seite übernommen. Muss mit `http://` oder `https://` beginnen. |
 | **Notiz** | Der Text, in Markdown. Mit einem Cloud-Ordner sagt das Feld, wo die Datei gespeichert wird. |
 | **Speichern** | Speichert die Notiz. |
 | **Abbrechen** | Zurück ohne Speichern. |

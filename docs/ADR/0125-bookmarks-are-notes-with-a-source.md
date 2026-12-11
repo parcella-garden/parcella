@@ -37,7 +37,8 @@ come across, and what the linked sites say should end up in notes.
     re-running is safe. A URL that appears twice in the file is merged.
   - Every note goes through `create_note()`, in its own savepoint. One
     failed cloud upload leaves nothing behind and doesn't stop the rest.
-- **Parcella never fetches the bookmarked pages.** Getting a page's
+- **Parcella never fetches the bookmarked pages.** *(Partly superseded
+  by ADR 0156: the note form now reads a page's title and description.)* Getting a page's
   content into a note (summary, key points) is the external AI's job
   (#307). A server that fetches URLs on request is an SSRF tool. Useful
   summaries would need an AI inside Parcella. And many pages only

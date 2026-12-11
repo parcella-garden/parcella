@@ -3687,7 +3687,7 @@
       "conflict_header": "Medzitým zmenené v cloude",
       "conflict_help": "Niekto zmenil súbor tejto poznámky, kým ste ju upravovali. Toto je aktuálna verzia v cloude; váš text zostal vo formulári nižšie. Spojte, čo potrebujete, a uložte znova, čím verziu v cloude prepíšete.",
       "conflict_markdown": "Zobraziť ako Markdown",
-      "source_help": "Voliteľné: webová stránka, ktorej sa táto poznámka týka. Poznámka so zdrojom je záložka."
+      "source_help": "Voliteľné: webová stránka, ktorej sa táto poznámka týka. Poznámka so zdrojom je záložka. Prázdny názov a text sa doplnia zo stránky."
     },
     "detail": {
       "back": "Všetky poznámky",

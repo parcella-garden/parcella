@@ -1028,3 +1028,73 @@ def test_body_file_keeps_a_leading_horizontal_rule():
     parsed = parse_note_file(render_note_body(body).encode(), "x.md")
     assert not parsed.had_header and parsed.body == body
     assert render_note_body("") == "" and render_note_body("a\r\nb\n\n") == "a\nb\n"
+
+
+# --- Page title and description for a source URL (issue #500, ADR 0156) ---
+
+def test_page_metadata_prefers_open_graph_and_cleans_text():
+    from app.page_metadata import parse_page_metadata
+    html = ('<html><head><title> Site | Startseite </title>'
+            '<meta name="description" content="Plain &amp; simple">'
+            '<meta property="og:title" content="Kleingarten  News">'
+            '</head><body><svg><title>icon</title></svg></body></html>')
+    metadata = parse_page_metadata(html)
+    assert metadata.title == "Kleingarten News" and metadata.description == "Plain & simple"
+    assert parse_page_metadata("<title>Nur Titel</title>").title == "Nur Titel"
+
+
+@pytest.mark.parametrize("url", [
+    "http://127.0.0.1/", "http://localhost/", "http://10.0.0.5/", "http://169.254.169.254/latest/meta-data",
+    "http://[::1]/", "http://[::ffff:127.0.0.1]/", "https://example.org:8443/", "ftp://example.org/",
+])
+async def test_page_metadata_refuses_internal_addresses_and_odd_ports(url):
+    from app.page_metadata import PageMetadataError, fetch_page_metadata
+    with pytest.raises(PageMetadataError):
+        await fetch_page_metadata(url)
+
+
+async def test_page_metadata_pins_the_checked_address_and_rechecks_redirects(monkeypatch):
+    import httpx
+    from app import page_metadata
+
+    real_lookup = page_metadata._public_address
+
+    async def lookup(host):
+        return "93.184.215.14" if host.endswith("public.example") else await real_lookup(host)
+
+    seen = []
+
+    def handler(request):
+        seen.append((str(request.url), request.headers["host"], request.extensions.get("sni_hostname")))
+        if request.headers["host"] == "public.example":
+            return httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"},
+                                  content="<title>Gartenfreunde</title><meta name=description content='Über uns'>".encode())
+        return httpx.Response(302, headers={"location": "http://169.254.169.254/latest"})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(page_metadata, "_public_address", lookup)
+    monkeypatch.setattr(page_metadata.httpx, "AsyncClient",
+                        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+
+    metadata = await page_metadata.fetch_page_metadata("https://public.example/seite?x=1")
+    assert (metadata.title, metadata.description) == ("Gartenfreunde", "Über uns")
+    assert seen[-1] == ("https://93.184.215.14/seite?x=1", "public.example", "public.example")
+
+    with pytest.raises(page_metadata.PageMetadataError):
+        await page_metadata.fetch_page_metadata("https://evil.public.example/")
+
+
+async def test_page_metadata_endpoint_needs_write_and_a_valid_url(client, admin_user, monkeypatch):
+    from app.page_metadata import PageMetadata
+    from app.routers import notes as notes_router
+
+    async def fake_fetch(url):
+        assert url == "https://example.org/x"
+        return PageMetadata(title="Titel", description="Beschreibung")
+
+    monkeypatch.setattr(notes_router, "fetch_page_metadata", fake_fetch)
+    assert (await client.post("/notes/page-metadata", json={"url": "https://example.org/x"})).status_code in (302, 303, 401, 403)
+    await web_login(client, "admin@example.com")
+    response = await client.post("/notes/page-metadata", json={"url": "https://example.org/x"})
+    assert response.status_code == 200 and response.json() == {"title": "Titel", "description": "Beschreibung"}
+    assert (await client.post("/notes/page-metadata", json={"url": "javascript:alert(1)"})).status_code == 422

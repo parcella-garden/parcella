@@ -3687,7 +3687,7 @@
       "conflict_header": "Changed in the cloud meanwhile",
       "conflict_help": "Someone changed this note's file while you were editing. This is the version in the cloud now; your text is kept in the form below. Merge what you need and save again to overwrite the cloud version.",
       "conflict_markdown": "Show as Markdown",
-      "source_help": "Optional: the web page this note is about. A note with a source is a bookmark."
+      "source_help": "Optional: the web page this note is about. A note with a source is a bookmark. An empty title and text are filled in from the page."
     },
     "detail": {
       "back": "All notes",

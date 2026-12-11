@@ -3687,7 +3687,7 @@
       "conflict_header": "Inzwischen in der Cloud geändert",
       "conflict_help": "Jemand hat die Datei dieser Notiz geändert, während du sie bearbeitet hast. Das ist die aktuelle Fassung in der Cloud; dein Text steht weiter unten im Formular. Übernimm, was du brauchst, und speichere erneut, um die Cloud-Fassung zu überschreiben.",
       "conflict_markdown": "Als Markdown anzeigen",
-      "source_help": "Optional: die Webseite, um die es in dieser Notiz geht. Eine Notiz mit Quelle ist ein Lesezeichen."
+      "source_help": "Optional: die Webseite, um die es in dieser Notiz geht. Eine Notiz mit Quelle ist ein Lesezeichen. Ein leerer Titel und Text werden von der Seite übernommen."
     },
     "detail": {
       "back": "Alle Notizen",

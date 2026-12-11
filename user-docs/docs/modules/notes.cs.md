@@ -101,7 +101,7 @@ cloudu nelze přečíst, zobrazena je naposledy synchronizovaná verze:
 | **Kategorie** | **Žádná kategorie** nebo jedna z kategorií spolku. |
 | **Štítky** | Zaškrtněte existující štítky. |
 | **Nové štítky oddělené čárkou** | Napište nové štítky oddělené čárkami. Vytvoří se při uložení a přidají se do seznamu štítků spolku. |
-| **Zdroj (odkaz)** | Volitelné: webová stránka, o které poznámka je. Poznámka se zdrojem je záložka. Musí začínat `http://` nebo `https://`. |
+| **Zdroj (odkaz)** | Volitelné: webová stránka, o které poznámka je. Poznámka se zdrojem je záložka. Prázdný název a text se doplní z názvu a popisu stránky. Musí začínat `http://` nebo `https://`. |
 | **Poznámka** | Text v Markdownu. S cloudovou složkou pole uvádí, kam se soubor ukládá. |
 | **Uložit** | Uloží poznámku. |
 | **Zrušit** | Zpět bez uložení. |

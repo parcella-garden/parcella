@@ -118,7 +118,7 @@
             });
             return preview.innerHTML || '…';
         }
-        new EasyMDE({
+        const editor = new EasyMDE({
             element: document.getElementById('body_markdown'),
             spellChecker: false,
             status: false,
@@ -147,6 +147,25 @@
                 "|",
                 {name: "guide", action: "https://www.markdownguide.org/basic-syntax/", className: "bi bi-question-circle", title: "Markdown Guide"},
             ],
+        });
+
+        // Fill an empty title and text from the source page (issue #500).
+        // Values go in as plain text (.value), never as HTML.
+        const source = document.getElementById('note-source');
+        const title = document.getElementById('note-title');
+        source.addEventListener('change', function () {
+            const url = source.value.trim();
+            const needTitle = title && !title.value.trim();
+            const needBody = !editor.value().trim();
+            if (!/^https?:\/\//i.test(url) || (!needTitle && !needBody)) return;
+            fetch('/notes/page-metadata', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN},
+                body: JSON.stringify({url: url}),
+            }).then(r => r.ok ? r.json() : {}).then(data => {
+                if (needTitle && data.title && !title.value.trim()) title.value = data.title;
+                if (needBody && data.description && !editor.value().trim()) editor.value(data.description);
+            }).catch(() => {});
         });
     })();
 </script>

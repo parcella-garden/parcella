@@ -3687,7 +3687,7 @@
       "conflict_header": "Modifiée entre-temps dans le cloud",
       "conflict_help": "Quelqu'un a modifié le fichier de cette note pendant votre édition. Voici la version actuelle dans le cloud ; votre texte est conservé dans le formulaire ci-dessous. Fusionnez ce dont vous avez besoin et enregistrez à nouveau pour écraser la version du cloud.",
       "conflict_markdown": "Afficher en Markdown",
-      "source_help": "Facultatif : la page web dont parle cette note. Une note avec une source est un favori."
+      "source_help": "Facultatif : la page web dont parle cette note. Une note avec une source est un favori. Un titre et un texte vides sont remplis à partir de la page."
     },
     "detail": {
       "back": "Toutes les notes",

@@ -94,7 +94,7 @@ cloud file, showing the last synced version: ...** with the reason.
 | **Category** | **No category** or one of the club's categories. |
 | **Tags** | Tick existing tags. |
 | **New tags, comma-separated** | Type new tags, separated by commas. They are created when you save and added to the club's tag list. |
-| **Source (link)** | Optional: the web page this note is about. A note with a source is a bookmark. Must start with `http://` or `https://`. |
+| **Source (link)** | Optional: the web page this note is about. A note with a source is a bookmark. An empty title and text are filled in from the page's title and description. Must start with `http://` or `https://`. |
 | **Note** | The text, in Markdown. With a cloud folder, the box says where the file is saved. |
 | **Save** | Saves the note. |
 | **Cancel** | Back without saving. |

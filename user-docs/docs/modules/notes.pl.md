@@ -101,7 +101,7 @@ zsynchronizowaną wersję: ...** z przyczyną.
 | **Kategoria** | **Bez kategorii** albo jedna z kategorii stowarzyszenia. |
 | **Tagi** | Zaznacz istniejące tagi. |
 | **Nowe tagi, oddzielone przecinkami** | Wpisz nowe tagi, rozdzielone przecinkami. Zostaną utworzone przy zapisie i dodane do listy tagów stowarzyszenia. |
-| **Źródło (link)** | Opcjonalne: strona internetowa, której dotyczy notatka. Notatka ze źródłem to zakładka. Musi zaczynać się od `http://` lub `https://`. |
+| **Źródło (link)** | Opcjonalne: strona internetowa, której dotyczy notatka. Notatka ze źródłem to zakładka. Pusty tytuł i treść zostaną uzupełnione tytułem i opisem strony. Musi zaczynać się od `http://` lub `https://`. |
 | **Notatka** | Tekst, w Markdownie. Przy folderze w chmurze pole mówi, gdzie zapisywany jest plik. |
 | **Zapisz** | Zapisuje notatkę. |
 | **Anuluj** | Powrót bez zapisywania. |

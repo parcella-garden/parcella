@@ -26,8 +26,9 @@ from app.database import get_db
 from app.i18n import AVAILABLE_LANGUAGES, load_current_language, t_for
 from app.models import Note, TaxonomyCategory, TaxonomyTag
 from app.module_flags import require_module
-from app.note_files import render_note_file, slugify
+from app.note_files import clean_source_url, render_note_file, slugify
 from app.note_pdf import render_note_pdf
+from app.page_metadata import PageMetadataError, fetch_page_metadata
 from app.pdf_chrome import load_org_footer_context
 from app.permissions import has_permission, require_permission
 from app.security_headers import content_disposition
@@ -281,6 +282,27 @@ async def note_preview(request: Request, db: AsyncSession = Depends(get_db)):
         payload = {}
     text = payload.get("markdown", "") if isinstance(payload, dict) else ""
     return JSONResponse({"html": render_markdown_to_html(str(text)[:500_000], allow_tables=True)})
+
+
+@router.post("/page-metadata")
+async def note_page_metadata(request: Request, db: AsyncSession = Depends(get_db)):
+    """Title and description of the page a source URL points to, for the
+    form to fill in an empty title and text (issue #500, ADR 0156).
+    POST so the CSRF check applies: a cross-site GET can't make the
+    server fetch a URL."""
+    await require_permission(request, db, MODULE, "write")
+    try:
+        payload = await request.json()
+    except ValueError:
+        payload = {}
+    url = clean_source_url(payload.get("url") if isinstance(payload, dict) else None)
+    if url is None:
+        return JSONResponse({}, status_code=422)
+    try:
+        metadata = await fetch_page_metadata(url)
+    except PageMetadataError:
+        return JSONResponse({}, status_code=422)
+    return JSONResponse({"title": metadata.title, "description": metadata.description})
 
 
 # ---------------------------------------------------------------------------

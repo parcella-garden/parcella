@@ -3687,7 +3687,7 @@
       "conflict_header": "Intussen gewijzigd in de cloud",
       "conflict_help": "Iemand heeft het bestand van deze notitie gewijzigd terwijl jij aan het bewerken was. Dit is nu de versie in de cloud; jouw tekst staat nog in het formulier hieronder. Voeg samen wat je nodig hebt en sla opnieuw op om de cloudversie te overschrijven.",
       "conflict_markdown": "Als Markdown tonen",
-      "source_help": "Optioneel: de webpagina waar deze notitie over gaat. Een notitie met een bron is een bladwijzer."
+      "source_help": "Optioneel: de webpagina waar deze notitie over gaat. Een notitie met een bron is een bladwijzer. Een lege titel en tekst worden vanaf de pagina ingevuld."
     },
     "detail": {
       "back": "Alle notities",

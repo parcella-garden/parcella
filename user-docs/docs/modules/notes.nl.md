@@ -103,7 +103,7 @@ notitie** / **Notitie bewerken**).
 | **Categorie** | **Geen categorie** of een van de categorieën van de vereniging. |
 | **Labels** | Vink bestaande labels aan. |
 | **Nieuwe labels, gescheiden door komma's** | Typ nieuwe labels, gescheiden door komma's. Ze worden bij het opslaan aangemaakt en aan de labellijst van de vereniging toegevoegd. |
-| **Bron (link)** | Optioneel: de webpagina waar deze notitie over gaat. Een notitie met een bron is een bladwijzer. Moet beginnen met `http://` of `https://`. |
+| **Bron (link)** | Optioneel: de webpagina waar deze notitie over gaat. Een notitie met een bron is een bladwijzer. Een lege titel en tekst worden ingevuld met de titel en beschrijving van de pagina. Moet beginnen met `http://` of `https://`. |
 | **Notitie** | De tekst, in Markdown. Met een cloudmap zegt het veld waar het bestand wordt opgeslagen. |
 | **Opslaan** | Slaat de notitie op. |
 | **Annuleren** | Terug zonder op te slaan. |
