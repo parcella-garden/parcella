@@ -563,8 +563,8 @@ async def _seed_inventory(db: AsyncSession, members: list) -> None:
     mower = InventoryItem(
         id=new_uuid(), category_id=tools_cat.id, name="Lawn mower",
         owner_type=InventoryOwnerType.CLUB, quantity_total=1, is_borrowable=False,
-        location_id=shed.id, purchase_price=350.00, current_value=250.00,
-        current_value_updated_at=date.today(),
+        location_id=shed.id, purchase_price=350.00, useful_life_years=8,
+        purchase_date=date(date.today().year - 3, 4, 1),  # current value is calculated (ADR 0158)
     )
     greenhouse = InventoryItem(
         id=new_uuid(), name="Small greenhouse (member-owned, stored on-site)",

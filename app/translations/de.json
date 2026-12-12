@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Wird bei „Bewerber kontaktieren“ einer neuen Bewerbung vorgeschlagen und kann vor jedem Senden noch angepasst werden. {name} wird durch den Namen des Bewerbers ersetzt, {club} durch den Vereinsnamen. Leer lassen für den eingebauten Text (grau angezeigt).",
       "email_log_header": "E-Mail-Protokoll",
       "email_log_retention_label": "E-Mail-Protokoll aufbewahren (Tage)",
-      "email_log_retention_hint": "Ältere Einträge werden automatisch gelöscht, da Empfängeradressen personenbezogene Daten sind. Standard: 90 Tage."
+      "email_log_retention_hint": "Ältere Einträge werden automatisch gelöscht, da Empfängeradressen personenbezogene Daten sind. Standard: 90 Tage.",
+      "inventory_header": "Inventar",
+      "depreciation_method_label": "Abschreibung: wie das Anschaffungsjahr zählt",
+      "depreciation_method_hint": "Gilt für Inventargegenstände mit Nutzungsdauer. Wähle die Regel, die dein Steuerrecht oder deine Buchhaltung verwendet; eine Änderung berechnet alle Gegenstände neu.",
+      "depreciation_method_monthly": "Monatlich, anteilig ab dem Anschaffungsmonat",
+      "depreciation_method_anniversary": "Volle Jahre seit dem Kaufdatum",
+      "depreciation_method_calendar_full": "Ein volles Jahr für das Anschaffungsjahr",
+      "depreciation_method_calendar_half": "Ein halbes Jahr für das Anschaffungsjahr"
     },
     "integrations": {
       "title": "Integrationen",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Eigentümer (Mitglied)",
       "select_member": "Mitglied auswählen...",
       "financials_header": "Finanzen",
-      "financials_hint": "Der aktuelle Wert wird manuell eingegeben/aktualisiert, wann immer jemand prüft -- es gibt keine automatische Abschreibungsberechnung.",
+      "financials_hint": "Mit Nutzungsdauer, Kaufpreis und Kaufdatum wird der aktuelle Wert berechnet (lineare Abschreibung). Ein bei Aktueller Wert eingetragener Wert hat Vorrang, bis das Feld geleert wird.",
       "label_purchase_date": "Kaufdatum",
       "label_purchase_price": "Kaufpreis",
       "label_current_value": "Aktueller Wert",
@@ -2239,7 +2246,9 @@
       "label_notes": "Notizen",
       "save_button": "Speichern",
       "cancel_button": "Abbrechen",
-      "no_location": "Kein Lagerort"
+      "no_location": "Kein Lagerort",
+      "label_useful_life": "Nutzungsdauer (Jahre)",
+      "useful_life_hint": "Optional. Schreibt den Kaufpreis gleichmäßig über diese Jahre ab."
     },
     "detail": {
       "edit_button": "Bearbeiten",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Gebühr",
       "outstanding_badge": "Ausstehend",
       "mark_returned_button": "Als zurückgegeben markieren",
-      "no_loans": "Noch keine Ausleihen."
+      "no_loans": "Noch keine Ausleihen.",
+      "field_useful_life": "Nutzungsdauer",
+      "years": "Jahre",
+      "field_annual_depreciation": "Jährliche Abschreibung",
+      "field_accumulated_depreciation": "Bisherige Abschreibung",
+      "calculated": "berechnet"
     },
     "active_loans": {
       "title": "Aktive Ausleihen",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Nur {available} von {total} sind gerade verfügbar.",
       "invalid_amount": "Bitte Beträge nur als Zahl eingeben, z. B. 5 oder 2,50 – ohne Währungszeichen oder Text.",
       "invalid_date": "Bitte ein gültiges Datum eingeben.",
-      "invalid_quantity": "Bitte als Anzahl eine ganze Zahl ab 1 eingeben."
+      "invalid_quantity": "Bitte als Anzahl eine ganze Zahl ab 1 eingeben.",
+      "invalid_useful_life": "Die Nutzungsdauer muss eine ganze Zahl von Jahren zwischen 1 und 200 sein."
     },
     "locations": {
       "title": "Lagerorte",

@@ -22,7 +22,7 @@ from app.i18n import t_for
 from app.services.errors import ServiceError
 from app.services.inventory import (
     create_category, delete_category, create_item, update_item,
-    retire_item, checkout_loan, return_loan,
+    retire_item, checkout_loan, return_loan, depreciation, get_depreciation_method,
 )
 from app.schemas import (
     InventoryCategoryOut, InventoryCategoryCreate, InventoryLocationOut, InventoryLocationCreate,
@@ -122,12 +122,16 @@ _register_lookup_routes("locations", InventoryLocation, InventoryLocationOut, In
 # Items
 # ---------------------------------------------------------------------------
 
-def _item_out(item: InventoryItem) -> InventoryItemOut:
+def _item_out(item: InventoryItem, method: str) -> InventoryItemOut:
     """InventoryItemOut needs the computed quantity_on_loan/available_quantity
     properties, which from_attributes picks up fine since they're plain
-    @property on the model -- this helper just makes that explicit at
-    call sites rather than relying on it implicitly everywhere."""
-    return InventoryItemOut.model_validate(item)
+    @property on the model, plus the depreciation, which needs the club's
+    method (ADR 0158)."""
+    out = InventoryItemOut.model_validate(item)
+    dep = depreciation(item, method)
+    if dep:
+        out.annual_depreciation, out.accumulated_depreciation, out.book_value = dep.annual, dep.accumulated, dep.book_value
+    return out
 
 
 async def _reload_item(db: AsyncSession, item_id: str) -> InventoryItem:
@@ -164,7 +168,8 @@ async def list_items(
     if is_borrowable is not None:
         query = query.where(InventoryItem.is_borrowable == is_borrowable)
     result = await db.execute(query)
-    return [_item_out(item) for item in result.scalars().all()]
+    method = await get_depreciation_method(db)
+    return [_item_out(item, method) for item in result.scalars().all()]
 
 
 @router.get("/items/{item_id}", response_model=InventoryItemOut, summary="Get an item")
@@ -177,7 +182,7 @@ async def get_item(
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
-    return _item_out(item)
+    return _item_out(item, await get_depreciation_method(db))
 
 
 @router.post("/items", response_model=InventoryItemOut, status_code=status.HTTP_201_CREATED, summary="Create an item")
@@ -191,7 +196,7 @@ async def create_item_endpoint(
         raise _service_error_to_http(request, e)
     await db.commit()
     item = await _reload_item(db, item.id)
-    return _item_out(item)
+    return _item_out(item, await get_depreciation_method(db))
 
 
 @router.put("/items/{item_id}", response_model=InventoryItemOut, summary="Update an item")
@@ -213,7 +218,7 @@ async def update_item_endpoint(
 
     await db.commit()
     item = await _reload_item(db, item.id)
-    return _item_out(item)
+    return _item_out(item, await get_depreciation_method(db))
 
 
 @router.post("/items/{item_id}/retire", response_model=InventoryItemOut, summary="Retire an item")
@@ -232,7 +237,7 @@ async def retire_item_endpoint(
     await retire_item(db, item)
     await db.commit()
     item = await _reload_item(db, item.id)
-    return _item_out(item)
+    return _item_out(item, await get_depreciation_method(db))
 
 
 @router.delete("/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete an item")

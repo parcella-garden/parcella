@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Used by \"Contact applicant\" on a new application and can still be edited before each send. {name} is replaced by the applicant's name, {club} by the club's name. Leave blank for the built-in text (shown greyed out).",
       "email_log_header": "Email log",
       "email_log_retention_label": "Keep email log entries for (days)",
-      "email_log_retention_hint": "Older entries are deleted automatically, since recipient addresses are personal data. Default 90 days."
+      "email_log_retention_hint": "Older entries are deleted automatically, since recipient addresses are personal data. Default 90 days.",
+      "inventory_header": "Inventory",
+      "depreciation_method_label": "Depreciation: how the year of purchase counts",
+      "depreciation_method_hint": "Applies to inventory items with a useful life. Pick the rule your tax law or accounting uses; changing it recalculates every item.",
+      "depreciation_method_monthly": "Monthly, pro rata from the month of purchase",
+      "depreciation_method_anniversary": "Full years since the purchase date",
+      "depreciation_method_calendar_full": "A full year for the year of purchase",
+      "depreciation_method_calendar_half": "Half a year for the year of purchase"
     },
     "integrations": {
       "title": "Integrations",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Owning member",
       "select_member": "Select a member...",
       "financials_header": "Financials",
-      "financials_hint": "Current value is entered/updated manually whenever someone checks -- there's no automatic depreciation calculation.",
+      "financials_hint": "With a useful life, a purchase price and a purchase date, the current value is calculated (straight-line depreciation). A value typed into Current value overrides it until the field is cleared.",
       "label_purchase_date": "Purchase date",
       "label_purchase_price": "Purchase price",
       "label_current_value": "Current value",
@@ -2239,7 +2246,9 @@
       "label_notes": "Notes",
       "save_button": "Save",
       "cancel_button": "Cancel",
-      "no_location": "No location"
+      "no_location": "No location",
+      "label_useful_life": "Useful life (years)",
+      "useful_life_hint": "Optional. Writes the purchase price off evenly over these years."
     },
     "detail": {
       "edit_button": "Edit",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Fee",
       "outstanding_badge": "Outstanding",
       "mark_returned_button": "Mark returned",
-      "no_loans": "No loans yet."
+      "no_loans": "No loans yet.",
+      "field_useful_life": "Useful life",
+      "years": "years",
+      "field_annual_depreciation": "Annual depreciation",
+      "field_accumulated_depreciation": "Depreciation so far",
+      "calculated": "calculated"
     },
     "active_loans": {
       "title": "Active Loans",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Only {available} of {total} available right now.",
       "invalid_amount": "Please enter amounts as a number only, e.g. 5 or 2,50, without a currency sign or text.",
       "invalid_date": "Please enter a valid date.",
-      "invalid_quantity": "Please enter a whole number of 1 or more as the quantity."
+      "invalid_quantity": "Please enter a whole number of 1 or more as the quantity.",
+      "invalid_useful_life": "Useful life must be a whole number of years between 1 and 200."
     },
     "locations": {
       "title": "Storage Locations",

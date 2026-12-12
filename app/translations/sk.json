@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Používa sa pri „Kontaktovať žiadateľa“ pri novej žiadosti a pred každým odoslaním ho možno ešte upraviť. {name} sa nahradí menom žiadateľa, {club} názvom spolku. Nechajte prázdne pre vstavaný text (zobrazený sivo).",
       "email_log_header": "Protokol e-mailov",
       "email_log_retention_label": "Uchovávať záznamy protokolu e-mailov (dni)",
-      "email_log_retention_hint": "Staršie záznamy sa automaticky mažú, pretože adresy príjemcov sú osobné údaje. Predvolene 90 dní."
+      "email_log_retention_hint": "Staršie záznamy sa automaticky mažú, pretože adresy príjemcov sú osobné údaje. Predvolene 90 dní.",
+      "inventory_header": "Inventár",
+      "depreciation_method_label": "Odpisy: ako sa počíta rok obstarania",
+      "depreciation_method_hint": "Platí pre položky s dobou použiteľnosti. Zvoľte pravidlo, ktoré používa vaše daňové právo alebo účtovníctvo; zmena prepočíta všetky položky.",
+      "depreciation_method_monthly": "Mesačne, pomerne od mesiaca obstarania",
+      "depreciation_method_anniversary": "Celé roky od dátumu nákupu",
+      "depreciation_method_calendar_full": "Celý rok za rok obstarania",
+      "depreciation_method_calendar_half": "Pol roka za rok obstarania"
     },
     "integrations": {
       "title": "Integrácie",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Vlastniaci člen",
       "select_member": "Vyberte člena...",
       "financials_header": "Financie",
-      "financials_hint": "Aktuálna hodnota sa zadáva/aktualizuje ručne, kedykoľvek to niekto skontroluje -- automatický výpočet odpisov tu nie je.",
+      "financials_hint": "S dobou použiteľnosti, nákupnou cenou a dátumom nákupu sa aktuálna hodnota vypočíta (rovnomerné odpisy). Hodnota zadaná do poľa Aktuálna hodnota má prednosť, kým pole nevymažete.",
       "label_purchase_date": "Dátum nákupu",
       "label_purchase_price": "Nákupná cena",
       "label_current_value": "Aktuálna hodnota",
@@ -2239,7 +2246,9 @@
       "label_notes": "Poznámky",
       "save_button": "Uložiť",
       "cancel_button": "Zrušiť",
-      "no_location": "Žiadne miesto"
+      "no_location": "Žiadne miesto",
+      "label_useful_life": "Doba použiteľnosti (roky)",
+      "useful_life_hint": "Voliteľné. Odpisuje nákupnú cenu rovnomerne počas toľkých rokov."
     },
     "detail": {
       "edit_button": "Upraviť",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Poplatok",
       "outstanding_badge": "Nevrátené",
       "mark_returned_button": "Označiť ako vrátené",
-      "no_loans": "Zatiaľ žiadne výpožičky."
+      "no_loans": "Zatiaľ žiadne výpožičky.",
+      "field_useful_life": "Doba použiteľnosti",
+      "years": "rokov",
+      "field_annual_depreciation": "Ročný odpis",
+      "field_accumulated_depreciation": "Doterajšie odpisy",
+      "calculated": "vypočítané"
     },
     "active_loans": {
       "title": "Aktívne výpožičky",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Momentálne je k dispozícii iba {available} z {total}.",
       "invalid_amount": "Sumy zadávajte iba ako číslo, napr. 5 alebo 2,50, bez symbolu meny a textu.",
       "invalid_date": "Zadajte platný dátum.",
-      "invalid_quantity": "Ako množstvo zadajte celé číslo od 1."
+      "invalid_quantity": "Ako množstvo zadajte celé číslo od 1.",
+      "invalid_useful_life": "Doba použiteľnosti musí byť celý počet rokov od 1 do 200."
     },
     "locations": {
       "title": "Miesta uloženia",

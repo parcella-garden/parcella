@@ -47,7 +47,7 @@ The cards are folded: click a category's header to open it, and any other open c
 | **Owner** | **Club-owned** or **Member-owned**. |
 | **Storage** | The [storage location](#storage-locations). |
 | **Quantity** | For borrowable items, available / owned (e.g. **1 / 2** when one of two is lent out); otherwise the quantity owned. |
-| **Value** | The current value of all units together (value per piece × quantity), if entered. With more than one unit, the calculation is shown underneath. |
+| **Value** | The current value of all units together (value per piece × quantity): the typed value, otherwise the calculated one. With more than one unit, the calculation is shown underneath. |
 | Eye button | Opens the item. |
 
 ## Item page
@@ -84,10 +84,15 @@ owned/in service." at the top.
 |---|---|
 | **Purchase date** | When it was bought. |
 | **Purchase price** | What it cost. |
-| **Current value** | The board's current estimate, with "as of" and the date it was last checked, if entered. |
+| **Current value** | A value typed in by the board, with "as of" and the date it was last checked; or, if none was typed, the value calculated from the [depreciation](#depreciation), marked "(calculated)". A typed value shows the calculated one underneath. |
 | **Replacement cost** | What it would cost to replace. |
+| **Useful life** | The number of years the item is written off over. Only shown if entered. |
+| **Annual depreciation** | Purchase price ÷ useful life. |
+| **Depreciation so far** | Everything written off from the purchase date until today. |
 
-All three amounts are per piece. With more than one unit, the total for all units is shown next to each amount.
+The last two are only shown when the item has a useful life, a purchase price and a purchase date.
+
+All amounts are per piece. With more than one unit, the total for all units is shown next to each amount.
 
 Empty fields show "-".
 
@@ -159,16 +164,30 @@ different places -- say two grills in the tool shed and one in the clubhouse
 
 ### Financials
 
-The current value is entered by hand whenever someone checks it. All amounts are per piece; totals are calculated from the quantity.
-Parcella doesn't depreciate anything automatically.
+All amounts are per piece; totals are calculated from the quantity.
 
 | Field | What it does |
 |---|---|
 | **Purchase date** | Optional. |
 | **Purchase price** | Optional. |
-| **Current value** | Optional. Your current best estimate. |
+| **Current value** | Optional. Leave it empty to use the calculated value (see below); a value typed here wins until you clear the field. |
 | **Replacement cost** | Optional. |
-| **Value last checked on** | Optional date, so everyone can see how up to date the current value is. |
+| **Value last checked on** | Optional date, so everyone can see how up to date a typed current value is. |
+| **Useful life (years)** | Optional, 1 to 200. Turns on [depreciation](#depreciation). |
+
+#### Depreciation {#depreciation}
+
+With a useful life, a purchase price and a purchase date, Parcella writes
+the purchase price off in equal parts over the useful life (straight-line
+depreciation). Example: fence panels bought for 500 each with a useful
+life of 50 years lose 10 per panel and year. The current value is the
+purchase price minus what has been written off so far, and never drops
+below 0.
+
+How the year of purchase counts depends on your tax law or accounting,
+so it is a club setting: **Depreciation: how the year of purchase counts**
+under [Settings → Inventory](../administration/settings.md#inventory). The
+current month or year counts as written off.
 
 Amounts are numbers only: `5`, `2,50` or `2.50`. Text, a currency sign
 or a negative amount is refused with a message.

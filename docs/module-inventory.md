@@ -50,9 +50,14 @@ purposes.
 - `quantity_total` is how many physical units exist as one entry (3
   wheelbarrows tracked as one row with quantity 3, not three separate
   rows) -- see "Key decisions" below for why.
-- `current_value` is manually entered/updated, with an optional
-  `current_value_updated_at` so staleness is visible -- deliberately
-  no automatic depreciation calculation (see "Key decisions").
+- `useful_life_years` (optional) turns on straight-line depreciation
+  (ADR 0158): `depreciation()` / `value_per_piece()` in
+  `app/services/inventory.py` calculate it on read, with the club's
+  `inventory_depreciation_method` setting deciding how the year of
+  purchase counts. Nothing about it is stored.
+- `current_value` is typed by hand, with an optional
+  `current_value_updated_at` so staleness is visible. While set it
+  overrides the calculated book value; empty = calculated.
 - `is_borrowable` + `default_loan_fee` opt an item into the lending
   system; most items (an office printer, the water infrastructure)
   simply aren't borrowable and skip this entirely.
@@ -82,13 +87,12 @@ category changes for the whole batch. A `quantity_total` field plus
 quantity-aware loans covers the actual need (partial availability,
 "3 of 5 out right now") without that duplication.
 
-**`current_value` is manually maintained, not computed via a
-depreciation formula.** A straight-line or declining-balance
-depreciation calculator would need a useful-life assumption per item
-category, and would produce a number that looks precise but is really
-just a guess dressed up as a formula. Manual entry, with a visible
-"last checked on" date, is more honest about what it actually is: the
-board's current best estimate, updated when someone bothers to check.
+**`current_value` was manually maintained only, until issue #504.** The
+original reasoning -- a formula needs a useful life per item and gives
+a number that only looks precise -- is answered by making the useful
+life an explicit per-item field and keeping the typed value as an
+override. Straight-line depreciation with a club-wide rule for the year
+of purchase now fills the gap; see ADR 0158.
 
 **Personally-owned items get the same financial fields as club-owned
 ones.** The instinct might be "why would we track a member's private

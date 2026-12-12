@@ -50,7 +50,7 @@ Die Karten sind zugeklappt: Ein Klick auf die Kopfzeile einer Kategorie öffnet 
 | **Eigentümer** | **Vereinseigentum** oder **Mitgliedseigentum**. |
 | **Lagerort** | Der [Lagerort](#storage-locations). |
 | **Menge** | Bei ausleihbaren Gegenständen verfügbar / vorhanden (z. B. **1 / 2**, wenn einer von zweien verliehen ist); sonst die vorhandene Menge. |
-| **Wert** | Der aktuelle Wert aller Stücke zusammen (Wert pro Stück × Anzahl), falls eingetragen. Bei mehr als einem Stück steht die Rechnung darunter. |
+| **Wert** | Der aktuelle Wert aller Stücke zusammen (Wert pro Stück × Anzahl): der eingetragene Wert, sonst der berechnete. Bei mehr als einem Stück steht die Rechnung darunter. |
 | Augen-Schaltfläche | Öffnet den Gegenstand. |
 
 ## Gegenstandsseite {#item-page}
@@ -87,10 +87,15 @@ ausgemustert -- nicht mehr im Besitz/Einsatz.“
 |---|---|
 | **Kaufdatum** | Wann er gekauft wurde. |
 | **Kaufpreis** | Was er gekostet hat. |
-| **Aktueller Wert** | Die aktuelle Schätzung des Vorstands, mit „Stand“ und dem Datum der letzten Prüfung, falls eingetragen. |
+| **Aktueller Wert** | Ein vom Vorstand eingetragener Wert, mit „Stand“ und dem Datum der letzten Prüfung; oder, wenn keiner eingetragen ist, der aus der [Abschreibung](#depreciation) berechnete Wert, markiert mit „(berechnet)“. Unter einem eingetragenen Wert steht der berechnete. |
 | **Wiederbeschaffungswert** | Was ein Ersatz kosten würde. |
+| **Nutzungsdauer** | Über wie viele Jahre der Gegenstand abgeschrieben wird. Nur sichtbar, wenn eingetragen. |
+| **Jährliche Abschreibung** | Kaufpreis ÷ Nutzungsdauer. |
+| **Bisherige Abschreibung** | Alles, was vom Kaufdatum bis heute abgeschrieben ist. |
 
-Alle drei Beträge gelten pro Stück. Bei mehr als einem Stück steht neben jedem Betrag die Summe für alle Stücke.
+Die letzten beiden erscheinen nur, wenn der Gegenstand Nutzungsdauer, Kaufpreis und Kaufdatum hat.
+
+Alle Beträge gelten pro Stück. Bei mehr als einem Stück steht neben jedem Betrag die Summe für alle Stücke.
 
 Leere Felder zeigen „-“.
 
@@ -163,16 +168,30 @@ derselben Kategorie sein.
 
 ### Finanzen {#financials_1}
 
-Den aktuellen Wert trägst du von Hand ein, wann immer jemand ihn prüft. Alle Beträge gelten pro Stück; Summen werden aus der Anzahl berechnet.
-Parcella schreibt nichts automatisch ab.
+Alle Beträge gelten pro Stück; Summen werden aus der Anzahl berechnet.
 
 | Feld | Was es bewirkt |
 |---|---|
 | **Kaufdatum** | Freiwillig. |
 | **Kaufpreis** | Freiwillig. |
-| **Aktueller Wert** | Freiwillig. Deine aktuell beste Schätzung. |
+| **Aktueller Wert** | Freiwillig. Leer lassen, um den berechneten Wert zu nutzen (siehe unten); ein hier eingetragener Wert hat Vorrang, bis du das Feld leerst. |
 | **Wiederbeschaffungswert** | Freiwillig. |
-| **Wert zuletzt geprüft am** | Freiwilliges Datum, damit alle sehen, wie aktuell der Wert ist. |
+| **Wert zuletzt geprüft am** | Freiwilliges Datum, damit alle sehen, wie aktuell ein eingetragener Wert ist. |
+| **Nutzungsdauer (Jahre)** | Freiwillig, 1 bis 200. Schaltet die [Abschreibung](#depreciation) ein. |
+
+#### Abschreibung {#depreciation}
+
+Mit Nutzungsdauer, Kaufpreis und Kaufdatum schreibt Parcella den Kaufpreis
+in gleichen Teilen über die Nutzungsdauer ab (lineare Abschreibung).
+Beispiel: Zaunfelder für je 500 mit 50 Jahren Nutzungsdauer verlieren pro
+Feld und Jahr 10. Der aktuelle Wert ist der Kaufpreis minus das bisher
+Abgeschriebene und fällt nie unter 0.
+
+Wie das Anschaffungsjahr zählt, hängt von deinem Steuerrecht oder deiner
+Buchhaltung ab, deshalb ist es eine Vereinseinstellung: **Abschreibung: wie
+das Anschaffungsjahr zählt** unter
+[Einstellungen → Inventar](../administration/settings.md#inventory). Der
+laufende Monat bzw. das laufende Jahr gilt als abgeschrieben.
 
 Beträge sind nur Zahlen: `5`, `2,50` oder `2.50`. Text, ein Währungszeichen
 oder ein negativer Betrag wird mit einer Meldung abgelehnt.

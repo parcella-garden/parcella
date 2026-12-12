@@ -615,3 +615,62 @@ async def test_web_item_form_sets_location(client, admin_user):
     assert response.status_code == 303
     detail = (await client.get(response.headers["location"])).text
     assert "Shed B" in detail
+
+
+# ---------------------------------------------------------------------------
+# Straight-line depreciation (issue #504, ADR 0158)
+# ---------------------------------------------------------------------------
+
+def test_years_written_off_per_method():
+    from datetime import date
+    from decimal import Decimal
+    from app.services.inventory import years_written_off
+    bought, on = date(2020, 6, 15), date(2026, 12, 12)
+    assert years_written_off(bought, on, "monthly") == Decimal(79) / 12     # Jun 2020 .. Dec 2026 = 79 months
+    assert years_written_off(bought, on, "anniversary") == 6
+    assert years_written_off(bought, date(2026, 6, 15), "anniversary") == 6
+    assert years_written_off(bought, date(2026, 6, 14), "anniversary") == 5
+    assert years_written_off(bought, on, "calendar_full") == 7
+    assert years_written_off(bought, on, "calendar_half") == Decimal("6.5")
+    assert years_written_off(bought, date(2020, 1, 1), "calendar_full") == 0  # before the purchase
+
+
+def test_depreciation_caps_at_purchase_price_and_typed_value_wins():
+    from datetime import date
+    from decimal import Decimal
+    from app.models import InventoryItem
+    from app.services.inventory import depreciation, value_per_piece
+    item = InventoryItem(purchase_price=Decimal("1000.00"), purchase_date=date(2020, 1, 1), useful_life_years=10)
+    dep = depreciation(item, "anniversary", on=date(2026, 12, 31))
+    assert (dep.annual, dep.accumulated, dep.book_value) == (Decimal("100.00"), Decimal("600.00"), Decimal("400.00"))
+    assert depreciation(item, "anniversary", on=date(2045, 1, 1)).book_value == 0
+    assert value_per_piece(item, "anniversary", on=date(2026, 12, 31)) == Decimal("400.00")
+    item.current_value = Decimal("50.00")
+    assert value_per_piece(item, "anniversary", on=date(2026, 12, 31)) == Decimal("50.00")
+    assert depreciation(InventoryItem(purchase_price=Decimal(5), useful_life_years=3), "monthly") is None
+
+
+async def test_depreciation_in_api_list_and_setting(client, admin_user):
+    from datetime import date
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    bought = date(date.today().year - 2, 1, 1)  # calendar_full: 3 years by now
+    response = await client.post("/api/v1/inventory/items", json={
+        "name": "Fence panel", "purchase_price": "500.00", "purchase_date": bought.isoformat(),
+        "useful_life_years": 50, "quantity_total": 4,
+    }, headers=headers)
+    assert response.status_code == 201
+    item = response.json()
+    assert item["annual_depreciation"] == "10.00" and item["current_value"] is None
+    bad = await client.post("/api/v1/inventory/items", json={"name": "X", "useful_life_years": 0}, headers=headers)
+    assert bad.status_code == 400
+
+    await web_login(client, "admin@example.com")
+    assert (await client.post("/admin/settings", data={"inventory_depreciation_method": "calendar_full", "modul_inventory": "on"})).status_code in (302, 303)
+    item = (await client.get(f"/api/v1/inventory/items/{item['id']}", headers=headers)).json()
+    assert (item["accumulated_depreciation"], item["book_value"]) == ("30.00", "470.00")
+
+    detail = (await client.get(f"/inventory/{item['id']}")).text
+    assert "Annual depreciation" in detail and "Depreciation so far" in detail
+    listing = (await client.get("/inventory/")).text
+    assert "1.880" in listing or "1,880" in listing   # 4 × 470.00, calculated value counts in the list
