@@ -97,6 +97,7 @@ async def _get_item_or_404(db: AsyncSession, item_id: str) -> InventoryItem:
         select(InventoryItem)
         .options(
             selectinload(InventoryItem.category),
+            selectinload(InventoryItem.location),
             selectinload(InventoryItem.owner_member),
             selectinload(InventoryItem.loans).selectinload(ItemLoan.member),
         )
@@ -121,7 +122,8 @@ async def inventory_list(
 
     query = (
         select(InventoryItem)
-        .options(selectinload(InventoryItem.category), selectinload(InventoryItem.loans))
+        .options(selectinload(InventoryItem.category), selectinload(InventoryItem.location),
+                 selectinload(InventoryItem.loans))
         .order_by(InventoryItem.name)
     )
     if not include_retired:

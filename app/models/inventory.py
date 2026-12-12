@@ -139,21 +139,12 @@ class InventoryItem(Base):
     )
 
     category: Mapped[Optional["InventoryCategory"]] = relationship("InventoryCategory", back_populates="items")
-    # lazy="selectin": storage_location (API output) reads it on every item.
-    location: Mapped[Optional["InventoryLocation"]] = relationship(
-        "InventoryLocation", back_populates="items", lazy="selectin"
-    )
+    location: Mapped[Optional["InventoryLocation"]] = relationship("InventoryLocation", back_populates="items")
     owner_member: Mapped[Optional["Member"]] = relationship("Member", foreign_keys=[owner_member_id])
     created_by: Mapped[Optional["User"]] = relationship("User")
     loans: Mapped[List["ItemLoan"]] = relationship(
         "ItemLoan", back_populates="item", cascade="all, delete-orphan"
     )
-
-    @property
-    def storage_location(self) -> Optional[str]:
-        """The location's name; kept for API clients that read the old
-        free-text field (issue #502)."""
-        return self.location.name if self.location else None
 
     @property
     def quantity_on_loan(self) -> int:

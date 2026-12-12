@@ -27,11 +27,10 @@ can be kept in different places.
   once per kind -- the router-factory idea from ADR 0003, on a small
   scale.
 - REST API: `/api/v1/inventory/locations` mirrors `/categories`; items
-  take `location_id` and can be filtered by it. `storage_location` stays
-  in the item *output* as a read-only, deprecated field holding the
-  location's name, so clients reading it keep working. Clients that
-  *wrote* `storage_location` must switch to `location_id` (the field is
-  now ignored on input).
+  take `location_id` and can be filtered by it. `storage_location` is
+  gone from the API, with no compatibility field: kermie didn't want a
+  backward-compatibility layer for this. It ships in a minor release
+  (the migration rules out a patch).
 
 **Rejected:** a per-item location breakdown (a sub-table "Shed A: 2,
 Clubhouse: 1" that must add up to `quantity_total`). It answers the

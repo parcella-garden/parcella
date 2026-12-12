@@ -1097,8 +1097,6 @@ class InventoryItemOut(InventoryItemBase):
     model_config = ConfigDict(from_attributes=True)
     id: str
     retired_at: Optional[datetime] = None
-    storage_location: Optional[str] = Field(
-        None, description="Read-only: the location's name. Deprecated, use location_id (issue #502)")
     quantity_on_loan: int
     available_quantity: int
     created_at: datetime

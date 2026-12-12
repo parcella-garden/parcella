@@ -31,10 +31,7 @@ independent of it: an item has a category *and* a location. One item has
 one location; pieces of one thing kept in different places are separate
 items (ADR 0157). Until issue #502 the location was free text
 (`storage_location`); migration 0141 turned each distinct text into a
-location. The item's `storage_location` property (the location's name)
-is kept for API output only. `InventoryItem.location` is
-`lazy="selectin"`, because that property reads it wherever an item is
-serialized.
+location; the API has `location_id` only.
 
 Categories and locations share `create_category`/`delete_category`
 (`model=` parameter), one set of web routes registered per kind

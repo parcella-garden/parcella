@@ -573,7 +573,7 @@ async def test_list_shows_value_per_category_and_overall(client, admin_user):
 
 async def test_locations_are_independent_of_categories(client, admin_user):
     """Two grills in one category, kept in two places: one item per location.
-    Deleting a location keeps its items; the old storage_location still reads the name."""
+    Deleting a location keeps its items."""
     token = await login(client, "admin@example.com")
     headers = auth_header(token)
     kitchen = (await client.post("/api/v1/inventory/categories", json={"name": "Kitchen"}, headers=headers)).json()
@@ -587,7 +587,7 @@ async def test_locations_are_independent_of_categories(client, admin_user):
             "name": "Grill", "category_id": kitchen["id"], "location_id": location["id"], "quantity_total": quantity,
         }, headers=headers)
         assert response.status_code == 201
-        assert response.json()["storage_location"] == location["name"]
+        assert response.json()["location_id"] == location["id"]
 
     in_shed = (await client.get(f"/api/v1/inventory/items?location_id={shed['id']}", headers=headers)).json()
     assert [(i["name"], i["quantity_total"]) for i in in_shed] == [("Grill", 2)]
@@ -600,7 +600,7 @@ async def test_locations_are_independent_of_categories(client, admin_user):
 
     assert (await client.delete(f"/api/v1/inventory/locations/{shed['id']}", headers=headers)).status_code == 204
     items = (await client.get(f"/api/v1/inventory/items?category_id={kitchen['id']}", headers=headers)).json()
-    assert sorted(i["storage_location"] or "" for i in items) == ["", "Clubhouse cellar"]
+    assert sorted(i["location_id"] or "" for i in items) == sorted(["", cellar["id"]])
 
 
 async def test_web_item_form_sets_location(client, admin_user):
