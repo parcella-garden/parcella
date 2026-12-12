@@ -120,8 +120,12 @@ file later). A partial unique index keeps one live note per file name.
   browser and creates one note per bookmark in the notes folder root,
   with no category. The date comes from `ADD_DATE`, the text from the
   description, and folders become extra tags. URLs that already have
-  a note are skipped. Parcella never fetches the pages; summarizing
-  them is for the external AI (#307).
+  a note are skipped. Summarizing pages is for the external AI (#307).
+- **Page title and description** (ADR 0156, issue #500): entering a
+  source URL on the form fills an empty title and text from the page
+  (`POST /notes/page-metadata`, `app/page_metadata.py`, SSRF-guarded:
+  public addresses only, pinned IP, checked redirects, 512 KiB cap).
+  Only the form uses it; the API, MCP tools and the import don't.
 
 ## Known gaps
 

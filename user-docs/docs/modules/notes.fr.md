@@ -105,7 +105,7 @@ version synchronisée : ...** avec la raison.
 | **Catégorie** | **Sans catégorie** ou l'une des catégories de l'association. |
 | **Étiquettes** | Cochez des étiquettes existantes. |
 | **Nouvelles étiquettes, séparées par des virgules** | Tapez de nouvelles étiquettes, séparées par des virgules. Elles sont créées à l'enregistrement et ajoutées à la liste d'étiquettes de l'association. |
-| **Source (lien)** | Facultatif : la page web dont parle cette note. Une note avec une source est un favori. Doit commencer par `http://` ou `https://`. |
+| **Source (lien)** | Facultatif : la page web dont parle cette note. Une note avec une source est un favori. Un titre et un texte vides sont remplis à partir du titre et de la description de la page. Doit commencer par `http://` ou `https://`. |
 | **Note** | Le texte, en Markdown. Avec un dossier cloud, la zone indique où le fichier est enregistré. |
 | **Enregistrer** | Enregistre la note. |
 | **Annuler** | Retour sans enregistrer. |

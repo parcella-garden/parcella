@@ -3687,7 +3687,7 @@
       "conflict_header": "W międzyczasie zmieniono w chmurze",
       "conflict_help": "Ktoś zmienił plik tej notatki podczas Twojej edycji. To jest obecna wersja w chmurze; Twój tekst pozostał w formularzu poniżej. Połącz potrzebne treści i zapisz ponownie, aby nadpisać wersję w chmurze.",
       "conflict_markdown": "Pokaż jako Markdown",
-      "source_help": "Opcjonalnie: strona internetowa, której dotyczy ta notatka. Notatka ze źródłem jest zakładką."
+      "source_help": "Opcjonalnie: strona internetowa, której dotyczy ta notatka. Notatka ze źródłem jest zakładką. Pusty tytuł i treść zostaną uzupełnione danymi ze strony."
     },
     "detail": {
       "back": "Wszystkie notatki",

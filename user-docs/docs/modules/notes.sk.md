@@ -102,7 +102,7 @@ sa nepodarilo prečítať, zobrazená je naposledy synchronizovaná verzia:
 | **Kategória** | **Bez kategórie** alebo jedna z kategórií spolku. |
 | **Štítky** | Zaškrtnite existujúce štítky. |
 | **Nové štítky, oddelené čiarkou** | Napíšte nové štítky oddelené čiarkami. Vytvoria sa pri uložení a pridajú sa do zoznamu štítkov spolku. |
-| **Zdroj (odkaz)** | Voliteľné: webová stránka, ktorej sa poznámka týka. Poznámka so zdrojom je záložka. Musí začínať `http://` alebo `https://`. |
+| **Zdroj (odkaz)** | Voliteľné: webová stránka, ktorej sa poznámka týka. Poznámka so zdrojom je záložka. Prázdny názov a text sa doplnia z názvu a popisu stránky. Musí začínať `http://` alebo `https://`. |
 | **Poznámka** | Text v Markdowne. Pri cloudovom priečinku pole hovorí, kde sa súbor ukladá. |
 | **Uložiť** | Uloží poznámku. |
 | **Zrušiť** | Späť bez uloženia. |
