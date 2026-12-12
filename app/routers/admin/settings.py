@@ -31,6 +31,7 @@ from app.services.applicants import (
 )
 from app.templating import templates
 from app.services.admin import upsert_club_setting
+from app.services.inventory import DEPRECIATION_METHOD_SETTING, DEPRECIATION_METHODS, DEFAULT_DEPRECIATION_METHOD
 
 router = APIRouter()
 
@@ -200,6 +201,8 @@ async def settings_page(request: Request, db: AsyncSession = Depends(get_db)):
             "settings_map": settings_map,
             "email_log_retention_days": parse_email_log_retention_days(settings_map.get(EMAIL_LOG_RETENTION_SETTING)),
             "email_log_max_retention_days": EMAIL_LOG_MAX_RETENTION_DAYS,
+            "depreciation_methods": DEPRECIATION_METHODS,
+            "depreciation_method": settings_map.get(DEPRECIATION_METHOD_SETTING) or DEFAULT_DEPRECIATION_METHOD,
             "fields": resolved_fields,
             "finance_fields": resolved_finance_fields,
             "invoice_number_format_examples": INVOICE_NUMBER_FORMAT_EXAMPLES,
@@ -408,6 +411,12 @@ async def settings_save(
             db, EMAIL_LOG_RETENTION_SETTING,
             str(parse_email_log_retention_days(form.get("email_log_retention_days"))),
             "Days an email log entry is kept before it is deleted",
+        )
+    # Issue #504: how the year of purchase counts for inventory depreciation.
+    if form.get(DEPRECIATION_METHOD_SETTING) in DEPRECIATION_METHODS:
+        await upsert_club_setting(
+            db, DEPRECIATION_METHOD_SETTING, form.get(DEPRECIATION_METHOD_SETTING),
+            "Inventory depreciation: how the year of purchase counts",
         )
     # Issue #267: the "Contact applicant" boilerplate; blank = the
     # translated default. Same "only when on the form" guard as above.

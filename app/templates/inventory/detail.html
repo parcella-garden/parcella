@@ -98,8 +98,26 @@
                         {% if item.current_value_updated_at %}
                         <span class="text-muted" style="font-size: 0.8rem;">({{ t('inventory.detail.as_of') }} {{ item.current_value_updated_at.isoformat() }})</span>
                         {% endif %}
+                        {% if depreciation %}
+                        <div class="text-muted" style="font-size: 0.8rem;">{{ t('inventory.detail.calculated') }}: {{ depreciation.book_value|float|money }}</div>
+                        {% endif %}
+                        {% elif depreciation %}
+                        {{ depreciation.book_value|float|money }}{{ total(depreciation.book_value) }}
+                        <span class="text-muted" style="font-size: 0.8rem;">({{ t('inventory.detail.calculated') }})</span>
                         {% else %}-{% endif %}
                     </dd>
+
+                    {% if item.useful_life_years %}
+                    <dt class="col-sm-5">{{ t('inventory.detail.field_useful_life') }}</dt>
+                    <dd class="col-sm-7">{{ item.useful_life_years }} {{ t('inventory.detail.years') }}</dd>
+                    {% endif %}
+                    {% if depreciation %}
+                    <dt class="col-sm-5">{{ t('inventory.detail.field_annual_depreciation') }}</dt>
+                    <dd class="col-sm-7">{{ depreciation.annual|float|money }}{{ total(depreciation.annual) }}</dd>
+
+                    <dt class="col-sm-5">{{ t('inventory.detail.field_accumulated_depreciation') }}</dt>
+                    <dd class="col-sm-7">{{ depreciation.accumulated|float|money }}{{ total(depreciation.accumulated) }}</dd>
+                    {% endif %}
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_replacement_cost') }}</dt>
                     <dd class="col-sm-7">{{ item.replacement_cost|float|money if item.replacement_cost is not none else '-' }}{{ total(item.replacement_cost) }}</dd>

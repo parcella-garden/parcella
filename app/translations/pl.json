@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Używana przez „Skontaktuj się z kandydatem” przy nowym zgłoszeniu; przed każdym wysłaniem można ją jeszcze zmienić. {name} zostanie zastąpione imieniem i nazwiskiem kandydata, {club} nazwą stowarzyszenia. Pozostaw puste, aby użyć wbudowanego tekstu (pokazanego na szaro).",
       "email_log_header": "Dziennik e-maili",
       "email_log_retention_label": "Przechowuj wpisy dziennika e-maili (dni)",
-      "email_log_retention_hint": "Starsze wpisy są usuwane automatycznie, ponieważ adresy odbiorców to dane osobowe. Domyślnie 90 dni."
+      "email_log_retention_hint": "Starsze wpisy są usuwane automatycznie, ponieważ adresy odbiorców to dane osobowe. Domyślnie 90 dni.",
+      "inventory_header": "Inwentarz",
+      "depreciation_method_label": "Amortyzacja: jak liczy się rok zakupu",
+      "depreciation_method_hint": "Dotyczy przedmiotów z okresem użytkowania. Wybierz zasadę stosowaną w twoim prawie podatkowym lub księgowości; zmiana przelicza wszystkie przedmioty.",
+      "depreciation_method_monthly": "Miesięcznie, proporcjonalnie od miesiąca zakupu",
+      "depreciation_method_anniversary": "Pełne lata od daty zakupu",
+      "depreciation_method_calendar_full": "Pełny rok za rok zakupu",
+      "depreciation_method_calendar_half": "Pół roku za rok zakupu"
     },
     "integrations": {
       "title": "Integracje",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Członek-właściciel",
       "select_member": "Wybierz członka...",
       "financials_header": "Finanse",
-      "financials_hint": "Bieżąca wartość jest wprowadzana/aktualizowana ręcznie przy każdej kontroli -- nie ma automatycznego obliczania amortyzacji.",
+      "financials_hint": "Przy podanym okresie użytkowania, cenie zakupu i dacie zakupu bieżąca wartość jest obliczana (amortyzacja liniowa). Wartość wpisana w polu Bieżąca wartość ma pierwszeństwo, dopóki pole nie zostanie wyczyszczone.",
       "label_purchase_date": "Data zakupu",
       "label_purchase_price": "Cena zakupu",
       "label_current_value": "Bieżąca wartość",
@@ -2239,7 +2246,9 @@
       "label_notes": "Notatki",
       "save_button": "Zapisz",
       "cancel_button": "Anuluj",
-      "no_location": "Brak miejsca"
+      "no_location": "Brak miejsca",
+      "label_useful_life": "Okres użytkowania (lata)",
+      "useful_life_hint": "Opcjonalne. Rozkłada cenę zakupu równomiernie na tyle lat."
     },
     "detail": {
       "edit_button": "Edytuj",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Opłata",
       "outstanding_badge": "Niezwrócone",
       "mark_returned_button": "Oznacz jako zwrócone",
-      "no_loans": "Brak wypożyczeń."
+      "no_loans": "Brak wypożyczeń.",
+      "field_useful_life": "Okres użytkowania",
+      "years": "lat",
+      "field_annual_depreciation": "Roczna amortyzacja",
+      "field_accumulated_depreciation": "Dotychczasowa amortyzacja",
+      "calculated": "obliczona"
     },
     "active_loans": {
       "title": "Aktywne wypożyczenia",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Dostępne jest tylko {available} z {total} w tej chwili.",
       "invalid_amount": "Kwoty podawaj wyłącznie jako liczbę, np. 5 lub 2,50, bez symbolu waluty i tekstu.",
       "invalid_date": "Podaj prawidłową datę.",
-      "invalid_quantity": "Jako ilość podaj liczbę całkowitą równą co najmniej 1."
+      "invalid_quantity": "Jako ilość podaj liczbę całkowitą równą co najmniej 1.",
+      "invalid_useful_life": "Okres użytkowania musi być liczbą całkowitą lat od 1 do 200."
     },
     "locations": {
       "title": "Miejsca przechowywania",

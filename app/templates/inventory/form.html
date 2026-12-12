@@ -111,7 +111,13 @@
                            value="{{ item.current_value_updated_at.isoformat() if item and item.current_value_updated_at else '' }}">
                     <div class="form-text">{{ t('inventory.form.current_value_updated_at_hint') }}</div>
                 </div>
-                <div class="col-md-9 d-flex align-items-center">
+                <div class="col-md-3">
+                    <label class="form-label">{{ t('inventory.form.label_useful_life') }}</label>
+                    <input type="number" name="useful_life_years" class="form-control" min="1" max="200" step="1"
+                           value="{{ item.useful_life_years if item and item.useful_life_years else '' }}">
+                    <div class="form-text">{{ t('inventory.form.useful_life_hint') }}</div>
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
                     <div class="form-text">{{ t('inventory.form.per_piece_hint') }}</div>
                 </div>
             </div>

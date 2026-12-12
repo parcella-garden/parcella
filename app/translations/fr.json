@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Proposé par « Contacter le candidat » sur une nouvelle candidature et modifiable avant chaque envoi. {name} est remplacé par le nom du candidat, {club} par le nom de l'association. Laisser vide pour le texte intégré (affiché en grisé).",
       "email_log_header": "Journal des e-mails",
       "email_log_retention_label": "Conserver les entrées du journal des e-mails (jours)",
-      "email_log_retention_hint": "Les entrées plus anciennes sont supprimées automatiquement, car les adresses des destinataires sont des données personnelles. Par défaut 90 jours."
+      "email_log_retention_hint": "Les entrées plus anciennes sont supprimées automatiquement, car les adresses des destinataires sont des données personnelles. Par défaut 90 jours.",
+      "inventory_header": "Inventaire",
+      "depreciation_method_label": "Amortissement : comment compte l'année d'achat",
+      "depreciation_method_hint": "S'applique aux objets ayant une durée d'utilisation. Choisissez la règle de votre droit fiscal ou de votre comptabilité ; la modifier recalcule tous les objets.",
+      "depreciation_method_monthly": "Mensuel, au prorata à partir du mois d'achat",
+      "depreciation_method_anniversary": "Années complètes depuis la date d'achat",
+      "depreciation_method_calendar_full": "Une année entière pour l'année d'achat",
+      "depreciation_method_calendar_half": "Une demi-année pour l'année d'achat"
     },
     "integrations": {
       "title": "Intégrations",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Membre propriétaire",
       "select_member": "Sélectionner un membre...",
       "financials_header": "Finances",
-      "financials_hint": "La valeur actuelle est saisie/mise à jour manuellement à chaque vérification -- il n'y a pas de calcul d'amortissement automatique.",
+      "financials_hint": "Avec une durée d'utilisation, un prix d'achat et une date d'achat, la valeur actuelle est calculée (amortissement linéaire). Une valeur saisie dans Valeur actuelle prévaut tant que le champ n'est pas vidé.",
       "label_purchase_date": "Date d'achat",
       "label_purchase_price": "Prix d'achat",
       "label_current_value": "Valeur actuelle",
@@ -2239,7 +2246,9 @@
       "label_notes": "Notes",
       "save_button": "Enregistrer",
       "cancel_button": "Annuler",
-      "no_location": "Aucun emplacement"
+      "no_location": "Aucun emplacement",
+      "label_useful_life": "Durée d'utilisation (années)",
+      "useful_life_hint": "Facultatif. Amortit le prix d'achat de façon égale sur ces années."
     },
     "detail": {
       "edit_button": "Modifier",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Frais",
       "outstanding_badge": "En cours",
       "mark_returned_button": "Marquer comme retourné",
-      "no_loans": "Aucun prêt pour le moment."
+      "no_loans": "Aucun prêt pour le moment.",
+      "field_useful_life": "Durée d'utilisation",
+      "years": "ans",
+      "field_annual_depreciation": "Amortissement annuel",
+      "field_accumulated_depreciation": "Amortissement cumulé",
+      "calculated": "calculée"
     },
     "active_loans": {
       "title": "Prêts en cours",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Seulement {available} sur {total} disponible(s) actuellement.",
       "invalid_amount": "Veuillez saisir les montants uniquement sous forme de nombre, p. ex. 5 ou 2,50, sans symbole monétaire ni texte.",
       "invalid_date": "Veuillez saisir une date valide.",
-      "invalid_quantity": "Veuillez saisir comme quantité un nombre entier d'au moins 1."
+      "invalid_quantity": "Veuillez saisir comme quantité un nombre entier d'au moins 1.",
+      "invalid_useful_life": "La durée d'utilisation doit être un nombre entier d'années entre 1 et 200."
     },
     "locations": {
       "title": "Emplacements de stockage",

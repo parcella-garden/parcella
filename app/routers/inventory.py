@@ -41,6 +41,7 @@ from app.services.errors import ServiceError
 from app.services.inventory import (
     create_category, delete_category, create_item, update_item,
     retire_item, checkout_loan, return_loan,
+    depreciation, get_depreciation_method, value_per_piece,
 )
 
 router = APIRouter(
@@ -92,6 +93,16 @@ def _parse_quantity(value: Optional[str]) -> int:
     return quantity
 
 
+def _parse_useful_life(value: Optional[str]) -> Optional[int]:
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        raise ServiceError("inventory.errors.invalid_useful_life", http_status=400)
+
+
 async def _get_item_or_404(db: AsyncSession, item_id: str) -> InventoryItem:
     result = await db.execute(
         select(InventoryItem)
@@ -139,20 +150,24 @@ async def inventory_list(
     categories = categories_result.scalars().all()
     locations_result = await db.execute(select(InventoryLocation).order_by(InventoryLocation.name))
 
+    # Value per piece: the typed current value, else the calculated book value (ADR 0158).
+    method = await get_depreciation_method(db)
+    values = {item.id: value_per_piece(item, method) for item in items}
+
     # Group for display: (category-or-None, [items])
     by_category = {}
     for item in items:
         by_category.setdefault(item.category, []).append(item)
     # (category-or-None, [items], value): value is per piece × quantity, retired items don't count.
     grouped = [
-        (category, group, sum((i.current_value * i.quantity_total for i in group
-                               if i.current_value is not None and not i.retired_at), Decimal(0)))
+        (category, group, sum((values[i.id] * i.quantity_total for i in group
+                               if values[i.id] is not None and not i.retired_at), Decimal(0)))
         for category, group in sorted(by_category.items(), key=lambda pair: (pair[0].name if pair[0] else "\uffff"))
     ]
 
     return templates.TemplateResponse(request, "inventory/list.html", {
         "request": request, "user": user, "grouped": grouped, "categories": categories,
-        "locations": locations_result.scalars().all(),
+        "locations": locations_result.scalars().all(), "values": values,
         "total_value": sum((value for _, _, value in grouped), Decimal(0)),
         "category_id": category_id, "location_id": location_id, "include_retired": include_retired,
     })
@@ -278,6 +293,7 @@ def _item_fields_from_form(form: dict) -> dict:
         current_value=_parse_decimal(form.get("current_value")),
         current_value_updated_at=_parse_date(form.get("current_value_updated_at")),
         replacement_cost=_parse_decimal(form.get("replacement_cost")),
+        useful_life_years=_parse_useful_life(form.get("useful_life_years")),
         quantity_total=_parse_quantity(form.get("quantity_total")),
         is_borrowable=form.get("is_borrowable") == "true",
         default_loan_fee=_parse_decimal(form.get("default_loan_fee")),
@@ -400,4 +416,5 @@ async def _item_detail_context(request: Request, db: AsyncSession, user, item: I
         "request": request, "user": user, "item": item,
         "loans": loans_sorted, "members": members_result.scalars().all(),
         "today": date.today().isoformat(),
+        "depreciation": depreciation(item, await get_depreciation_method(db)),
     }

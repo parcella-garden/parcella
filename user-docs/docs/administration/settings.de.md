@@ -105,6 +105,12 @@ Nur wichtig, wenn du das Modul [Bewerber](../modules/applicants.md) nutzt.
 |---|---|
 | **E-Mail-Protokoll aufbewahren (Tage)** | Wie lange das [E-Mail-Protokoll](email-log.md) seine Einträge behält. Ältere werden automatisch gelöscht, weil Empfängeradressen personenbezogene Daten sind. Vorgabe 90 Tage, möglich 1 bis 3650. |
 
+## Inventar {#inventory}
+
+| Feld | Was es bewirkt |
+|---|---|
+| **Abschreibung: wie das Anschaffungsjahr zählt** | Für [Inventargegenstände mit Nutzungsdauer](../modules/inventory.md#depreciation). **Monatlich, anteilig ab dem Anschaffungsmonat** (Standard; z. B. deutsches Steuerrecht) zählt jeden Monat ab dem Kaufmonat. **Volle Jahre seit dem Kaufdatum** schreibt an jedem Jahrestag ein Jahr ab. **Ein volles Jahr für das Anschaffungsjahr** und **Ein halbes Jahr für das Anschaffungsjahr** zählen Kalenderjahre. Eine Änderung berechnet alle Gegenstände neu; von Hand eingetragene Werte bleiben. |
+
 ## Vereinsdaten {#club-data}
 
 | Feld | Wofür |

@@ -376,7 +376,14 @@
       "applicant_contact_template_hint": "Wordt voorgesteld bij \"Aanvrager contacteren\" op een nieuwe aanvraag en kan voor elke verzending nog worden aangepast. {name} wordt vervangen door de naam van de aanvrager, {club} door de naam van de vereniging. Laat leeg voor de ingebouwde tekst (grijs weergegeven).",
       "email_log_header": "E-maillogboek",
       "email_log_retention_label": "E-maillogboek bewaren (dagen)",
-      "email_log_retention_hint": "Oudere regels worden automatisch verwijderd, omdat adressen van ontvangers persoonsgegevens zijn. Standaard 90 dagen."
+      "email_log_retention_hint": "Oudere regels worden automatisch verwijderd, omdat adressen van ontvangers persoonsgegevens zijn. Standaard 90 dagen.",
+      "inventory_header": "Inventaris",
+      "depreciation_method_label": "Afschrijving: hoe het aankoopjaar telt",
+      "depreciation_method_hint": "Geldt voor inventarisitems met een gebruiksduur. Kies de regel van je belastingrecht of boekhouding; wijzigen herberekent alle items.",
+      "depreciation_method_monthly": "Maandelijks, naar rato vanaf de aankoopmaand",
+      "depreciation_method_anniversary": "Volle jaren sinds de aankoopdatum",
+      "depreciation_method_calendar_full": "Een vol jaar voor het aankoopjaar",
+      "depreciation_method_calendar_half": "Een half jaar voor het aankoopjaar"
     },
     "integrations": {
       "title": "Integraties",
@@ -2222,7 +2229,7 @@
       "label_owner_member": "Eigenaar (lid)",
       "select_member": "Selecteer een lid...",
       "financials_header": "Financiën",
-      "financials_hint": "De huidige waarde wordt handmatig ingevoerd/bijgewerkt telkens wanneer iemand dit controleert -- er is geen automatische afschrijvingsberekening.",
+      "financials_hint": "Met een gebruiksduur, aankoopprijs en aankoopdatum wordt de huidige waarde berekend (lineaire afschrijving). Een bij Huidige waarde ingevulde waarde gaat voor, totdat het veld wordt leeggemaakt.",
       "label_purchase_date": "Aankoopdatum",
       "label_purchase_price": "Aankoopprijs",
       "label_current_value": "Huidige waarde",
@@ -2239,7 +2246,9 @@
       "label_notes": "Notities",
       "save_button": "Opslaan",
       "cancel_button": "Annuleren",
-      "no_location": "Geen locatie"
+      "no_location": "Geen locatie",
+      "label_useful_life": "Gebruiksduur (jaren)",
+      "useful_life_hint": "Optioneel. Schrijft de aankoopprijs gelijkmatig af over deze jaren."
     },
     "detail": {
       "edit_button": "Bewerken",
@@ -2281,7 +2290,12 @@
       "loan_col_fee": "Vergoeding",
       "outstanding_badge": "Openstaand",
       "mark_returned_button": "Markeren als geretourneerd",
-      "no_loans": "Nog geen uitleningen."
+      "no_loans": "Nog geen uitleningen.",
+      "field_useful_life": "Gebruiksduur",
+      "years": "jaar",
+      "field_annual_depreciation": "Jaarlijkse afschrijving",
+      "field_accumulated_depreciation": "Afschrijving tot nu toe",
+      "calculated": "berekend"
     },
     "active_loans": {
       "title": "Actieve uitleningen",
@@ -2298,7 +2312,8 @@
       "insufficient_quantity": "Slechts {available} van {total} nu beschikbaar.",
       "invalid_amount": "Voer bedragen alleen als getal in, bijv. 5 of 2,50, zonder valutateken of tekst.",
       "invalid_date": "Voer een geldige datum in.",
-      "invalid_quantity": "Voer als aantal een geheel getal van 1 of meer in."
+      "invalid_quantity": "Voer als aantal een geheel getal van 1 of meer in.",
+      "invalid_useful_life": "De gebruiksduur moet een geheel aantal jaren tussen 1 en 200 zijn."
     },
     "locations": {
       "title": "Opslaglocaties",

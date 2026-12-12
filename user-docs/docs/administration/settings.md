@@ -105,6 +105,12 @@ module.
 |---|---|
 | **Keep email log entries for (days)** | How long the [E-mail log](email-log.md) keeps its entries. Older ones are deleted automatically because recipient addresses are personal data. Default 90 days, possible 1 to 3650. |
 
+## Inventory
+
+| Field | What it does |
+|---|---|
+| **Depreciation: how the year of purchase counts** | For [inventory items with a useful life](../modules/inventory.md#depreciation). **Monthly, pro rata from the month of purchase** (the default; e.g. German tax law) counts every month from the month of purchase. **Full years since the purchase date** writes a year off on each anniversary. **A full year for the year of purchase** and **Half a year for the year of purchase** count calendar years. Changing it recalculates every item; values typed in by hand stay. |
+
 ## Club data
 
 | Field | Used for |

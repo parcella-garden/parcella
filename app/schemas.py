@@ -1079,6 +1079,7 @@ class InventoryItemBase(BaseModel):
     current_value: Optional[Decimal] = None
     current_value_updated_at: Optional[date] = None
     replacement_cost: Optional[Decimal] = None
+    useful_life_years: Optional[int] = Field(None, description="Straight-line depreciation period in years (1-200)")
     quantity_total: int = 1
     is_borrowable: bool = False
     default_loan_fee: Optional[Decimal] = None
@@ -1097,6 +1098,10 @@ class InventoryItemOut(InventoryItemBase):
     model_config = ConfigDict(from_attributes=True)
     id: str
     retired_at: Optional[datetime] = None
+    # Per piece, calculated from useful_life_years with the club's depreciation method; null without one.
+    annual_depreciation: Optional[Decimal] = None
+    accumulated_depreciation: Optional[Decimal] = None
+    book_value: Optional[Decimal] = None
     quantity_on_loan: int
     available_quantity: int
     created_at: datetime

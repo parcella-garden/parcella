@@ -113,12 +113,16 @@ class InventoryItem(Base):
     purchase_price: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
     current_value: Mapped[Optional[float]] = mapped_column(
         Numeric(10, 2), nullable=True,
-        comment="Manually entered/updated -- no automatic depreciation calculation, by design"
+        comment="Typed by hand; overrides the calculated book value while set (ADR 0158)"
     )
     current_value_updated_at: Mapped[Optional[date]] = mapped_column(
         Date, nullable=True, comment="When current_value was last checked/updated, so staleness is visible"
     )
     replacement_cost: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
+    useful_life_years: Mapped[Optional[int]] = mapped_column(
+        Integer, nullable=True,
+        comment="Straight-line depreciation period; see app/services/inventory.py depreciation() (ADR 0158)"
+    )
 
     quantity_total: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     is_borrowable: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
