@@ -12,6 +12,8 @@ borrow certain items for a small fee.
 
 ```
 inventory_categories  -- freely created by the club (name + description)
+inventory_locations   -- where things are kept; same shape, independent of
+                          categories (issue #502, ADR 0157)
 inventory_items       -- one row per thing (or group of identical things,
                           via quantity_total)
 item_loans            -- one row per borrowing (quantity-aware)
@@ -23,6 +25,23 @@ Keys," "Water Infrastructure," etc.) need to be configurable by the
 club itself, not by a code change -- same lookup-table shape as
 `ClubRole`. Deleting a category never deletes its items; `category_id`
 is just cleared (`ON DELETE SET NULL`).
+
+**`InventoryLocation`** has the same shape as `InventoryCategory` and is
+independent of it: an item has a category *and* a location. One item has
+one location; pieces of one thing kept in different places are separate
+items (ADR 0157). Until issue #502 the location was free text
+(`storage_location`); migration 0141 turned each distinct text into a
+location. The item's `storage_location` property (the location's name)
+is kept for API output only. `InventoryItem.location` is
+`lazy="selectin"`, because that property reads it wherever an item is
+serialized.
+
+Categories and locations share `create_category`/`delete_category`
+(`model=` parameter), one set of web routes registered per kind
+(`LOOKUP_MODELS` in `app/routers/inventory.py`), one template
+(`inventory/lookup_list.html`, translation keys
+`inventory.<categories|locations>.*`) and, in the API,
+`_register_lookup_routes`.
 
 **`InventoryItem`** covers both club-owned assets and personally-owned
 items members store on club property (`owner_type`: `CLUB` or
@@ -107,7 +126,7 @@ since FastAPI/Starlette matches routes in registration order (not by
 specificity), a request to `/inventory/categories/` would have matched
 `/{item_id}` first, treated `"categories"` as an item ID, and 404'd
 instead of ever reaching the actual categories page. Fixed by
-registering every literal-path route (`/new`, `/categories/*`,
+registering every literal-path route (`/new`, `/categories/*`, `/locations/*`,
 `/loans/*`) before the `/{item_id}` catch-all. Caught by three
 regression tests (`test_web_categories_page_is_not_shadowed_by_item_detail_route`
 and two siblings) that specifically hit those literal paths and assert

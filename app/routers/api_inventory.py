@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
-from app.models import InventoryCategory, InventoryItem, ItemLoan, User
+from app.models import InventoryCategory, InventoryItem, InventoryLocation, ItemLoan, User
 from app.api_auth import require_api_permission
 from app.module_flags import require_module
 from app.i18n import t_for
@@ -25,7 +25,7 @@ from app.services.inventory import (
     retire_item, checkout_loan, return_loan,
 )
 from app.schemas import (
-    InventoryCategoryOut, InventoryCategoryCreate,
+    InventoryCategoryOut, InventoryCategoryCreate, InventoryLocationOut, InventoryLocationCreate,
     InventoryItemOut, InventoryItemCreate, InventoryItemUpdate,
     ItemLoanOut, ItemLoanCreate, ItemLoanReturn,
 )
@@ -54,62 +54,68 @@ def _service_error_to_http(request: Request, e: ServiceError) -> HTTPException:
 # Categories
 # ---------------------------------------------------------------------------
 
-@router.get("/categories", response_model=List[InventoryCategoryOut], summary="List categories")
-async def list_categories(
-    db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "read")),
-):
-    result = await db.execute(select(InventoryCategory).order_by(InventoryCategory.name))
-    return result.scalars().all()
+def _register_lookup_routes(kind: str, model, out_schema, create_schema, noun: str) -> None:
+    """Categories and storage locations: the same name + description list
+    (issue #502), so one set of endpoints per kind."""
+
+    @router.get(f"/{kind}", response_model=List[out_schema], summary=f"List {kind}", name=f"list_{kind}")
+    async def list_entries(
+        db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "read")),
+    ):
+        result = await db.execute(select(model).order_by(model.name))
+        return result.scalars().all()
+
+    @router.post(
+        f"/{kind}", response_model=out_schema, status_code=status.HTTP_201_CREATED,
+        summary=f"Create a {noun}", name=f"create_{noun}_endpoint",
+    )
+    async def create_entry(
+        payload: create_schema, request: Request,
+        db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "write")),
+    ):
+        try:
+            entry = await create_category(db, name=payload.name, description=payload.description, model=model)
+        except ServiceError as e:
+            raise _service_error_to_http(request, e)
+        await db.commit()
+        await db.refresh(entry)
+        return entry
+
+    @router.put(f"/{kind}/{{entry_id}}", response_model=out_schema, summary=f"Update a {noun}", name=f"update_{noun}")
+    async def update_entry(
+        entry_id: str, payload: create_schema,
+        db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "write")),
+    ):
+        """No HTML counterpart exists for editing (only create/delete) --
+        API-only, so this stays router-local rather than moving into the
+        shared service."""
+        result = await db.execute(select(model).where(model.id == entry_id))
+        entry = result.scalar_one_or_none()
+        if not entry:
+            raise HTTPException(status_code=404, detail=f"{noun.capitalize()} not found")
+        entry.name = payload.name
+        entry.description = payload.description
+        await db.commit()
+        await db.refresh(entry)
+        return entry
+
+    @router.delete(
+        f"/{kind}/{{entry_id}}", status_code=status.HTTP_204_NO_CONTENT,
+        summary=f"Delete a {noun}", name=f"delete_{noun}_endpoint",
+    )
+    async def delete_entry(
+        entry_id: str, db: AsyncSession = Depends(get_db),
+        user: User = Depends(require_api_permission("inventory", "delete")),
+    ):
+        """Items are NOT deleted -- their category_id/location_id is just
+        cleared (ON DELETE SET NULL), so this never loses inventory data."""
+        if not await delete_category(db, entry_id, model=model):
+            raise HTTPException(status_code=404, detail=f"{noun.capitalize()} not found")
+        await db.commit()
 
 
-@router.post(
-    "/categories", response_model=InventoryCategoryOut, status_code=status.HTTP_201_CREATED,
-    summary="Create a category",
-)
-async def create_category_endpoint(
-    payload: InventoryCategoryCreate, request: Request,
-    db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "write")),
-):
-    try:
-        category = await create_category(db, name=payload.name, description=payload.description)
-    except ServiceError as e:
-        raise _service_error_to_http(request, e)
-    await db.commit()
-    await db.refresh(category)
-    return category
-
-
-@router.put("/categories/{category_id}", response_model=InventoryCategoryOut, summary="Update a category")
-async def update_category(
-    category_id: str, payload: InventoryCategoryCreate,
-    db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "write")),
-):
-    """No HTML counterpart exists for editing a category (only create/
-    delete) -- API-only, so this stays router-local rather than moving
-    into the shared service."""
-    result = await db.execute(select(InventoryCategory).where(InventoryCategory.id == category_id))
-    category = result.scalar_one_or_none()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    category.name = payload.name
-    category.description = payload.description
-    await db.commit()
-    await db.refresh(category)
-    return category
-
-
-@router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a category")
-async def delete_category_endpoint(
-    category_id: str, db: AsyncSession = Depends(get_db),
-    user: User = Depends(require_api_permission("inventory", "delete")),
-):
-    """Items in this category are NOT deleted -- their category_id is
-    just cleared (ON DELETE SET NULL), so removing a category never
-    loses inventory data."""
-    category = await delete_category(db, category_id)
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    await db.commit()
+_register_lookup_routes("categories", InventoryCategory, InventoryCategoryOut, InventoryCategoryCreate, "category")
+_register_lookup_routes("locations", InventoryLocation, InventoryLocationOut, InventoryLocationCreate, "location")
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +149,7 @@ async def _reload_item(db: AsyncSession, item_id: str) -> InventoryItem:
 @router.get("/items", response_model=List[InventoryItemOut], summary="List items")
 async def list_items(
     category_id: Optional[str] = Query(None),
+    location_id: Optional[str] = Query(None),
     is_borrowable: Optional[bool] = Query(None),
     include_retired: bool = Query(False, description="Include retired items (excluded by default)"),
     db: AsyncSession = Depends(get_db), user: User = Depends(require_api_permission("inventory", "read")),
@@ -152,6 +159,8 @@ async def list_items(
         query = query.where(InventoryItem.retired_at.is_(None))
     if category_id:
         query = query.where(InventoryItem.category_id == category_id)
+    if location_id:
+        query = query.where(InventoryItem.location_id == location_id)
     if is_borrowable is not None:
         query = query.where(InventoryItem.is_borrowable == is_borrowable)
     result = await db.execute(query)

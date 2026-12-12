@@ -109,6 +109,7 @@ from app.models.announcements import (  # noqa: F401
 from app.models.inventory import (  # noqa: F401
     InventoryOwnerType,
     InventoryCategory,
+    InventoryLocation,
     InventoryItem,
     ItemLoan,
 )

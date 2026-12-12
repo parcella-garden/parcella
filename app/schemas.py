@@ -1058,13 +1058,22 @@ class InventoryCategoryOut(InventoryCategoryBase):
     id: str
 
 
+class InventoryLocationCreate(InventoryCategoryBase):
+    pass
+
+
+class InventoryLocationOut(InventoryCategoryBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+
+
 class InventoryItemBase(BaseModel):
     name: str
     description: Optional[str] = None
     category_id: Optional[str] = None
     owner_type: str = Field("CLUB", description="CLUB or MEMBER")
     owner_member_id: Optional[str] = Field(None, description="Required when owner_type = MEMBER")
-    storage_location: Optional[str] = None
+    location_id: Optional[str] = Field(None, description="A storage location from /api/v1/inventory/locations")
     purchase_date: Optional[date] = None
     purchase_price: Optional[Decimal] = None
     current_value: Optional[Decimal] = None
@@ -1088,6 +1097,8 @@ class InventoryItemOut(InventoryItemBase):
     model_config = ConfigDict(from_attributes=True)
     id: str
     retired_at: Optional[datetime] = None
+    storage_location: Optional[str] = Field(
+        None, description="Read-only: the location's name. Deprecated, use location_id (issue #502)")
     quantity_on_loan: int
     available_quantity: int
     created_at: datetime

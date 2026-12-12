@@ -2190,7 +2190,9 @@
       "borrowable_badge": "Borrowable",
       "owner_member": "Member-owned",
       "owner_club": "Club-owned",
-      "empty": "No inventory items yet."
+      "empty": "No inventory items yet.",
+      "manage_locations_link": "Manage locations",
+      "all_locations": "All locations"
     },
     "categories": {
       "title": "Inventory Categories",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Pre-fills the fee when checking this item out; can still be changed per loan.",
       "label_notes": "Notes",
       "save_button": "Save",
-      "cancel_button": "Cancel"
+      "cancel_button": "Cancel",
+      "no_location": "No location"
     },
     "detail": {
       "edit_button": "Edit",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Please enter amounts as a number only, e.g. 5 or 2,50, without a currency sign or text.",
       "invalid_date": "Please enter a valid date.",
       "invalid_quantity": "Please enter a whole number of 1 or more as the quantity."
+    },
+    "locations": {
+      "title": "Storage Locations",
+      "error_missing_name": "Please provide a location name.",
+      "error_duplicate_name": "A location with this name already exists.",
+      "name_placeholder": "e.g. Tool shed, Clubhouse cellar",
+      "description_placeholder": "Optional description",
+      "add_button": "Add",
+      "col_name": "Name",
+      "col_description": "Description",
+      "delete_confirm": "Delete this location? Items stored there will just have no location, not be deleted.",
+      "empty": "No storage locations yet."
     }
   },
   "tasks": {

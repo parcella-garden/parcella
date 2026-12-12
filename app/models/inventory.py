@@ -44,6 +44,29 @@ class InventoryCategory(Base):
         return f"<InventoryCategory {self.name!r}>"
 
 
+class InventoryLocation(Base):
+    """
+    Where items are stored (e.g. "Tool shed", "Clubhouse cellar") --
+    a club-managed list like InventoryCategory, and independent of it:
+    a grill is in the category "Kitchen", wherever it is kept. Several
+    pieces of one thing kept in different places are separate items,
+    one per location (issue #502); quantity_total stays per batch.
+    """
+    __tablename__ = "inventory_locations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    items: Mapped[List["InventoryItem"]] = relationship("InventoryItem", back_populates="location")
+
+    def __repr__(self) -> str:
+        return f"<InventoryLocation {self.name!r}>"
+
+
 class InventoryItem(Base):
     """
     A thing the club owns, or a thing a member owns personally but
@@ -82,7 +105,9 @@ class InventoryItem(Base):
         comment="Set only when owner_type = MEMBER"
     )
 
-    storage_location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    location_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("inventory_locations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     purchase_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     purchase_price: Mapped[Optional[float]] = mapped_column(Numeric(10, 2), nullable=True)
@@ -114,11 +139,21 @@ class InventoryItem(Base):
     )
 
     category: Mapped[Optional["InventoryCategory"]] = relationship("InventoryCategory", back_populates="items")
+    # lazy="selectin": storage_location (API output) reads it on every item.
+    location: Mapped[Optional["InventoryLocation"]] = relationship(
+        "InventoryLocation", back_populates="items", lazy="selectin"
+    )
     owner_member: Mapped[Optional["Member"]] = relationship("Member", foreign_keys=[owner_member_id])
     created_by: Mapped[Optional["User"]] = relationship("User")
     loans: Mapped[List["ItemLoan"]] = relationship(
         "ItemLoan", back_populates="item", cascade="all, delete-orphan"
     )
+
+    @property
+    def storage_location(self) -> Optional[str]:
+        """The location's name; kept for API clients that read the old
+        free-text field (issue #502)."""
+        return self.location.name if self.location else None
 
     @property
     def quantity_on_loan(self) -> int:

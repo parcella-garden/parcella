@@ -36,6 +36,7 @@ from app.models import (
     HelpdeskConversationLink,
     InsuranceConfiguration,
     InventoryCategory,
+    InventoryLocation,
     InventoryItem,
     InventoryOwnerType,
     ItemLoan,
@@ -98,6 +99,7 @@ _MODEL_BY_ENTITY_TYPE = {
     "ItemLoan": ItemLoan,
     "InventoryItem": InventoryItem,
     "InventoryCategory": InventoryCategory,
+    "InventoryLocation": InventoryLocation,
     "Task": Task,
     "WorkTask": WorkTask,
     "SessionParticipation": SessionParticipation,
@@ -540,27 +542,34 @@ async def _seed_inventory(db: AsyncSession, members: list) -> None:
     db.add(furniture_cat)
     _track(db, "inventory", tools_cat)
     _track(db, "inventory", furniture_cat)
+    shed, clubhouse, plot = (
+        InventoryLocation(id=new_uuid(), name=name)
+        for name in ("Tool shed", "Clubhouse storage", "Behind plot DEMO-02")
+    )
+    for location in (shed, clubhouse, plot):
+        db.add(location)
+        _track(db, "inventory", location)
 
     wheelbarrow = InventoryItem(
         id=new_uuid(), category_id=tools_cat.id, name="Wheelbarrow (blue)",
         owner_type=InventoryOwnerType.CLUB, quantity_total=2, is_borrowable=True, default_loan_fee=0,
-        storage_location="Tool shed", purchase_price=80.00,
+        location_id=shed.id, purchase_price=80.00,
     )
     tables = InventoryItem(
         id=new_uuid(), category_id=furniture_cat.id, name="Folding tables (set of 4)",
         owner_type=InventoryOwnerType.CLUB, quantity_total=1, is_borrowable=True, default_loan_fee=5.00,
-        storage_location="Clubhouse storage",
+        location_id=clubhouse.id,
     )
     mower = InventoryItem(
         id=new_uuid(), category_id=tools_cat.id, name="Lawn mower",
         owner_type=InventoryOwnerType.CLUB, quantity_total=1, is_borrowable=False,
-        storage_location="Tool shed", purchase_price=350.00, current_value=250.00,
+        location_id=shed.id, purchase_price=350.00, current_value=250.00,
         current_value_updated_at=date.today(),
     )
     greenhouse = InventoryItem(
         id=new_uuid(), name="Small greenhouse (member-owned, stored on-site)",
         owner_type=InventoryOwnerType.MEMBER, owner_member_id=klara.id,
-        quantity_total=1, storage_location="Behind plot DEMO-02",
+        quantity_total=1, location_id=plot.id,
     )
     for item in (wheelbarrow, tables, mower, greenhouse):
         db.add(item)
