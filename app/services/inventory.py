@@ -18,10 +18,14 @@ from app.models import InventoryCategory, InventoryItem, InventoryOwnerType, Ite
 from app.services.errors import ServiceError
 
 
-async def create_category(db: AsyncSession, *, name: str, description: Optional[str] = None) -> InventoryCategory:
-    """ServiceError.key here is a short code ("missing_name",
+async def create_category(db: AsyncSession, *, name: str, description: Optional[str] = None,
+                          model=InventoryCategory):
+    """Also creates storage locations (model=InventoryLocation): both are
+    the same name + description list (issue #502).
+
+    ServiceError.key here is a short code ("missing_name",
     "duplicate_name"), not a full translation key -- the HTML template
-    (inventory/categories.html) already maps these exact codes to their
+    (inventory/lookup_list.html) already maps these exact codes to their
     own t() lookups (inventory.categories.error_<code>); kept as-is
     rather than changed to a full key, to avoid a template edit for a
     pattern that already works."""
@@ -29,21 +33,21 @@ async def create_category(db: AsyncSession, *, name: str, description: Optional[
     if not name:
         raise ServiceError("missing_name", http_status=400)
 
-    existing = await db.execute(select(InventoryCategory).where(InventoryCategory.name == name))
+    existing = await db.execute(select(model).where(model.name == name))
     if existing.scalar_one_or_none():
         raise ServiceError("duplicate_name", http_status=400)
 
-    category = InventoryCategory(name=name, description=(description or "").strip() or None)
+    category = model(name=name, description=(description or "").strip() or None)
     db.add(category)
     await db.flush()
     return category
 
 
-async def delete_category(db: AsyncSession, category_id: str) -> Optional[InventoryCategory]:
-    """Items in this category are NOT deleted -- their category_id is
-    just cleared (ON DELETE SET NULL), so removing a category never
-    loses inventory data."""
-    result = await db.execute(select(InventoryCategory).where(InventoryCategory.id == category_id))
+async def delete_category(db: AsyncSession, category_id: str, model=InventoryCategory):
+    """Items in this category (or location) are NOT deleted -- their
+    category_id/location_id is just cleared (ON DELETE SET NULL), so
+    removing one never loses inventory data."""
+    result = await db.execute(select(model).where(model.id == category_id))
     category = result.scalar_one_or_none()
     if category:
         await db.delete(category)
@@ -64,7 +68,7 @@ def _owner_member_id(owner_type: str, owner_member_id: Optional[str]) -> Optiona
 
 async def create_item(
     db: AsyncSession, *, name: str, description: Optional[str], category_id: Optional[str],
-    owner_type: str, owner_member_id: Optional[str], storage_location: Optional[str],
+    owner_type: str, owner_member_id: Optional[str], location_id: Optional[str],
     purchase_date: Optional[date], purchase_price: Optional[Decimal], current_value: Optional[Decimal],
     current_value_updated_at: Optional[date], replacement_cost: Optional[Decimal],
     quantity_total: int, is_borrowable: bool, default_loan_fee: Optional[Decimal],
@@ -79,7 +83,7 @@ async def create_item(
         name=name, description=description, category_id=category_id,
         owner_type=InventoryOwnerType(owner_type),
         owner_member_id=_owner_member_id(owner_type, owner_member_id),
-        storage_location=storage_location,
+        location_id=location_id,
         purchase_date=purchase_date, purchase_price=purchase_price,
         current_value=current_value, current_value_updated_at=current_value_updated_at,
         replacement_cost=replacement_cost, quantity_total=quantity_total, is_borrowable=is_borrowable,
@@ -92,7 +96,7 @@ async def create_item(
 
 async def update_item(
     db: AsyncSession, item: InventoryItem, *, name: str, description: Optional[str], category_id: Optional[str],
-    owner_type: str, owner_member_id: Optional[str], storage_location: Optional[str],
+    owner_type: str, owner_member_id: Optional[str], location_id: Optional[str],
     purchase_date: Optional[date], purchase_price: Optional[Decimal], current_value: Optional[Decimal],
     current_value_updated_at: Optional[date], replacement_cost: Optional[Decimal],
     quantity_total: int, is_borrowable: bool, default_loan_fee: Optional[Decimal], notes: Optional[str],
@@ -107,7 +111,7 @@ async def update_item(
     item.category_id = category_id
     item.owner_type = InventoryOwnerType(owner_type)
     item.owner_member_id = _owner_member_id(owner_type, owner_member_id)
-    item.storage_location = storage_location
+    item.location_id = location_id
     item.purchase_date = purchase_date
     item.purchase_price = purchase_price
     item.current_value = current_value

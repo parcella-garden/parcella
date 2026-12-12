@@ -11,6 +11,9 @@
     <a href="/inventory/categories/" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-tags me-1"></i>{{ t('inventory.list.manage_categories_link') }}
     </a>
+    <a href="/inventory/locations/" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-geo-alt me-1"></i>{{ t('inventory.list.manage_locations_link') }}
+    </a>
     <a href="/inventory/new" class="btn btn-sm btn-primary">
         <i class="bi bi-plus-lg me-1"></i>{{ t('inventory.list.new_item') }}
     </a>
@@ -24,6 +27,12 @@
         <option value="">{{ t('inventory.list.all_categories') }}</option>
         {% for category in categories %}
         <option value="{{ category.id }}" {% if category.id == category_id %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="location_id" class="form-select form-select-sm" style="max-width: 260px;" onchange="this.form.submit()">
+        <option value="">{{ t('inventory.list.all_locations') }}</option>
+        {% for location in locations %}
+        <option value="{{ location.id }}" {% if location.id == location_id %}selected{% endif %}>{{ location.name }}</option>
         {% endfor %}
     </select>
     <div class="form-check align-self-center">
@@ -76,7 +85,7 @@
                             <span class="text-muted" style="font-size: 0.85rem;">{{ t('inventory.list.owner_club') }}</span>
                             {% endif %}
                         </td>
-                        <td class="text-muted" style="font-size: 0.85rem;">{{ item.storage_location or '' }}</td>
+                        <td class="text-muted" style="font-size: 0.85rem;">{{ item.location.name if item.location else '' }}</td>
                         <td style="font-size: 0.85rem;">
                             {% if item.is_borrowable %}
                             {{ item.available_quantity }} / {{ item.quantity_total }}

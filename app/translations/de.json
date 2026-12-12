@@ -2190,7 +2190,9 @@
       "borrowable_badge": "Ausleihbar",
       "owner_member": "Mitgliedseigentum",
       "owner_club": "Vereinseigentum",
-      "empty": "Noch keine Inventargegenstände vorhanden."
+      "empty": "Noch keine Inventargegenstände vorhanden.",
+      "manage_locations_link": "Lagerorte verwalten",
+      "all_locations": "Alle Lagerorte"
     },
     "categories": {
       "title": "Inventarkategorien",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Füllt die Gebühr beim Ausleihen vor; kann pro Ausleihe trotzdem geändert werden.",
       "label_notes": "Notizen",
       "save_button": "Speichern",
-      "cancel_button": "Abbrechen"
+      "cancel_button": "Abbrechen",
+      "no_location": "Kein Lagerort"
     },
     "detail": {
       "edit_button": "Bearbeiten",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Bitte Beträge nur als Zahl eingeben, z. B. 5 oder 2,50 – ohne Währungszeichen oder Text.",
       "invalid_date": "Bitte ein gültiges Datum eingeben.",
       "invalid_quantity": "Bitte als Anzahl eine ganze Zahl ab 1 eingeben."
+    },
+    "locations": {
+      "title": "Lagerorte",
+      "error_missing_name": "Bitte gib einen Namen für den Lagerort an.",
+      "error_duplicate_name": "Ein Lagerort mit diesem Namen existiert bereits.",
+      "name_placeholder": "z. B. Geräteschuppen, Vereinsheim-Keller",
+      "description_placeholder": "Optionale Beschreibung",
+      "add_button": "Hinzufügen",
+      "col_name": "Name",
+      "col_description": "Beschreibung",
+      "delete_confirm": "Diesen Lagerort löschen? Die Gegenstände dort haben dann keinen Lagerort mehr, werden aber nicht gelöscht.",
+      "empty": "Noch keine Lagerorte."
     }
   },
   "tasks": {

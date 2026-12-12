@@ -2190,7 +2190,9 @@
       "borrowable_badge": "K zapůjčení",
       "owner_member": "Vlastnictví člena",
       "owner_club": "Vlastnictví klubu",
-      "empty": "Zatím žádné položky inventáře."
+      "empty": "Zatím žádné položky inventáře.",
+      "manage_locations_link": "Spravovat místa",
+      "all_locations": "Všechna místa"
     },
     "categories": {
       "title": "Kategorie inventáře",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Předvyplní poplatek při výpůjčce; lze u každé výpůjčky změnit.",
       "label_notes": "Poznámky",
       "save_button": "Uložit",
-      "cancel_button": "Zrušit"
+      "cancel_button": "Zrušit",
+      "no_location": "Žádné místo"
     },
     "detail": {
       "edit_button": "Upravit",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Částky zadávejte pouze jako číslo, např. 5 nebo 2,50, bez symbolu měny a textu.",
       "invalid_date": "Zadejte platné datum.",
       "invalid_quantity": "Jako množství zadejte celé číslo od 1."
+    },
+    "locations": {
+      "title": "Místa uložení",
+      "error_missing_name": "Zadejte název místa.",
+      "error_duplicate_name": "Místo s tímto názvem již existuje.",
+      "name_placeholder": "např. kůlna na nářadí, sklep klubovny",
+      "description_placeholder": "Volitelný popis",
+      "add_button": "Přidat",
+      "col_name": "Název",
+      "col_description": "Popis",
+      "delete_confirm": "Smazat toto místo? Předměty v něm jen přijdou o místo uložení, nebudou smazány.",
+      "empty": "Zatím žádná místa uložení."
     }
   },
   "tasks": {

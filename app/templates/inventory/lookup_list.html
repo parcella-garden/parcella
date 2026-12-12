@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ t('inventory.categories.title') }}{% endblock %}
-{% block page_title %}{{ t('inventory.categories.title') }}{% endblock %}
+{% block title %}{{ t('inventory.' ~ kind ~ '.title') }}{% endblock %}
+{% block page_title %}{{ t('inventory.' ~ kind ~ '.title') }}{% endblock %}
 
 {% block topbar_actions %}
 <a href="/inventory/" class="btn btn-sm btn-outline-secondary">
@@ -11,24 +11,24 @@
 {% block content %}
 {% if error %}
 <div class="alert alert-danger">
-    {% if error == 'missing_name' %}{{ t('inventory.categories.error_missing_name') }}
-    {% elif error == 'duplicate_name' %}{{ t('inventory.categories.error_duplicate_name') }}
+    {% if error == 'missing_name' %}{{ t('inventory.' ~ kind ~ '.error_missing_name') }}
+    {% elif error == 'duplicate_name' %}{{ t('inventory.' ~ kind ~ '.error_duplicate_name') }}
     {% endif %}
 </div>
 {% endif %}
 
 <div class="card mb-3">
     <div class="card-body">
-        <form method="post" action="/inventory/categories/new" class="row g-2">
+        <form method="post" action="/inventory/{{ kind }}/new" class="row g-2">
             {{ csrf_field() }}
             <div class="col-md-4">
-                <input type="text" name="name" class="form-control" placeholder="{{ t('inventory.categories.name_placeholder') }}" required>
+                <input type="text" name="name" class="form-control" placeholder="{{ t('inventory.' ~ kind ~ '.name_placeholder') }}" required>
             </div>
             <div class="col-md-6">
-                <input type="text" name="description" class="form-control" placeholder="{{ t('inventory.categories.description_placeholder') }}">
+                <input type="text" name="description" class="form-control" placeholder="{{ t('inventory.' ~ kind ~ '.description_placeholder') }}">
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">{{ t('inventory.categories.add_button') }}</button>
+                <button type="submit" class="btn btn-primary w-100">{{ t('inventory.' ~ kind ~ '.add_button') }}</button>
             </div>
         </form>
     </div>
@@ -39,21 +39,21 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>{{ t('inventory.categories.col_name') }}</th>
-                    <th>{{ t('inventory.categories.col_description') }}</th>
+                    <th>{{ t('inventory.' ~ kind ~ '.col_name') }}</th>
+                    <th>{{ t('inventory.' ~ kind ~ '.col_description') }}</th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
-                {% for category in categories %}
+                {% for entry in entries %}
                 <tr>
-                    <td class="fw-semibold">{{ category.name }}</td>
-                    <td class="text-muted" style="font-size: 0.85rem;">{{ category.description or '' }}</td>
+                    <td class="fw-semibold">{{ entry.name }}</td>
+                    <td class="text-muted" style="font-size: 0.85rem;">{{ entry.description or '' }}</td>
                     <td class="text-end">
                         {#- Issue #364: same check as the route (delete permission). -#}
                         {% if has_perm(request, 'inventory', 'delete') %}
-                        <form method="post" action="/inventory/categories/{{ category.id }}/delete" class="d-inline"
-                              onsubmit="return confirm({{ t('inventory.categories.delete_confirm')|tojson|forceescape }});">
+                        <form method="post" action="/inventory/{{ kind }}/{{ entry.id }}/delete" class="d-inline"
+                              onsubmit="return confirm({{ t('inventory.' ~ kind ~ '.delete_confirm')|tojson|forceescape }});">
                             {{ csrf_field() }}
                             <button type="submit" class="btn btn-sm btn-outline-danger">
                                 <i class="bi bi-trash"></i>
@@ -64,7 +64,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="3" class="text-center py-4 text-muted">{{ t('inventory.categories.empty') }}</td>
+                    <td colspan="3" class="text-center py-4 text-muted">{{ t('inventory.' ~ kind ~ '.empty') }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

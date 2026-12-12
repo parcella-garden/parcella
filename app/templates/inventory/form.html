@@ -39,7 +39,12 @@
 
             <div class="mb-3">
                 <label class="form-label">{{ t('inventory.form.label_storage_location') }}</label>
-                <input type="text" name="storage_location" class="form-control" value="{{ item.storage_location if item else '' }}">
+                <select name="location_id" class="form-select">
+                    <option value="">{{ t('inventory.form.no_location') }}</option>
+                    {% for location in locations %}
+                    <option value="{{ location.id }}" {% if item and item.location_id == location.id %}selected{% endif %}>{{ location.name }}</option>
+                    {% endfor %}
+                </select>
             </div>
         </div>
     </div>

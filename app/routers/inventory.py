@@ -13,7 +13,7 @@ Viewing requires "read"; creating/editing/retiring items, managing
 categories, and checking items in/out require "write"; hard-deleting
 an item or a category requires "delete".
 
-Route registration order matters here: /categories/, /new, and
+Route registration order matters here: /categories/, /locations/, /new, and
 /loans/... are all registered before the single-segment /{item_id}
 catch-all, so a request like GET /inventory/categories/ can't
 accidentally be swallowed by /{item_id} treating "categories" as an
@@ -31,7 +31,7 @@ from sqlalchemy.orm import selectinload
 
 from app.database import get_db, active_member_filter
 from app.models import (
-    InventoryCategory, InventoryItem, InventoryOwnerType, ItemLoan, Member,
+    InventoryCategory, InventoryItem, InventoryLocation, InventoryOwnerType, ItemLoan, Member,
 )
 from app.permissions import require_permission
 from app.module_flags import require_module
@@ -97,6 +97,7 @@ async def _get_item_or_404(db: AsyncSession, item_id: str) -> InventoryItem:
         select(InventoryItem)
         .options(
             selectinload(InventoryItem.category),
+            selectinload(InventoryItem.location),
             selectinload(InventoryItem.owner_member),
             selectinload(InventoryItem.loans).selectinload(ItemLoan.member),
         )
@@ -114,25 +115,29 @@ async def _get_item_or_404(db: AsyncSession, item_id: str) -> InventoryItem:
 
 @router.get("/", response_class=HTMLResponse)
 async def inventory_list(
-    request: Request, category_id: str = "", include_retired: bool = False,
+    request: Request, category_id: str = "", location_id: str = "", include_retired: bool = False,
     db: AsyncSession = Depends(get_db),
 ):
     user = await require_permission(request, db, "inventory", "read")
 
     query = (
         select(InventoryItem)
-        .options(selectinload(InventoryItem.category), selectinload(InventoryItem.loans))
+        .options(selectinload(InventoryItem.category), selectinload(InventoryItem.location),
+                 selectinload(InventoryItem.loans))
         .order_by(InventoryItem.name)
     )
     if not include_retired:
         query = query.where(InventoryItem.retired_at.is_(None))
     if category_id:
         query = query.where(InventoryItem.category_id == category_id)
+    if location_id:
+        query = query.where(InventoryItem.location_id == location_id)
     result = await db.execute(query)
     items = result.scalars().all()
 
     categories_result = await db.execute(select(InventoryCategory).order_by(InventoryCategory.name))
     categories = categories_result.scalars().all()
+    locations_result = await db.execute(select(InventoryLocation).order_by(InventoryLocation.name))
 
     # Group for display: (category-or-None, [items])
     by_category = {}
@@ -147,8 +152,9 @@ async def inventory_list(
 
     return templates.TemplateResponse(request, "inventory/list.html", {
         "request": request, "user": user, "grouped": grouped, "categories": categories,
+        "locations": locations_result.scalars().all(),
         "total_value": sum((value for _, _, value in grouped), Decimal(0)),
-        "category_id": category_id, "include_retired": include_retired,
+        "category_id": category_id, "location_id": location_id, "include_retired": include_retired,
     })
 
 
@@ -156,44 +162,46 @@ async def inventory_list(
 # Categories (registered before /{item_id} -- see module docstring)
 # ---------------------------------------------------------------------------
 
-@router.get("/categories/", response_class=HTMLResponse)
-async def categories_list(request: Request, db: AsyncSession = Depends(get_db)):
-    user = await require_permission(request, db, "inventory", "write")
-    result = await db.execute(select(InventoryCategory).order_by(InventoryCategory.name))
-    categories = result.scalars().all()
-    return templates.TemplateResponse(request, "inventory/categories.html", {
-        "request": request, "user": user, "categories": categories, "error": None,
-    })
+# Categories and storage locations are the same name + description list
+# (issue #502); one set of routes per kind.
+LOOKUP_MODELS = {"categories": InventoryCategory, "locations": InventoryLocation}
 
 
-@router.post("/categories/new")
-async def category_create(request: Request, db: AsyncSession = Depends(get_db)):
-    user = await require_permission(request, db, "inventory", "write")
-    form = await request.form()
+def _register_lookup_routes(kind: str, model) -> None:
+    async def _page(request, db, user, error=None, status_code=200):
+        result = await db.execute(select(model).order_by(model.name))
+        return templates.TemplateResponse(request, "inventory/lookup_list.html", {
+            "request": request, "user": user, "kind": kind, "entries": result.scalars().all(), "error": error,
+        }, status_code=status_code)
 
-    try:
-        await create_category(db, name=form.get("name") or "", description=form.get("description"))
-    except ServiceError as e:
-        result = await db.execute(select(InventoryCategory).order_by(InventoryCategory.name))
-        return templates.TemplateResponse(request, "inventory/categories.html", {
-            "request": request, "user": user, "categories": result.scalars().all(),
-            "error": e.key,
-        }, status_code=e.http_status)
+    @router.get(f"/{kind}/", response_class=HTMLResponse, name=f"inventory_{kind}_list")
+    async def lookup_list(request: Request, db: AsyncSession = Depends(get_db)):
+        user = await require_permission(request, db, "inventory", "write")
+        return await _page(request, db, user)
 
-    await db.commit()
-    return RedirectResponse(url="/inventory/categories/", status_code=303)
+    @router.post(f"/{kind}/new", name=f"inventory_{kind}_create")
+    async def lookup_create(request: Request, db: AsyncSession = Depends(get_db)):
+        user = await require_permission(request, db, "inventory", "write")
+        form = await request.form()
+        try:
+            await create_category(db, name=form.get("name") or "", description=form.get("description"), model=model)
+        except ServiceError as e:
+            return await _page(request, db, user, error=e.key, status_code=e.http_status)
+        await db.commit()
+        return RedirectResponse(url=f"/inventory/{kind}/", status_code=303)
+
+    @router.post(f"/{kind}/{{entry_id}}/delete", name=f"inventory_{kind}_delete")
+    async def lookup_delete(entry_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+        """Items are not deleted -- category_id/location_id is just cleared."""
+        await require_permission(request, db, "inventory", "delete")
+        if await delete_category(db, entry_id, model=model) is None:
+            raise HTTPException(status_code=404, detail="Not found")
+        await db.commit()
+        return RedirectResponse(url=f"/inventory/{kind}/", status_code=303)
 
 
-@router.post("/categories/{category_id}/delete")
-async def category_delete(category_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    """Items in this category are not deleted -- see the API's
-    delete_category for the same note; category_id is just cleared."""
-    await require_permission(request, db, "inventory", "delete")
-    category = await delete_category(db, category_id)
-    if category is None:
-        raise HTTPException(status_code=404, detail="Category not found")
-    await db.commit()
-    return RedirectResponse(url="/inventory/categories/", status_code=303)
+for _kind, _model in LOOKUP_MODELS.items():
+    _register_lookup_routes(_kind, _model)
 
 
 # ---------------------------------------------------------------------------
@@ -237,12 +245,14 @@ async def loan_return(loan_id: str, request: Request, db: AsyncSession = Depends
 
 async def _item_form_context(request, db, user, item=None, error=None):
     categories_result = await db.execute(select(InventoryCategory).order_by(InventoryCategory.name))
+    locations_result = await db.execute(select(InventoryLocation).order_by(InventoryLocation.name))
     members_result = await db.execute(
         select(Member).where(active_member_filter()).order_by(Member.last_name, Member.first_name)
     )
     return {
         "request": request, "user": user, "item": item, "error": error,
         "categories": categories_result.scalars().all(),
+        "locations": locations_result.scalars().all(),
         "members": members_result.scalars().all(),
         "InventoryOwnerType": InventoryOwnerType,
     }
@@ -262,7 +272,7 @@ def _item_fields_from_form(form: dict) -> dict:
         category_id=(form.get("category_id") or "").strip() or None,
         owner_type=owner_type,
         owner_member_id=(form.get("owner_member_id") or "").strip() or None,
-        storage_location=(form.get("storage_location") or "").strip() or None,
+        location_id=(form.get("location_id") or "").strip() or None,
         purchase_date=_parse_date(form.get("purchase_date")),
         purchase_price=_parse_decimal(form.get("purchase_price")),
         current_value=_parse_decimal(form.get("current_value")),

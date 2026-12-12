@@ -57,7 +57,7 @@
                     </dd>
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_storage_location') }}</dt>
-                    <dd class="col-sm-7">{{ item.storage_location or '-' }}</dd>
+                    <dd class="col-sm-7">{{ item.location.name if item.location else '-' }}</dd>
 
                     <dt class="col-sm-5">{{ t('inventory.detail.field_quantity') }}</dt>
                     <dd class="col-sm-7">

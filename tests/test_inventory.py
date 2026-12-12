@@ -565,3 +565,53 @@ async def test_list_shows_value_per_category_and_overall(client, admin_user):
     page = (await client.get("/inventory/")).text
     assert re.search(r"120[.,]20", page)   # Tools: 2 × 10.10 + 100
     assert re.search(r"320[.,]20", page)   # overall
+
+
+# ---------------------------------------------------------------------------
+# Storage locations (issue #502): a managed list, independent of categories
+# ---------------------------------------------------------------------------
+
+async def test_locations_are_independent_of_categories(client, admin_user):
+    """Two grills in one category, kept in two places: one item per location.
+    Deleting a location keeps its items."""
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    kitchen = (await client.post("/api/v1/inventory/categories", json={"name": "Kitchen"}, headers=headers)).json()
+    shed, cellar = [
+        (await client.post("/api/v1/inventory/locations", json={"name": name}, headers=headers)).json()
+        for name in ("Shed A", "Clubhouse cellar")
+    ]
+    assert (await client.post("/api/v1/inventory/locations", json={"name": "Shed A"}, headers=headers)).status_code == 400
+    for quantity, location in ((2, shed), (1, cellar)):
+        response = await client.post("/api/v1/inventory/items", json={
+            "name": "Grill", "category_id": kitchen["id"], "location_id": location["id"], "quantity_total": quantity,
+        }, headers=headers)
+        assert response.status_code == 201
+        assert response.json()["location_id"] == location["id"]
+
+    in_shed = (await client.get(f"/api/v1/inventory/items?location_id={shed['id']}", headers=headers)).json()
+    assert [(i["name"], i["quantity_total"]) for i in in_shed] == [("Grill", 2)]
+
+    await web_login(client, "admin@example.com")
+    page = await client.get("/inventory/locations/")
+    assert page.status_code == 200 and "Clubhouse cellar" in page.text
+    listing = (await client.get(f"/inventory/?location_id={cellar['id']}")).text
+    assert listing.count('href="/inventory/') >= 1 and "Clubhouse cellar" in listing
+
+    assert (await client.delete(f"/api/v1/inventory/locations/{shed['id']}", headers=headers)).status_code == 204
+    items = (await client.get(f"/api/v1/inventory/items?category_id={kitchen['id']}", headers=headers)).json()
+    assert sorted(i["location_id"] or "" for i in items) == sorted(["", cellar["id"]])
+
+
+async def test_web_item_form_sets_location(client, admin_user):
+    token = await login(client, "admin@example.com")
+    location = (await client.post("/api/v1/inventory/locations", json={"name": "Shed B"},
+                                  headers=auth_header(token))).json()
+    await web_login(client, "admin@example.com")
+    form = (await client.get("/inventory/new")).text
+    assert f'value="{location["id"]}"' in form
+    response = await client.post("/inventory/new", data={"name": "Ladder", "owner_type": "CLUB",
+                                                         "location_id": location["id"]})
+    assert response.status_code == 303
+    detail = (await client.get(response.headers["location"])).text
+    assert "Shed B" in detail

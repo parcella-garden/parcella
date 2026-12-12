@@ -160,3 +160,4 @@ in chronological order.
 154. [The inspection checklist is a third custom-field target](./0154-inspection-checklist-as-custom-fields.md)
 155. [The REST API reference lives on docs.parcella.org](./0155-api-reference-on-docs-site.md)
 156. [Parcella reads a source page's title and description](./0156-parcella-reads-a-source-pages-title-and-description.md)
+157. [Inventory storage locations are a managed list, one per item](./0157-inventory-storage-locations-as-a-managed-list.md)

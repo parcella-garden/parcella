@@ -11,5 +11,7 @@
   full_page: true
 - name: inventory/categories
   url: /inventory/categories/
+- name: inventory/locations
+  url: /inventory/locations/
 - name: inventory/active-loans
   url: /inventory/loans/active

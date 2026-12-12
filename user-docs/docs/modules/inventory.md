@@ -2,7 +2,8 @@
 
 The inventory is the club's asset register: everything the club owns,
 and things members own personally but keep on club property. Items are
-grouped into categories you define yourself, carry their purchase
+grouped into categories you define yourself, kept in storage locations
+you define yourself, carry their purchase
 price, current value and replacement cost, and can be lent to members
 with a simple check-out and return system.
 
@@ -12,9 +13,9 @@ with a simple check-out and return system.
     [Groups](../administration/groups.md)):
 
     - **Read** -- see the item list, item pages and active loans.
-    - **Write** -- create, edit and retire items, manage categories,
-      check items out and mark them returned.
-    - **Delete** -- permanently delete items and categories.
+    - **Write** -- create, edit and retire items, manage categories and
+      storage locations, check items out and mark them returned.
+    - **Delete** -- permanently delete items, categories and storage locations.
 
     The module is switched on with **Inventory** under
     [Turning modules on and off](../administration/modules.md). It is
@@ -34,15 +35,17 @@ The cards are folded: click a category's header to open it, and any other open c
 |---|---|
 | **Active loans** | Opens the [list of everything currently lent out](#active-loans). |
 | **Manage categories** | Opens the [categories](#inventory-categories). Only shown with write permission. |
+| **Manage locations** | Opens the [storage locations](#storage-locations). Only shown with write permission. |
 | **New item** | Opens an empty [item form](#item-form). Only shown with write permission. |
 | **All categories** / a category | Shows only the items of one category. |
+| **All locations** / a location | Shows only the items kept in one storage location. Works together with the category filter. |
 | **Include retired items** | Also lists [retired](#retiring-and-deleting) items, shown in grey with a **Retired** badge. Off by default. |
 
 | Column | What it shows |
 |---|---|
 | **Name** | The item, linked to its page. Badges: **Retired**, **Borrowable**. |
 | **Owner** | **Club-owned** or **Member-owned**. |
-| **Storage** | The storage location. |
+| **Storage** | The [storage location](#storage-locations). |
 | **Quantity** | For borrowable items, available / owned (e.g. **1 / 2** when one of two is lent out); otherwise the quantity owned. |
 | **Value** | The current value of all units together (value per piece × quantity), if entered. With more than one unit, the calculation is shown underneath. |
 | Eye button | Opens the item. |
@@ -139,7 +142,12 @@ Item**.
 | **Name** | What the item is. Required. |
 | **Category** | One of your [categories](#inventory-categories), or **No category**. |
 | **Description** | Optional longer description. |
-| **Storage location** | Where it's kept, e.g. "Tool shed". |
+| **Storage location** | One of your [storage locations](#storage-locations), or **No location**. Independent of the category. |
+
+One item has one storage location. If pieces of the same thing are kept in
+different places -- say two grills in the tool shed and one in the clubhouse
+-- enter one item per place: "Grill" with quantity 2 in the tool shed, and
+"Grill" with quantity 1 in the clubhouse. Both can be in the same category.
 
 ### Ownership
 
@@ -212,6 +220,32 @@ write permission. **Back** returns to the list.
 Categories can't be renamed on this page. To rename one, create the
 new category, move the items over by editing them, and delete the old
 one.
+
+## Storage locations
+
+![Storage locations](../assets/screenshots/inventory/locations.png)
+
+**Manage locations** on the inventory list opens this page. It needs
+write permission. **Back** returns to the list. Storage locations work
+like the categories, but independently of them: an item has a category
+*and* a location.
+
+| Field / button | What it does |
+|---|---|
+| Name (e.g. "Tool shed, Clubhouse cellar") | The new location's name. Required; must not exist yet ("A location with this name already exists."). |
+| **Optional description** | A short description, e.g. where the key is. |
+| **Add** | Creates the location. |
+| **Name**, **Description** columns | The existing locations. |
+| Bin button | Deletes the location after a confirmation. Its items are **not** deleted -- they just have no location. Needs delete permission. |
+
+Locations can't be renamed on this page, the same as categories.
+
+!!! note "Coming from an older version"
+    Before version 7.4, the storage location was free text on each item.
+    The update turns every different text into a storage location on this
+    page and assigns the items to it. Texts that differed only slightly
+    ("Tool shed" and "tool shed") become two locations: move the items to
+    one of them and delete the other.
 
 ## Active loans
 

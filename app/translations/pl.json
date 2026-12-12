@@ -2190,7 +2190,9 @@
       "borrowable_badge": "Do wypożyczenia",
       "owner_member": "Własność członka",
       "owner_club": "Własność klubu",
-      "empty": "Brak przedmiotów w inwentarzu."
+      "empty": "Brak przedmiotów w inwentarzu.",
+      "manage_locations_link": "Zarządzaj miejscami",
+      "all_locations": "Wszystkie miejsca"
     },
     "categories": {
       "title": "Kategorie inwentarza",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Wypełnia opłatę przy wypożyczeniu; można ją zmienić przy każdym wypożyczeniu.",
       "label_notes": "Notatki",
       "save_button": "Zapisz",
-      "cancel_button": "Anuluj"
+      "cancel_button": "Anuluj",
+      "no_location": "Brak miejsca"
     },
     "detail": {
       "edit_button": "Edytuj",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Kwoty podawaj wyłącznie jako liczbę, np. 5 lub 2,50, bez symbolu waluty i tekstu.",
       "invalid_date": "Podaj prawidłową datę.",
       "invalid_quantity": "Jako ilość podaj liczbę całkowitą równą co najmniej 1."
+    },
+    "locations": {
+      "title": "Miejsca przechowywania",
+      "error_missing_name": "Podaj nazwę miejsca.",
+      "error_duplicate_name": "Miejsce o tej nazwie już istnieje.",
+      "name_placeholder": "np. szopa na narzędzia, piwnica świetlicy",
+      "description_placeholder": "Opcjonalny opis",
+      "add_button": "Dodaj",
+      "col_name": "Nazwa",
+      "col_description": "Opis",
+      "delete_confirm": "Usunąć to miejsce? Przedmioty tam przechowywane stracą tylko miejsce, nie zostaną usunięte.",
+      "empty": "Brak miejsc przechowywania."
     }
   },
   "tasks": {

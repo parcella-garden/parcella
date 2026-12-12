@@ -2190,7 +2190,9 @@
       "borrowable_badge": "Uitleenbaar",
       "owner_member": "Eigendom van lid",
       "owner_club": "Eigendom van vereniging",
-      "empty": "Nog geen inventarisitems."
+      "empty": "Nog geen inventarisitems.",
+      "manage_locations_link": "Locaties beheren",
+      "all_locations": "Alle locaties"
     },
     "categories": {
       "title": "Inventariscategorieën",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Vult de vergoeding vooraf in bij het lenen; per uitlening nog aan te passen.",
       "label_notes": "Notities",
       "save_button": "Opslaan",
-      "cancel_button": "Annuleren"
+      "cancel_button": "Annuleren",
+      "no_location": "Geen locatie"
     },
     "detail": {
       "edit_button": "Bewerken",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Voer bedragen alleen als getal in, bijv. 5 of 2,50, zonder valutateken of tekst.",
       "invalid_date": "Voer een geldige datum in.",
       "invalid_quantity": "Voer als aantal een geheel getal van 1 of meer in."
+    },
+    "locations": {
+      "title": "Opslaglocaties",
+      "error_missing_name": "Geef een naam voor de locatie op.",
+      "error_duplicate_name": "Er bestaat al een locatie met deze naam.",
+      "name_placeholder": "bijv. gereedschapsschuur, kelder clubhuis",
+      "description_placeholder": "Optionele beschrijving",
+      "add_button": "Toevoegen",
+      "col_name": "Naam",
+      "col_description": "Beschrijving",
+      "delete_confirm": "Deze locatie verwijderen? Voorwerpen daar krijgen alleen geen locatie meer, ze worden niet verwijderd.",
+      "empty": "Nog geen opslaglocaties."
     }
   },
   "tasks": {

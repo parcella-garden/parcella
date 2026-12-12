@@ -2,7 +2,7 @@
 
 Das Inventar ist das Bestandsverzeichnis des Vereins: alles, was dem Verein
 gehört, und Dinge, die Mitgliedern persönlich gehören, aber auf
-Vereinsgelände lagern. Gegenstände sind in selbst festgelegte Kategorien
+Vereinsgelände lagern. Gegenstände sind in selbst festgelegten Lagerorten aufbewahrt und in selbst festgelegte Kategorien
 gruppiert, haben Kaufpreis, aktuellen Wert und Wiederbeschaffungswert und
 lassen sich mit einem einfachen Ausleih- und Rückgabesystem an Mitglieder
 verleihen.
@@ -15,9 +15,9 @@ verleihen.
     - **Lesen** -- die Liste der Gegenstände, ihre Seiten und die aktiven
       Ausleihen sehen.
     - **Schreiben** -- Gegenstände anlegen, bearbeiten und ausmustern,
-      Kategorien verwalten, Gegenstände ausleihen und als zurückgegeben
+      Kategorien und Lagerorte verwalten, Gegenstände ausleihen und als zurückgegeben
       markieren.
-    - **Löschen** -- Gegenstände und Kategorien endgültig löschen.
+    - **Löschen** -- Gegenstände, Kategorien und Lagerorte endgültig löschen.
 
     Eingeschaltet wird das Modul mit **Inventar** unter
     [Module ein- und ausschalten](../administration/modules.md). Es ist
@@ -38,15 +38,17 @@ Die Karten sind zugeklappt: Ein Klick auf die Kopfzeile einer Kategorie öffnet 
 |---|---|
 | **Aktive Ausleihen** | Öffnet die [Liste von allem, was gerade verliehen ist](#active-loans). |
 | **Kategorien verwalten** | Öffnet die [Kategorien](#inventory-categories). Erscheint nur mit Schreibrecht. |
+| **Lagerorte verwalten** | Öffnet die [Lagerorte](#storage-locations). Erscheint nur mit Schreibrecht. |
 | **Neuer Gegenstand** | Öffnet ein leeres [Gegenstandsformular](#item-form). Erscheint nur mit Schreibrecht. |
 | **Alle Kategorien** / eine Kategorie | Zeigt nur die Gegenstände einer Kategorie. |
+| **Alle Lagerorte** / ein Lagerort | Zeigt nur die Gegenstände an einem Lagerort. Lässt sich mit dem Kategoriefilter kombinieren. |
 | **Ausgemusterte Gegenstände einbeziehen** | Listet auch [ausgemusterte](#retiring-and-deleting) Gegenstände, grau mit einem Badge **Ausgemustert**. Standardmäßig aus. |
 
 | Spalte | Was sie zeigt |
 |---|---|
 | **Name** | Der Gegenstand, verlinkt auf seine Seite. Badges: **Ausgemustert**, **Ausleihbar**. |
 | **Eigentümer** | **Vereinseigentum** oder **Mitgliedseigentum**. |
-| **Lagerort** | Der Lagerort. |
+| **Lagerort** | Der [Lagerort](#storage-locations). |
 | **Menge** | Bei ausleihbaren Gegenständen verfügbar / vorhanden (z. B. **1 / 2**, wenn einer von zweien verliehen ist); sonst die vorhandene Menge. |
 | **Wert** | Der aktuelle Wert aller Stücke zusammen (Wert pro Stück × Anzahl), falls eingetragen. Bei mehr als einem Stück steht die Rechnung darunter. |
 | Augen-Schaltfläche | Öffnet den Gegenstand. |
@@ -143,7 +145,13 @@ dem Titel **Inventargegenstand**.
 | **Name** | Was der Gegenstand ist. Pflicht. |
 | **Kategorie** | Eine deiner [Kategorien](#inventory-categories) oder **Keine Kategorie**. |
 | **Beschreibung** | Freiwillige längere Beschreibung. |
-| **Lagerort** | Wo er aufbewahrt wird, z. B. „Geräteschuppen“. |
+| **Lagerort** | Einer deiner [Lagerorte](#storage-locations) oder **Kein Lagerort**. Unabhängig von der Kategorie. |
+
+Ein Gegenstand hat einen Lagerort. Liegen Stücke derselben Sache an
+verschiedenen Orten -- etwa zwei Grills im Geräteschuppen und einer im
+Vereinsheim --, leg pro Ort einen Gegenstand an: „Grill“ mit Anzahl 2 im
+Geräteschuppen und „Grill“ mit Anzahl 1 im Vereinsheim. Beide können in
+derselben Kategorie sein.
 
 ### Eigentum {#ownership}
 
@@ -219,6 +227,33 @@ braucht Schreibrecht. **Zurück** führt zur Liste zurück.
 Umbenennen lassen sich Kategorien auf dieser Seite nicht. Leg dazu die neue
 Kategorie an, verschieb die Gegenstände durch Bearbeiten dorthin und lösch
 die alte.
+
+## Lagerorte {#storage-locations}
+
+![Lagerorte](../assets/screenshots/inventory/locations.png)
+
+**Lagerorte verwalten** in der Inventarliste öffnet diese Seite. Sie
+braucht Schreibrecht. **Zurück** führt zur Liste zurück. Lagerorte
+funktionieren wie die Kategorien, aber unabhängig von ihnen: Ein
+Gegenstand hat eine Kategorie *und* einen Lagerort.
+
+| Feld / Schaltfläche | Was es bewirkt |
+|---|---|
+| Name (z. B. „Geräteschuppen, Vereinsheim-Keller“) | Der Name des neuen Lagerorts. Pflicht; darf noch nicht existieren („Ein Lagerort mit diesem Namen existiert bereits.“). |
+| **Optionale Beschreibung** | Eine kurze Beschreibung, z. B. wo der Schlüssel liegt. |
+| **Hinzufügen** | Legt den Lagerort an. |
+| Spalten **Name**, **Beschreibung** | Die bestehenden Lagerorte. |
+| Papierkorb-Schaltfläche | Löscht den Lagerort nach einer Bestätigung. Seine Gegenstände werden **nicht** gelöscht -- sie haben dann nur keinen Lagerort mehr. Braucht Löschrecht. |
+
+Umbenennen lassen sich Lagerorte auf dieser Seite nicht, genau wie Kategorien.
+
+!!! note "Aus einer älteren Version"
+    Vor Version 7.4 war der Lagerort ein freier Text an jedem Gegenstand.
+    Das Update macht aus jedem unterschiedlichen Text einen Lagerort auf
+    dieser Seite und ordnet die Gegenstände ihm zu. Texte, die sich nur
+    leicht unterscheiden („Geräteschuppen“ und „geräteschuppen“), werden
+    zwei Lagerorte: verschieb die Gegenstände zu einem davon und lösch den
+    anderen.
 
 ## Aktive Ausleihen {#active-loans}
 

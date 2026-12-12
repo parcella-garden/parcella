@@ -2190,7 +2190,9 @@
       "borrowable_badge": "Empruntable",
       "owner_member": "Propriété d'un membre",
       "owner_club": "Propriété du club",
-      "empty": "Aucun objet dans l'inventaire pour le moment."
+      "empty": "Aucun objet dans l'inventaire pour le moment.",
+      "manage_locations_link": "Gérer les emplacements",
+      "all_locations": "Tous les emplacements"
     },
     "categories": {
       "title": "Catégories d'inventaire",
@@ -2236,7 +2238,8 @@
       "default_loan_fee_hint": "Pré-remplit les frais lors de l'emprunt ; toujours modifiable par prêt.",
       "label_notes": "Notes",
       "save_button": "Enregistrer",
-      "cancel_button": "Annuler"
+      "cancel_button": "Annuler",
+      "no_location": "Aucun emplacement"
     },
     "detail": {
       "edit_button": "Modifier",
@@ -2296,6 +2299,18 @@
       "invalid_amount": "Veuillez saisir les montants uniquement sous forme de nombre, p. ex. 5 ou 2,50, sans symbole monétaire ni texte.",
       "invalid_date": "Veuillez saisir une date valide.",
       "invalid_quantity": "Veuillez saisir comme quantité un nombre entier d'au moins 1."
+    },
+    "locations": {
+      "title": "Emplacements de stockage",
+      "error_missing_name": "Veuillez indiquer un nom d'emplacement.",
+      "error_duplicate_name": "Un emplacement portant ce nom existe déjà.",
+      "name_placeholder": "p. ex. abri à outils, cave du club-house",
+      "description_placeholder": "Description facultative",
+      "add_button": "Ajouter",
+      "col_name": "Nom",
+      "col_description": "Description",
+      "delete_confirm": "Supprimer cet emplacement ? Les objets qui s'y trouvent n'auront simplement plus d'emplacement, ils ne seront pas supprimés.",
+      "empty": "Aucun emplacement pour l'instant."
     }
   },
   "tasks": {
