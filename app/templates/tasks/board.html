@@ -82,7 +82,11 @@
     .kanban-card:active { cursor: grabbing; }
     .kanban-card.dragging { opacity: 0.4; }
     .kanban-card-title { font-weight: 600; font-size: 0.92rem; }
-    .kanban-card-meta { font-size: 0.75rem; color: #6c757d; margin-top: 0.35rem; }
+    /* Wraps, so any number of assignees stays inside the card (issue #506). */
+    .kanban-card-meta { font-size: 0.75rem; color: #6c757d; margin-top: 0.35rem;
+                        display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; }
+    .kanban-card-assignee { display: inline-flex; align-items: center; gap: 0.25rem; min-width: 0; max-width: 100%; }
+    .kanban-card-assignee-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kanban-card-overdue { color: #b91c1c; font-weight: 600; }
     .kanban-card-done { opacity: 0.7; }
     .kanban-card-done .kanban-card-title a { text-decoration: line-through !important; }
@@ -246,9 +250,9 @@
                 {% if task.assignees or task.due_date %}
                 <div class="kanban-card-meta">
                     {% if task.assignees %}
-                    <span class="d-inline-flex align-items-center gap-1">
-                        {% for a in task.assignees %}{{ user_avatar(a.user, size=16) }}{{ a.user.name }}{% if not loop.last %},{% endif %}{% endfor %}
-                    </span>
+                    {% for a in task.assignees %}
+                    <span class="kanban-card-assignee">{{ user_avatar(a.user, size=16) }}<span class="kanban-card-assignee-name">{{ a.user.name }}{% if not loop.last %},{% endif %}</span></span>
+                    {% endfor %}
                     {% endif %}
                     {% if task.assignees and task.due_date %} &middot; {% endif %}
                     {% if task.due_date %}
