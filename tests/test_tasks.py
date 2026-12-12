@@ -455,6 +455,8 @@ async def test_web_form_supports_multiple_assignees(client, admin_user):
     board_response = await client.get("/tasks/")
     assert alice.name in board_response.text
     assert bob.name in board_response.text
+    # Each assignee is its own wrapping unit, so many names stay inside the card (#506).
+    assert board_response.text.count('class="kanban-card-assignee"') == 2
 
     import re
     m = re.search(r'/tasks/([a-f0-9-]+)/edit', board_response.text)
