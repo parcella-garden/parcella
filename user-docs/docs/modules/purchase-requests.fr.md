@@ -1,5 +1,8 @@
 # Demandes d'achat {#purchase-requests}
 
+!!! warning "Pas encore mise à jour"
+    Cette page décrit une version plus ancienne. La version anglaise est à jour (change de langue en haut).
+
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 

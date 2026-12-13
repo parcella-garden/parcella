@@ -11,6 +11,9 @@ request right on its page.
       for **Purchase Requests** (see [Groups](../administration/groups.md)).
     - **Create requests and change the supplier:** **Write** for
       **Purchase Requests**.
+    - **Edit or withdraw a request:** **Write**, and you must be the
+      requester or the person who entered it -- board members and
+      administrators can edit or withdraw any open request.
     - **Approve or reject:** only board members and administrators, or
       users in a group with full access. A normal **Write** permission
       is not enough.
@@ -37,11 +40,14 @@ These rules always apply, whoever is using the app:
    on someone else's behalf: they count as the requester's side and
    can't give one of the two approvals themselves.
 4. **One rejection is enough.** Any board member can reject an open
-   request, with a reason. The requester can reject their own request
-   too -- for example to withdraw it.
-5. Once a request is **Approved** or **Rejected**, it's final. No more
-   approvals or rejections are possible, and there's no way to reopen
-   it.
+   request, with a reason.
+5. **Changing a request clears its approvals.** If an open request is
+   [edited](#edit-or-withdraw-a-request) and its content actually
+   changes, every approval it had is removed and it needs two approvals
+   again -- an approval only counts for what the board member saw.
+6. Once a request is **Approved**, **Rejected** or **Withdrawn**, it's
+   final. No more approvals, rejections or edits are possible, and
+   there's no way to reopen it.
 
 !!! note
     Approvals and rejections don't send e-mails. Only new comments do
@@ -56,12 +62,12 @@ These rules always apply, whoever is using the app:
 | Field / button | What it does |
 |---|---|
 | **New purchase request** | Opens the [form](#new-purchase-request). Only shown with write permission. |
-| **Open** / **Approved** / **Rejected** / **All** | Shows only requests in that status, or all of them. **Open** is selected when you come to the page. |
+| **Open** / **Approved** / **Rejected** / **Withdrawn** / **All** | Shows only requests in that status, or all of them. **Open** is selected when you come to the page. |
 | **Title** | What should be purchased; links to the request. |
 | **Requester** | The requester's name. For a request entered on someone's behalf, the name typed in (or their e-mail address if no name was given). |
 | **Estimated cost** | The estimated cost, or "–" if none was entered. |
 | **Approvals** | For open requests, how many of the two required approvals exist, e.g. **1 / 2**. "–" for closed requests. |
-| **Status** | **Open**, **Approved** or **Rejected**. |
+| **Status** | **Open**, **Approved**, **Rejected** or **Withdrawn**. |
 | Eye button | Opens the request. |
 
 ## New purchase request
@@ -120,6 +126,17 @@ Below the details, a closed request shows a banner:
 
 - **Approved** -- with the date and time of the second approval.
 - **Rejected** -- with who rejected it, when, and the reason.
+- **Withdrawn** -- with who withdrew it and when.
+
+### Edit or withdraw a request
+
+While a request is **Open**, its requester, the person who entered it,
+and board members see two buttons at the top of the page:
+
+| Button | What it does |
+|---|---|
+| **Edit** | Opens the **Edit purchase request** form with the title, justification, link and estimated cost. Click **Save** to keep your changes. If the request already has approvals, the form warns you: saving a real change removes them, and the request needs two approvals again. Saving without changing anything keeps them. The requester and supplier aren't changed here (the supplier has its own **Save** on the request page). |
+| **Withdraw** | Asks for confirmation, then sets the request to **Withdrawn**. Nothing is deleted: the request and its discussion stay visible under **Withdrawn** and **All**, but it can't be approved, edited or reopened. |
 
 ### Discussion
 

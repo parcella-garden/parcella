@@ -5,6 +5,18 @@
 {% block page_title %}{{ pr.title }}{% endblock %}
 
 {% block topbar_actions %}
+{% if can_change %}
+<a href="/purchase-requests/{{ pr.id }}/edit" class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-pencil me-1"></i>{{ t('purchase_requests.detail.edit_button') }}
+</a>
+<form method="post" action="/purchase-requests/{{ pr.id }}/withdraw" class="d-inline"
+      onsubmit="return confirm({{ t('purchase_requests.detail.withdraw_confirm')|tojson|forceescape }})">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>{{ t('purchase_requests.detail.withdraw_button') }}
+    </button>
+</form>
+{% endif %}
 <a href="/purchase-requests/" class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-arrow-left me-1"></i>{{ t('purchase_requests.detail.back') }}
 </a>
@@ -85,6 +97,12 @@
             {{ t('purchase_requests.detail.rejected_by', name=(pr.rejected_by.name if pr.rejected_by else t('purchase_requests.detail.unknown'))) }}
             {{ t('purchase_requests.detail.rejected_on', date=pr.rejected_at.strftime('%d.%m.%Y %H:%M') if pr.rejected_at else '') }}<br>
             <span style="white-space: pre-wrap;">{{ pr.rejection_reason }}</span>
+        </div>
+        {% elif pr.status.value == 'WITHDRAWN' %}
+        <div class="alert alert-secondary">
+            <strong><i class="bi bi-arrow-counterclockwise me-1"></i>{{ t('purchase_requests.detail.withdrawn_banner') }}</strong>
+            {{ t('purchase_requests.detail.rejected_by', name=(pr.withdrawn_by.name if pr.withdrawn_by else t('purchase_requests.detail.unknown'))) }}
+            {{ t('purchase_requests.detail.rejected_on', date=pr.withdrawn_at.strftime('%d.%m.%Y %H:%M') if pr.withdrawn_at else '') }}
         </div>
         {% elif pr.status.value == 'APPROVED' %}
         <div class="alert alert-success">

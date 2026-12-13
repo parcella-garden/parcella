@@ -27,11 +27,12 @@ from app.module_flags import require_module
 from app.services.errors import ServiceError
 from app.services.purchase_requests import (
     create_purchase_request, send_confirmation_email, approve_purchase_request, reject_purchase_request,
-    add_comment, notify_comment,
+    add_comment, notify_comment, update_purchase_request, withdraw_purchase_request,
 )
+from app.permissions import is_full_access_user
 from app.services.external_contacts import get_contact
 from app.schemas import (
-    PurchaseRequestCreate, PurchaseRequestOut, PurchaseRequestDetailOut, PurchaseRequestRejectRequest,
+    PurchaseRequestCreate, PurchaseRequestUpdate, PurchaseRequestOut, PurchaseRequestDetailOut, PurchaseRequestRejectRequest,
     PurchaseRequestCommentCreate, PurchaseRequestCommentOut,
 )
 
@@ -112,6 +113,55 @@ async def purchase_request_create(
             pr, admin_name=user.name, confirmation_link=confirmation_link, lang=lang, db=db,
         )
 
+    return pr
+
+
+@router.put(
+    "/{request_id}", response_model=PurchaseRequestDetailOut,
+    summary="Edit purchase request",
+    description="Only while OPEN, by the requester, whoever entered it, or full module access. "
+                "If the content changes, every approval is cleared (four-eyes starts over).",
+)
+async def purchase_request_update(
+    request_id: str, payload: PurchaseRequestUpdate, request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("purchase_requests", "write")),
+):
+    pr = await _load_with_details(db, request_id)
+    if not pr:
+        raise HTTPException(status_code=404, detail="Purchase request not found")
+    try:
+        await update_purchase_request(
+            db, pr, acting_user_id=user.id, is_full_access=await is_full_access_user(db, user),
+            title=payload.title, justification=payload.justification, link=payload.link,
+            estimated_cost_eur=payload.estimated_cost_eur,
+        )
+    except ServiceError as e:
+        raise HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
+    await db.commit()
+    return await _load_with_details(db, request_id)
+
+
+@router.post(
+    "/{request_id}/withdraw", response_model=PurchaseRequestOut,
+    summary="Withdraw purchase request",
+    description="Only while OPEN, by the requester, whoever entered it, or full module access. "
+                "Sets the status to WITHDRAWN; nothing is deleted.",
+)
+async def purchase_request_withdraw(
+    request_id: str, request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("purchase_requests", "write")),
+):
+    pr = await _load_with_details(db, request_id)
+    if not pr:
+        raise HTTPException(status_code=404, detail="Purchase request not found")
+    try:
+        await withdraw_purchase_request(db, pr, acting_user_id=user.id, is_full_access=await is_full_access_user(db, user))
+    except ServiceError as e:
+        raise HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
+    await db.commit()
+    await db.refresh(pr)
     return pr
 
 

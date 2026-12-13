@@ -120,7 +120,9 @@
     "csrf_invalid": "Beveiligingscontrole mislukt. De pagina stond waarschijnlijk te lang open -- ga terug, herlaad de pagina en probeer het opnieuw.",
     "own_password_reset_use_change_password": "Gebruik voor uw eigen account „Wachtwoord wijzigen”.",
     "comment_empty": "De reactie is leeg.",
-    "comment_too_long": "De reactie is te lang (maximaal {max} tekens)."
+    "comment_too_long": "De reactie is te lang (maximaal {max} tekens).",
+    "purchase_request_not_open": "Alleen openstaande aankoopaanvragen kunnen worden gewijzigd.",
+    "purchase_request_fields_required": "Titel en motivering zijn verplicht."
   },
   "auth": {
     "login": {
@@ -1141,7 +1143,9 @@
       "status_open": "Open",
       "status_approved": "Goedgekeurd",
       "status_rejected": "Afgewezen",
-      "empty": "Geen aankoopaanvragen gevonden."
+      "empty": "Geen aankoopaanvragen gevonden.",
+      "filter_withdrawn": "Ingetrokken",
+      "status_withdrawn": "Ingetrokken"
     },
     "form": {
       "title": "Nieuwe aankoopaanvraag",
@@ -1158,7 +1162,10 @@
       "label_person_email": "E-mailadres",
       "person_email_help": "De persoon ontvangt een link om de gegevens te bevestigen.",
       "cancel": "Annuleren",
-      "button_create": "Aankoopaanvraag aanmaken"
+      "button_create": "Aankoopaanvraag aanmaken",
+      "edit_title": "Aankoopaanvraag bewerken",
+      "button_save": "Opslaan",
+      "edit_resets_approvals": "Deze aanvraag heeft al goedkeuringen. Als je hem wijzigt, worden ze gewist en moet hij opnieuw worden goedgekeurd."
     },
     "detail": {
       "back": "Terug",
@@ -1191,7 +1198,11 @@
       "comment_deleted_user": "Verwijderde gebruiker",
       "comment_placeholder": "Stel een vraag of voeg een opmerking toe, bijv. \"zoiets hebben we al\"",
       "comment_hint": "Wordt gemaild naar de aanvrager en iedereen in de discussie.",
-      "comment_button": "Reageren"
+      "comment_button": "Reageren",
+      "edit_button": "Bewerken",
+      "withdraw_button": "Intrekken",
+      "withdraw_confirm": "Deze aankoopaanvraag intrekken? Hij kan niet opnieuw worden geopend.",
+      "withdrawn_banner": "Ingetrokken"
     },
     "confirm": {
       "title": "Aankoopaanvraag bevestigen",

@@ -17,6 +17,7 @@
             <a href="/purchase-requests/?filter=open" class="btn btn-{{ 'primary' if filter == 'open' else 'outline-secondary' }}">{{ t('purchase_requests.overview.filter_open') }}</a>
             <a href="/purchase-requests/?filter=approved" class="btn btn-{{ 'primary' if filter == 'approved' else 'outline-secondary' }}">{{ t('purchase_requests.overview.filter_approved') }}</a>
             <a href="/purchase-requests/?filter=rejected" class="btn btn-{{ 'primary' if filter == 'rejected' else 'outline-secondary' }}">{{ t('purchase_requests.overview.filter_rejected') }}</a>
+            <a href="/purchase-requests/?filter=withdrawn" class="btn btn-{{ 'primary' if filter == 'withdrawn' else 'outline-secondary' }}">{{ t('purchase_requests.overview.filter_withdrawn') }}</a>
             <a href="/purchase-requests/?filter=all" class="btn btn-{{ 'primary' if filter == 'all' else 'outline-secondary' }}">{{ t('purchase_requests.overview.filter_all') }}</a>
         </div>
     </div>
@@ -57,6 +58,8 @@
                             <span class="badge" style="background: #fef3c7; color: #92400e;">{{ t('purchase_requests.overview.status_open') }}</span>
                             {% elif pr.status.value == 'APPROVED' %}
                             <span class="badge badge-aktiv">{{ t('purchase_requests.overview.status_approved') }}</span>
+                            {% elif pr.status.value == 'WITHDRAWN' %}
+                            <span class="badge" style="background: #f3f4f6; color: #4b5563;">{{ t('purchase_requests.overview.status_withdrawn') }}</span>
                             {% else %}
                             <span class="badge" style="background: #fee2e2; color: #991b1b;">{{ t('purchase_requests.overview.status_rejected') }}</span>
                             {% endif %}

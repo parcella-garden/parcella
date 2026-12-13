@@ -80,6 +80,23 @@ breaks before it goes into the subject header. Sent right after the
 commit, like the confirmation email; a failing SMTP server doesn't lose
 the comment.
 
+**Edit and withdraw (issue #508).** While a request is OPEN, its
+requester (`requested_by_id`), whoever entered it (`created_by_id`), or
+the board (full access) can edit the content fields or withdraw it; both
+also need `purchase_requests` write. The rule lives in
+`_check_can_change()` in the service, so HTML and API share it.
+- *Editing clears every approval* if the content actually changed
+  (title, justification, link, cost compared after normalising). An
+  approval covers the content the approver saw; keeping it would let
+  someone collect one approval for 20 EUR and then raise it to 2000.
+  Saving without a change keeps the approvals. Requester and
+  confirmation fields aren't editable (they'd interact with the
+  emailed deep link); the supplier keeps its own form.
+- *Withdraw is a status, not a delete* (ADR 0005): WITHDRAWN plus
+  `withdrawn_by_id`/`withdrawn_at`, final like APPROVED/REJECTED, the
+  discussion stays. Before this, the docs told requesters to "reject"
+  their own request, which only the board could actually do.
+
 ## REST API
 
 Complete from the start (`/api/v1/purchase-requests`), following the same
@@ -90,6 +107,9 @@ approval authority here is deliberately narrower than ordinary module
 write access, mirroring the HTML side's `require_admin`.
 `GET`/`POST /{id}/comments` (issue #249) need only read access, like
 the web form, and go through the same `add_comment()`/`notify_comment()`.
+`PUT /{id}` and `POST /{id}/withdraw` (issue #508) need write access
+plus the ownership/full-access rule above; 409 once the request isn't
+OPEN.
 
 **Implementation note (ADR 0070):** request creation, the four-eyes
 approval/rejection rules, and the confirmation email now live in
@@ -124,3 +144,7 @@ no API equivalent and stays entirely HTML-side.
   carry a reply box later.
 - No notification for approvals/rejections themselves, only for
   comments.
+- Editing a request entered for an external requester keeps their
+  "confirmed" badge, although they confirmed the old content; no new
+  confirmation email is sent. Approvers who lose their approval
+  through an edit aren't notified either.
