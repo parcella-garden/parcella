@@ -235,3 +235,85 @@ async def test_on_behalf_ticked_without_name_or_email_is_your_own_request(client
     async with AsyncSessionLocal() as db:
         pr = (await db.execute(select(PurchaseRequest).where(PurchaseRequest.title == "Gießkanne"))).scalar_one()
     assert pr.requested_by_id == pr.created_by_id and pr.requester_name is None
+
+
+# ---------------------------------------------------------------------------
+# Issue #508: edit / withdraw your own request
+# ---------------------------------------------------------------------------
+
+async def _writer(email: str):
+    """A plain member whose group grants purchase_requests write -- no board rights."""
+    from sqlalchemy import select
+    from app.auth import hash_password
+    from app.database import AsyncSessionLocal
+    from app.models import Group, GroupMembership, GroupModulePermission, User, UserRole
+
+    async with AsyncSessionLocal() as db:
+        user = User(email=email, name=email, password_hash=hash_password("testpasswort123"), role=UserRole.READONLY)
+        db.add(user)
+        group = (await db.execute(select(Group).where(Group.name == "PR writers"))).scalar_one_or_none()
+        if group is None:
+            group = Group(name="PR writers")
+            db.add(group)
+            await db.flush()
+            db.add(GroupModulePermission(group_id=group.id, module="purchase_requests", can_read=True, can_write=True))
+        await db.flush()
+        db.add(GroupMembership(user_id=user.id, group_id=group.id))
+        await db.commit()
+
+
+async def test_requester_edit_clears_approvals_and_others_cannot_change(client, admin_user, board_user):
+    await _writer("requester@example.com")
+    await _writer("someone-else@example.com")
+    own = auth_header(await login(client, "requester@example.com"))
+    pr = (await client.post("/api/v1/purchase-requests", json={
+        "title": "Leiter", "justification": "Für die Hecke", "estimated_cost_eur": "12.30",
+    }, headers=own)).json()
+    board = auth_header(await login(client, "vorstand@example.com"))
+    assert (await client.post(f"/api/v1/purchase-requests/{pr['id']}/approve", headers=board)).status_code == 200
+
+    # Saving unchanged content keeps the approval (12.3 vs the stored 12.30).
+    same = {"title": "Leiter", "justification": "Für die Hecke", "estimated_cost_eur": "12.3"}
+    r = await client.put(f"/api/v1/purchase-requests/{pr['id']}", json=same, headers=own)
+    assert r.status_code == 200 and len(r.json()["approvals"]) == 1
+
+    # A real change clears it: the approver approved different content.
+    r = await client.put(f"/api/v1/purchase-requests/{pr['id']}", json={**same, "estimated_cost_eur": "99"}, headers=own)
+    assert r.status_code == 200 and r.json()["approvals"] == [] and r.json()["status"] == "OPEN"
+
+    other = auth_header(await login(client, "someone-else@example.com"))
+    assert (await client.put(f"/api/v1/purchase-requests/{pr['id']}", json=same, headers=other)).status_code == 403
+    assert (await client.post(f"/api/v1/purchase-requests/{pr['id']}/withdraw", headers=other)).status_code == 403
+
+    r = await client.post(f"/api/v1/purchase-requests/{pr['id']}/withdraw", headers=own)
+    assert r.status_code == 200 and r.json()["status"] == "WITHDRAWN" and r.json()["withdrawn_at"]
+    # Withdrawn is final: no edit, no approval.
+    assert (await client.put(f"/api/v1/purchase-requests/{pr['id']}", json=same, headers=own)).status_code == 409
+    assert (await client.post(f"/api/v1/purchase-requests/{pr['id']}/approve", headers=board)).status_code == 409
+
+
+async def test_board_edits_and_withdraws_via_web(client, admin_user, board_user):
+    from app.database import AsyncSessionLocal
+    from app.models import PurchaseRequest
+
+    await client.post("/auth/login", data={"email": "vorstand@example.com", "password": "testpasswort123"})
+    r = await client.post("/purchase-requests/new", data={"title": "Spaten", "justification": "x"})
+    pr_id = r.headers["location"].rsplit("/", 1)[1]
+    client.cookies.clear()
+
+    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
+    page = (await client.get(f"/purchase-requests/{pr_id}")).text
+    assert f"/purchase-requests/{pr_id}/edit" in page and f"/purchase-requests/{pr_id}/withdraw" in page
+    assert 'value="Spaten"' in (await client.get(f"/purchase-requests/{pr_id}/edit")).text
+
+    r = await client.post(f"/purchase-requests/{pr_id}/edit", data={
+        "title": "Zwei Spaten", "justification": "y", "link": "javascript:alert(1)", "estimated_cost_eur": "45,50",
+    })
+    assert r.status_code == 303
+    assert (await client.post(f"/purchase-requests/{pr_id}/withdraw")).status_code == 303
+    async with AsyncSessionLocal() as db:
+        pr = await db.get(PurchaseRequest, pr_id)
+    assert pr.title == "Zwei Spaten" and float(pr.estimated_cost_eur) == 45.5
+    assert pr.link is None  # rendered as an href: only http(s) is kept
+    assert pr.status.value == "WITHDRAWN" and pr.withdrawn_by_id == admin_user.id
+    assert "Withdrawn" in (await client.get("/purchase-requests/?filter=withdrawn")).text

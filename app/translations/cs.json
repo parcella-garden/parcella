@@ -120,7 +120,9 @@
     "csrf_invalid": "Bezpečnostní kontrola selhala. Stránka byla pravděpodobně otevřená příliš dlouho -- vraťte se, načtěte ji znovu a zkuste to znovu.",
     "own_password_reset_use_change_password": "Pro vlastní účet použijte „Změnit heslo“.",
     "comment_empty": "Komentář je prázdný.",
-    "comment_too_long": "Komentář je příliš dlouhý (nejvýše {max} znaků)."
+    "comment_too_long": "Komentář je příliš dlouhý (nejvýše {max} znaků).",
+    "purchase_request_not_open": "Měnit lze jen otevřené žádosti o nákup.",
+    "purchase_request_fields_required": "Název a zdůvodnění jsou povinné."
   },
   "auth": {
     "login": {
@@ -1141,7 +1143,9 @@
       "status_open": "Otevřená",
       "status_approved": "Schválená",
       "status_rejected": "Zamítnutá",
-      "empty": "Nebyly nalezeny žádné žádosti o nákup."
+      "empty": "Nebyly nalezeny žádné žádosti o nákup.",
+      "filter_withdrawn": "Stažené",
+      "status_withdrawn": "Stažena"
     },
     "form": {
       "title": "Nová žádost o nákup",
@@ -1158,7 +1162,10 @@
       "label_person_email": "E-mailová adresa",
       "person_email_help": "Osoba obdrží odkaz pro potvrzení údajů.",
       "cancel": "Zrušit",
-      "button_create": "Vytvořit žádost o nákup"
+      "button_create": "Vytvořit žádost o nákup",
+      "edit_title": "Upravit žádost o nákup",
+      "button_save": "Uložit",
+      "edit_resets_approvals": "Tato žádost už má schválení. Když ji změníš, schválení se zruší a musí být schválena znovu."
     },
     "detail": {
       "back": "Zpět",
@@ -1191,7 +1198,11 @@
       "comment_deleted_user": "Smazaný uživatel",
       "comment_placeholder": "Položte otázku nebo přidejte poznámku, např. „něco takového už máme“",
       "comment_hint": "Odešle se e-mailem žadateli a všem v diskusi.",
-      "comment_button": "Komentovat"
+      "comment_button": "Komentovat",
+      "edit_button": "Upravit",
+      "withdraw_button": "Stáhnout",
+      "withdraw_confirm": "Stáhnout tuto žádost o nákup? Nelze ji znovu otevřít.",
+      "withdrawn_banner": "Stažena"
     },
     "confirm": {
       "title": "Potvrdit žádost o nákup",

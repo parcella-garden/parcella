@@ -120,7 +120,9 @@
     "csrf_invalid": "Échec du contrôle de sécurité. La page est probablement restée ouverte trop longtemps -- revenez en arrière, rechargez-la et réessayez.",
     "own_password_reset_use_change_password": "Pour votre propre compte, utilisez « Changer le mot de passe ».",
     "comment_empty": "Le commentaire est vide.",
-    "comment_too_long": "Le commentaire est trop long ({max} caractères au maximum)."
+    "comment_too_long": "Le commentaire est trop long ({max} caractères au maximum).",
+    "purchase_request_not_open": "Seules les demandes d'achat ouvertes peuvent être modifiées.",
+    "purchase_request_fields_required": "Le titre et la justification sont obligatoires."
   },
   "auth": {
     "login": {
@@ -1141,7 +1143,9 @@
       "status_open": "Ouverte",
       "status_approved": "Approuvée",
       "status_rejected": "Rejetée",
-      "empty": "Aucune demande d'achat trouvée."
+      "empty": "Aucune demande d'achat trouvée.",
+      "filter_withdrawn": "Retirées",
+      "status_withdrawn": "Retirée"
     },
     "form": {
       "title": "Nouvelle demande d'achat",
@@ -1158,7 +1162,10 @@
       "label_person_email": "Adresse e-mail",
       "person_email_help": "La personne recevra un lien pour confirmer les détails.",
       "cancel": "Annuler",
-      "button_create": "Créer une demande d'achat"
+      "button_create": "Créer une demande d'achat",
+      "edit_title": "Modifier la demande d'achat",
+      "button_save": "Enregistrer",
+      "edit_resets_approvals": "Cette demande a déjà des approbations. Si tu la modifies, elles sont annulées et elle doit être approuvée à nouveau."
     },
     "detail": {
       "back": "Retour",
@@ -1191,7 +1198,11 @@
       "comment_deleted_user": "Utilisateur supprimé",
       "comment_placeholder": "Posez une question ou ajoutez une remarque, p. ex. « nous en avons déjà un »",
       "comment_hint": "Envoyé par e-mail au demandeur et à tous les participants de la discussion.",
-      "comment_button": "Commenter"
+      "comment_button": "Commenter",
+      "edit_button": "Modifier",
+      "withdraw_button": "Retirer",
+      "withdraw_confirm": "Retirer cette demande d'achat ? Elle ne pourra pas être rouverte.",
+      "withdrawn_banner": "Retirée"
     },
     "confirm": {
       "title": "Confirmer la demande d'achat",

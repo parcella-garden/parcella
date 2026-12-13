@@ -20,7 +20,7 @@ from app.models import (
     PurchaseRequest, PurchaseRequestApproval, PurchaseRequestComment, PurchaseRequestStatus, User,
 )
 from app.auth import require_admin
-from app.permissions import require_permission
+from app.permissions import jinja_has_perm, require_permission
 from app.i18n import t_for, DEFAULT_LANGUAGE
 from app.module_flags import require_module
 from app.services.errors import ServiceError
@@ -28,6 +28,7 @@ from app.routers.external_contacts import picker_contacts, resolve_picked_contac
 from app.services.purchase_requests import (
     MAX_COMMENT_LENGTH, REQUIRED_APPROVALS, create_purchase_request, send_confirmation_email,
     approve_purchase_request, reject_purchase_request, add_comment, notify_comment,
+    update_purchase_request, withdraw_purchase_request,
 )
 
 router = APIRouter(
@@ -48,6 +49,14 @@ def _confirmation_token_expired(pr: PurchaseRequest) -> bool:
     return datetime.now(timezone.utc) - pr.created_at > timedelta(days=_CONFIRMATION_TOKEN_MAX_AGE_DAYS)
 
 
+def _parse_cost(raw: str) -> Optional[float]:
+    # An unparseable amount is dropped rather than failing the form (cost is optional).
+    try:
+        return float(raw.replace(",", ".")) if raw.strip() else None
+    except ValueError:
+        return None
+
+
 async def _load_with_details(db: AsyncSession, request_id: str) -> Optional[PurchaseRequest]:
     result = await db.execute(
         select(PurchaseRequest)
@@ -55,6 +64,7 @@ async def _load_with_details(db: AsyncSession, request_id: str) -> Optional[Purc
             selectinload(PurchaseRequest.requested_by),
             selectinload(PurchaseRequest.created_by),
             selectinload(PurchaseRequest.rejected_by),
+            selectinload(PurchaseRequest.withdrawn_by),
             selectinload(PurchaseRequest.approvals).selectinload(PurchaseRequestApproval.user),
             selectinload(PurchaseRequest.external_contact),
             selectinload(PurchaseRequest.comments).selectinload(PurchaseRequestComment.created_by),
@@ -91,6 +101,8 @@ async def purchase_requests_overview(
         query = query.where(PurchaseRequest.status == PurchaseRequestStatus.APPROVED)
     elif filter == "rejected":
         query = query.where(PurchaseRequest.status == PurchaseRequestStatus.REJECTED)
+    elif filter == "withdrawn":
+        query = query.where(PurchaseRequest.status == PurchaseRequestStatus.WITHDRAWN)
     # "all": no filter
 
     result = await db.execute(query)
@@ -131,12 +143,7 @@ async def purchase_request_create(
     user = await require_permission(request, db, "purchase_requests", "write")
     contact_id = await resolve_picked_contact(request, db, external_contact_id)
 
-    estimated_cost = None
-    if estimated_cost_eur.strip():
-        try:
-            estimated_cost = float(estimated_cost_eur.replace(",", "."))
-        except ValueError:
-            pass
+    estimated_cost = _parse_cost(estimated_cost_eur)
 
     purchase_request = await create_purchase_request(
         db,
@@ -173,6 +180,9 @@ async def purchase_request_detail(request_id: str, request: Request, db: AsyncSe
     is_board_member = getattr(request.state, "is_full_access", False)
     has_already_approved = any(a.user_id == user.id for a in pr.approvals)
     is_requester = pr.requested_by_id == user.id or pr.created_by_id == user.id
+    # Issue #508: same rule as _check_can_change in the service.
+    can_change = pr.status == PurchaseRequestStatus.OPEN and (is_requester or is_board_member) \
+        and jinja_has_perm(request, "purchase_requests", "write")
 
     return templates.TemplateResponse(request, "purchase_requests/detail.html", {
         "request": request, "user": user, "pr": pr,
@@ -180,6 +190,7 @@ async def purchase_request_detail(request_id: str, request: Request, db: AsyncSe
         "is_board_member": is_board_member,
         "has_already_approved": has_already_approved,
         "is_requester": is_requester,
+        "can_change": can_change,
         "PurchaseRequestStatus": PurchaseRequestStatus,
         "contacts": await picker_contacts(request, db),
         "max_comment_length": MAX_COMMENT_LENGTH,
@@ -220,6 +231,64 @@ async def purchase_request_set_contact(
     if pr is None:
         raise HTTPException(status_code=404, detail=t_for(request, "errors.purchase_request_not_found"))
     pr.external_contact_id = await resolve_picked_contact(request, db, external_contact_id)
+    await db.commit()
+    return RedirectResponse(f"/purchase-requests/{request_id}", status_code=303)
+
+
+# ---------------------------------------------------------------------------
+# Edit / withdraw (issue #508): requester, whoever entered it, or the board
+# ---------------------------------------------------------------------------
+
+async def _load_changeable(request: Request, db: AsyncSession, request_id: str):
+    user = await require_permission(request, db, "purchase_requests", "write")
+    pr = await _load_with_details(db, request_id)
+    if not pr:
+        raise HTTPException(status_code=404, detail=t_for(request, "errors.purchase_request_not_found"))
+    return user, pr, getattr(request.state, "is_full_access", False)
+
+
+@router.get("/{request_id}/edit", response_class=HTMLResponse)
+async def purchase_request_edit_page(request_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    user, pr, is_full_access = await _load_changeable(request, db, request_id)
+    if pr.status != PurchaseRequestStatus.OPEN or not (
+        is_full_access or user.id in (pr.requested_by_id, pr.created_by_id)
+    ):
+        return RedirectResponse(f"/purchase-requests/{request_id}", status_code=302)
+    return templates.TemplateResponse(request, "purchase_requests/form.html", {
+        "request": request, "user": user, "pr": pr, "contacts": None,
+    })
+
+
+@router.post("/{request_id}/edit")
+async def purchase_request_edit(
+    request_id: str,
+    request: Request,
+    title: str = Form(...),
+    justification: str = Form(...),
+    link: str = Form(""),
+    estimated_cost_eur: str = Form(""),
+    db: AsyncSession = Depends(get_db),
+):
+    user, pr, is_full_access = await _load_changeable(request, db, request_id)
+    try:
+        await update_purchase_request(
+            db, pr, acting_user_id=user.id, is_full_access=is_full_access,
+            title=title, justification=justification, link=link,
+            estimated_cost_eur=_parse_cost(estimated_cost_eur),
+        )
+    except ServiceError as e:
+        raise HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
+    await db.commit()
+    return RedirectResponse(f"/purchase-requests/{request_id}", status_code=303)
+
+
+@router.post("/{request_id}/withdraw")
+async def purchase_request_withdraw(request_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    user, pr, is_full_access = await _load_changeable(request, db, request_id)
+    try:
+        await withdraw_purchase_request(db, pr, acting_user_id=user.id, is_full_access=is_full_access)
+    except ServiceError as e:
+        raise HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
     await db.commit()
     return RedirectResponse(f"/purchase-requests/{request_id}", status_code=303)
 

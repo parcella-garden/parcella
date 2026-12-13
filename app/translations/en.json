@@ -120,7 +120,9 @@
     "csrf_invalid": "Security check failed. The page was probably open for too long -- please go back, reload it and try again.",
     "own_password_reset_use_change_password": "Use \"Change password\" for your own account.",
     "comment_empty": "The comment is empty.",
-    "comment_too_long": "The comment is too long (at most {max} characters)."
+    "comment_too_long": "The comment is too long (at most {max} characters).",
+    "purchase_request_not_open": "Only open purchase requests can be changed.",
+    "purchase_request_fields_required": "Title and justification are required."
   },
   "auth": {
     "login": {
@@ -1141,7 +1143,9 @@
       "status_open": "Open",
       "status_approved": "Approved",
       "status_rejected": "Rejected",
-      "empty": "No purchase requests found."
+      "empty": "No purchase requests found.",
+      "filter_withdrawn": "Withdrawn",
+      "status_withdrawn": "Withdrawn"
     },
     "form": {
       "title": "New purchase request",
@@ -1158,7 +1162,10 @@
       "label_person_email": "Email address",
       "person_email_help": "The person will receive a link to confirm the details.",
       "cancel": "Cancel",
-      "button_create": "Create purchase request"
+      "button_create": "Create purchase request",
+      "edit_title": "Edit purchase request",
+      "button_save": "Save",
+      "edit_resets_approvals": "This request already has approvals. If you change it, they are cleared and it has to be approved again."
     },
     "detail": {
       "back": "Back",
@@ -1191,7 +1198,11 @@
       "comment_deleted_user": "Deleted user",
       "comment_placeholder": "Ask a question or add a note, e.g. \"we already have one of these\"",
       "comment_hint": "Emailed to the requester and everyone in the discussion.",
-      "comment_button": "Comment"
+      "comment_button": "Comment",
+      "edit_button": "Edit",
+      "withdraw_button": "Withdraw",
+      "withdraw_confirm": "Withdraw this purchase request? It can't be reopened.",
+      "withdrawn_banner": "Withdrawn"
     },
     "confirm": {
       "title": "Confirm purchase request",

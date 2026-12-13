@@ -30,6 +30,7 @@ Two real divergences found and fixed along the way:
    built correctly.
 """
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import List, Optional, Tuple
 
 from markupsafe import Markup, escape
@@ -39,6 +40,7 @@ from sqlalchemy.orm import selectinload
 from app.config import settings
 from app.email_service import send_email
 from app.i18n import translate
+from app.note_files import clean_source_url
 from app.models import (
     PurchaseRequest, PurchaseRequestApproval, PurchaseRequestComment, PurchaseRequestStatus, User,
 )
@@ -47,6 +49,12 @@ from app.services.errors import ServiceError
 REQUIRED_APPROVALS = 2
 # Long enough for any real discussion post, short enough to stay an email.
 MAX_COMMENT_LENGTH = 5000
+
+
+def _clean_link(link: Optional[str]) -> Optional[str]:
+    # It's rendered as an href: http(s) only (no javascript:), and it must fit the column.
+    value = clean_source_url(link)
+    return value if value and len(value) <= 500 else None
 
 
 async def create_purchase_request(
@@ -59,7 +67,7 @@ async def create_purchase_request(
     or the API's own check)."""
     pr = PurchaseRequest(
         title=title.strip(), justification=justification.strip(),
-        link=(link or "").strip() or None, estimated_cost_eur=estimated_cost_eur,
+        link=_clean_link(link), estimated_cost_eur=estimated_cost_eur,
         created_by_id=created_by_id, external_contact_id=external_contact_id,
     )
 
@@ -130,6 +138,52 @@ async def reject_purchase_request(db, pr: PurchaseRequest, *, acting_user_id: st
     pr.rejection_reason = reason.strip()
     pr.rejected_by_id = acting_user_id
     pr.rejected_at = datetime.now(timezone.utc)
+    await db.flush()
+
+
+# ---------------------------------------------------------------------------
+# Edit / withdraw (issue #508)
+# ---------------------------------------------------------------------------
+
+def _check_can_change(pr: PurchaseRequest, *, acting_user_id: str, is_full_access: bool) -> None:
+    """Only an OPEN request, and only by its requester, whoever entered
+    it, or the board (full access). Shared by HTML and API so neither
+    can skip it."""
+    if pr.status != PurchaseRequestStatus.OPEN:
+        raise ServiceError("errors.purchase_request_not_open", http_status=409)
+    if not is_full_access and acting_user_id not in (pr.requested_by_id, pr.created_by_id):
+        raise ServiceError("errors.no_permission", http_status=403)
+
+
+async def update_purchase_request(
+    db, pr: PurchaseRequest, *, acting_user_id: str, is_full_access: bool,
+    title: str, justification: str, link: Optional[str], estimated_cost_eur,
+) -> bool:
+    """Changes the request's content. If anything actually changed, every
+    approval is cleared: an approval covers the content it was given
+    for, so the four-eyes check starts over. Returns whether it changed."""
+    _check_can_change(pr, acting_user_id=acting_user_id, is_full_access=is_full_access)
+    title, justification = title.strip(), justification.strip()
+    if not title or not justification:
+        raise ServiceError("errors.purchase_request_fields_required", http_status=422)
+    cost = None if estimated_cost_eur is None else Decimal(str(estimated_cost_eur)).quantize(Decimal("0.01"))
+    new = {"title": title, "justification": justification,
+           "link": _clean_link(link), "estimated_cost_eur": cost}
+    if all(getattr(pr, k) == v for k, v in new.items()):
+        return False
+    for k, v in new.items():
+        setattr(pr, k, v)
+    pr.approvals.clear()  # delete-orphan cascade; callers load approvals (selectinload)
+    await db.flush()
+    return True
+
+
+async def withdraw_purchase_request(db, pr: PurchaseRequest, *, acting_user_id: str, is_full_access: bool) -> None:
+    """Historized like a rejection (ADR 0005): status + who/when, no delete."""
+    _check_can_change(pr, acting_user_id=acting_user_id, is_full_access=is_full_access)
+    pr.status = PurchaseRequestStatus.WITHDRAWN
+    pr.withdrawn_by_id = acting_user_id
+    pr.withdrawn_at = datetime.now(timezone.utc)
     await db.flush()
 
 

@@ -19,6 +19,7 @@ class PurchaseRequestStatus(str, enum.Enum):
     OPEN = "OPEN"
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
+    WITHDRAWN = "WITHDRAWN"  # issue #508: taken back by the requester or the board
 
 
 class PurchaseRequest(Base):
@@ -63,6 +64,10 @@ class PurchaseRequest(Base):
     )
     rejected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_by_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    withdrawn_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -79,6 +84,7 @@ class PurchaseRequest(Base):
     requested_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[requested_by_id])
     created_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[created_by_id])
     rejected_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[rejected_by_id])
+    withdrawn_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[withdrawn_by_id])
     external_contact: Mapped[Optional["ExternalContact"]] = relationship("ExternalContact")
     approvals: Mapped[List["PurchaseRequestApproval"]] = relationship(
         "PurchaseRequestApproval", back_populates="purchase_request", cascade="all, delete-orphan"

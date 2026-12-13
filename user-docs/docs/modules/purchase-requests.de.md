@@ -11,6 +11,10 @@ können den Antrag direkt auf seiner Seite besprechen.
       **Einkaufswünsche** gewährt (siehe [Gruppen](../administration/groups.md)).
     - **Anträge anlegen und den Lieferanten ändern:** **Schreiben** bei
       **Einkaufswünsche**.
+    - **Antrag bearbeiten oder zurückziehen:** **Schreiben**, und du
+      musst der Antragsteller sein oder den Antrag erfasst haben --
+      Vorstand und Administratoren können jeden offenen Antrag
+      bearbeiten oder zurückziehen.
     - **Freigeben oder ablehnen:** nur Vorstandsmitglieder und
       Administratoren oder Benutzer in einer Gruppe mit vollem Zugriff. Ein
       normales Recht **Schreiben** genügt nicht.
@@ -37,11 +41,15 @@ Diese Regeln gelten immer, egal wer die Anwendung nutzt:
    für jemand anderen erfasst: Es zählt dann zur Seite des Antragstellers
    und kann keine der beiden Freigaben selbst geben.
 4. **Eine Ablehnung genügt.** Jedes Vorstandsmitglied kann einen offenen
-   Antrag mit Begründung ablehnen. Auch der Antragsteller kann seinen
-   eigenen Antrag ablehnen -- etwa um ihn zurückzuziehen.
-5. Ist ein Antrag **Genehmigt** oder **Abgelehnt**, ist das endgültig.
-   Weitere Freigaben oder Ablehnungen sind nicht möglich, und es gibt
-   keinen Weg, ihn wieder zu öffnen.
+   Antrag mit Begründung ablehnen.
+5. **Eine Änderung setzt die Freigaben zurück.** Wird ein offener Antrag
+   [bearbeitet](#edit-or-withdraw-a-request) und ändert sich dabei
+   wirklich etwas, fallen alle bisherigen Freigaben weg und er braucht
+   wieder zwei -- eine Freigabe gilt nur für das, was das
+   Vorstandsmitglied gesehen hat.
+6. Ist ein Antrag **Genehmigt**, **Abgelehnt** oder **Zurückgezogen**,
+   ist das endgültig. Weitere Freigaben, Ablehnungen oder Änderungen
+   sind nicht möglich, und es gibt keinen Weg, ihn wieder zu öffnen.
 
 !!! note
     Freigaben und Ablehnungen verschicken keine E-Mails. Das tun nur neue
@@ -56,12 +64,12 @@ Diese Regeln gelten immer, egal wer die Anwendung nutzt:
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
 | **Neuer Einkaufswunsch** | Öffnet das [Formular](#new-purchase-request). Erscheint nur mit Schreibrecht. |
-| **Offen** / **Genehmigt** / **Abgelehnt** / **Alle** | Zeigt nur Anträge in diesem Status oder alle. **Offen** ist gewählt, wenn du auf die Seite kommst. |
+| **Offen** / **Genehmigt** / **Abgelehnt** / **Zurückgezogen** / **Alle** | Zeigt nur Anträge in diesem Status oder alle. **Offen** ist gewählt, wenn du auf die Seite kommst. |
 | **Titel** | Was gekauft werden soll; verlinkt auf den Antrag. |
 | **Antragsteller** | Der Name des Antragstellers. Bei einem Antrag für jemand anderen der eingetippte Name (oder seine E-Mail-Adresse, wenn kein Name angegeben ist). |
 | **Geschätzte Kosten** | Die geschätzten Kosten oder „–“, wenn keine eingetragen sind. |
 | **Freigaben** | Bei offenen Anträgen, wie viele der zwei nötigen Freigaben es gibt, z. B. **1 / 2**. „–“ bei abgeschlossenen Anträgen. |
-| **Status** | **Offen**, **Genehmigt** oder **Abgelehnt**. |
+| **Status** | **Offen**, **Genehmigt**, **Abgelehnt** oder **Zurückgezogen**. |
 | Augen-Schaltfläche | Öffnet den Antrag. |
 
 ## Neuer Einkaufswunsch {#new-purchase-request}
@@ -120,6 +128,17 @@ Unter den Details zeigt ein abgeschlossener Antrag ein Banner:
 
 - **Genehmigt** -- mit Datum und Uhrzeit der zweiten Freigabe.
 - **Abgelehnt** -- mit wer ihn abgelehnt hat, wann, und der Begründung.
+- **Zurückgezogen** -- mit wer ihn zurückgezogen hat und wann.
+
+### Antrag bearbeiten oder zurückziehen {#edit-or-withdraw-a-request}
+
+Solange ein Antrag **Offen** ist, sehen der Antragsteller, wer ihn
+erfasst hat, und der Vorstand oben auf der Seite zwei Schaltflächen:
+
+| Schaltfläche | Was sie bewirkt |
+|---|---|
+| **Bearbeiten** | Öffnet das Formular **Einkaufswunsch bearbeiten** mit Titel, Begründung, Link und geschätzten Kosten. Mit **Speichern** übernimmst du die Änderungen. Hat der Antrag schon Freigaben, warnt das Formular: Eine echte Änderung entfernt sie, und der Antrag braucht wieder zwei Freigaben. Speichern ohne Änderung lässt sie stehen. Antragsteller und Lieferant änderst du hier nicht (der Lieferant hat sein eigenes **Speichern** auf der Antragsseite). |
+| **Zurückziehen** | Fragt nach und setzt den Antrag dann auf **Zurückgezogen**. Gelöscht wird nichts: Antrag und Diskussion bleiben unter **Zurückgezogen** und **Alle** sichtbar, können aber nicht mehr freigegeben, bearbeitet oder wieder geöffnet werden. |
 
 ### Diskussion {#discussion}
 

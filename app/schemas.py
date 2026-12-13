@@ -797,6 +797,14 @@ class PurchaseRequestCreate(BaseModel):
     external_contact_id: Optional[str] = Field(None, description="Supplier from the external contacts module")
 
 
+class PurchaseRequestUpdate(BaseModel):
+    """Issue #508: full replacement of the content fields (supplier has its own setting)."""
+    title: str
+    justification: str
+    link: Optional[str] = None
+    estimated_cost_eur: Optional[Decimal] = None
+
+
 class PurchaseRequestRejectRequest(BaseModel):
     rejection_reason: str
 
@@ -825,6 +833,8 @@ class PurchaseRequestOut(BaseModel):
     rejected_by_id: Optional[str] = None
     rejected_at: Optional[datetime] = None
     approved_at: Optional[datetime] = None
+    withdrawn_by_id: Optional[str] = None
+    withdrawn_at: Optional[datetime] = None
     external_contact_id: Optional[str] = None
     created_at: datetime
 
