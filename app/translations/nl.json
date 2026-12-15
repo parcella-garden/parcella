@@ -2491,6 +2491,9 @@
       "no_results": "Niets gevonden",
       "up": "Map omhoog",
       "error": "Laden mislukt"
+    },
+    "mentions": {
+      "hint": "Typ @ om iemand te noemen die deze kaart kan openen; die krijgt een e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Hallo {name},",
       "default_text": "bedankt voor je aanmelding voor onze werkdag. We hebben die ontvangen en kijken ernaar uit je te zien.",
       "remarks_intro": "Je opmerkingen:"
+    },
+    "task_assigned": {
+      "subject": "Aan jou toegewezen: {title}",
+      "body": "{actor} heeft je de taak \"{title}\" toegewezen in {app_name}."
+    },
+    "task_mentioned": {
+      "subject": "{actor} heeft je genoemd: {title}",
+      "body": "{actor} heeft je genoemd bij de taak \"{title}\" in {app_name}:"
+    },
+    "task_notification": {
+      "button": "Taak openen"
     }
   },
   "finances": {

@@ -129,10 +129,11 @@ def set_task_tags(db: AsyncSession, task: Task, tags: List[TaskTag], changed_by_
 
 async def set_task_assignees(
     db: AsyncSession, task: Task, user_ids: List[str], changed_by_id: Optional[str] = None,
-) -> None:
+) -> set:
     """Resyncs a card's assignees (Task.assignees must already be loaded)
     and logs the change as an `assignees` ChangeHistory row with user
-    names, same shape as set_task_tags() -- see docs/ADR/0152.
+    names, same shape as set_task_tags() -- see docs/ADR/0152. Returns
+    the newly added user ids, for the assignment e-mail (issue #510).
 
     uq_task_assignee is a unique constraint, so the deletes must flush
     before re-adding -- otherwise re-selecting an already-assigned user
@@ -145,7 +146,7 @@ async def set_task_assignees(
     for user_id in user_ids:
         db.add(TaskAssignee(task_id=task.id, user_id=user_id))
     if old_ids == new_ids:
-        return
+        return set()
     result = await db.execute(select(User.id, User.name).where(User.id.in_(old_ids | new_ids)))
     names = dict(result.all())
 
@@ -156,6 +157,7 @@ async def set_task_assignees(
         entity_type="Task", entity_id=task.id, field_name="assignees",
         old_value=joined(old_ids), new_value=joined(new_ids), changed_by_id=changed_by_id,
     ))
+    return new_ids - old_ids
 
 
 def _history_timestamp(value: Optional[datetime]) -> Optional[str]:

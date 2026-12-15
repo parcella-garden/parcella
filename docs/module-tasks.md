@@ -438,6 +438,33 @@ endpoints stay board only since #456 (group users see the links, not the
 picker), so the cloud picker browsing from the provider root exposes
 nothing new.
 
+## E-mail on assignment and @mentions (issue #510)
+
+See [ADR 0159](./ADR/0159-task-board-email-on-assignment-and-mentions.md).
+All in `app/task_notifications.py`:
+
+- `notify_assigned()` gets the ids `set_task_assignees()` returns (newly
+  added only; on create, the submitted ids) and mails each one except the
+  actor.
+- `notify_mentioned()` parses `@Name` with `find_mentions()` over
+  `mention_candidates(task)` -- active users for whom `can_see_task()`
+  holds, the same rule as `_visible_to()` -- minus the mentions already
+  in `old_text` and minus the actor.
+- Both are called after `db.commit()` from the web routes
+  (`/tasks/new`, `/tasks/{id}/edit`, `/tasks/{id}/comments`) and the
+  matching API routes, never from `create_task()`/`set_task_assignees()`
+  themselves, so Deck sync and the helpdesk bridge send nothing.
+- `can_see_task()` checks `TaskAssignee` with a query, not
+  `task.assignees`: right after `set_task_assignees()` that collection is
+  stale (the identity-map sharp edge in CLAUDE.md).
+- The `@` picker (`textarea[data-mention-picker]`, `board.html`) gets
+  `mention_names` from `_render_board()`; for a new card that's the
+  full-access users only. Comments render through
+  `task_links|task_mentions(mention_names)`, which badges `@Name` in the
+  already-escaped HTML.
+
+Tests: `tests/test_task_notifications.py`.
+
 ## Group access: own and assigned cards (issue #456)
 
 See [ADR 0151](./ADR/0151-task-board-for-groups-own-cards-only.md) for

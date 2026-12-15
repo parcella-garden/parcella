@@ -1,5 +1,8 @@
 # Tablica zadań {#task-board}
 
+!!! warning "Jeszcze nie zaktualizowano"
+    Ta strona opisuje starszą wersję. Wersja angielska jest aktualna (zmień język u góry).
+
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 

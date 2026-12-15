@@ -2491,6 +2491,9 @@
       "no_results": "Aucun résultat",
       "up": "Dossier parent",
       "error": "Chargement impossible"
+    },
+    "mentions": {
+      "hint": "Tapez @ pour mentionner une personne qui peut ouvrir cette carte ; elle reçoit un e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Bonjour {name},",
       "default_text": "merci pour votre inscription à notre journée de travail. Nous l'avons bien reçue et nous réjouissons de vous y voir.",
       "remarks_intro": "Vos remarques :"
+    },
+    "task_assigned": {
+      "subject": "Assignée à vous : {title}",
+      "body": "{actor} vous a assigné la tâche « {title} » dans {app_name}."
+    },
+    "task_mentioned": {
+      "subject": "{actor} vous a mentionné : {title}",
+      "body": "{actor} vous a mentionné dans la tâche « {title} » dans {app_name} :"
+    },
+    "task_notification": {
+      "button": "Ouvrir la tâche"
     }
   },
   "finances": {

@@ -2491,6 +2491,9 @@
       "no_results": "Nic nie znaleziono",
       "up": "Folder wyżej",
       "error": "Nie udało się wczytać"
+    },
+    "mentions": {
+      "hint": "Wpisz @, aby wspomnieć osobę, która może otworzyć tę kartę; otrzyma e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Dzień dobry, {name},",
       "default_text": "dziękujemy za zgłoszenie na nasze prace społeczne. Otrzymaliśmy je i cieszymy się na spotkanie.",
       "remarks_intro": "Twoje uwagi:"
+    },
+    "task_assigned": {
+      "subject": "Przypisano do Ciebie: {title}",
+      "body": "{actor} przypisał(a) Ci zadanie „{title}” w {app_name}."
+    },
+    "task_mentioned": {
+      "subject": "{actor} wspomniał(a) o Tobie: {title}",
+      "body": "{actor} wspomniał(a) o Tobie w zadaniu „{title}” w {app_name}:"
+    },
+    "task_notification": {
+      "button": "Otwórz zadanie"
     }
   },
   "finances": {

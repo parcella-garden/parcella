@@ -2491,6 +2491,9 @@
       "no_results": "Nothing found",
       "up": "Up one folder",
       "error": "Could not load"
+    },
+    "mentions": {
+      "hint": "Type @ to mention someone who can open this card; they get an e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Hello {name},",
       "default_text": "Thank you for registering for our work session. We have received your registration and look forward to seeing you there.",
       "remarks_intro": "Your remarks:"
+    },
+    "task_assigned": {
+      "subject": "Assigned to you: {title}",
+      "body": "{actor} assigned the task \"{title}\" to you in {app_name}."
+    },
+    "task_mentioned": {
+      "subject": "{actor} mentioned you: {title}",
+      "body": "{actor} mentioned you on the task \"{title}\" in {app_name}:"
+    },
+    "task_notification": {
+      "button": "Open the task"
     }
   },
   "finances": {

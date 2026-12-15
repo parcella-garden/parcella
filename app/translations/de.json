@@ -2491,6 +2491,9 @@
       "no_results": "Nichts gefunden",
       "up": "Einen Ordner nach oben",
       "error": "Konnte nicht geladen werden"
+    },
+    "mentions": {
+      "hint": "Tippe @, um jemanden zu erwähnen, der diese Karte öffnen kann; er oder sie bekommt eine E-Mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Hallo {name},",
       "default_text": "vielen Dank für Deine Anmeldung zu unserem Arbeitseinsatz. Wir haben sie erhalten und freuen uns auf Dich.",
       "remarks_intro": "Deine Anmerkungen:"
+    },
+    "task_assigned": {
+      "subject": "Dir zugewiesen: {title}",
+      "body": "{actor} hat dir in {app_name} die Aufgabe „{title}“ zugewiesen."
+    },
+    "task_mentioned": {
+      "subject": "{actor} hat dich erwähnt: {title}",
+      "body": "{actor} hat dich in {app_name} bei der Aufgabe „{title}“ erwähnt:"
+    },
+    "task_notification": {
+      "button": "Aufgabe öffnen"
     }
   },
   "finances": {

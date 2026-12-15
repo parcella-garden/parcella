@@ -378,9 +378,10 @@
                         <div class="col-12">
                             <label class="form-label fw-semibold">{{ t('tasks.form.label_description') }}</label>
                             <div class="position-relative">
-                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% elif full_access %}data-link-picker{% endif %}>{{ task.description if task else '' }}</textarea>
+                            <textarea name="description" class="form-control" rows="3" {% if is_synced %}readonly{% else %}data-mention-picker{% if full_access %} data-link-picker{% endif %}{% endif %}>{{ task.description if task else '' }}</textarea>
                             </div>
                             {% if full_access and not is_synced %}<div class="form-text">{{ t('tasks.links.hint') }}</div>{% endif %}
+                            {% if not is_synced %}<div class="form-text">{{ t('tasks.mentions.hint') }}</div>{% endif %}
                             {% set desc_links = (task.description if task else '')|task_link_list %}
                             {% if desc_links %}
                             <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
@@ -490,7 +491,7 @@
                         </span>
                         <span class="text-muted" style="font-size: 0.78rem;">{{ comment.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
                     </div>
-                    <div style="white-space: pre-wrap; font-size: 0.9rem;">{{ comment.content|task_links }}</div>
+                    <div style="white-space: pre-wrap; font-size: 0.9rem;">{{ comment.content|task_links|task_mentions(mention_names) }}</div>
                     {% if full_access or comment.created_by_id == user.id %}
                     <form method="post" action="/tasks/{{ task.id }}/comments/{{ comment.id }}/delete"
                           onsubmit="return confirm({{ t('tasks.form.delete_comment_confirm')|tojson|forceescape }})" class="mt-1">
@@ -508,7 +509,8 @@
                 <form method="post" action="/tasks/{{ task.id }}/comments">
                     {{ csrf_field() }}
                     <label class="form-label fw-semibold">{{ t('tasks.form.label_new_comment') }}</label>
-                    <div class="position-relative mb-2"><textarea name="content" class="form-control" rows="2" required{% if full_access %} data-link-picker{% endif %}></textarea></div>
+                    <div class="position-relative"><textarea name="content" class="form-control" rows="2" required data-mention-picker{% if full_access %} data-link-picker{% endif %}></textarea></div>
+                    <div class="form-text mb-2">{{ t('tasks.mentions.hint') }}</div>
                     <button type="submit" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus-lg me-1"></i>{{ t('tasks.form.button_add_comment') }}
                     </button>
@@ -1114,6 +1116,76 @@
                 if (!st.items || !st.items.length) return;
                 e.preventDefault();
                 st.items[st.active].act();
+            }
+        });
+        ta.addEventListener('blur', () => { if (st && st.ta === ta) close(); });
+    });
+})();
+</script>
+{% endif %}
+{% if mention_names is defined %}
+<script>
+// "@" mention picker (issue #510, app/task_notifications.py): typing "@"
+// at the start of a word in a [data-mention-picker] textarea lists the
+// users who can open this card; picking one inserts "@Name ", which
+// e-mails that user on save. Names go in with textContent only.
+(function () {
+    const NAMES = {{ mention_names|tojson }};
+    let st = null, menu = null;
+
+    function close() { if (menu) menu.remove(); menu = null; st = null; }
+    function query() { return st.ta.value.slice(st.start + 1, st.ta.selectionStart).toLowerCase(); }
+    function pick(name) {
+        st.ta.setRangeText('@' + name + ' ', st.start, st.ta.selectionStart, 'end');
+        const ta = st.ta;
+        close();
+        ta.focus();
+    }
+    function refresh() {
+        const q = query();
+        st.items = NAMES.filter(n => n.toLowerCase().includes(q)).slice(0, 8);
+        st.active = 0;
+        if (!st.items.length) { if (menu) menu.remove(); menu = null; return; }
+        if (!menu) {
+            menu = document.createElement('div');
+            menu.className = 'dropdown-menu show shadow-sm';
+            menu.style.cssText = 'top: 100%; left: 0; max-height: 240px; overflow-y: auto;';
+            st.ta.parentElement.append(menu);
+        }
+        menu.replaceChildren(...st.items.map((name, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'dropdown-item' + (i === 0 ? ' active' : '');
+            b.textContent = '@' + name;
+            b.addEventListener('mousedown', e => { e.preventDefault(); pick(name); });
+            return b;
+        }));
+    }
+
+    document.querySelectorAll('textarea[data-mention-picker]').forEach(ta => {
+        ta.addEventListener('input', () => {
+            const pos = ta.selectionStart, v = ta.value;
+            if (st && st.ta === ta) {
+                // Names contain spaces, so a space doesn't close the list; no match or a line break does.
+                if (pos <= st.start || v[st.start] !== '@' || /\n/.test(query())) close();
+                else refresh();
+            } else if (v[pos - 1] === '@' && (pos === 1 || /\s/.test(v[pos - 2]))) {
+                close();
+                st = {ta, start: pos - 1};
+                refresh();
+            }
+        });
+        ta.addEventListener('keydown', e => {
+            if (!st || st.ta !== ta || !menu) return;
+            if (e.key === 'Escape') {
+                e.preventDefault(); e.stopPropagation(); close();
+            } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                st.active = (st.active + (e.key === 'ArrowDown' ? 1 : -1) + st.items.length) % st.items.length;
+                menu.querySelectorAll('.dropdown-item').forEach((b, i) => b.classList.toggle('active', i === st.active));
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                pick(st.items[st.active]);
             }
         });
         ta.addEventListener('blur', () => { if (st && st.ta === ta) close(); });
