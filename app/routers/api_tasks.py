@@ -6,7 +6,7 @@ for managing the lists (columns) themselves. Admin/board only
 """
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -16,7 +16,8 @@ from app.models import Task, TaskComment, TaskList, TaskTag, User
 from app.api_auth import require_admin_api
 from app.change_tracker import ChangeTracker
 from app.module_flags import require_module
-from app.routers.tasks import TASK_TRACKED_FIELDS
+from app.routers.tasks import TASK_TRACKED_FIELDS, _mail_context
+from app.task_notifications import notify_assigned, notify_mentioned
 from app.task_board import (
     next_position, move_task, close_gap_after_delete,
     next_list_position, move_list, delete_list, create_task,
@@ -259,6 +260,7 @@ async def task_get(
 @router.post("", response_model=KanbanTaskOut, status_code=status.HTTP_201_CREATED, summary="Create a task")
 async def task_create(
     data: KanbanTaskCreate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_admin_api),
 ):
@@ -284,6 +286,8 @@ async def task_create(
         assigned_to_ids=data.assigned_to_ids,
     )
     await db.commit()
+    await notify_assigned(db, task, data.assigned_to_ids, actor=user, **_mail_context(request))
+    await notify_mentioned(db, task, task.description, actor=user, **_mail_context(request))
     # created_at/updated_at are server-side defaults, and assignees was
     # populated via separately-added rows -- both need a DB round-trip
     # (see CLAUDE.md's identity-map sharp edge).
@@ -295,11 +299,13 @@ async def task_create(
 async def task_update(
     task_id: str,
     data: KanbanTaskUpdate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_admin_api),
 ):
     task = await _get_task_or_404(db, task_id)
     tracker = ChangeTracker(task, "Task", TASK_TRACKED_FIELDS)
+    old_description = task.description
 
     fields = data.model_dump(exclude_unset=True)
     assigned_to_ids = fields.pop("assigned_to_ids", None)
@@ -313,11 +319,16 @@ async def task_update(
     if completed is not None:
         set_completed(task, completed, db, user.id)
 
+    added_ids = set()
     if assigned_to_ids is not None:
-        await set_task_assignees(db, task, assigned_to_ids, user.id)
+        added_ids = await set_task_assignees(db, task, assigned_to_ids, user.id)
 
     await tracker.commit(db, user.id)
     await db.commit()
+    await notify_assigned(db, task, added_ids, actor=user, **_mail_context(request))
+    await notify_mentioned(
+        db, task, task.description, old_text=old_description, actor=user, **_mail_context(request),
+    )
     await db.refresh(task, attribute_names=["updated_at", "assignees"])
     return task
 
@@ -381,13 +392,15 @@ async def comments_list(
 async def comment_create(
     task_id: str,
     data: KanbanTaskCommentCreate,
+    request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_admin_api),
 ):
-    await _get_task_or_404(db, task_id)
+    task = await _get_task_or_404(db, task_id)
     comment = TaskComment(task_id=task_id, content=data.content, created_by_id=user.id)
     db.add(comment)
     await db.commit()
+    await notify_mentioned(db, task, data.content, actor=user, **_mail_context(request))
     await db.refresh(comment)
     return comment
 

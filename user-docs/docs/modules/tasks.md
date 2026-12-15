@@ -131,7 +131,7 @@ back to the board without saving.
 | **Tags** | Tick any of the club's [task tags](#task-tags). If none exist yet: **No tags defined yet.** with a link to **Manage tags**. You can't type new tags here. |
 | **List** | Which list the card is in. A new card goes into the first list unless you pick another; it is added at the end. |
 | **Done** | Marks the card done (with the date and time it was done). Done tasks are never shown as overdue. Moving a card into a done list marks it done automatically. Untick to reopen. |
-| **Assigned to** | Tick any number of people. Only active user accounts are listed. |
+| **Assigned to** | Tick any number of people. Only active user accounts are listed. Each person you add gets an e-mail with a link to the card, unless you added yourself. |
 | **Create** / **Save changes** | Saves the card and returns to the board. |
 | **Delete task** | Only on existing cards. Deletes the card with its comments after **Delete this task? This cannot be undone.** |
 
@@ -156,6 +156,22 @@ Under the description, a **Links** row shows every link of the
 description as a clickable chip. In comments, the links are clickable
 right in the text. A link to a calendar entry opens the calendar and
 jumps to the entry, as long as it is still upcoming.
+
+### Mentioning someone {#mentions}
+
+In the description and in a new comment you can tag another user: type
+**@** at the start of a word. A small menu lists the users who can open
+this card. Keep typing to narrow it, then pick with the arrow keys and
+Enter, or with a click. The name goes into the text as `@Name`.
+
+When you save the card or add the comment, every person you newly
+mentioned gets an e-mail with the text and a link to the card. Saving a
+description again doesn't send the e-mail a second time, and you never
+get one for mentioning yourself. In comments, mentions are shown
+highlighted.
+
+Group members who only see their own cards can be mentioned only on
+cards they created or are assigned to. To bring them in, assign them.
 
 ### Comments
 

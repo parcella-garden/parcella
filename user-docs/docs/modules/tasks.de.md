@@ -140,7 +140,7 @@ daneben) führt ohne Speichern zum Board zurück.
 | **Tags** | Hak beliebige [Aufgaben-Tags](#task-tags) des Vereins an. Gibt es noch keine: **Noch keine Tags angelegt.** mit einem Link zu **Tags verwalten**. Neue Tags kannst du hier nicht eintippen. |
 | **Liste** | In welcher Liste die Karte steht. Eine neue Karte kommt in die erste Liste, sofern du keine andere wählst; sie wird ans Ende gestellt. |
 | **Erledigt** | Markiert die Karte als erledigt (mit Datum und Uhrzeit der Erledigung). Erledigte Aufgaben erscheinen nie als überfällig. Wird eine Karte in eine Erledigt-Liste verschoben, gilt sie automatisch als erledigt. Häkchen entfernen öffnet sie wieder. |
-| **Zugewiesen an** | Hak beliebig viele Personen an. Nur aktive Benutzerkonten stehen zur Wahl. |
+| **Zugewiesen an** | Hak beliebig viele Personen an. Nur aktive Benutzerkonten stehen zur Wahl. Jede Person, die du hinzufügst, bekommt eine E-Mail mit einem Link zur Karte, außer du trägst dich selbst ein. |
 | **Erstellen** / **Änderungen speichern** | Speichert die Karte und führt zum Board zurück. |
 | **Aufgabe löschen** | Nur bei bestehenden Karten. Löscht die Karte mit ihren Kommentaren nach **Diese Aufgabe löschen? Das kann nicht rückgängig gemacht werden.** |
 
@@ -165,6 +165,24 @@ Unter der Beschreibung zeigt eine Zeile **Verknüpfungen** jeden Link der
 Beschreibung als anklickbares Kärtchen. In Kommentaren sind die Links
 direkt im Text anklickbar. Ein Link auf einen Kalendereintrag öffnet den
 Kalender und springt zum Eintrag, solange er noch bevorsteht.
+
+### Jemanden erwähnen {#mentions}
+
+In der Beschreibung und in einem neuen Kommentar kannst du andere
+Benutzer markieren: Tippe **@** am Anfang eines Worts. Ein kleines Menü
+zeigt die Benutzer, die diese Karte öffnen können. Tipp weiter, um es
+einzugrenzen, und wähle mit den Pfeiltasten und Enter oder per Klick.
+Der Name landet als `@Name` im Text.
+
+Wenn du die Karte speicherst oder den Kommentar hinzufügst, bekommt jede
+neu erwähnte Person eine E-Mail mit dem Text und einem Link zur Karte.
+Speicherst du eine Beschreibung erneut, geht die E-Mail nicht ein
+zweites Mal raus, und für eine Erwähnung von dir selbst bekommst du
+keine. In Kommentaren sind Erwähnungen hervorgehoben.
+
+Gruppenmitglieder, die nur ihre eigenen Karten sehen, kannst du nur auf
+Karten erwähnen, die sie angelegt haben oder denen sie zugewiesen sind.
+Um sie dazuzuholen, weise sie zu.
 
 ### Kommentare {#comments}
 

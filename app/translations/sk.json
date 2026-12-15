@@ -2491,6 +2491,9 @@
       "no_results": "Nič sa nenašlo",
       "up": "O priečinok vyššie",
       "error": "Nepodarilo sa načítať"
+    },
+    "mentions": {
+      "hint": "Napíšte @ a spomeňte niekoho, kto môže otvoriť túto kartu; dostane e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Dobrý deň, {name},",
       "default_text": "ďakujeme za prihlášku na našu brigádu. Dostali sme ju a tešíme sa na vás.",
       "remarks_intro": "Vaše poznámky:"
+    },
+    "task_assigned": {
+      "subject": "Priradené vám: {title}",
+      "body": "{actor} vám v {app_name} priradil(a) úlohu „{title}“."
+    },
+    "task_mentioned": {
+      "subject": "{actor} vás spomenul(a): {title}",
+      "body": "{actor} vás v {app_name} spomenul(a) pri úlohe „{title}“:"
+    },
+    "task_notification": {
+      "button": "Otvoriť úlohu"
     }
   },
   "finances": {

@@ -162,3 +162,4 @@ in chronological order.
 156. [Parcella reads a source page's title and description](./0156-parcella-reads-a-source-pages-title-and-description.md)
 157. [Inventory storage locations are a managed list, one per item](./0157-inventory-storage-locations-as-a-managed-list.md)
 158. [Inventory: straight-line depreciation, law-agnostic](./0158-inventory-straight-line-depreciation.md)
+159. [Task board: e-mail on assignment and @mentions](./0159-task-board-email-on-assignment-and-mentions.md)

@@ -2491,6 +2491,9 @@
       "no_results": "Nic nenalezeno",
       "up": "O složku výš",
       "error": "Nepodařilo se načíst"
+    },
+    "mentions": {
+      "hint": "Napište @ a zmiňte někoho, kdo může otevřít tuto kartu; dostane e-mail."
     }
   },
   "email": {
@@ -2546,6 +2549,17 @@
       "greeting": "Dobrý den, {name},",
       "default_text": "děkujeme za přihlášku na naši brigádu. Obdrželi jsme ji a těšíme se na vás.",
       "remarks_intro": "Vaše poznámky:"
+    },
+    "task_assigned": {
+      "subject": "Přiřazeno vám: {title}",
+      "body": "{actor} vám v {app_name} přiřadil(a) úkol „{title}“."
+    },
+    "task_mentioned": {
+      "subject": "{actor} vás zmínil(a): {title}",
+      "body": "{actor} vás v {app_name} zmínil(a) u úkolu „{title}“:"
+    },
+    "task_notification": {
+      "button": "Otevřít úkol"
     }
   },
   "finances": {

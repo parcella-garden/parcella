@@ -39,6 +39,7 @@ from app.task_links import KIND_MODULES, cloud_file_url, search_link_targets
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.parcel_cloud_folders import sanitize_browse_subpath
 from app.security_headers import content_disposition
+from app.task_notifications import mention_candidates, notify_assigned, notify_mentioned
 
 # Scalar fields tracked in the change-history table (app/models/'s
 # ChangeHistory, see docs/ADR/0085) -- list_id is tracked separately,
@@ -125,6 +126,14 @@ async def _get_list_or_404(db: AsyncSession, list_id: str, request: Request) -> 
 async def _all_lists(db: AsyncSession):
     result = await db.execute(select(TaskList).order_by(TaskList.position))
     return result.scalars().all()
+
+
+def _mail_context(request: Request) -> dict:
+    """base_url/lang for the task e-mails (issue #510)."""
+    return {
+        "base_url": str(request.base_url).rstrip("/"),
+        "lang": getattr(request.state, "language", DEFAULT_LANGUAGE),
+    }
 
 
 def _form_text(value: str):
@@ -259,6 +268,9 @@ async def _render_board(
         context["active_users"] = await _active_users(db)
         context["priorities"] = list(TaskPriority)
         context["all_tags"] = await list_task_tags(db)
+    if open_task or is_new:
+        # The "@" picker offers only who can open the card (issue #510).
+        context["mention_names"] = [u.name for u in await mention_candidates(db, open_task)]
     if open_task:
         context["task_history"] = await _change_history(db, open_task.id)
         context["helpdesk_answer"] = await _helpdesk_answer_link(db, open_task.id)
@@ -395,6 +407,8 @@ async def task_create(
     if completed and task.completed_at is None:
         set_completed(task, True, db)
     await db.commit()
+    await notify_assigned(db, task, assigned_to_ids, actor=user, **_mail_context(request))
+    await notify_mentioned(db, task, task.description, actor=user, **_mail_context(request))
     return RedirectResponse("/tasks/", status_code=302)
 
 
@@ -562,6 +576,7 @@ async def task_update(
     tags = await _tags_from_form(db, request, tag_ids)
 
     tracker = ChangeTracker(task, "Task", TASK_TRACKED_FIELDS)
+    old_description = task.description
 
     task.title = title.strip()
     task.description = _form_text(description)
@@ -580,10 +595,14 @@ async def task_update(
         set_completed(task, bool(completed), db, user.id)
 
     # Always resync assignees to what was actually submitted.
-    await set_task_assignees(db, task, assigned_to_ids, user.id)
+    added_ids = await set_task_assignees(db, task, assigned_to_ids, user.id)
 
     await tracker.commit(db, user.id)
     await db.commit()
+    await notify_assigned(db, task, added_ids, actor=user, **_mail_context(request))
+    await notify_mentioned(
+        db, task, task.description, old_text=old_description, actor=user, **_mail_context(request),
+    )
     return RedirectResponse("/tasks/", status_code=302)
 
 
@@ -664,6 +683,7 @@ async def comment_create(
         comment = TaskComment(task_id=task.id, content=stripped, created_by_id=user.id)
         db.add(comment)
         await db.commit()
+        await notify_mentioned(db, task, stripped, actor=user, **_mail_context(request))
     return RedirectResponse(f"/tasks/{task_id}/edit", status_code=302)
 
 
