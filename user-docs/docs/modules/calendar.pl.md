@@ -186,7 +186,9 @@ Gdy nic nie jest zaplanowane: **Brak zaplanowanych terminów obecności.**
 
 Przycisk **Subskrybuj (ICS)** pokazuje prywatny link, jak przy
 urodzinach. Terminy z godziną pojawiają się w aplikacjach kalendarza
-jako spotkania z godziną.
+jako spotkania z godziną. Wszyscy wpisani na tę samą datę i godziny
+mają tam jeden wspólny wpis, np. „Alice Smith, Bob Gardener on-site”,
+zamiast osobnego wpisu dla każdej osoby.
 
 ## Nieobecność zarządu {#council-absence}
 

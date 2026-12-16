@@ -403,6 +403,34 @@ async def test_council_presence_and_work_session_ics_are_timed(client, admin_use
     assert f"DTEND;TZID=Europe/Berlin:{stamp}T120000" in community
 
 
+async def test_council_presence_ics_has_one_event_per_slot(client, admin_user, board_user):
+    """Issue #512: four people in one slot used to be four entries in the
+    subscriber's calendar. Same date + times = one event with every name;
+    another time on the same day stays its own event."""
+    import re
+
+    from icalendar import Calendar
+
+    await web_login(client, "admin@example.com")
+    day = (date.today() + timedelta(days=3)).isoformat()
+    await client.post("/calendar/council-presence/new", data={
+        "user_ids": [admin_user.id, board_user.id], "presence_date": day,
+        "time_from": "10:00", "time_until": "12:00", "note": "Office hours",
+    })
+    await client.post("/calendar/council-presence/new", data={
+        "user_ids": [board_user.id], "presence_date": day, "time_from": "15:00",
+    })
+
+    page = await client.get("/calendar/council-presence")
+    token = re.search(r"council-presence\.ics\?token=([\w-]+)", page.text).group(1)
+    ics = (await client.get(f"/calendar/council-presence.ics?token={token}")).text
+    events = {str(e["summary"]): e for e in Calendar.from_ical(ics).walk("VEVENT")}
+    assert set(events) == {"Test-Admin, Test-Vorstand on-site", "Test-Vorstand on-site"}
+    shared = events["Test-Admin, Test-Vorstand on-site"]
+    assert str(shared["description"]) == "Office hours"
+    assert str(shared["uid"]).startswith(f"council-presence-{day}-1000-1200@")
+
+
 # ---------------------------------------------------------------------------
 # Custom calendars and the resource view (issue #314, ADR 0131)
 # ---------------------------------------------------------------------------

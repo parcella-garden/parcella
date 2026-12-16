@@ -180,7 +180,9 @@ Ist nichts geplant: **Keine anstehenden Präsenzzeiten geplant.**
 
 Die Schaltfläche **Abonnieren (ICS)** zeigt einen privaten Link, wie bei den
 Geburtstagen. Termine mit Uhrzeit erscheinen in Kalender-Apps als Termine
-mit Zeit.
+mit Zeit. Alle, die für dasselbe Datum und dieselbe Zeit eingetragen sind,
+teilen sich dort einen Eintrag, z. B. „Alice Smith, Bob Gardener on-site“,
+statt eines Eintrags pro Person.
 
 ## Vorstandsabwesenheit {#council-absence}
 

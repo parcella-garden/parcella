@@ -247,6 +247,17 @@ feed adds its own `VTIMEZONE`. A work session or slot without a time
 stays all-day. Council absence is a date range with no times at all,
 so it's all-day by nature.
 
+**One council presence event per slot (issue #512).** The table stays
+one row per person per slot, but the ICS feed merges every row with the
+same date, `time_from` and `time_until` into one VEVENT: the names
+(sorted) in `SUMMARY` ("Alice, Bob on-site"), each distinct note once in
+`DESCRIPTION`. Four people in one slot used to be four entries in a
+subscriber's calendar. The UID is built from the slot
+(`council-presence-<date>-<from>-<until>@host`), not from a row id, so
+adding or removing a person updates the existing entry instead of
+leaving a stale one. The web overview is unchanged (one row per person,
+so each can be deleted on its own).
+
 ## REST API
 
 **No conventional CRUD API for this module**, unlike every other module

@@ -177,7 +177,9 @@ The entries are grouped under one heading per day.
 When nothing is planned: **No upcoming presence slots scheduled.**
 
 The **Subscribe (ICS)** button shows a private link, like for birthdays.
-Slots with a time show up as timed appointments in calendar apps.
+Slots with a time show up as timed appointments in calendar apps. Everyone
+booked for the same date and times shares one entry there, e.g. "Alice
+Smith, Bob Gardener on-site", instead of one entry per person.
 
 ## Council Absence
 
