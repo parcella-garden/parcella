@@ -207,15 +207,24 @@ async def build_council_presence_calendar(db: AsyncSession, base_url: str) -> Ca
         .where(CouncilPresence.date >= date.today())
         .order_by(CouncilPresence.date)
     )
+    # One event per slot, not per person (issue #512): everyone booked for
+    # the same date and times shares one entry. The UID comes from the slot
+    # itself, so adding or removing a person updates the subscriber's entry.
+    slots: dict = {}
     for p in result.scalars().all():
+        slots.setdefault((p.date, p.time_from or "", p.time_until or ""), []).append(p)
+    for (day, time_from, time_until), rows in slots.items():
+        names = sorted({p.user.name for p in rows if p.user}, key=str.lower)
+        notes = list(dict.fromkeys(p.note for p in rows if p.note))
         # A slot with a time is a timed event (issue #268); up to 6.1.0
         # the time only went into DESCRIPTION, so every slot showed up as
         # all-day in subscribers' calendar apps.
-        summary = f"{p.user.name} on-site" if p.user else "Council on-site"
         _add_event(
-            cal, uid=f"council-presence-{p.id}@{base_url}",
-            summary=summary, start=p.date, description=p.note or None,
-            start_time=p.time_from, end_time=p.time_until, tz=tz,
+            cal,
+            uid=f"council-presence-{day.isoformat()}-{time_from.replace(':', '')}-{time_until.replace(':', '')}@{base_url}",
+            summary=f"{', '.join(names)} on-site" if names else "Council on-site",
+            start=day, description="\n".join(notes) or None,
+            start_time=time_from or None, end_time=time_until or None, tz=tz,
         )
     cal.add_missing_timezones()  # VTIMEZONE for the timed slots' TZID
     return cal

@@ -194,7 +194,9 @@ Quand rien n'est prévu : **Aucun créneau de présence planifié.**
 
 Le bouton **S'abonner (ICS)** affiche un lien privé, comme pour les
 anniversaires. Les créneaux avec heure apparaissent comme des
-rendez-vous horodatés dans les applications de calendrier.
+rendez-vous horodatés dans les applications de calendrier. Toutes les personnes inscrites à la même
+date et aux mêmes heures partagent une seule entrée, par ex. « Alice
+Smith, Bob Gardener on-site », au lieu d'une entrée par personne.
 
 ## Absence du conseil {#council-absence}
 

@@ -186,7 +186,9 @@ Is er niets gepland: **Geen aankomende aanwezigheidsmomenten gepland.**
 
 De knop **Abonneren (ICS)** toont een privélink, net als bij de
 verjaardagen. Momenten met een tijd verschijnen in agenda-apps als
-afspraken met een tijd.
+afspraken met een tijd. Iedereen die voor dezelfde datum en tijden is
+ingepland, deelt daar één item, bv. "Alice Smith, Bob Gardener on-site",
+in plaats van één item per persoon.
 
 ## Afwezigheid bestuur {#council-absence}
 

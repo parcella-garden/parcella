@@ -181,7 +181,9 @@ Když není nic naplánováno: **Žádné naplánované termíny přítomnosti.*
 
 Tlačítko **Odebírat (ICS)** ukáže soukromý odkaz, stejně jako u
 narozenin. Termíny s časem se v kalendářových aplikacích zobrazí jako
-časově určené schůzky.
+časově určené schůzky. Všichni zapsaní na stejné datum a čas tam mají
+jeden společný záznam, např. „Alice Smith, Bob Gardener on-site“, místo
+jednoho záznamu za každou osobu.
 
 ## Nepřítomnost výboru {#council-absence}
 
