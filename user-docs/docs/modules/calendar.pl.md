@@ -4,8 +4,8 @@
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
 Moduł kalendarza trzyma w jednym miejscu daty ważne dla Twojego
-stowarzyszenia: zebrania i kontrole, urodziny członków, kiedy członkowie
-zarządu są na miejscu i kiedy ktoś jest nieobecny. Każdy kalendarz można
+stowarzyszenia: zebrania i kontrole, urodziny członków, terminy
+zarządu i kiedy ktoś jest nieobecny. Każdy kalendarz można
 subskrybować w aplikacji kalendarza na telefonie lub komputerze.
 
 !!! info "Kto może z tego korzystać"
@@ -27,7 +27,7 @@ co nadchodzi, zaczynając od dziś. Minione wpisy automatycznie znikają z
 listy (i z kanałów subskrypcji).
 
 Wszystkie kalendarze znajdziesz na pasku bocznym pod **Kalendarz**:
-**Kalendarz stowarzyszenia**, **Urodziny**, **Obecność zarządu**,
+**Kalendarz stowarzyszenia**, **Urodziny**, **Terminy zarządu**,
 **Nieobecność zarządu** i **Własne kalendarze**. Otwarcie samego adresu
 kalendarza prowadzi do **Kalendarz stowarzyszenia**.
 
@@ -148,20 +148,20 @@ udostępniaj -- każdy z tym linkiem może go zobaczyć):**. Kanał zawiera
 urodziny każdego aktywnego członka jako powtarzający się co roku wpis
 całodniowy.
 
-## Obecność zarządu {#council-presence}
+## Terminy zarządu {#council-presence}
 
-![Obecność zarządu](../assets/screenshots/calendar/council-presence.png)
+![Terminy zarządu](../assets/screenshots/calendar/council-presence.png)
 
-Planuj, kiedy członkowie zarządu są na miejscu, np. dyżury w
-świetlicy. Członkowie widzą wtedy, kiedy ktoś z zarządu jest obecny.
+Planuj terminy zarządu, np. zebrania lub dyżury w świetlicy, oraz kto
+bierze w nich udział.
 
-### Nowy termin obecności {#new-presence-slot}
+### Nowy termin zarządu {#new-presence-slot}
 
 Widoczny tylko z prawem *zapisu* w kalendarzu.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
-| **Członek(owie) zarządu** | Wymagane. Zaznacz jedno lub więcej kont użytkowników. Wybierz więcej niż jedno, jeśli kilku członków obsługuje ten termin razem -- każdy z nich dostaje własny wpis na ten sam termin. Jeśli nikogo nie zaznaczysz, formularz pokazuje **Wybierz co najmniej jednego członka zarządu** i nie zapisuje. |
+| **Członek(owie) zarządu** | Wymagane. Zaznacz jedno lub więcej kont użytkowników. Wybierz wszystkich uczestników; pozostanie to jeden termin. Jeśli nikogo nie zaznaczysz, formularz pokazuje **Wybierz co najmniej jednego członka zarządu** i nie zapisuje. |
 | **Data** | Wymagana. |
 | **Od** / **Do** | Opcjonalne godziny. Bez godziny termin liczy się jako całodniowy. |
 | **Notatka** | Opcjonalna, np. „Otwarty dyżur dla członków”. |
@@ -173,22 +173,23 @@ na liście.
 
 ### Nadchodzące {#upcoming_1}
 
-Wpisy są pogrupowane pod jednym nagłówkiem na dzień.
+Terminy są pogrupowane pod jednym nagłówkiem na dzień. Wszyscy z tą samą
+datą i godzinami są w jednym terminie. Aby dodać kogoś później, wypełnij
+formularz ponownie z tą samą datą i godzinami.
 
 | Kolumna | Co pokazuje |
 |---|---|
-| **Członek** | Zdjęcie i imię użytkownika. |
+| **Uczestnicy** | Zdjęcie i imię każdego uczestnika. Mały **x** obok imienia usuwa po potwierdzeniu tylko tę osobę. Wymaga prawa *usuwania* i pojawia się tylko przy więcej niż jednym uczestniku. |
 | **Godzina** | Od -- do albo kreska, jeśli nie podano godziny. |
 | **Notatka** | Notatka, jeśli jest. |
-| Ikona kosza | Usuwa ten jeden wpis (jedna osoba, jeden termin) po potwierdzeniu. Wymaga prawa *usuwania*. |
+| Ikona kosza | Usuwa po potwierdzeniu cały termin dla wszystkich uczestników. Wymaga prawa *usuwania*. |
 
-Gdy nic nie jest zaplanowane: **Brak zaplanowanych terminów obecności.**
+Gdy nic nie jest zaplanowane: **Brak zaplanowanych terminów zarządu.**
 
 Przycisk **Subskrybuj (ICS)** pokazuje prywatny link, jak przy
 urodzinach. Terminy z godziną pojawiają się w aplikacjach kalendarza
-jako spotkania z godziną. Wszyscy wpisani na tę samą datę i godziny
-mają tam jeden wspólny wpis, np. „Alice Smith, Bob Gardener on-site”,
-zamiast osobnego wpisu dla każdej osoby.
+jako spotkania z godziną. Każdy termin to jeden wpis ze wszystkimi
+uczestnikami w tytule, np. „Termin zarządu: Alice Smith, Bob Gardener”.
 
 ## Nieobecność zarządu {#council-absence}
 
@@ -339,11 +340,11 @@ pojawiają się same. Jak często sprawdza, zależy od aplikacji.
 |---|---|---|
 | Kalendarz stowarzyszenia | Publiczny | Każdy. Bezpieczny dla strony stowarzyszenia. |
 | Urodziny | Prywatny, wspólny sekret | Tylko osoby, które powinny widzieć urodziny członków. |
-| Obecność zarządu | Prywatny, wspólny sekret | Zarząd i pomocnicy. |
+| Terminy zarządu | Prywatny, wspólny sekret | Zarząd i pomocnicy. |
 | Nieobecność zarządu | Prywatny, wspólny sekret | Zarząd i pomocnicy. |
 | Każdy z **Własne kalendarze** | Prywatny, jeden sekret na kalendarz | Ten, kto powinien widzieć ten kalendarz. |
 
-Linki do urodzin, obecności zarządu i nieobecności zarządu używają tego
+Linki do urodzin, terminów zarządu i nieobecności zarządu używają tego
 **samego** sekretu dla całej Twojej instalacji. Każdy, kto ma jeden z
 tych linków, może czytać wszystkie trzy kanały bez logowania. Przekazuj
 je tylko osobom, którym ufasz.

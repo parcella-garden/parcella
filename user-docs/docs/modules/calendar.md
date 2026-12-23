@@ -1,8 +1,8 @@
 # Calendar
 
 The calendar module keeps the dates your club cares about in one place:
-meetings and inspections, member birthdays, when board members are on
-site, and when someone is away. Every calendar can be subscribed to from
+meetings and inspections, member birthdays, the board's appointments,
+and when someone is away. Every calendar can be subscribed to from
 a phone or desktop calendar app.
 
 !!! info "Who can use this"
@@ -23,7 +23,7 @@ what's coming up, starting today. Past entries drop off the list (and
 out of the subscription feeds) automatically.
 
 You find all calendars in the sidebar under **Calendar**:
-**Community Calendar**, **Birthdays**, **Council Presence**,
+**Community Calendar**, **Birthdays**, **Council Appointments**,
 **Council Absence** and **My calendars**. Opening the plain calendar
 address takes you to the **Community Calendar**.
 
@@ -141,45 +141,47 @@ The **Subscribe (ICS)** button shows a
 The feed contains every active member's birthday as a yearly repeating
 all-day entry.
 
-## Council Presence
+## Council Appointments {#council-presence}
 
-![Council Presence](../assets/screenshots/calendar/council-presence.png)
+![Council Appointments](../assets/screenshots/calendar/council-presence.png)
 
-Plan when board members are on site, for example office hours in the
-clubhouse. Members can then see when someone from the board is there.
+Plan the board's appointments, for example meetings or office hours in
+the clubhouse, and who attends.
 
-### New Presence Slot
+### New Council Appointment {#new-presence-slot}
 
 Only shown with *write* permission on the calendar.
 
 | Field / button | What it does |
 |---|---|
-| **Council Member(s)** | Required. Tick one or more user accounts. Select more than one if several members cover this slot together -- each of them gets their own entry for the same slot. If you tick nobody, the form shows **Select at least one council member** and doesn't save. |
+| **Council Member(s)** | Required. Tick one or more user accounts. Select everyone who attends; it stays one appointment. If you tick nobody, the form shows **Select at least one council member** and doesn't save. |
 | **Date** | Required. |
-| **From** / **Until** | Optional times. Without a time the slot counts as all day. |
+| **From** / **Until** | Optional times. Without a time the appointment counts as all day. |
 | **Note** | Optional, e.g. "Open office hours for members". |
-| **Add** | Saves the slot. |
+| **Add** | Saves the appointment. |
 
 The list of people only shows active user accounts, not every member:
 a board member needs a Parcella login to be listed.
 
 ### Upcoming
 
-The entries are grouped under one heading per day.
+The appointments are grouped under one heading per day. Everyone with the
+same date and times is listed in one appointment. To add someone later,
+fill in the form again with the same date and times.
 
 | Column | What it shows |
 |---|---|
-| **Member** | The user's picture and name. |
+| **Attendees** | Picture and name of everyone who attends. The small **x** next to a name removes only that person, after a confirmation. It needs *delete* permission and only appears if there is more than one attendee. |
 | **Time** | From -- until, or a dash if no time was given. |
 | **Note** | The note, if any. |
-| Bin icon | Deletes this one entry (one person, one slot) after a confirmation. Needs *delete* permission. |
+| Bin icon | Deletes the whole appointment for all attendees after a confirmation. Needs *delete* permission. |
 
-When nothing is planned: **No upcoming presence slots scheduled.**
+When nothing is planned: **No upcoming council appointments scheduled.**
 
 The **Subscribe (ICS)** button shows a private link, like for birthdays.
-Slots with a time show up as timed appointments in calendar apps. Everyone
-booked for the same date and times shares one entry there, e.g. "Alice
-Smith, Bob Gardener on-site", instead of one entry per person.
+Appointments with a time show up as timed entries in calendar apps. Each
+appointment is one entry with all attendees in its title, e.g. "Council
+appointment: Alice Smith, Bob Gardener".
 
 ## Council Absence
 
@@ -328,11 +330,11 @@ themselves. How often it checks depends on the app.
 |---|---|---|
 | Community Calendar | Public | Anyone. Safe for the club website. |
 | Birthdays | Private, shared secret | Only people who should see member birthdays. |
-| Council Presence | Private, shared secret | Board and helpers. |
+| Council Appointments | Private, shared secret | Board and helpers. |
 | Council Absence | Private, shared secret | Board and helpers. |
 | Each of **My calendars** | Private, one secret per calendar | Whoever should see that calendar. |
 
-The birthday, council presence and council absence links all use the
+The birthday, council appointment and council absence links all use the
 **same** secret for your whole installation. Anyone who has one of
 these links can read all three feeds, without logging in. Only hand
 them to people you trust.

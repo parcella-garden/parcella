@@ -44,7 +44,7 @@ Ze staan in deze volgorde op de kaart.
 | **Verzekeringsbeheer** | Opstal- en ongevallenverzekering per perceel, met jaarverslag. Zie [Verzekering](../modules/insurance.md). | Ja |
 | **Support (helpdesk)** | Koppelt de gesprekken van uw helpdesk aan leden en het takenbord. Kies de helpdesk eerst onder [Integraties](integrations.md#support-helpdesk). Zie [Ondersteuning](../modules/support.md). | Nee |
 | **Aankoopaanvragen** | Verenigingsuitgaven met vier-ogenprincipe. Zie [Aankoopaanvragen](../modules/purchase-requests.md). | Ja |
-| **Kalender** | Verenigingskalender, verjaardagen, aan- en afwezigheid van het bestuur, elk met een agendafeed. Zie [Kalender](../modules/calendar.md). | Ja |
+| **Kalender** | Verenigingskalender, verjaardagen, afspraken en afwezigheid van het bestuur, elk met een agendafeed. Zie [Kalender](../modules/calendar.md). | Ja |
 | **Inventaris** | Alles wat de vereniging bezit, met categorieën en uitlenen. Zie [Inventaris](../modules/inventory.md). | Ja |
 | **Takenbord** | Een bord Te doen / Bezig / Klaar voor verenigingszaken. Alleen voor gebruikers met volledige toegang (bestuur, beheerders en groepen met volledige toegang). Zie [Takenbord](../modules/tasks.md). | Ja |
 | **Aanmelders** | Mensen die zich voor een vrij perceel hebben aangemeld. Zie [Aanmelders](../modules/applicants.md). | Ja |

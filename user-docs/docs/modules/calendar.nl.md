@@ -5,7 +5,7 @@
 
 De kalendermodule bewaart de datums die voor uw vereniging belangrijk
 zijn op één plek: vergaderingen en inspecties, verjaardagen van leden,
-wanneer bestuursleden aanwezig zijn en wanneer iemand weg is. Op elke
+de afspraken van het bestuur en wanneer iemand weg is. Op elke
 kalender kunt u zich abonneren vanuit een agenda-app op telefoon of
 computer.
 
@@ -29,7 +29,7 @@ wat eraan komt, vanaf vandaag. Voorbije items verdwijnen vanzelf uit de
 lijst (en uit de abonnementsfeeds).
 
 U vindt alle kalenders in de zijbalk onder **Kalender**:
-**Verenigingskalender**, **Verjaardagen**, **Aanwezigheid bestuur**,
+**Verenigingskalender**, **Verjaardagen**, **Bestuursafspraken**,
 **Afwezigheid bestuur** en **Eigen agenda's**. Het gewone kalenderadres
 brengt u naar de **Verenigingskalender**.
 
@@ -149,46 +149,47 @@ De knop **Abonneren (ICS)** toont een **Privé ICS-link (niet delen --
 iedereen met deze link kan hem bekijken):**. De feed bevat de verjaardag
 van elk actief lid als jaarlijks terugkerend item van een hele dag.
 
-## Aanwezigheid bestuur {#council-presence}
+## Bestuursafspraken {#council-presence}
 
-![Aanwezigheid bestuur](../assets/screenshots/calendar/council-presence.png)
+![Bestuursafspraken](../assets/screenshots/calendar/council-presence.png)
 
-Plan wanneer bestuursleden aanwezig zijn, bijvoorbeeld een spreekuur in
-het clubhuis. Leden kunnen dan zien wanneer er iemand van het bestuur is.
+Plan de afspraken van het bestuur, bijvoorbeeld vergaderingen of een
+spreekuur in het clubhuis, en wie eraan deelneemt.
 
-### Nieuw aanwezigheidsmoment {#new-presence-slot}
+### Nieuwe bestuursafspraak {#new-presence-slot}
 
 Alleen zichtbaar met *schrijf*recht op de kalender.
 
 | Veld / knop | Wat het doet |
 |---|---|
-| **Bestuurslid(en)** | Verplicht. Vink een of meer gebruikersaccounts aan. Kies er meer dan één als meerdere leden dit moment samen invullen -- ieder van hen krijgt een eigen item voor hetzelfde moment. Vinkt u niemand aan, dan toont het formulier **Selecteer minstens één bestuurslid** en slaat het niet op. |
+| **Bestuurslid(en)** | Verplicht. Vink een of meer gebruikersaccounts aan. Selecteer iedereen die deelneemt; het blijft één afspraak. Vinkt u niemand aan, dan toont het formulier **Selecteer minstens één bestuurslid** en slaat het niet op. |
 | **Datum** | Verplicht. |
-| **Van** / **Tot** | Optionele tijden. Zonder tijd telt het moment als hele dag. |
+| **Van** / **Tot** | Optionele tijden. Zonder tijd telt de afspraak als hele dag. |
 | **Notitie** | Optioneel, bijv. „Inloopspreekuur voor leden“. |
-| **Toevoegen** | Slaat het moment op. |
+| **Toevoegen** | Slaat de afspraak op. |
 
 De lijst met personen toont alleen actieve gebruikersaccounts, niet elk
 lid: een bestuurslid heeft een Parcella-account nodig om erin te staan.
 
 ### Aankomend {#upcoming_1}
 
-De items zijn gegroepeerd onder één kop per dag.
+De afspraken zijn gegroepeerd onder één kop per dag. Iedereen met dezelfde
+datum en tijden staat in één afspraak. Wilt u later iemand toevoegen, vul
+het formulier dan opnieuw in met dezelfde datum en tijden.
 
 | Kolom | Wat ze toont |
 |---|---|
-| **Lid** | De afbeelding en naam van de gebruiker. |
+| **Deelnemers** | De afbeelding en naam van iedereen die deelneemt. De kleine **x** naast een naam verwijdert alleen die persoon, na bevestiging. Vraagt *verwijder*recht en verschijnt alleen bij meer dan één deelnemer. |
 | **Tijd** | Van -- tot, of een streepje als er geen tijd is opgegeven. |
 | **Notitie** | De notitie, als die er is. |
-| Prullenbakpictogram | Verwijdert dit ene item (één persoon, één moment) na bevestiging. Vraagt *verwijder*recht. |
+| Prullenbakpictogram | Verwijdert de hele afspraak voor alle deelnemers na bevestiging. Vraagt *verwijder*recht. |
 
-Is er niets gepland: **Geen aankomende aanwezigheidsmomenten gepland.**
+Is er niets gepland: **Geen aankomende bestuursafspraken gepland.**
 
 De knop **Abonneren (ICS)** toont een privélink, net als bij de
-verjaardagen. Momenten met een tijd verschijnen in agenda-apps als
-afspraken met een tijd. Iedereen die voor dezelfde datum en tijden is
-ingepland, deelt daar één item, bv. "Alice Smith, Bob Gardener on-site",
-in plaats van één item per persoon.
+verjaardagen. Afspraken met een tijd verschijnen in agenda-apps als items
+met een tijd. Elke afspraak is daar één item met alle deelnemers in de
+titel, bv. "Bestuursafspraak: Alice Smith, Bob Gardener".
 
 ## Afwezigheid bestuur {#council-absence}
 
@@ -339,11 +340,11 @@ verschijnen. Hoe vaak hangt af van de app.
 |---|---|---|
 | Verenigingskalender | Openbaar | Iedereen. Veilig voor de website van de vereniging. |
 | Verjaardagen | Privé, gedeeld geheim | Alleen mensen die verjaardagen van leden mogen zien. |
-| Aanwezigheid bestuur | Privé, gedeeld geheim | Bestuur en helpers. |
+| Bestuursafspraken | Privé, gedeeld geheim | Bestuur en helpers. |
 | Afwezigheid bestuur | Privé, gedeeld geheim | Bestuur en helpers. |
 | Elk van de **Eigen agenda's** | Privé, één geheim per agenda | Wie die agenda mag zien. |
 
-De links voor verjaardagen, aanwezigheid en afwezigheid van het bestuur
+De links voor verjaardagen, afspraken en afwezigheid van het bestuur
 gebruiken allemaal **hetzelfde** geheim voor uw hele installatie. Wie
 een van deze links heeft, kan alle drie de feeds lezen, zonder in te
 loggen. Geef ze alleen aan mensen die u vertrouwt.

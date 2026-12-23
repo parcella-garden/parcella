@@ -29,7 +29,7 @@ chýba.
 ## Súkromné kalendárové kanály {#private-calendar-feeds}
 
 Modul kalendára ponúka odkazy na odber (kalendárové kanály) pre zoznam
-narodenín a pre prítomnosť a neprítomnosť výboru, aby ich členovia
+narodenín a pre termíny a neprítomnosť výboru, aby ich členovia
 výboru videli v kalendárovej aplikácii v telefóne. Tieto odkazy
 obsahujú jeden spoločný tajný kľúč a nikdy nevypršia.
 

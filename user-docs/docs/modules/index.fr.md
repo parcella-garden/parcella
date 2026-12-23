@@ -26,7 +26,7 @@ peut utiliser un module activé se règle avec les
 | [Assurances](insurance.md) | Assurance de biens et assurance accidents par parcelle et par année, avec un rapport annuel. | Oui |
 | [Finances](finances/index.md) | Factures annuelles par parcelle, paiements, relances, comptes bancaires, factures reçues et comptabilité. | Non |
 | [Demandes d'achat](purchase-requests.md) | Dépenses de l'association approuvées par deux membres du bureau avant que l'argent soit dépensé. | Oui |
-| [Calendrier](calendar.md) | Calendrier communautaire, anniversaires, présence et absence du bureau, vos propres calendriers -- chacun aussi sous forme de flux de calendrier auquel s'abonner. | Oui |
+| [Calendrier](calendar.md) | Calendrier communautaire, anniversaires, rendez-vous et absences du bureau, vos propres calendriers -- chacun aussi sous forme de flux de calendrier auquel s'abonner. | Oui |
 | [Annonces](announcements.md) | Rédiger une fois les nouvelles de l'association et les envoyer sur le site web, par e-mail et sous forme d'avis imprimable. | Non |
 | [Tableau des tâches](tasks.md) | Un tableau À faire / En cours / Terminé pour les affaires de l'association. Réservé au bureau et aux administrateurs. | Oui |
 | [Inventaire](inventory.md) | Tout ce que possède l'association (et les objets des membres gardés sur le terrain de l'association), avec les prêts. | Oui |

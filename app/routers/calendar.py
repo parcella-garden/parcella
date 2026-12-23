@@ -28,7 +28,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Request, Form, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
@@ -55,6 +55,7 @@ from app.ics_utils import (
     get_or_create_ics_token, verify_ics_token,
     build_community_calendar, build_birthday_calendar,
     build_council_presence_calendar, build_council_absence_calendar, build_custom_calendar,
+    load_council_appointments,
 )
 from app.templating import templates
 
@@ -515,20 +516,14 @@ async def birthdays_ics(request: Request, token: Optional[str] = Query(None), db
 async def council_presence_overview(request: Request, db: AsyncSession = Depends(get_db)):
     user = await require_permission(request, db, "calendar", "read")
 
-    result = await db.execute(
-        select(CouncilPresence)
-        .options(selectinload(CouncilPresence.user))
-        .where(CouncilPresence.date >= date.today())
-        .order_by(CouncilPresence.date)
-    )
-    entries = result.scalars().all()
+    appointments = await load_council_appointments(db)
 
     users_result = await db.execute(select(User).where(User.is_active == True).order_by(User.name))
     all_users = users_result.scalars().all()
 
     ics_token = await get_or_create_ics_token(db)
     return templates.TemplateResponse(request, "calendar/council_presence.html", {
-        "request": request, "user": user, "entries": entries, "all_users": all_users,
+        "request": request, "user": user, "appointments": appointments, "all_users": all_users,
         "ics_token": ics_token,
     })
 
@@ -550,7 +545,8 @@ async def council_presence_create(
     # slot (date/time/note) -- matches the model's "one row per person
     # per slot" shape (docs/module-calendar.md), so two board members
     # covering the same slot together is just two rows, not a new
-    # many-to-many table.
+    # many-to-many table. The page and the feed show them as one
+    # appointment (load_council_appointments).
     parsed_date = date.fromisoformat(presence_date)
     for user_id in dict.fromkeys(user_ids):
         db.add(CouncilPresence(
@@ -565,13 +561,24 @@ async def council_presence_create(
 
 
 @router.post("/council-presence/{entry_id}/delete")
-async def council_presence_delete(entry_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+async def council_presence_delete(
+    entry_id: str, request: Request, whole_slot: bool = Form(False), db: AsyncSession = Depends(get_db),
+):
+    """Removes one person, or with `whole_slot` the whole appointment:
+    everyone booked for the same date and times as this entry."""
     await require_permission(request, db, "calendar", "delete")
     result = await db.execute(select(CouncilPresence).where(CouncilPresence.id == entry_id))
     entry = result.scalar_one_or_none()
     if not entry:
         raise HTTPException(status_code=404, detail=t_for(request, "calendar.errors.entry_not_found"))
-    await db.delete(entry)
+    if whole_slot:
+        await db.execute(delete(CouncilPresence).where(
+            CouncilPresence.date == entry.date,
+            CouncilPresence.time_from == entry.time_from,
+            CouncilPresence.time_until == entry.time_until,
+        ))
+    else:
+        await db.delete(entry)
     await db.commit()
     return RedirectResponse("/calendar/council-presence", status_code=302)
 

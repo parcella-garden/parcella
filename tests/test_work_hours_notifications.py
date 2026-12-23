@@ -190,7 +190,8 @@ async def test_dashboard_tile_nav_badge_and_session_new_badge(client, admin_user
     # its count of new sign-ups (issue #217 follow-up) -- distinct from
     # the two nav badges (group toggle + /work-hours/ link) that also
     # render on this same page.
-    overview = await client.get(f"/work-hours/?year={date.today().year}")
+    # The session is 10 days ahead, so in late December it's next year's.
+    overview = await client.get(f"/work-hours/?year={(date.today() + timedelta(days=10)).year}")
     assert overview.status_code == 200
     # Red like the nav badges (issue #250), not the old blue bg-info.
     assert overview.text.count('rounded-pill bg-danger ms-1" title="1 new sign-up(s) for this session"') == 1

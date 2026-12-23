@@ -2,7 +2,7 @@
 
 Das Kalendermodul hält die Termine, die deinem Verein wichtig sind, an einem
 Ort zusammen: Versammlungen und Begehungen, Geburtstage der Mitglieder,
-wann Vorstandsmitglieder vor Ort sind und wann jemand nicht da ist. Jeder
+die Termine des Vorstands und wann jemand nicht da ist. Jeder
 Kalender lässt sich in einer Kalender-App auf Handy oder Computer
 abonnieren.
 
@@ -26,7 +26,7 @@ einfache Liste dessen, was ansteht, ab heute. Vergangene Einträge fallen
 automatisch aus der Liste (und aus den Abo-Feeds).
 
 Alle Kalender findest du in der Seitenleiste unter **Kalender**:
-**Vereinskalender**, **Geburtstage**, **Vorstandspräsenz**,
+**Vereinskalender**, **Geburtstage**, **Vorstandstermine**,
 **Vorstandsabwesenheit** und **Eigene Kalender**. Die einfache
 Kalenderadresse führt zum **Vereinskalender**.
 
@@ -143,20 +143,20 @@ weitergeben -- jeder mit diesem Link kann ihn abrufen)**. Der Feed enthält den
 Geburtstag jedes aktiven Mitglieds als jährlich wiederkehrenden
 ganztägigen Eintrag.
 
-## Vorstandspräsenz {#council-presence}
+## Vorstandstermine {#council-presence}
 
-![Vorstandspräsenz](../assets/screenshots/calendar/council-presence.png)
+![Vorstandstermine](../assets/screenshots/calendar/council-presence.png)
 
-Plane, wann Vorstandsmitglieder vor Ort sind, zum Beispiel Sprechzeiten im
-Vereinsheim. Mitglieder sehen dann, wann jemand vom Vorstand da ist.
+Plane die Termine des Vorstands, zum Beispiel Sitzungen oder Sprechzeiten
+im Vereinsheim, und wer daran teilnimmt.
 
-### Neue Präsenzzeit {#new-presence-slot}
+### Neuer Vorstandstermin {#new-presence-slot}
 
 Erscheint nur mit Recht *Schreiben* für den Kalender.
 
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
-| **Vorstandsmitglied(er)** | Pflicht. Hak ein oder mehrere Benutzerkonten an. Wähl mehrere, wenn sich mehrere diesen Termin teilen -- jedes bekommt einen eigenen Eintrag für denselben Termin. Hakst du niemanden an, zeigt das Formular **Bitte mindestens ein Vorstandsmitglied auswählen** und speichert nicht. |
+| **Vorstandsmitglied(er)** | Pflicht. Hak ein oder mehrere Benutzerkonten an. Wähl alle aus, die teilnehmen; es bleibt ein einziger Termin. Hakst du niemanden an, zeigt das Formular **Bitte mindestens ein Vorstandsmitglied auswählen** und speichert nicht. |
 | **Datum** | Pflicht. |
 | **Von** / **Bis** | Freiwillige Uhrzeiten. Ohne Uhrzeit gilt der Termin als ganztägig. |
 | **Notiz** | Freiwillig, z. B. „Offene Sprechstunde für Mitglieder“. |
@@ -167,22 +167,24 @@ Vorstandsmitglied braucht einen Parcella-Zugang, um gelistet zu werden.
 
 ### Anstehend {#upcoming_1}
 
-Die Einträge stehen unter je einer Überschrift pro Tag.
+Die Termine stehen unter je einer Überschrift pro Tag. Alle mit demselben
+Datum und derselben Zeit stehen in einem Termin. Um später jemanden
+hinzuzufügen, füll das Formular mit demselben Datum und derselben Zeit
+noch einmal aus.
 
 | Spalte | Was sie zeigt |
 |---|---|
-| **Mitglied** | Bild und Name des Benutzers. |
+| **Teilnehmende** | Bild und Name aller, die teilnehmen. Das kleine **x** neben einem Namen entfernt nach einer Bestätigung nur diese Person. Es braucht Recht *Löschen* und erscheint nur bei mehr als einer Person. |
 | **Uhrzeit** | Von -- bis oder ein Strich, wenn keine Uhrzeit angegeben ist. |
 | **Notiz** | Die Notiz, falls vorhanden. |
-| Papierkorb-Symbol | Löscht diesen einen Eintrag (eine Person, ein Termin) nach einer Bestätigung. Braucht Recht *Löschen*. |
+| Papierkorb-Symbol | Löscht nach einer Bestätigung den ganzen Termin für alle Teilnehmenden. Braucht Recht *Löschen*. |
 
-Ist nichts geplant: **Keine anstehenden Präsenzzeiten geplant.**
+Ist nichts geplant: **Keine anstehenden Vorstandstermine geplant.**
 
 Die Schaltfläche **Abonnieren (ICS)** zeigt einen privaten Link, wie bei den
 Geburtstagen. Termine mit Uhrzeit erscheinen in Kalender-Apps als Termine
-mit Zeit. Alle, die für dasselbe Datum und dieselbe Zeit eingetragen sind,
-teilen sich dort einen Eintrag, z. B. „Alice Smith, Bob Gardener on-site“,
-statt eines Eintrags pro Person.
+mit Zeit. Jeder Termin ist dort ein Eintrag mit allen Teilnehmenden im
+Titel, z. B. „Vorstandstermin: Alice Smith, Bob Gardener“.
 
 ## Vorstandsabwesenheit {#council-absence}
 
@@ -332,11 +334,11 @@ Einträge von selbst erscheinen. Wie oft sie prüft, hängt von der App ab.
 |---|---|---|
 | Vereinskalender | Öffentlich | Alle. Sicher für die Vereinswebsite. |
 | Geburtstage | Privat, gemeinsames Geheimnis | Nur Personen, die Geburtstage der Mitglieder sehen sollen. |
-| Vorstandspräsenz | Privat, gemeinsames Geheimnis | Vorstand und Helfer. |
+| Vorstandstermine | Privat, gemeinsames Geheimnis | Vorstand und Helfer. |
 | Vorstandsabwesenheit | Privat, gemeinsames Geheimnis | Vorstand und Helfer. |
 | Jeder der **Eigenen Kalender** | Privat, ein Geheimnis je Kalender | Wer diesen Kalender sehen soll. |
 
-Die Links für Geburtstage, Vorstandspräsenz und Vorstandsabwesenheit nutzen
+Die Links für Geburtstage, Vorstandstermine und Vorstandsabwesenheit nutzen
 alle **dasselbe** Geheimnis für deine ganze Installation. Wer einen dieser
 Links hat, kann alle drei Feeds lesen, ohne sich anzumelden. Gib sie nur
 Personen, denen du vertraust.

@@ -5,7 +5,7 @@
 
 Le module calendrier rassemble en un seul endroit les dates qui comptent
 pour votre association : réunions et visites de parcelles, anniversaires
-des membres, présence des membres du bureau sur place, et absences.
+des membres, rendez-vous du bureau, et absences.
 Chaque calendrier peut être suivi par abonnement depuis une application
 de calendrier sur téléphone ou ordinateur.
 
@@ -32,7 +32,7 @@ d'abonnement).
 
 Vous trouvez tous les calendriers dans la barre latérale sous
 **Calendrier** : **Calendrier communautaire**, **Anniversaires**,
-**Présence du conseil**, **Absence du conseil** et **Mes calendriers**.
+**Rendez-vous du conseil**, **Absence du conseil** et **Mes calendriers**.
 L'adresse simple du calendrier mène au **Calendrier communautaire**.
 
 ## Calendrier communautaire {#community-calendar}
@@ -155,25 +155,24 @@ Le bouton **S'abonner (ICS)** affiche un
 Le flux contient l'anniversaire de chaque membre actif sous forme
 d'entrée annuelle récurrente sur toute la journée.
 
-## Présence du conseil {#council-presence}
+## Rendez-vous du conseil {#council-presence}
 
-![Présence du conseil](../assets/screenshots/calendar/council-presence.png)
+![Rendez-vous du conseil](../assets/screenshots/calendar/council-presence.png)
 
-Planifiez quand les membres du bureau sont sur place, par exemple les
-permanences au local. Les membres peuvent alors voir quand quelqu'un du
-bureau est là.
+Planifiez les rendez-vous du bureau, par exemple les réunions ou les
+permanences au local, et qui y participe.
 
-### Nouveau créneau de présence {#new-presence-slot}
+### Nouveau rendez-vous du conseil {#new-presence-slot}
 
 Affiché seulement avec le droit d'*écriture* sur le calendrier.
 
 | Champ / bouton | Ce qu'il fait |
 |---|---|
-| **Membre(s) du conseil** | Obligatoire. Cochez un ou plusieurs comptes utilisateurs. Sélectionnez-en plusieurs si plusieurs membres assurent ce créneau ensemble -- chacun reçoit sa propre entrée pour le même créneau. Si vous ne cochez personne, le formulaire affiche **Sélectionnez au moins un membre du conseil** et n'enregistre pas. |
+| **Membre(s) du conseil** | Obligatoire. Cochez un ou plusieurs comptes utilisateurs. Sélectionnez toutes les personnes présentes ; cela reste un seul rendez-vous. Si vous ne cochez personne, le formulaire affiche **Sélectionnez au moins un membre du conseil** et n'enregistre pas. |
 | **Date** | Obligatoire. |
-| **De** / **Jusqu'à** | Heures facultatives. Sans heure, le créneau compte pour toute la journée. |
+| **De** / **Jusqu'à** | Heures facultatives. Sans heure, le rendez-vous compte pour toute la journée. |
 | **Note** | Facultatif, par ex. « Permanence ouverte aux membres ». |
-| **Ajouter** | Enregistre le créneau. |
+| **Ajouter** | Enregistre le rendez-vous. |
 
 La liste des personnes n'affiche que les comptes utilisateurs actifs,
 pas tous les membres : un membre du bureau a besoin d'un identifiant
@@ -181,22 +180,25 @@ Parcella pour être listé.
 
 ### À venir {#upcoming_1}
 
-Les entrées sont regroupées sous un titre par jour.
+Les rendez-vous sont regroupés sous un titre par jour. Toutes les
+personnes inscrites à la même date et aux mêmes heures figurent dans un
+seul rendez-vous. Pour ajouter quelqu'un plus tard, remplissez à nouveau
+le formulaire avec la même date et les mêmes heures.
 
 | Colonne | Ce qu'elle affiche |
 |---|---|
-| **Membre** | La photo et le nom de l'utilisateur. |
+| **Participants** | La photo et le nom de chaque participant. Le petit **x** à côté d'un nom retire seulement cette personne, après confirmation. Il nécessite le droit de *suppression* et n'apparaît que s'il y a plusieurs participants. |
 | **Heure** | De -- à, ou un tiret si aucune heure n'a été indiquée. |
 | **Note** | La note, s'il y en a une. |
-| Icône corbeille | Supprime cette seule entrée (une personne, un créneau) après confirmation. Nécessite le droit de *suppression*. |
+| Icône corbeille | Supprime tout le rendez-vous pour tous les participants après confirmation. Nécessite le droit de *suppression*. |
 
-Quand rien n'est prévu : **Aucun créneau de présence planifié.**
+Quand rien n'est prévu : **Aucun rendez-vous du conseil planifié.**
 
 Le bouton **S'abonner (ICS)** affiche un lien privé, comme pour les
-anniversaires. Les créneaux avec heure apparaissent comme des
-rendez-vous horodatés dans les applications de calendrier. Toutes les personnes inscrites à la même
-date et aux mêmes heures partagent une seule entrée, par ex. « Alice
-Smith, Bob Gardener on-site », au lieu d'une entrée par personne.
+anniversaires. Les rendez-vous avec heure apparaissent comme des
+entrées horodatées dans les applications de calendrier. Chaque
+rendez-vous est une seule entrée avec tous les participants dans le
+titre, par ex. « Rendez-vous du conseil: Alice Smith, Bob Gardener ».
 
 ## Absence du conseil {#council-absence}
 
@@ -354,11 +356,11 @@ l'application.
 |---|---|---|
 | Calendrier communautaire | Public | Tout le monde. Sans risque pour le site web de l'association. |
 | Anniversaires | Privé, secret commun | Seulement les personnes qui doivent voir les anniversaires des membres. |
-| Présence du conseil | Privé, secret commun | Le bureau et les bénévoles. |
+| Rendez-vous du conseil | Privé, secret commun | Le bureau et les bénévoles. |
 | Absence du conseil | Privé, secret commun | Le bureau et les bénévoles. |
 | Chacun de **Mes calendriers** | Privé, un secret par calendrier | Qui doit voir ce calendrier. |
 
-Les liens des anniversaires, de la présence et de l'absence du conseil
+Les liens des anniversaires, des rendez-vous et des absences du conseil
 utilisent tous le **même** secret pour toute votre installation.
 Quiconque possède l'un de ces liens peut lire les trois flux, sans se
 connecter. Ne les confiez qu'à des personnes de confiance.

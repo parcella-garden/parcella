@@ -29,7 +29,7 @@ ontbreekt.
 ## Privé-agendafeeds {#private-calendar-feeds}
 
 De kalendermodule biedt abonnementslinks (agendafeeds) voor de
-verjaardagslijst en voor de aan- en afwezigheid van het bestuur, zodat
+verjaardagslijst en voor de afspraken en afwezigheid van het bestuur, zodat
 bestuursleden ze in de agenda-app op hun telefoon kunnen zien. Deze
 links bevatten één gedeeld geheim en verlopen nooit.
 

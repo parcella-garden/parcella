@@ -24,7 +24,7 @@ fehlt.
 ## Private Kalender-Feeds {#private-calendar-feeds}
 
 Das Kalendermodul bietet Abo-Links (Kalender-Feeds) für die
-Geburtstagsliste und für Vorstandspräsenz und -abwesenheit, damit
+Geburtstagsliste und für Vorstandstermine und -abwesenheiten, damit
 Vorstandsmitglieder sie in der Kalender-App ihres Handys sehen. Diese Links
 enthalten ein gemeinsames Geheimnis und laufen nie ab.
 

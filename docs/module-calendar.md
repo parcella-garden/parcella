@@ -14,9 +14,11 @@ export:
    API" below.
 2. **Birthdays** -- derived entirely from `Member.date_of_birth`, no
    table of its own.
-3. **Council presence** -- scheduled on-site slots for board/council
-   members. More than one person can be added for the same slot in one
-   go (issue #197): the "new presence slot" form is a checkbox list,
+3. **Council presence** (in the UI "Council Appointments" /
+   "Vorstandstermine" since issue #515; code, table and URL keep the old
+   name so ICS subscriptions don't break) -- scheduled slots for
+   board/council members. More than one person can be added for the
+   same slot in one go (issue #197): the "new presence slot" form is a checkbox list,
    not a single-select, and `POST /calendar/council-presence/new`
    accepts `user_ids` (one or more) and inserts one `CouncilPresence`
    row per selected person, all sharing the same date/time/note -- no
@@ -24,8 +26,8 @@ export:
    person per slot" by design. The overview list groups entries under
    one date heading per day (issue #218, Jinja's `groupby` filter over
    the already date-sorted query) instead of repeating the date on
-   every row -- purely a template change (`council_presence.html`), no
-   query or model change.
+   every row. Rows with the same date and times are shown as one
+   appointment, see "One council appointment per slot" below.
 4. **Council absence** -- self-reported absence periods for any user
    account, not just the council.
 
@@ -247,16 +249,20 @@ feed adds its own `VTIMEZONE`. A work session or slot without a time
 stays all-day. Council absence is a date range with no times at all,
 so it's all-day by nature.
 
-**One council presence event per slot (issue #512).** The table stays
-one row per person per slot, but the ICS feed merges every row with the
-same date, `time_from` and `time_until` into one VEVENT: the names
-(sorted) in `SUMMARY` ("Alice, Bob on-site"), each distinct note once in
-`DESCRIPTION`. Four people in one slot used to be four entries in a
-subscriber's calendar. The UID is built from the slot
+**One council appointment per slot (issues #512, #515).** The table
+stays one row per person per slot, but `load_council_appointments()`
+(`app/ics_utils.py`) merges every row with the same date, `time_from`
+and `time_until` into one appointment, and both the web page and the
+ICS feed use it. Four people in one slot used to be four rows and four
+calendar entries. Each distinct note is shown once. The feed's title is
+"<Council appointment>: Alice, Bob", in the club language like the
+calendar name. The UID is built from the slot
 (`council-presence-<date>-<from>-<until>@host`), not from a row id, so
 adding or removing a person updates the existing entry instead of
-leaving a stale one. The web overview is unchanged (one row per person,
-so each can be deleted on its own).
+leaving a stale one. On the page, the bin posts `whole_slot=1` and
+deletes every row of the slot; the small x next to a name deletes only
+that person's row. Two separate appointments at exactly the same date
+and times can't be told apart and are merged.
 
 ## REST API
 

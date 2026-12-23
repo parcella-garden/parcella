@@ -30,7 +30,7 @@ indiquent quand il manque.
 ## Flux de calendrier privés {#private-calendar-feeds}
 
 Le module calendrier propose des liens d'abonnement (flux de calendrier)
-pour la liste des anniversaires et pour la présence et l'absence du
+pour la liste des anniversaires et pour les rendez-vous et absences du
 bureau, afin que les membres du bureau puissent les voir dans
 l'application calendrier de leur téléphone. Ces liens contiennent un
 secret commun et n'expirent jamais.

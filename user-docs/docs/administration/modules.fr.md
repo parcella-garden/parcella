@@ -46,7 +46,7 @@ Ils apparaissent sur la carte dans cet ordre.
 | **Gestion des assurances** | Assurance de biens et assurance accidents par parcelle, avec rapport annuel. Voir [Assurances](../modules/insurance.md). | Oui |
 | **Assistance (helpdesk)** | Relie les conversations de votre helpdesk aux membres et au tableau des tâches. Choisissez d'abord le helpdesk sous [Intégrations](integrations.md#support-helpdesk). Voir [Assistance](../modules/support.md). | Non |
 | **Demandes d'achat** | Dépenses de l'association avec approbation par deux personnes. Voir [Demandes d'achat](../modules/purchase-requests.md). | Oui |
-| **Calendrier** | Calendrier communautaire, anniversaires, présence et absence du bureau, chacun avec un flux de calendrier. Voir [Calendrier](../modules/calendar.md). | Oui |
+| **Calendrier** | Calendrier communautaire, anniversaires, rendez-vous et absences du bureau, chacun avec un flux de calendrier. Voir [Calendrier](../modules/calendar.md). | Oui |
 | **Inventaire** | Tout ce que possède l'association, avec catégories et prêts. Voir [Inventaire](../modules/inventory.md). | Oui |
 | **Tableau des tâches** | Un tableau À faire / En cours / Terminé pour les affaires de l'association. Réservé aux utilisateurs à accès complet (bureau, administrateurs et groupes à accès complet). Voir [Tableau des tâches](../modules/tasks.md). | Oui |
 | **Candidats** | Les personnes qui ont demandé une parcelle libre. Voir [Candidats](../modules/applicants.md). | Oui |

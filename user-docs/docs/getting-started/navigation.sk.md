@@ -38,7 +38,7 @@ Kliknutím na nadpis sa rozbalia jej stránky:
 | **Voda** | **Prehľad**, **Meracie body**, **Odpočty**, **Hodnotenie**, **Konfigurácia** |
 | **Elektrina** | **Prehľad**, **Meracie body**, **Odpočty**, **Hodnotenie**, **Konfigurácia** |
 | **Poistenie** | **Prehľad**, **Parcely**, **Konfigurácia**, **Hodnotenie** |
-| **Kalendár** | **Kalendár klubu**, **Narodeniny**, **Prítomnosť výboru**, **Neprítomnosť výboru**, **Vlastné kalendáre** |
+| **Kalendár** | **Kalendár klubu**, **Narodeniny**, **Termíny výboru**, **Neprítomnosť výboru**, **Vlastné kalendáre** |
 | **Financie** | **Prehľad**, **Vydané faktúry**, **Upomienky**, **Prijaté faktúry** |
 | **Administrácia** | **Systém**, **Používatelia**, **Skupiny**, **API tokeny**, **Nastavenia**, **Integrácie**, **Protokol e-mailov**, **Ukážkové dáta** |
 

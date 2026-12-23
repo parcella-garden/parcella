@@ -35,7 +35,7 @@ small arrow. Clicking the heading unfolds its pages:
 | **Water** | **Overview**, **Metering Points**, **Readings**, **Evaluation**, **Configuration** |
 | **Electricity** | **Overview**, **Metering Points**, **Readings**, **Evaluation**, **Configuration** |
 | **Insurance** | **Overview**, **Parcels**, **Configuration**, **Evaluation** |
-| **Calendar** | **Community Calendar**, **Birthdays**, **Council Presence**, **Council Absence**, **My calendars** |
+| **Calendar** | **Community Calendar**, **Birthdays**, **Council Appointments**, **Council Absence**, **My calendars** |
 | **Finances** | **Overview**, **Outgoing Invoices**, **Reminders**, **Incoming Invoices** |
 | **Administration** | **System**, **Users**, **Groups**, **API tokens**, **Settings**, **Integrations**, **Email log**, **Sample data** |
 

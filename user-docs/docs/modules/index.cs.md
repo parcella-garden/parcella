@@ -25,7 +25,7 @@ zapnutý modul používat, se nastavuje pomocí
 | [Pojištění](insurance.md) | Pojištění majetku a úrazové pojištění pro každou parcelu a rok, s ročním přehledem. | Ano |
 | [Finance](finances/index.md) | Roční faktury pro každou parcelu, platby, upomínky, bankovní účty, přijaté faktury a účetnictví. | Ne |
 | [Žádosti o nákup](purchase-requests.md) | Výdaje spolku schválené dvěma členy výboru dřív, než se utratí peníze. | Ano |
-| [Kalendář](calendar.md) | Kalendář spolku, narozeniny, přítomnost a nepřítomnost výboru, vaše vlastní kalendáře -- každý také jako odebíratelný kalendářový kanál. | Ano |
+| [Kalendář](calendar.md) | Kalendář spolku, narozeniny, termíny a nepřítomnost výboru, vaše vlastní kalendáře -- každý také jako odebíratelný kalendářový kanál. | Ano |
 | [Oznámení](announcements.md) | Napište novinky spolku jednou a pošlete je na web, e-mailem a jako vytisknutelné oznámení. | Ne |
 | [Nástěnka úkolů](tasks.md) | Tabule K vyřízení / Rozpracováno / Hotovo pro záležitosti spolku. Jen pro výbor a administrátory. | Ano |
 | [Inventář](inventory.md) | Vše, co spolek vlastní (a věci členů uložené na pozemku spolku), včetně půjčování. | Ano |

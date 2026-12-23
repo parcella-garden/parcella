@@ -40,7 +40,7 @@ avec une petite flèche. Cliquer sur le titre déplie ses pages :
 | **Eau** | **Aperçu**, **Points de mesure**, **Relevés**, **Évaluation**, **Configuration** |
 | **Électricité** | **Aperçu**, **Points de mesure**, **Relevés**, **Évaluation**, **Configuration** |
 | **Assurance** | **Aperçu**, **Parcelles**, **Configuration**, **Évaluation** |
-| **Calendrier** | **Calendrier communautaire**, **Anniversaires**, **Présence du conseil**, **Absence du conseil**, **Mes calendriers** |
+| **Calendrier** | **Calendrier communautaire**, **Anniversaires**, **Rendez-vous du conseil**, **Absence du conseil**, **Mes calendriers** |
 | **Finances** | **Aperçu**, **Factures émises**, **Relances**, **Factures reçues** |
 | **Administration** | **Système**, **Utilisateurs**, **Groupes**, **Jetons API**, **Paramètres**, **Intégrations**, **Journal des e-mails**, **Données d'exemple** |
 

@@ -95,27 +95,43 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for group_date, group_entries in entries|groupby('date') %}
+                            {% for group_date, group_slots in appointments|groupby('date') %}
                             <tr class="table-light">
                                 <th colspan="4" style="color: var(--gv-gruen);">
                                     <i class="bi bi-calendar-event me-1"></i>{{ group_date.strftime('%d.%m.%Y') }}
                                 </th>
                             </tr>
-                            {% for e in group_entries %}
+                            {% for slot in group_slots %}
                             <tr>
                                 <td>
-                                    {% if e.user %}
-                                    <span class="d-inline-flex align-items-center gap-1">{{ user_avatar(e.user, size=20) }}{{ e.user.name }}</span>
-                                    {% else %}–{% endif %}
+                                    <div class="d-flex flex-wrap gap-2">
+                                    {% for e in slot.entries %}
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        {% if e.user %}{{ user_avatar(e.user, size=20) }}{{ e.user.name }}{% else %}–{% endif %}
+                                        {% if e.user and slot.entries|length > 1 and has_perm(request, 'calendar', 'delete') %}
+                                        {% set remove_label = t('calendar.council_presence.remove_person', name=e.user.name) %}
+                                        <form method="post" action="/calendar/council-presence/{{ e.id }}/delete" class="d-inline">
+                                            {{ csrf_field() }}
+                                            <button type="submit" class="btn btn-sm btn-link text-muted p-0"
+                                                    title="{{ remove_label }}" aria-label="{{ remove_label }}"
+                                                    onclick="return confirm({{ remove_label|tojson|forceescape }})">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </span>
+                                    {% endfor %}
+                                    </div>
                                 </td>
-                                <td class="text-muted">
-                                    {% if e.time_from %}{{ e.time_from }}{% if e.time_until %} - {{ e.time_until }}{% endif %}{% else %}–{% endif %}
+                                <td class="text-muted text-nowrap">
+                                    {% if slot.time_from %}{{ slot.time_from }}{% if slot.time_until %} - {{ slot.time_until }}{% endif %}{% else %}–{% endif %}
                                 </td>
-                                <td class="text-muted" style="font-size: 0.85rem;">{{ e.note or '' }}</td>
+                                <td class="text-muted" style="font-size: 0.85rem;">{% for note in slot.notes %}<div>{{ note }}</div>{% endfor %}</td>
                                 <td class="text-end">
                                     {% if has_perm(request, 'calendar', 'delete') %}
-                                    <form method="post" action="/calendar/council-presence/{{ e.id }}/delete" class="d-inline">
+                                    <form method="post" action="/calendar/council-presence/{{ slot.entries[0].id }}/delete" class="d-inline">
                                         {{ csrf_field() }}
+                                        <input type="hidden" name="whole_slot" value="1">
                                         <button type="submit" class="btn btn-sm btn-outline-danger border-0"
                                                 onclick="return confirm({{ t('calendar.council_presence.delete_confirm')|tojson|forceescape }})">
                                             <i class="bi bi-trash"></i>

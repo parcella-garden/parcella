@@ -25,7 +25,7 @@ korzystać z włączonego modułu, ustala się za pomocą
 | [Ubezpieczenia](insurance.md) | Ubezpieczenie mienia i od następstw nieszczęśliwych wypadków dla każdej działki i roku, z rocznym zestawieniem. | Tak |
 | [Finanse](finances/index.md) | Roczne faktury dla każdej działki, płatności, upomnienia, rachunki bankowe, faktury przychodzące i księgowość. | Nie |
 | [Wnioski zakupowe](purchase-requests.md) | Wydatki stowarzyszenia zatwierdzane przez dwóch członków zarządu, zanim zostaną wydane pieniądze. | Tak |
-| [Kalendarz](calendar.md) | Kalendarz stowarzyszenia, urodziny, obecność i nieobecność zarządu, własne kalendarze -- każdy także jako subskrybowany kanał kalendarza. | Tak |
+| [Kalendarz](calendar.md) | Kalendarz stowarzyszenia, urodziny, terminy i nieobecności zarządu, własne kalendarze -- każdy także jako subskrybowany kanał kalendarza. | Tak |
 | [Ogłoszenia](announcements.md) | Napisz wiadomość stowarzyszenia raz i wyślij ją na stronę internetową, e-mailem i jako ogłoszenie do wydruku. | Nie |
 | [Tablica zadań](tasks.md) | Tablica Do zrobienia / W toku / Gotowe dla spraw stowarzyszenia. Tylko dla zarządu i administratorów. | Tak |
 | [Inwentarz](inventory.md) | Wszystko, co należy do stowarzyszenia (oraz rzeczy członków przechowywane na terenie stowarzyszenia), z wypożyczaniem. | Tak |

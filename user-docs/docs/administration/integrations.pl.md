@@ -29,7 +29,7 @@ brakuje.
 ## Prywatne kanały kalendarza {#private-calendar-feeds}
 
 Moduł kalendarza oferuje linki do subskrypcji (kanały kalendarza) dla
-listy urodzin oraz obecności i nieobecności zarządu, aby członkowie
+listy urodzin oraz terminów i nieobecności zarządu, aby członkowie
 zarządu widzieli je w aplikacji kalendarza w telefonie. Te linki zawierają
 jeden wspólny sekret i nigdy nie wygasają.
 

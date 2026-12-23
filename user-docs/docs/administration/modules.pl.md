@@ -43,7 +43,7 @@ Pojawiają się na karcie w tej kolejności.
 | **Zarządzanie ubezpieczeniami** | Ubezpieczenie mienia i NNW dla każdej działki, z rocznym zestawieniem. Zob. [Ubezpieczenia](../modules/insurance.md). | Tak |
 | **Wsparcie (helpdesk)** | Łączy rozmowy z Twojego helpdesku z członkami i tablicą zadań. Najpierw wybierz helpdesk w [Integracjach](integrations.md#support-helpdesk). Zob. [Wsparcie](../modules/support.md). | Nie |
 | **Wnioski zakupowe** | Wydatki stowarzyszenia z zatwierdzaniem przez dwie osoby. Zob. [Wnioski zakupowe](../modules/purchase-requests.md). | Tak |
-| **Kalendarz** | Kalendarz stowarzyszenia, urodziny, obecność i nieobecność zarządu, każdy z kanałem kalendarza. Zob. [Kalendarz](../modules/calendar.md). | Tak |
+| **Kalendarz** | Kalendarz stowarzyszenia, urodziny, terminy i nieobecności zarządu, każdy z kanałem kalendarza. Zob. [Kalendarz](../modules/calendar.md). | Tak |
 | **Inwentarz** | Wszystko, co należy do stowarzyszenia, z kategoriami i wypożyczaniem. Zob. [Inwentarz](../modules/inventory.md). | Tak |
 | **Tablica zadań** | Tablica Do zrobienia / W toku / Gotowe dla spraw stowarzyszenia. Tylko dla użytkowników z pełnym dostępem (zarząd, administratorzy i grupy z pełnym dostępem). Zob. [Tablica zadań](../modules/tasks.md). | Tak |
 | **Kandydaci** | Osoby, które ubiegały się o wolną działkę. Zob. [Kandydaci](../modules/applicants.md). | Tak |
