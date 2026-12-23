@@ -23,7 +23,7 @@ is missing.
 ## Private calendar feeds
 
 The calendar module offers subscription links (calendar feeds) for the
-birthday list and for board presence and absence, so board members can
+birthday list and for board appointments and absences, so board members can
 see them in their phone's calendar app. These links contain one shared
 secret and never expire.
 

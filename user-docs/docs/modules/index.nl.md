@@ -26,7 +26,7 @@ ingeschakelde module mag gebruiken, stelt u in met
 | [Verzekering](insurance.md) | Opstal- en ongevallenverzekering per perceel en jaar, met een jaaroverzicht. | Ja |
 | [Financiën](finances/index.md) | Jaarfacturen per perceel, betalingen, herinneringen, bankrekeningen, inkomende facturen en boekhouding. | Nee |
 | [Aankoopaanvragen](purchase-requests.md) | Uitgaven van de vereniging die door twee bestuursleden worden goedgekeurd voordat er geld wordt uitgegeven. | Ja |
-| [Kalender](calendar.md) | Verenigingskalender, verjaardagen, aan- en afwezigheid van het bestuur, eigen agenda's -- elk ook als abonneerbare agendafeed. | Ja |
+| [Kalender](calendar.md) | Verenigingskalender, verjaardagen, afspraken en afwezigheid van het bestuur, eigen agenda's -- elk ook als abonneerbare agendafeed. | Ja |
 | [Mededelingen](announcements.md) | Schrijf verenigingsnieuws één keer en stuur het naar de website, per e-mail en als afdrukbaar bericht. | Nee |
 | [Takenbord](tasks.md) | Een bord Te doen / Bezig / Klaar voor verenigingszaken. Alleen bestuur en beheerders. | Ja |
 | [Inventaris](inventory.md) | Alles wat de vereniging bezit (en spullen van leden op verenigingsgrond), met uitlenen. | Ja |

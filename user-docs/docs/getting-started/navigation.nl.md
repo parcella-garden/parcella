@@ -39,7 +39,7 @@ klein pijltje. Klikken op de kop klapt de pagina's uit:
 | **Water** | **Overzicht**, **Meetpunten**, **Meterstanden**, **Evaluatie**, **Configuratie** |
 | **Elektriciteit** | **Overzicht**, **Meetpunten**, **Meterstanden**, **Evaluatie**, **Configuratie** |
 | **Verzekering** | **Overzicht**, **Perceel**, **Configuratie**, **Evaluatie** |
-| **Kalender** | **Verenigingskalender**, **Verjaardagen**, **Aanwezigheid bestuur**, **Afwezigheid bestuur**, **Eigen agenda's** |
+| **Kalender** | **Verenigingskalender**, **Verjaardagen**, **Bestuursafspraken**, **Afwezigheid bestuur**, **Eigen agenda's** |
 | **Financiën** | **Overzicht**, **Uitgaande facturen**, **Herinneringen**, **Inkomende facturen** |
 | **Administratie** | **Systeem**, **Gebruikers**, **Groepen**, **API-tokens**, **Instellingen**, **Integraties**, **E-maillogboek**, **Voorbeeldgegevens** |
 

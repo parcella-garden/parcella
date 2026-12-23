@@ -22,7 +22,7 @@ use a switched-on module is set with
 | [Insurance](insurance.md) | Property and accident insurance per parcel and year, with an annual report. | Yes |
 | [Finances](finances/index.md) | Annual invoices per parcel, payments, reminders, bank accounts, incoming invoices and bookkeeping. | No |
 | [Purchase requests](purchase-requests.md) | Club expenses approved by two board members before money is spent. | Yes |
-| [Calendar](calendar.md) | Community calendar, birthdays, board presence and absence, your own calendars -- each also as a subscribable calendar feed. | Yes |
+| [Calendar](calendar.md) | Community calendar, birthdays, board appointments and absences, your own calendars -- each also as a subscribable calendar feed. | Yes |
 | [Announcements](announcements.md) | Write club news once and send it to the website, by e-mail and as a printable notice. | No |
 | [Task board](tasks.md) | A To Do / In Progress / Done board for club business. Board and administrators only. | Yes |
 | [Inventory](inventory.md) | Everything the club owns (and members' items kept on club ground), with lending. | Yes |

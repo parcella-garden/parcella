@@ -42,7 +42,7 @@ Na karte sú v tomto poradí.
 | **Správa poistení** | Poistenie majetku a úrazové poistenie pre parcely, s ročným prehľadom. Pozri [Poistenie](../modules/insurance.md). | Áno |
 | **Podpora (helpdesk)** | Prepája konverzácie vášho helpdesku s členmi a nástenkou úloh. Najprv vyberte helpdesk v časti [Integrácie](integrations.md#support-helpdesk). Pozri [Podpora](../modules/support.md). | Nie |
 | **Žiadosti o nákup** | Výdavky spolku so schválením dvoma osobami. Pozri [Žiadosti o nákup](../modules/purchase-requests.md). | Áno |
-| **Kalendár** | Kalendár spolku, narodeniny, prítomnosť a neprítomnosť výboru, každý s kalendárovým kanálom. Pozri [Kalendár](../modules/calendar.md). | Áno |
+| **Kalendár** | Kalendár spolku, narodeniny, termíny a neprítomnosť výboru, každý s kalendárovým kanálom. Pozri [Kalendár](../modules/calendar.md). | Áno |
 | **Inventár** | Všetko, čo spolok vlastní, s kategóriami a požičiavaním. Pozri [Inventár](../modules/inventory.md). | Áno |
 | **Nástenka úloh** | Nástenka Na spracovanie / Rozpracované / Hotovo pre záležitosti spolku. Len pre používateľov s plným prístupom (výbor, administrátori a skupiny s plným prístupom). Pozri [Nástenka úloh](../modules/tasks.md). | Áno |
 | **Uchádzači** | Ľudia, ktorí požiadali o voľnú záhradku. Pozri [Uchádzači](../modules/applicants.md). | Áno |

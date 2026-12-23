@@ -39,7 +39,7 @@ They appear on the card in this order.
 | **Insurance management** | Property and accident insurance per parcel, with annual report. See [Insurance](../modules/insurance.md). | Yes |
 | **Support (helpdesk)** | Links your helpdesk's conversations to members and the task board. Choose the helpdesk under [Integrations](integrations.md#support-helpdesk) first. See [Support](../modules/support.md). | No |
 | **Purchase requests** | Club expenses with two-person approval. See [Purchase requests](../modules/purchase-requests.md). | Yes |
-| **Calendar** | Community calendar, birthdays, board presence and absence, each with a calendar feed. See [Calendar](../modules/calendar.md). | Yes |
+| **Calendar** | Community calendar, birthdays, board appointments and absences, each with a calendar feed. See [Calendar](../modules/calendar.md). | Yes |
 | **Inventory** | Everything the club owns, with categories and lending. See [Inventory](../modules/inventory.md). | Yes |
 | **Task board** | A To Do / In Progress / Done board for club business. Full-access users only (board, administrators and full-access groups). See [Task board](../modules/tasks.md). | Yes |
 | **Applicants** | People who applied for a free plot. See [Applicants](../modules/applicants.md). | Yes |

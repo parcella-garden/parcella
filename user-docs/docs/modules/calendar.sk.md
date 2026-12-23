@@ -4,8 +4,8 @@
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
 Modul kalendára uchováva dátumy, na ktorých vášmu spolku záleží, na
-jednom mieste: schôdze a kontroly, narodeniny členov, kedy sú členovia
-výboru na mieste a kedy je niekto preč. Každý kalendár sa dá odoberať z
+jednom mieste: schôdze a kontroly, narodeniny členov, termíny
+výboru a kedy je niekto preč. Každý kalendár sa dá odoberať z
 kalendárovej aplikácie v telefóne alebo v počítači.
 
 !!! info "Kto to môže používať"
@@ -28,7 +28,7 @@ toho, čo príde, od dneška. Minulé záznamy zo zoznamu (aj z kanálov na
 odber) vypadávajú automaticky.
 
 Všetky kalendáre nájdete v bočnom paneli pod **Kalendár**: **Kalendár
-klubu**, **Narodeniny**, **Prítomnosť výboru**, **Neprítomnosť výboru**
+klubu**, **Narodeniny**, **Termíny výboru**, **Neprítomnosť výboru**
 a **Vlastné kalendáre**. Otvorenie samotnej adresy kalendára vás
 zavedie do **Kalendára klubu**.
 
@@ -147,20 +147,20 @@ ktokoľvek s týmto odkazom ho môže zobraziť):**. Kanál obsahuje
 narodeniny každého aktívneho člena ako každoročne sa opakujúci
 celodenný záznam.
 
-## Prítomnosť výboru {#council-presence}
+## Termíny výboru {#council-presence}
 
-![Prítomnosť výboru](../assets/screenshots/calendar/council-presence.png)
+![Termíny výboru](../assets/screenshots/calendar/council-presence.png)
 
-Plánujte, kedy sú členovia výboru na mieste, napríklad konzultačné
-hodiny v klubovni. Členovia potom vidia, kedy je tam niekto z výboru.
+Plánujte termíny výboru, napríklad schôdze alebo konzultačné hodiny v
+klubovni, a kto sa ich zúčastní.
 
-### Nový termín prítomnosti {#new-presence-slot}
+### Nový termín výboru {#new-presence-slot}
 
 Zobrazí sa len s oprávnením *zápis* pre kalendár.
 
 | Pole / tlačidlo | Čo robí |
 |---|---|
-| **Člen(ovia) výboru** | Povinné. Zaškrtnite jeden alebo viac používateľských účtov. Vyberte viac osôb, ak sa o tento termín delí viac členov -- každý z nich dostane vlastný záznam pre ten istý termín. Ak nezaškrtnete nikoho, formulár ukáže **Vyberte aspoň jedného člena výboru** a neuloží sa. |
+| **Člen(ovia) výboru** | Povinné. Zaškrtnite jeden alebo viac používateľských účtov. Vyberte všetkých účastníkov; zostane to jeden termín. Ak nezaškrtnete nikoho, formulár ukáže **Vyberte aspoň jedného člena výboru** a neuloží sa. |
 | **Dátum** | Povinné. |
 | **Od** / **Do** | Voliteľné časy. Bez času sa termín počíta ako celodenný. |
 | **Poznámka** | Voliteľné, napr. „Konzultačné hodiny pre členov“. |
@@ -171,22 +171,23 @@ aby bol člen výboru uvedený, potrebuje prihlásenie do Parcelly.
 
 ### Nadchádzajúce {#upcoming_1}
 
-Záznamy sú zoskupené pod jedným nadpisom na každý deň.
+Termíny sú zoskupené pod jedným nadpisom na každý deň. Všetci s rovnakým
+dátumom a časom sú v jednom termíne. Ak chcete niekoho pridať neskôr,
+vyplňte formulár znova s rovnakým dátumom a časom.
 
 | Stĺpec | Čo ukazuje |
 |---|---|
-| **Člen** | Obrázok a meno používateľa. |
+| **Účastníci** | Obrázok a meno každého účastníka. Malé **x** vedľa mena po potvrdení odstráni len túto osobu. Potrebuje oprávnenie *mazanie* a zobrazí sa len pri viac ako jednom účastníkovi. |
 | **Čas** | Od -- do alebo pomlčka, ak čas nebol zadaný. |
 | **Poznámka** | Poznámka, ak nejaká je. |
-| Ikona koša | Po potvrdení zmaže tento jeden záznam (jedna osoba, jeden termín). Potrebuje oprávnenie *mazanie*. |
+| Ikona koša | Po potvrdení zmaže celý termín pre všetkých účastníkov. Potrebuje oprávnenie *mazanie*. |
 
-Keď nie je nič naplánované: **Žiadne naplánované termíny prítomnosti.**
+Keď nie je nič naplánované: **Žiadne naplánované termíny výboru.**
 
 Tlačidlo **Odoberať (ICS)** ukáže súkromný odkaz, ako pri narodeninách.
 Termíny s časom sa v kalendárových aplikáciách zobrazia ako schôdzky s
-časom. Všetci zapísaní na rovnaký dátum a čas tam majú jeden spoločný
-záznam, napr. „Alice Smith, Bob Gardener on-site“, namiesto jedného
-záznamu za každú osobu.
+časom. Každý termín je tam jeden záznam so všetkými účastníkmi v názve,
+napr. „Termín výboru: Alice Smith, Bob Gardener“.
 
 ## Neprítomnosť výboru {#council-absence}
 
@@ -336,11 +337,11 @@ adresu pravidelne kontroluje, takže nové záznamy sa objavia samy. Ako
 |---|---|---|
 | Kalendár klubu | Verejný | Ktokoľvek. Bezpečný pre web spolku. |
 | Narodeniny | Súkromný, spoločný tajný kľúč | Len ľudia, ktorí majú vidieť narodeniny členov. |
-| Prítomnosť výboru | Súkromný, spoločný tajný kľúč | Výbor a pomocníci. |
+| Termíny výboru | Súkromný, spoločný tajný kľúč | Výbor a pomocníci. |
 | Neprítomnosť výboru | Súkromný, spoločný tajný kľúč | Výbor a pomocníci. |
 | Každý z **Vlastné kalendáre** | Súkromný, jeden tajný kľúč na kalendár | Ktokoľvek, kto má daný kalendár vidieť. |
 
-Odkazy na narodeniny, prítomnosť výboru a neprítomnosť výboru používajú
+Odkazy na narodeniny, termíny výboru a neprítomnosť výboru používajú
 pre celú vašu inštaláciu **ten istý** tajný kľúč. Kto má jeden z týchto
 odkazov, môže čítať všetky tri kanály bez prihlásenia. Dávajte ich len
 ľuďom, ktorým dôverujete.

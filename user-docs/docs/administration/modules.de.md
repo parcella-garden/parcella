@@ -41,7 +41,7 @@ Sie stehen in dieser Reihenfolge auf der Karte.
 | **Versicherungsverwaltung** | Sach- und Unfallversicherung je Parzelle, mit Jahresauswertung. Siehe [Versicherungen](../modules/insurance.md). | Ja |
 | **Support (Helpdesk)** | Verknüpft die Konversationen deines Helpdesks mit Mitgliedern und dem Aufgabenboard. Wähl das Helpdesk vorher unter [Integrationen](integrations.md#support-helpdesk). Siehe [Support](../modules/support.md). | Nein |
 | **Einkaufswünsche** | Vereinsausgaben mit Vier-Augen-Freigabe. Siehe [Einkaufswünsche](../modules/purchase-requests.md). | Ja |
-| **Kalender** | Vereinskalender, Geburtstage, Vorstandspräsenz und -abwesenheit, jeweils mit Kalender-Feed. Siehe [Kalender](../modules/calendar.md). | Ja |
+| **Kalender** | Vereinskalender, Geburtstage, Vorstandstermine und -abwesenheiten, jeweils mit Kalender-Feed. Siehe [Kalender](../modules/calendar.md). | Ja |
 | **Inventar** | Alles, was der Verein besitzt, mit Kategorien und Verleih. Siehe [Inventar](../modules/inventory.md). | Ja |
 | **Aufgabenboard** | Ein Board „Zu erledigen / In Arbeit / Erledigt“ für die Vereinsarbeit. Nur für Benutzer mit vollem Zugriff (Vorstand, Administratoren und Gruppen mit vollem Zugriff). Siehe [Aufgabenboard](../modules/tasks.md). | Ja |
 | **Bewerber** | Personen, die sich um einen freien Garten beworben haben. Siehe [Bewerber](../modules/applicants.md). | Ja |

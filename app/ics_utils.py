@@ -26,6 +26,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models import ClubSetting, CalendarEvent, CalendarEventType, WorkSession, SessionType, CouncilPresence, CouncilAbsence
 from app.birthdays import all_birthdays_for_calendar
+from app.i18n import load_current_language, translate
 from app.l10n import DEFAULT_REGION, REGION_TIMEZONES, load_current_region
 
 ICS_TOKEN_SETTING_KEY = "ics_secret_token"
@@ -198,32 +199,45 @@ async def build_birthday_calendar(db: AsyncSession, base_url: str) -> Calendar:
     return cal
 
 
-async def build_council_presence_calendar(db: AsyncSession, base_url: str) -> Calendar:
-    cal = _new_calendar("Council Presence")
-    tz = await _club_timezone(db)
+async def load_council_appointments(db: AsyncSession) -> list[dict]:
+    """Upcoming council appointments, one per date + times with everyone
+    booked for it (issues #512, #515). The table has one row per person;
+    the web page and the ICS feed both show the merged appointment."""
     result = await db.execute(
         select(CouncilPresence)
         .options(selectinload(CouncilPresence.user))
         .where(CouncilPresence.date >= date.today())
-        .order_by(CouncilPresence.date)
+        .order_by(CouncilPresence.date, CouncilPresence.time_from, CouncilPresence.time_until)
     )
-    # One event per slot, not per person (issue #512): everyone booked for
-    # the same date and times shares one entry. The UID comes from the slot
-    # itself, so adding or removing a person updates the subscriber's entry.
     slots: dict = {}
     for p in result.scalars().all():
         slots.setdefault((p.date, p.time_from or "", p.time_until or ""), []).append(p)
-    for (day, time_from, time_until), rows in slots.items():
-        names = sorted({p.user.name for p in rows if p.user}, key=str.lower)
-        notes = list(dict.fromkeys(p.note for p in rows if p.note))
-        # A slot with a time is a timed event (issue #268); up to 6.1.0
-        # the time only went into DESCRIPTION, so every slot showed up as
-        # all-day in subscribers' calendar apps.
+    return [
+        {
+            "date": day, "time_from": time_from, "time_until": time_until,
+            "entries": sorted(rows, key=lambda p: p.user.name.lower() if p.user else ""),
+            "notes": list(dict.fromkeys(p.note for p in rows if p.note)),
+        }
+        for (day, time_from, time_until), rows in slots.items()
+    ]
+
+
+async def build_council_presence_calendar(db: AsyncSession, base_url: str) -> Calendar:
+    lang = await load_current_language(db)
+    cal = _new_calendar(translate("calendar.council_presence.title", lang))
+    event_title = translate("calendar.council_presence.ics_event_title", lang)
+    tz = await _club_timezone(db)
+    for slot in await load_council_appointments(db):
+        names = list(dict.fromkeys(p.user.name for p in slot["entries"] if p.user))
+        time_from, time_until = slot["time_from"], slot["time_until"]
+        # The UID comes from the slot itself, so adding or removing a person
+        # updates the subscriber's entry. A slot with a time is a timed
+        # event (issue #268), otherwise all-day.
         _add_event(
             cal,
-            uid=f"council-presence-{day.isoformat()}-{time_from.replace(':', '')}-{time_until.replace(':', '')}@{base_url}",
-            summary=f"{', '.join(names)} on-site" if names else "Council on-site",
-            start=day, description="\n".join(notes) or None,
+            uid=f"council-presence-{slot['date'].isoformat()}-{time_from.replace(':', '')}-{time_until.replace(':', '')}@{base_url}",
+            summary=f"{event_title}: {', '.join(names)}" if names else event_title,
+            start=slot["date"], description="\n".join(slot["notes"]) or None,
             start_time=time_from or None, end_time=time_until or None, tz=tz,
         )
     cal.add_missing_timezones()  # VTIMEZONE for the timed slots' TZID

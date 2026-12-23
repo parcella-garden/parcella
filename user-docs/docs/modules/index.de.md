@@ -22,7 +22,7 @@ Wer ein eingeschaltetes Modul nutzen darf, legen
 | [Versicherungen](insurance.md) | Sach- und Unfallversicherung je Parzelle und Jahr, mit Jahresbericht. | Ja |
 | [Finanzen](finances/index.md) | Jahresrechnungen je Parzelle, Zahlungen, Mahnungen, Bankkonten, Eingangsrechnungen und Buchhaltung. | Nein |
 | [Einkaufswünsche](purchase-requests.md) | Ausgaben des Vereins, die zwei Vorstandsmitglieder freigeben, bevor Geld ausgegeben wird. | Ja |
-| [Kalender](calendar.md) | Vereinskalender, Geburtstage, Vorstandspräsenz und -abwesenheit, eigene Kalender -- jeweils auch als abonnierbarer Kalender-Feed. | Ja |
+| [Kalender](calendar.md) | Vereinskalender, Geburtstage, Vorstandstermine und -abwesenheiten, eigene Kalender -- jeweils auch als abonnierbarer Kalender-Feed. | Ja |
 | [Mitteilungen](announcements.md) | Vereinsnachrichten einmal schreiben und an die Website, per E-Mail und als druckbaren Aushang senden. | Nein |
 | [Aufgabenboard](tasks.md) | Ein Board mit „Zu erledigen“ / „In Arbeit“ / „Erledigt“ für die Vereinsarbeit. Nur Vorstand und Administratoren. | Ja |
 | [Inventar](inventory.md) | Alles, was dem Verein gehört (und Gegenstände von Mitgliedern auf Vereinsgelände), mit Verleih. | Ja |

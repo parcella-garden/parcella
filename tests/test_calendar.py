@@ -209,7 +209,9 @@ async def test_council_presence_multiple_members_one_slot(client, admin_user, bo
 
     overview = await client.get("/calendar/council-presence")
     assert overview.status_code == 200
-    assert overview.text.count("Joint office hours") == 2
+    # One appointment listing both, not one row per person (issue #515).
+    assert overview.text.count("Joint office hours") == 1
+    assert overview.text.count('name="whole_slot"') == 1
     assert "Test-Admin" in overview.text
     assert "Test-Vorstand" in overview.text
 
@@ -253,7 +255,7 @@ async def test_council_presence_grouped_by_date(client, admin_user, board_user):
     second_date_formatted = date.fromisoformat(second_date).strftime("%d.%m.%Y")
     assert overview.text.count(first_date_formatted) == 1
     assert overview.text.count(second_date_formatted) == 1
-    assert overview.text.count("Joint office hours") == 2
+    assert overview.text.count("Joint office hours") == 1
 
 
 async def test_council_absence_self_service_permissions(client, admin_user):
@@ -392,9 +394,9 @@ async def test_council_presence_and_work_session_ics_are_timed(client, admin_use
     assert "BEGIN:VTIMEZONE" in ics
 
     events = {str(e["summary"]): e for e in Calendar.from_ical(ics).walk("VEVENT")}
-    timed = events["Test-Admin on-site"]
+    timed = events["Council appointment: Test-Admin"]
     assert str(timed["description"]) == "Office hours"  # no time text left in it
-    all_day = events["Test-Vorstand on-site"]
+    all_day = events["Council appointment: Test-Vorstand"]
     assert all_day.decoded("dtstart") == day
     assert all_day.decoded("dtend") == day + timedelta(days=1)
 
@@ -425,10 +427,59 @@ async def test_council_presence_ics_has_one_event_per_slot(client, admin_user, b
     token = re.search(r"council-presence\.ics\?token=([\w-]+)", page.text).group(1)
     ics = (await client.get(f"/calendar/council-presence.ics?token={token}")).text
     events = {str(e["summary"]): e for e in Calendar.from_ical(ics).walk("VEVENT")}
-    assert set(events) == {"Test-Admin, Test-Vorstand on-site", "Test-Vorstand on-site"}
-    shared = events["Test-Admin, Test-Vorstand on-site"]
+    assert set(events) == {
+        "Council appointment: Test-Admin, Test-Vorstand", "Council appointment: Test-Vorstand",
+    }
+    shared = events["Council appointment: Test-Admin, Test-Vorstand"]
     assert str(shared["description"]) == "Office hours"
     assert str(shared["uid"]).startswith(f"council-presence-{day}-1000-1200@")
+
+
+async def test_council_appointment_delete_person_or_whole(client, admin_user, board_user):
+    """Issue #515: the bin removes the appointment for everyone, the small
+    x only one attendee; other appointments that day stay."""
+    from sqlalchemy import select
+
+    from app.database import AsyncSessionLocal
+    from app.models import CouncilPresence
+
+    await web_login(client, "admin@example.com")
+    day = (date.today() + timedelta(days=3)).isoformat()
+    both = [admin_user.id, board_user.id]
+    for times in ({}, {"time_from": "10:00"}, {"time_from": "15:00", "time_until": "16:00"}):
+        await client.post("/calendar/council-presence/new", data={"user_ids": both, "presence_date": day, **times})
+
+    async def booked():
+        async with AsyncSessionLocal() as session:
+            return (await session.execute(
+                select(CouncilPresence.id, CouncilPresence.time_from, CouncilPresence.user_id)
+            )).all()
+
+    # No times at all (NULLs) and an open end (one NULL) must match too.
+    for time_from, left in ((None, 4), ("10:00", 2)):
+        entry_id = next(r.id for r in await booked() if r.time_from == time_from)
+        await client.post(f"/calendar/council-presence/{entry_id}/delete", data={"whole_slot": "1"})
+        rows = await booked()
+        assert len(rows) == left
+        assert time_from not in {r.time_from for r in rows}
+
+    entry_id = next(r.id for r in await booked() if r.user_id == admin_user.id)
+    await client.post(f"/calendar/council-presence/{entry_id}/delete")
+    assert [r.user_id for r in await booked()] == [board_user.id]
+
+
+async def test_council_presence_ics_follows_club_language(client, admin_user):
+    from app.database import AsyncSessionLocal
+    from app.ics_utils import build_council_presence_calendar
+    from app.models import ClubSetting, CouncilPresence
+
+    async with AsyncSessionLocal() as session:
+        session.add(ClubSetting(key="language", value="de"))
+        session.add(CouncilPresence(user_id=admin_user.id, date=date.today()))
+        await session.commit()
+        cal = await build_council_presence_calendar(session, base_url="x")
+    assert str(cal["x-wr-calname"]) == "Vorstandstermine"
+    assert [str(e["summary"]) for e in cal.walk("VEVENT")] == ["Vorstandstermin: Test-Admin"]
 
 
 # ---------------------------------------------------------------------------

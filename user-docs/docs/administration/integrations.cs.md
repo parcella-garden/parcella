@@ -28,7 +28,7 @@ Většina integrací také potřebuje modul zapnutý v části
 ## Soukromé kalendářové kanály {#private-calendar-feeds}
 
 Modul kalendáře nabízí odkazy pro odběr (kalendářové kanály) pro seznam
-narozenin a pro přítomnost a nepřítomnost výboru, aby je členové výboru
+narozenin a pro termíny a nepřítomnost výboru, aby je členové výboru
 viděli v kalendáři v telefonu. Tyto odkazy obsahují jeden sdílený tajný
 klíč a nikdy nevyprší.
 

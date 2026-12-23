@@ -4,8 +4,8 @@
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
 Modul kalendáře drží termíny, na kterých vašemu spolku záleží, na jednom
-místě: schůze a kontroly, narozeniny členů, kdy jsou členové výboru na
-místě a kdy je někdo pryč. Každý kalendář lze odebírat v kalendářové
+místě: schůze a kontroly, narozeniny členů, termíny výboru
+a kdy je někdo pryč. Každý kalendář lze odebírat v kalendářové
 aplikaci v telefonu nebo počítači.
 
 !!! info "Kdo to může používat"
@@ -28,7 +28,7 @@ toho, co přijde, od dneška. Minulé záznamy automaticky ze seznamu (i z
 odběrů) zmizí.
 
 Všechny kalendáře najdete v postranním panelu pod **Kalendář**:
-**Kalendář spolku**, **Narozeniny**, **Přítomnost výboru**,
+**Kalendář spolku**, **Narozeniny**, **Termíny výboru**,
 **Nepřítomnost výboru** a **Vlastní kalendáře**. Otevření samotné
 adresy kalendáře vás vezme do **Kalendář spolku**.
 
@@ -144,20 +144,20 @@ Tlačítko **Odebírat (ICS)** ukáže **Soukromý odkaz ICS (nesdílejte --
 kdokoli s tímto odkazem jej může zobrazit):**. Kanál obsahuje narozeniny
 každého aktivního člena jako každoročně se opakující celodenní záznam.
 
-## Přítomnost výboru {#council-presence}
+## Termíny výboru {#council-presence}
 
-![Přítomnost výboru](../assets/screenshots/calendar/council-presence.png)
+![Termíny výboru](../assets/screenshots/calendar/council-presence.png)
 
-Plánujte, kdy jsou členové výboru na místě, například úřední hodiny v
-klubovně. Členové pak vidí, kdy tam někdo z výboru je.
+Plánujte termíny výboru, například schůze nebo úřední hodiny v klubovně,
+a kdo se jich účastní.
 
-### Nový termín přítomnosti {#new-presence-slot}
+### Nový termín výboru {#new-presence-slot}
 
 Zobrazí se jen s oprávněním k *zápisu* pro kalendář.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
-| **Člen(ové) výboru** | Povinné. Zaškrtněte jeden nebo více uživatelských účtů. Vyberte více, pokud termín pokrývá více členů společně -- každý z nich dostane vlastní záznam pro stejný termín. Pokud nezaškrtnete nikoho, formulář ukáže **Vyberte alespoň jednoho člena výboru** a neuloží se. |
+| **Člen(ové) výboru** | Povinné. Zaškrtněte jeden nebo více uživatelských účtů. Vyberte všechny účastníky; zůstane to jeden termín. Pokud nezaškrtnete nikoho, formulář ukáže **Vyberte alespoň jednoho člena výboru** a neuloží se. |
 | **Datum** | Povinné. |
 | **Od** / **Do** | Volitelné časy. Bez času se termín počítá jako celodenní. |
 | **Poznámka** | Volitelné, např. „Úřední hodiny pro členy“. |
@@ -168,22 +168,23 @@ výboru potřebuje přihlášení do Parcelly, aby byl uveden.
 
 ### Nadcházející {#upcoming_1}
 
-Záznamy jsou seskupené pod jedním nadpisem na den.
+Termíny jsou seskupené pod jedním nadpisem na den. Všichni se stejným
+datem a časem jsou v jednom termínu. Chcete-li někoho přidat později,
+vyplňte formulář znovu se stejným datem a časem.
 
 | Sloupec | Co ukazuje |
 |---|---|
-| **Člen** | Obrázek a jméno uživatele. |
+| **Účastníci** | Obrázek a jméno každého účastníka. Malé **x** vedle jména po potvrzení odebere jen tuto osobu. Vyžaduje oprávnění k *mazání* a zobrazí se jen při více než jednom účastníkovi. |
 | **Čas** | Od -- do, nebo pomlčka, pokud čas nebyl zadán. |
 | **Poznámka** | Poznámka, pokud nějaká je. |
-| Ikona koše | Po potvrzení smaže tento jeden záznam (jedna osoba, jeden termín). Vyžaduje oprávnění k *mazání*. |
+| Ikona koše | Po potvrzení smaže celý termín pro všechny účastníky. Vyžaduje oprávnění k *mazání*. |
 
-Když není nic naplánováno: **Žádné naplánované termíny přítomnosti.**
+Když není nic naplánováno: **Žádné naplánované termíny výboru.**
 
 Tlačítko **Odebírat (ICS)** ukáže soukromý odkaz, stejně jako u
 narozenin. Termíny s časem se v kalendářových aplikacích zobrazí jako
-časově určené schůzky. Všichni zapsaní na stejné datum a čas tam mají
-jeden společný záznam, např. „Alice Smith, Bob Gardener on-site“, místo
-jednoho záznamu za každou osobu.
+časově určené schůzky. Každý termín je tam jeden záznam se všemi
+účastníky v názvu, např. „Termín výboru: Alice Smith, Bob Gardener“.
 
 ## Nepřítomnost výboru {#council-absence}
 
@@ -334,11 +335,11 @@ adresu pravidelně kontroluje, takže nové záznamy se objevují samy. Jak
 |---|---|---|
 | Kalendář spolku | Veřejný | Kdokoli. Bezpečný pro web spolku. |
 | Narozeniny | Soukromý, sdílený tajný klíč | Jen lidé, kteří mají vidět narozeniny členů. |
-| Přítomnost výboru | Soukromý, sdílený tajný klíč | Výbor a pomocníci. |
+| Termíny výboru | Soukromý, sdílený tajný klíč | Výbor a pomocníci. |
 | Nepřítomnost výboru | Soukromý, sdílený tajný klíč | Výbor a pomocníci. |
 | Každý z **Vlastní kalendáře** | Soukromý, jeden tajný klíč na kalendář | Kdokoli, kdo má daný kalendář vidět. |
 
-Odkazy na narozeniny, přítomnost výboru a nepřítomnost výboru používají
+Odkazy na narozeniny, termíny výboru a nepřítomnost výboru používají
 pro celou vaši instalaci **stejný** tajný klíč. Kdo má jeden z těchto
 odkazů, může číst všechny tři kanály, bez přihlášení. Dávejte je jen
 lidem, kterým důvěřujete.
