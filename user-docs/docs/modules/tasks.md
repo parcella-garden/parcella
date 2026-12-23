@@ -35,6 +35,10 @@ there are more than fit on the screen. New installations start with
 three lists, "To Do", "In Progress" and "Done". You can rename, add,
 reorder and delete lists as you like.
 
+A long list first shows 20 cards; more appear as you scroll down. The
+number next to the list's name always counts all cards, and search,
+filters and sort also cover the cards not shown yet.
+
 The **Task Board** menu entry shows a red number when tasks are
 overdue. The dashboard has an **Overdue Tasks** card with the same
 number; its **Show all** button opens the board with **Overdue only**

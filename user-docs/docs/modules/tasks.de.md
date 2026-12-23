@@ -39,6 +39,10 @@ mehr da sind, als auf den Bildschirm passen. Neue Installationen beginnen
 mit drei Listen, „To Do“, „In Progress“ und „Done“. Du kannst Listen nach
 Belieben umbenennen, hinzufügen, umsortieren und löschen.
 
+Eine lange Liste zeigt zuerst 20 Karten; weitere erscheinen, wenn du nach
+unten scrollst. Die Zahl neben dem Listennamen zählt immer alle Karten, und
+Suche, Filter und Sortierung erfassen auch die noch nicht angezeigten.
+
 Der Menüeintrag **Aufgabenboard** zeigt eine rote Zahl, wenn Aufgaben
 überfällig sind. Das Dashboard hat eine Karte **Überfällige Aufgaben** mit
 derselben Zahl; ihre Schaltfläche **Alle anzeigen** öffnet das Board mit

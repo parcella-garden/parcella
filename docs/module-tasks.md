@@ -218,6 +218,20 @@ populated from the clicked column's `data-*` attributes), following the
 same `data-bs-toggle="modal"` pattern as the CSV-import modal in
 `app/templates/members/list.html`, rather than one modal per column.
 
+## Infinite scroll (issue #517)
+
+Each column shows 20 cards; the next 20 appear when its end comes within
+300px of the viewport (an `IntersectionObserver` on `.kanban-more`).
+**Every card is still rendered into the page** and only hidden
+(`.kanban-card-later`): search, filters and sort are client-side (ADR
+0049, ADR 0050) and would miss cards that were never sent, and the index
+a drag posts counts all siblings. Batches count matching cards, and
+start over when a filter or the sort changes. A card dropped below the
+last visible one goes in front of the hidden ones, not to the list's
+end. So this shortens the page, not the response; if a board ever gets
+slow from sheer card count, filters and sort have to move to the server
+together with the loading.
+
 ## Search and filter (issue #119)
 
 A search box (title, description, tags, comment content) plus filters

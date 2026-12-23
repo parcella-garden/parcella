@@ -41,6 +41,10 @@ obrazovku nevejdou, posouvejte do strany. Nové instalace začínají třemi
 seznamy, „To Do“, „In Progress“ a „Done“. Seznamy můžete libovolně
 přejmenovávat, přidávat, přeřazovat a mazat.
 
+Dlouhý seznam nejdřív ukáže 20 karet; další se objeví při posouvání dolů.
+Číslo vedle názvu seznamu vždy počítá všechny karty a hledání, filtry i
+řazení zahrnují i karty, které ještě nejsou zobrazené.
+
 Položka menu **Nástěnka úkolů** ukazuje červené číslo, když jsou úkoly
 po termínu. Dashboard má kartu **Úkoly po termínu** se stejným číslem;
 její tlačítko **Zobrazit vše** otevře tabuli s již zaškrtnutým
