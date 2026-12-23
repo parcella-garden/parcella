@@ -81,6 +81,8 @@
     }
     .kanban-card:active { cursor: grabbing; }
     .kanban-card.dragging { opacity: 0.4; }
+    .kanban-card-later { display: none; }
+    .kanban-more { height: 1px; }
     .kanban-card-title { font-weight: 600; font-size: 0.92rem; }
     /* Wraps, so any number of assignees stays inside the card (issue #506). */
     .kanban-card-meta { font-size: 0.75rem; color: #6c757d; margin-top: 0.35rem;
@@ -279,6 +281,7 @@
             <div class="kanban-empty">{{ t('tasks.board.column_empty') }}</div>
             {% endfor %}
         </div>
+        <div class="kanban-more"></div>
     </div>
     {% endfor %}
 </div>
@@ -709,7 +712,7 @@
     });
 
     function cardAfterPointer(container, y) {
-        const cards = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+        const cards = [...container.querySelectorAll('.kanban-card:not(.dragging):not(.kanban-card-later)')];
         return cards.reduce((closest, card) => {
             const box = card.getBoundingClientRect();
             const offset = y - box.top - box.height / 2;
@@ -728,11 +731,9 @@
             event.preventDefault();
             column.classList.add('drag-over');
             const after = cardAfterPointer(cardsContainer, event.clientY);
-            if (after == null) {
-                cardsContainer.appendChild(draggedCard);
-            } else {
-                cardsContainer.insertBefore(draggedCard, after);
-            }
+            // Below the last visible card: in front of the ones not shown
+            // yet, or at the very end (null) if there are none.
+            cardsContainer.insertBefore(draggedCard, after || cardsContainer.querySelector('.kanban-card-later'));
         });
 
         column.addEventListener('dragleave', (event) => {
@@ -826,6 +827,50 @@
         }
     });
 
+    // Infinite scroll: each column shows its first BATCH matching cards,
+    // and the next batch when its end comes near the viewport. All cards
+    // are in the page, so search, filters, sort and the drag position
+    // keep covering the ones not shown yet.
+    // shortcut: every card is still rendered, load from the server if boards reach thousands of cards
+    const BATCH = 20;
+    const shownByColumn = new Map();
+
+    function showCards(column) {
+        let left = shownByColumn.get(column);
+        column.querySelectorAll('.kanban-card').forEach(card => {
+            // A filtered-out card doesn't count, and isn't "later" either.
+            const matches = card.style.display !== 'none';
+            card.classList.toggle('kanban-card-later', matches && left-- <= 0);
+        });
+    }
+
+    const moreObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            const column = entry.target.parentElement;
+            if (!entry.isIntersecting || !column.querySelector('.kanban-card-later')) return;
+            shownByColumn.set(column, shownByColumn.get(column) + BATCH);
+            showCards(column);
+            observeEnd(column);
+        });
+    }, { rootMargin: '300px' });
+
+    // Observing again reports the current state, so a column whose end is
+    // still in view after a batch gets the next one.
+    function observeEnd(column) {
+        const end = column.querySelector('.kanban-more');
+        moreObserver.unobserve(end);
+        moreObserver.observe(end);
+    }
+
+    function restartBatches() {
+        document.querySelectorAll('.kanban-column').forEach(column => {
+            shownByColumn.set(column, BATCH);
+            showCards(column);
+            observeEnd(column);
+        });
+    }
+    restartBatches();
+
     // Search/filter (issue #119): purely client-side over data-*
     // attributes already rendered on each card (title/description/tags/
     // comments for search; priority/tags/assignees/due-month for the
@@ -866,6 +911,7 @@
             if (matches) anyVisible = true;
         });
         noResults.style.display = (cards.length > 0 && !anyVisible) ? '' : 'none';
+        restartBatches();
     }
 
     searchInput.addEventListener('input', applyTaskFilters);
@@ -929,6 +975,7 @@
             }
             ordered.forEach(function (card) { container.appendChild(card); });
         });
+        restartBatches();
     }
 
     sortSelect.addEventListener('change', applySort);

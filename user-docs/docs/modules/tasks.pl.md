@@ -41,6 +41,11 @@ jeśli jest ich więcej, niż mieści się na ekranie. Nowe instalacje
 zaczynają z trzema listami: „To Do”, „In Progress” i „Done”. Możesz
 dowolnie zmieniać ich nazwy, dodawać je, zmieniać kolejność i usuwać.
 
+Długa lista pokazuje najpierw 20 kart; kolejne pojawiają się podczas
+przewijania w dół. Liczba obok nazwy listy zawsze obejmuje wszystkie
+karty, a wyszukiwanie, filtry i sortowanie uwzględniają także karty
+jeszcze niepokazane.
+
 Pozycja menu **Tablica zadań** pokazuje czerwoną liczbę, gdy zadania są
 zaległe. Panel główny ma kartę **Zaległe zadania** z tą samą liczbą;
 jej przycisk **Pokaż wszystkie** otwiera tablicę z już zaznaczonym

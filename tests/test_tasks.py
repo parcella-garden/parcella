@@ -1235,6 +1235,21 @@ async def test_board_search_text_includes_comment_content(client, admin_user):
     assert "ask the neighbor about the broken post" in board_response2.text.lower()
 
 
+async def test_board_page_contains_every_card_of_a_long_list(client, admin_user):
+    """Issue #517: infinite scroll only hides cards. Search, filters, sort
+    and drag positions run in the browser, so all cards must be sent."""
+    token = await login(client, "admin@example.com")
+    headers = auth_header(token)
+    await _enable_module(client, headers)
+    await _seed_lists()
+    await web_login(client, "admin@example.com")
+    for i in range(25):
+        await client.post("/tasks/new", data={"title": f"Card {i}"})
+
+    html = (await client.get("/tasks/")).text
+    assert html.count("data-task-id=") == 25
+
+
 async def test_board_renders_sort_dropdown(client, admin_user):
     """Issue #120: sort by due date / priority is purely client-side JS
     reordering the same data-priority/data-due-month attributes the

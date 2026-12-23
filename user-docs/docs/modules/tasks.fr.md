@@ -48,6 +48,11 @@ nouvelles installations démarrent avec trois listes, « À faire »,
 « En cours » et « Terminé ». Vous pouvez renommer, ajouter, réordonner
 et supprimer des listes à votre guise.
 
+Une longue liste affiche d'abord 20 cartes ; les suivantes apparaissent
+quand vous faites défiler vers le bas. Le chiffre à côté du nom de la
+liste compte toujours toutes les cartes, et la recherche, les filtres et
+le tri portent aussi sur celles qui ne sont pas encore affichées.
+
 L'entrée de menu **Tableau des tâches** affiche un chiffre rouge quand
 des tâches sont en retard. Le tableau de bord a une carte **Tâches en
 retard** avec le même chiffre ; son bouton **Afficher tout** ouvre le

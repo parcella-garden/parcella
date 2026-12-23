@@ -42,6 +42,10 @@ meer zijn dan op het scherm passen. Nieuwe installaties beginnen met drie
 lijsten: „To Do“, „In Progress“ en „Done“. U kunt lijsten naar wens
 hernoemen, toevoegen, verplaatsen en verwijderen.
 
+Een lange lijst toont eerst 20 kaarten; er verschijnen er meer als u naar
+beneden scrolt. Het getal naast de lijstnaam telt altijd alle kaarten, en
+zoeken, filters en sorteren gelden ook voor de nog niet getoonde kaarten.
+
 Het menu-item **Takenbord** toont een rood getal als er taken te laat
 zijn. Het dashboard heeft een kaart **Achterstallige taken** met
 hetzelfde getal; de knop **Toon alles** opent het bord met **Alleen
