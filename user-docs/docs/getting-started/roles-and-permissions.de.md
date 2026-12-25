@@ -100,8 +100,8 @@ Gruppe mit **Voller Zugriff auf jedes Modul**):
 - einen [Einkaufswunsch](../modules/purchase-requests.md) freigeben oder
   ablehnen -- die beiden nötigen Freigaben müssen von Personen mit vollem
   Zugriff kommen,
-- Kalender unter **Eigene Kalender** im [Kalender](../modules/calendar.md)
-  anlegen und bearbeiten,
+- die eigenen Kalender des Vereins im [Kalender](../modules/calendar.md)
+  verwalten (nur Administratoren),
 - der Cloud-Ordner einer Parzelle (durchsuchen, hochladen, herunterladen)
   und das Herunterladen des Anhangs einer Eingangsrechnung,
 - aus einer Support-Konversation eine Aufgabe anlegen oder sie mit einer

@@ -18,12 +18,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.helpdesk.base import HIDDEN_STATUSES
 from app.helpdesk.registry import get_active_helpdesk_type
 from app.models import (
-    Applicant, ApplicantStatus, HelpdeskConversationLink, PurchaseRequest,
+    Applicant, ApplicantStatus, CustomCalendar, HelpdeskConversationLink, PurchaseRequest,
     PurchaseRequestStatus, Task,
 )
 from app.task_report import report_reminder_due
 
 NAV_COUNT_KEYS = ("applicants_new", "purchase_requests_open", "freescout_open", "tasks_overdue", "tasks_report_due")
+
+
+async def load_nav_calendars(db: AsyncSession, full_access: bool) -> list:
+    """The active custom calendars this user may see, for the sidebar
+    (issue #527). Plain rows, not ORM objects: the template reads them
+    after the session has closed."""
+    query = (
+        select(CustomCalendar.id, CustomCalendar.name, CustomCalendar.color)
+        .where(CustomCalendar.is_active.is_(True))
+        .order_by(CustomCalendar.name)
+    )
+    if not full_access:
+        query = query.where(CustomCalendar.full_access_only.is_(False))
+    return list((await db.execute(query)).all())
 
 
 async def load_nav_counts(db: AsyncSession) -> dict[str, int]:

@@ -7,6 +7,9 @@ admin-defined calendars, not personal ones, and for resources (cars,
 rooms, keys, tables...) just show current inventory loans, with no
 reservations yet.
 
+**Partly superseded by ADR 0160:** only administrators manage calendars,
+and they can be deleted.
+
 ## Decision
 
 - **`CustomCalendar`** (name, colour, description, `full_access_only`,

@@ -15,8 +15,8 @@ a phone or desktop calendar app.
       calendars, *write* to add entries, *delete* to remove them.
     - **Council Absence** is the exception: anyone who is logged in and
       can open the calendar can log an absence.
-    - Creating and editing your own calendars under **My calendars**
-      needs full access (Board, Administrator or a full-access group).
+    - Creating, editing, archiving and deleting your own calendars under
+      **Manage calendars** is for administrators only.
 
 There is deliberately no month grid. Each calendar is a simple list of
 what's coming up, starting today. Past entries drop off the list (and
@@ -24,8 +24,10 @@ out of the subscription feeds) automatically.
 
 You find all calendars in the sidebar under **Calendar**:
 **Community Calendar**, **Birthdays**, **Council Appointments**,
-**Council Absence** and **My calendars**. Opening the plain calendar
-address takes you to the **Community Calendar**.
+**Council Absence**, then **[Resources](#resources)** and your club's own
+calendars, each with its colour dot. Administrators also see
+**Manage calendars** at the end. Opening the plain calendar address takes
+you to the **Community Calendar**.
 
 ## Community Calendar
 
@@ -217,30 +219,32 @@ When nobody is away: **No upcoming absences logged.**
 The **Subscribe (ICS)** button shows a private link, like for birthdays.
 Absences are all-day entries.
 
-## My calendars
+## Manage calendars
 
-![My calendars](../assets/screenshots/calendar/custom-index.png)
+![Manage calendars](../assets/screenshots/calendar/custom-index.png)
 
 Your club's own extra calendars, for anything that doesn't belong on the
 public community calendar: clubhouse bookings, board dates, the
 mowing rota. None of these calendars is ever public.
 
+Everyone with the **Calendar** permission finds the active ones directly in
+the sidebar. This page, where they are set up, is for administrators only.
+
 The **Calendars** list shows:
 
 - **Resources** at the top, if the [inventory](inventory.md) module is
-  on and you may read it -- see [Resources](#resources) below.
+  on. It is always there and can't be archived or deleted -- see
+  [Resources](#resources) below.
 - Every calendar with its colour dot, name and description. Click the
   name to open it.
 - **Board only** on calendars only the board and full-access users can
   see. Other users don't see these calendars at all.
-- **Archived** on calendars that were archived. Only the board and
-  full-access users see archived calendars.
+- **Archived** on calendars that were archived. They are no longer in the
+  sidebar.
 
 If there are no calendars yet, the list says **No calendars yet.**
 
 ### New calendar
-
-Only shown to the board and full-access users.
 
 | Field / button | What it does |
 |---|---|
@@ -252,8 +256,7 @@ Only shown to the board and full-access users.
 
 ### Editing a calendar
 
-Open **Edit** under a calendar's name (board and full-access users
-only).
+Open **Edit** under a calendar's name.
 
 | Field / button | What it does |
 |---|---|
@@ -262,17 +265,19 @@ only).
 | **Active (uncheck to archive)** | Untick to archive the calendar. Its entries are kept, but no new ones can be added and its subscription link stops working. Tick it again to bring the calendar back. |
 | **New subscription link (old ones stop working)** | Tick this when someone who had the link should no longer see the calendar, for example after leaving the board. |
 | **Save** | Saves the changes. |
+| **Delete forever** | Deletes the calendar and all its entries, past ones included. See below. |
 
-There is no way to delete a calendar. Archive it instead, so its
-history stays.
+!!! warning "Deleting can't be undone"
+    **Delete forever** asks for a confirmation that names the calendar and
+    how many entries go with it. Its subscription link stops working too.
+    If you might need the entries again, archive the calendar instead.
 
 ## A calendar's page
 
 ![A calendar's page](../assets/screenshots/calendar/custom-detail.png)
 
-Opening a calendar from **My calendars** shows its colour and name as
-the page title, the description, and its upcoming entries. **Back**
-returns to **My calendars**.
+Opening a calendar from the sidebar shows its colour and name as
+the page title, the description, and its upcoming entries.
 
 The **New Entry** card works like the one on the
 [Community Calendar](#new-entry), without the **Type** field. It is only
@@ -297,10 +302,9 @@ by the birthday and council calendars.
 ![Resources](../assets/screenshots/calendar/resources.png)
 
 A read-only overview of the club's own items that members can borrow,
-and who has them right now. It is reached from **My calendars** and only
-works when the inventory module is on and you have read permission for
-it, because it shows who borrowed what. **Back** returns to
-**My calendars**.
+and who has them right now. It is the first of the club's own calendars in the
+sidebar and only appears when the inventory module is on and you have read permission for
+it, because it shows who borrowed what.
 
 The list includes every club-owned item marked as borrowable that hasn't
 been retired. Items are managed and lent out in the
@@ -332,7 +336,7 @@ themselves. How often it checks depends on the app.
 | Birthdays | Private, shared secret | Only people who should see member birthdays. |
 | Council Appointments | Private, shared secret | Board and helpers. |
 | Council Absence | Private, shared secret | Board and helpers. |
-| Each of **My calendars** | Private, one secret per calendar | Whoever should see that calendar. |
+| Each of your own calendars | Private, one secret per calendar | Whoever should see that calendar. |
 
 The birthday, council appointment and council absence links all use the
 **same** secret for your whole installation. Anyone who has one of
@@ -340,7 +344,7 @@ these links can read all three feeds, without logging in. Only hand
 them to people you trust.
 
 !!! warning "If a private link gets out"
-    For **My calendars**, tick **New subscription link (old ones stop
+    For your own calendars, an administrator ticks **New subscription link (old ones stop
     working)** on the calendar and save. For the birthday and council
     links there is no button to change the shared secret.
     <!-- TODO(verify): there is no UI to rotate the shared ICS token (stored as a club setting); confirm whether an administrator can reset it somewhere, e.g. via the API club settings. -->

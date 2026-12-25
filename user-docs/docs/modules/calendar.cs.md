@@ -19,9 +19,8 @@ aplikaci v telefonu nebo počítači.
       odstranění.
     - Výjimkou je **Nepřítomnost výboru**: nepřítomnost může zadat
       každý, kdo je přihlášen a může otevřít kalendář.
-    - Vytváření a úprava vlastních kalendářů v **Vlastní kalendáře**
-      vyžaduje plný přístup (Výbor, Správce nebo skupina s plným
-      přístupem).
+    - Vytvářet, upravovat, archivovat a mazat vlastní kalendáře v části
+      **Správa kalendářů** mohou jen správci.
 
 Mřížka měsíce záměrně neexistuje. Každý kalendář je jednoduchý seznam
 toho, co přijde, od dneška. Minulé záznamy automaticky ze seznamu (i z
@@ -29,7 +28,9 @@ odběrů) zmizí.
 
 Všechny kalendáře najdete v postranním panelu pod **Kalendář**:
 **Kalendář spolku**, **Narozeniny**, **Termíny výboru**,
-**Nepřítomnost výboru** a **Vlastní kalendáře**. Otevření samotné
+**Nepřítomnost výboru**, pak **[Zdroje](#resources)** a vlastní kalendáře
+spolku, každý s barevnou tečkou. Správci na konci vidí také **Správa
+kalendářů**. Otevření samotné
 adresy kalendáře vás vezme do **Kalendář spolku**.
 
 ## Kalendář spolku {#community-calendar}
@@ -220,31 +221,32 @@ Když nikdo není pryč: **Žádné zadané nepřítomnosti.**
 Tlačítko **Odebírat (ICS)** ukáže soukromý odkaz, stejně jako u
 narozenin. Nepřítomnosti jsou celodenní záznamy.
 
-## Vlastní kalendáře {#my-calendars}
+## Správa kalendářů {#manage-calendars}
 
-![Vlastní kalendáře](../assets/screenshots/calendar/custom-index.png)
+![Správa kalendářů](../assets/screenshots/calendar/custom-index.png)
 
 Vlastní doplňkové kalendáře vašeho spolku, pro cokoli, co nepatří do
 veřejného kalendáře spolku: rezervace klubovny, termíny výboru, rozpis
 sekání trávy. Žádný z těchto kalendářů nikdy není veřejný.
 
+Každý s oprávněním **Kalendář** najde aktivní kalendáře přímo v
+postranním panelu. Tato stránka, kde se nastavují, je jen pro správce.
+
 Seznam **Kalendáře** ukazuje:
 
-- **Zdroje** nahoře, pokud je zapnutý modul [inventáře](inventory.md) a
-  smíte ho číst -- viz [Zdroje](#resources) níže.
+- **Zdroje** nahoře, pokud je zapnutý modul [inventáře](inventory.md).
+  Jsou tam vždy a nelze je archivovat ani smazat -- viz
+  [Zdroje](#resources) níže.
 - Každý kalendář s barevnou tečkou, názvem a popisem. Kliknutím na
   název ho otevřete.
 - **Jen výbor** u kalendářů, které vidí jen výbor a uživatelé s plným
   přístupem. Ostatní uživatelé tyto kalendáře vůbec nevidí.
-- **Archivováno** u archivovaných kalendářů. Archivované kalendáře vidí
-  jen výbor a uživatelé s plným přístupem.
+- **Archivováno** u archivovaných kalendářů. V postranním panelu už nejsou.
 
 Pokud zatím žádné kalendáře nejsou, seznam uvádí **Zatím žádné
 kalendáře.**
 
 ### Nový kalendář {#new-calendar}
-
-Zobrazí se jen výboru a uživatelům s plným přístupem.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
@@ -256,8 +258,7 @@ Zobrazí se jen výboru a uživatelům s plným přístupem.
 
 ### Úprava kalendáře {#editing-a-calendar}
 
-Otevřete **Upravit** pod názvem kalendáře (jen výbor a uživatelé s
-plným přístupem).
+Otevřete **Upravit** pod názvem kalendáře.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
@@ -266,17 +267,19 @@ plným přístupem).
 | **Aktivní (odškrtněte pro archivaci)** | Odškrtnutím kalendář archivujete. Jeho záznamy se zachovají, ale nové nelze přidat a jeho adresa odběru přestane fungovat. Opětovným zaškrtnutím kalendář vrátíte. |
 | **Nová adresa odběru (staré přestanou fungovat)** | Zaškrtněte, když už někdo, kdo měl odkaz, nemá kalendář vidět, například po odchodu z výboru. |
 | **Uložit** | Uloží změny. |
+| **Smazat navždy** | Smaže kalendář a všechny jeho záznamy, i minulé. Viz níže. |
 
-Kalendář nelze smazat. Místo toho ho archivujte, aby zůstala zachována
-jeho historie.
+!!! warning "Smazání nelze vrátit zpět"
+    **Smazat navždy** si vyžádá potvrzení, které uvádí název kalendáře a
+    počet smazaných záznamů. Přestane fungovat i jeho adresa odběru. Pokud
+    byste záznamy mohli ještě potřebovat, kalendář raději archivujte.
 
 ## Stránka kalendáře {#a-calendars-page}
 
 ![Stránka kalendáře](../assets/screenshots/calendar/custom-detail.png)
 
-Otevření kalendáře z **Vlastní kalendáře** ukáže jeho barvu a název jako
-titulek stránky, popis a nadcházející záznamy. **Zpět** vás vrátí do
-**Vlastní kalendáře**.
+Otevření kalendáře z postranního panelu ukáže jeho barvu a název jako
+titulek stránky, popis a nadcházející záznamy.
 
 Karta **Nový záznam** funguje jako ta v
 [Kalendáři spolku](#new-entry), bez pole **Typ**. Zobrazí se jen s
@@ -301,10 +304,9 @@ používaného kalendáři narozenin a výboru.
 ![Zdroje](../assets/screenshots/calendar/resources.png)
 
 Přehled jen pro čtení o vlastních předmětech spolku, které si členové
-mohou půjčit, a kdo je právě má. Otevírá se z **Vlastní kalendáře** a
-funguje, jen když je zapnutý modul inventáře a máte pro něj oprávnění ke
-čtení, protože ukazuje, kdo si co půjčil. **Zpět** vás vrátí do
-**Vlastní kalendáře**.
+mohou půjčit, a kdo je právě má. Je prvním z vlastních
+kalendářů v postranním panelu a zobrazí se, jen když je zapnutý modul inventáře a máte pro něj oprávnění ke
+čtení, protože ukazuje, kdo si co půjčil.
 
 Seznam obsahuje každý předmět ve vlastnictví spolku označený k zapůjčení,
 který nebyl vyřazen. Předměty se spravují a půjčují v modulu
@@ -337,7 +339,7 @@ adresu pravidelně kontroluje, takže nové záznamy se objevují samy. Jak
 | Narozeniny | Soukromý, sdílený tajný klíč | Jen lidé, kteří mají vidět narozeniny členů. |
 | Termíny výboru | Soukromý, sdílený tajný klíč | Výbor a pomocníci. |
 | Nepřítomnost výboru | Soukromý, sdílený tajný klíč | Výbor a pomocníci. |
-| Každý z **Vlastní kalendáře** | Soukromý, jeden tajný klíč na kalendář | Kdokoli, kdo má daný kalendář vidět. |
+| Každý z vlastních kalendářů | Soukromý, jeden tajný klíč na kalendář | Kdokoli, kdo má daný kalendář vidět. |
 
 Odkazy na narozeniny, termíny výboru a nepřítomnost výboru používají
 pro celou vaši instalaci **stejný** tajný klíč. Kdo má jeden z těchto
@@ -345,7 +347,7 @@ odkazů, může číst všechny tři kanály, bez přihlášení. Dávejte je je
 lidem, kterým důvěřujete.
 
 !!! warning "Když soukromý odkaz unikne"
-    U **Vlastní kalendáře** zaškrtněte u kalendáře **Nová adresa odběru
+    U vlastních kalendářů zaškrtne správce u kalendáře **Nová adresa odběru
     (staré přestanou fungovat)** a uložte. U odkazů na narozeniny a
     výbor tlačítko pro změnu sdíleného tajného klíče neexistuje.
     <!-- TODO(verify): there is no UI to rotate the shared ICS token (stored as a club setting); confirm whether an administrator can reset it somewhere, e.g. via the API club settings. -->

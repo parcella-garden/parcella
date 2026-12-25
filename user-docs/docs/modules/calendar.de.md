@@ -17,9 +17,8 @@ abonnieren.
       entfernen.
     - **Vorstandsabwesenheit** ist die Ausnahme: Wer angemeldet ist und den
       Kalender öffnen kann, kann eine Abwesenheit eintragen.
-    - Eigene Kalender unter **Eigene Kalender** anlegen und bearbeiten
-      braucht vollen Zugriff (Vorstand, Administrator oder eine Gruppe mit
-      vollem Zugriff).
+    - Eigene Kalender unter **Kalender verwalten** anlegen, bearbeiten,
+      archivieren und löschen können nur Administratoren.
 
 Eine Monatsansicht gibt es absichtlich nicht. Jeder Kalender ist eine
 einfache Liste dessen, was ansteht, ab heute. Vergangene Einträge fallen
@@ -27,8 +26,10 @@ automatisch aus der Liste (und aus den Abo-Feeds).
 
 Alle Kalender findest du in der Seitenleiste unter **Kalender**:
 **Vereinskalender**, **Geburtstage**, **Vorstandstermine**,
-**Vorstandsabwesenheit** und **Eigene Kalender**. Die einfache
-Kalenderadresse führt zum **Vereinskalender**.
+**Vorstandsabwesenheit**, danach **[Ressourcen](#resources)** und die
+eigenen Kalender deines Vereins, jeweils mit Farbpunkt. Administratoren
+sehen am Ende noch **Kalender verwalten**. Die einfache Kalenderadresse
+führt zum **Vereinskalender**.
 
 ## Vereinskalender {#community-calendar}
 
@@ -220,31 +221,33 @@ Ist niemand weg: **Keine anstehenden Abwesenheiten eingetragen.**
 Die Schaltfläche **Abonnieren (ICS)** zeigt einen privaten Link, wie bei den
 Geburtstagen. Abwesenheiten sind ganztägige Einträge.
 
-## Eigene Kalender {#my-calendars}
+## Kalender verwalten {#manage-calendars}
 
-![Eigene Kalender](../assets/screenshots/calendar/custom-index.png)
+![Kalender verwalten](../assets/screenshots/calendar/custom-index.png)
 
 Die zusätzlichen Kalender deines Vereins, für alles, was nicht in den
 öffentlichen Vereinskalender gehört: Belegung des Vereinsheims,
 Vorstandstermine, der Mähplan. Keiner dieser Kalender ist je öffentlich.
 
+Wer das Recht **Kalender** hat, findet die aktiven direkt in der
+Seitenleiste. Diese Seite, auf der sie eingerichtet werden, ist nur für
+Administratoren.
+
 Die Liste **Kalender** zeigt:
 
 - **Ressourcen** ganz oben, wenn das Modul [Inventar](inventory.md)
-  eingeschaltet ist und du es lesen darfst -- siehe
-  [Ressourcen](#resources) unten.
+  eingeschaltet ist. Sie sind immer da und lassen sich weder archivieren
+  noch löschen -- siehe [Ressourcen](#resources) unten.
 - Jeden Kalender mit Farbpunkt, Name und Beschreibung. Ein Klick auf den
   Namen öffnet ihn.
 - **Nur Vorstand** bei Kalendern, die nur Vorstand und Benutzer mit vollem
   Zugriff sehen. Andere Benutzer sehen diese Kalender gar nicht.
-- **Archiviert** bei archivierten Kalendern. Archivierte Kalender sehen nur
-  Vorstand und Benutzer mit vollem Zugriff.
+- **Archiviert** bei archivierten Kalendern. Sie stehen nicht mehr in der
+  Seitenleiste.
 
 Gibt es noch keine Kalender, sagt die Liste **Noch keine Kalender.**
 
 ### Neuer Kalender {#new-calendar}
-
-Erscheint nur für Vorstand und Benutzer mit vollem Zugriff.
 
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
@@ -256,8 +259,7 @@ Erscheint nur für Vorstand und Benutzer mit vollem Zugriff.
 
 ### Einen Kalender bearbeiten {#editing-a-calendar}
 
-Öffne **Bearbeiten** unter dem Namen eines Kalenders (nur Vorstand und
-Benutzer mit vollem Zugriff).
+Öffne **Bearbeiten** unter dem Namen eines Kalenders.
 
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
@@ -266,17 +268,20 @@ Benutzer mit vollem Zugriff).
 | **Aktiv (Haken entfernen zum Archivieren)** | Haken entfernen, um den Kalender zu archivieren. Seine Einträge bleiben, neue können nicht hinzugefügt werden, und seine Abo-Adresse funktioniert nicht mehr. Wieder anhaken holt den Kalender zurück. |
 | **Neue Abo-Adresse (alte funktionieren nicht mehr)** | Anhaken, wenn jemand, der den Link hatte, den Kalender nicht mehr sehen soll, zum Beispiel nach dem Ausscheiden aus dem Vorstand. |
 | **Speichern** | Speichert die Änderungen. |
+| **Endgültig löschen** | Löscht den Kalender und alle seine Einträge, auch die vergangenen. Siehe unten. |
 
-Einen Kalender löschen geht nicht. Archivier ihn stattdessen, damit sein
-Verlauf erhalten bleibt.
+!!! warning "Löschen lässt sich nicht rückgängig machen"
+    **Endgültig löschen** fragt vorher nach und nennt den Kalender und die
+    Zahl der Einträge, die mitgelöscht werden. Auch die Abo-Adresse
+    funktioniert danach nicht mehr. Wenn du die Einträge noch brauchen
+    könntest, archiviere den Kalender stattdessen.
 
 ## Die Seite eines Kalenders {#a-calendars-page}
 
 ![Die Seite eines Kalenders](../assets/screenshots/calendar/custom-detail.png)
 
-Öffnest du einen Kalender aus **Eigene Kalender**, zeigt die Seite Farbe und
+Öffnest du einen Kalender aus der Seitenleiste, zeigt die Seite Farbe und
 Name als Seitentitel, die Beschreibung und die anstehenden Einträge.
-**Zurück** führt zu **Eigene Kalender**.
 
 Die Karte **Neuer Eintrag** funktioniert wie die im
 [Vereinskalender](#new-entry), ohne das Feld **Art**. Sie erscheint nur mit
@@ -301,10 +306,10 @@ Geburtstags- und Vorstandskalender.
 ![Ressourcen](../assets/screenshots/calendar/resources.png)
 
 Eine nur lesende Übersicht der eigenen Gegenstände des Vereins, die
-Mitglieder ausleihen können, und wer sie gerade hat. Du erreichst sie über
-**Eigene Kalender**; sie funktioniert nur, wenn das Inventarmodul
+Mitglieder ausleihen können, und wer sie gerade hat. Sie steht als erster der eigenen
+Kalender in der Seitenleiste und erscheint nur, wenn das Inventarmodul
 eingeschaltet ist und du es lesen darfst, weil sie zeigt, wer was
-ausgeliehen hat. **Zurück** führt zu **Eigene Kalender**.
+ausgeliehen hat.
 
 Die Liste enthält jeden ausleihbaren Gegenstand im Vereinsbesitz, der nicht
 ausgemustert ist. Verwaltet und verliehen werden Gegenstände im Modul

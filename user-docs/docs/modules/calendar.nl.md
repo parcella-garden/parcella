@@ -20,9 +20,8 @@ computer.
       om ze weg te halen.
     - **Afwezigheid bestuur** is de uitzondering: iedereen die is
       ingelogd en de kalender kan openen, kan een afwezigheid registreren.
-    - Eigen agenda's aanmaken en bewerken onder **Eigen agenda's** vraagt
-      volledige toegang (Bestuur, Beheerder of een groep met volledige
-      toegang).
+    - Eigen agenda's aanmaken, bewerken, archiveren en verwijderen onder
+      **Agenda's beheren** kunnen alleen beheerders.
 
 Er is bewust geen maandraster. Elke kalender is een eenvoudige lijst van
 wat eraan komt, vanaf vandaag. Voorbije items verdwijnen vanzelf uit de
@@ -30,7 +29,9 @@ lijst (en uit de abonnementsfeeds).
 
 U vindt alle kalenders in de zijbalk onder **Kalender**:
 **Verenigingskalender**, **Verjaardagen**, **Bestuursafspraken**,
-**Afwezigheid bestuur** en **Eigen agenda's**. Het gewone kalenderadres
+**Afwezigheid bestuur**, daarna **[Middelen](#resources)** en de eigen
+agenda's van uw vereniging, elk met een kleurstip. Beheerders zien aan het
+eind ook **Agenda's beheren**. Het gewone kalenderadres
 brengt u naar de **Verenigingskalender**.
 
 ## Verenigingskalender {#community-calendar}
@@ -225,31 +226,33 @@ Is niemand weg: **Geen aankomende afwezigheden geregistreerd.**
 De knop **Abonneren (ICS)** toont een privélink, net als bij de
 verjaardagen. Afwezigheden zijn items van een hele dag.
 
-## Eigen agenda's {#my-calendars}
+## Agenda's beheren {#manage-calendars}
 
-![Eigen agenda's](../assets/screenshots/calendar/custom-index.png)
+![Agenda's beheren](../assets/screenshots/calendar/custom-index.png)
 
 De eigen extra agenda's van uw vereniging, voor alles wat niet op de
 openbare verenigingskalender hoort: reserveringen van het clubhuis,
 bestuursdata, het maairooster. Geen van deze agenda's is ooit openbaar.
 
+Iedereen met het recht **Kalender** vindt de actieve agenda's direct in de
+zijbalk. Deze pagina, waar ze worden ingesteld, is alleen voor beheerders.
+
 De lijst **Agenda's** toont:
 
 - **Middelen** bovenaan, als de module [inventaris](inventory.md) aan
-  staat en u die mag lezen -- zie [Middelen](#resources) hieronder.
+  staat. Ze staan er altijd en kunnen niet worden gearchiveerd of
+  verwijderd -- zie [Middelen](#resources) hieronder.
 - Elke agenda met haar kleurstip, naam en beschrijving. Klik op de naam
   om haar te openen.
 - **Alleen bestuur** bij agenda's die alleen het bestuur en gebruikers
   met volledige toegang kunnen zien. Andere gebruikers zien deze
   agenda's helemaal niet.
-- **Gearchiveerd** bij agenda's die zijn gearchiveerd. Alleen het bestuur
-  en gebruikers met volledige toegang zien gearchiveerde agenda's.
+- **Gearchiveerd** bij agenda's die zijn gearchiveerd. Ze staan niet meer
+  in de zijbalk.
 
 Zijn er nog geen agenda's, dan zegt de lijst **Nog geen agenda's.**
 
 ### Nieuwe agenda {#new-calendar}
-
-Alleen zichtbaar voor het bestuur en gebruikers met volledige toegang.
 
 | Veld / knop | Wat het doet |
 |---|---|
@@ -261,8 +264,7 @@ Alleen zichtbaar voor het bestuur en gebruikers met volledige toegang.
 
 ### Een agenda bewerken {#editing-a-calendar}
 
-Open **Bewerken** onder de naam van een agenda (alleen bestuur en
-gebruikers met volledige toegang).
+Open **Bewerken** onder de naam van een agenda.
 
 | Veld / knop | Wat het doet |
 |---|---|
@@ -271,17 +273,20 @@ gebruikers met volledige toegang).
 | **Actief (vinkje weghalen om te archiveren)** | Vink uit om de agenda te archiveren. De items blijven bewaard, maar er kunnen geen nieuwe worden toegevoegd en de abonnementslink werkt niet meer. Vink weer aan om de agenda terug te halen. |
 | **Nieuw abonnementsadres (oude werken niet meer)** | Vink dit aan als iemand die de link had de agenda niet meer mag zien, bijvoorbeeld na vertrek uit het bestuur. |
 | **Opslaan** | Slaat de wijzigingen op. |
+| **Definitief verwijderen** | Verwijdert de agenda en al haar items, ook de voorbije. Zie hieronder. |
 
-Een agenda verwijderen kan niet. Archiveer haar in plaats daarvan, zodat
-de geschiedenis blijft.
+!!! warning "Verwijderen kan niet ongedaan worden gemaakt"
+    **Definitief verwijderen** vraagt om een bevestiging met de naam van de
+    agenda en het aantal items dat mee wordt verwijderd. Ook de
+    abonnementslink werkt daarna niet meer. Hebt u de items misschien nog
+    nodig, archiveer de agenda dan.
 
 ## De pagina van een agenda {#a-calendars-page}
 
 ![De pagina van een agenda](../assets/screenshots/calendar/custom-detail.png)
 
-Een agenda openen vanuit **Eigen agenda's** toont haar kleur en naam als
-paginatitel, de beschrijving en de komende items. **Terug** brengt u
-naar **Eigen agenda's**.
+Een agenda openen vanuit de zijbalk toont haar kleur en naam als
+paginatitel, de beschrijving en de komende items.
 
 De kaart **Nieuw item** werkt als die op de
 [Verenigingskalender](#new-entry), zonder het veld **Type**. Ze is
@@ -306,10 +311,9 @@ verjaardagen en het bestuur gebruiken.
 ![Middelen](../assets/screenshots/calendar/resources.png)
 
 Een alleen-lezen overzicht van de voorwerpen van de vereniging die leden
-kunnen lenen, en wie ze nu heeft. U bereikt het vanuit **Eigen agenda's**
-en het werkt alleen als de inventarismodule aan staat en u daarvoor
-leesrecht hebt, omdat het toont wie wat heeft geleend. **Terug** brengt
-u naar **Eigen agenda's**.
+kunnen lenen, en wie ze nu heeft. Het is de eerste van de eigen
+agenda's in de zijbalk en verschijnt alleen als de inventarismodule aan staat en u daarvoor
+leesrecht hebt, omdat het toont wie wat heeft geleend.
 
 De lijst bevat elk voorwerp van de vereniging dat als uitleenbaar is
 gemarkeerd en niet buiten gebruik is gesteld. Voorwerpen worden beheerd
@@ -342,7 +346,7 @@ verschijnen. Hoe vaak hangt af van de app.
 | Verjaardagen | Privé, gedeeld geheim | Alleen mensen die verjaardagen van leden mogen zien. |
 | Bestuursafspraken | Privé, gedeeld geheim | Bestuur en helpers. |
 | Afwezigheid bestuur | Privé, gedeeld geheim | Bestuur en helpers. |
-| Elk van de **Eigen agenda's** | Privé, één geheim per agenda | Wie die agenda mag zien. |
+| Elk van uw eigen agenda's | Privé, één geheim per agenda | Wie die agenda mag zien. |
 
 De links voor verjaardagen, afspraken en afwezigheid van het bestuur
 gebruiken allemaal **hetzelfde** geheim voor uw hele installatie. Wie
@@ -350,7 +354,7 @@ een van deze links heeft, kan alle drie de feeds lezen, zonder in te
 loggen. Geef ze alleen aan mensen die u vertrouwt.
 
 !!! warning "Als een privélink uitlekt"
-    Vink voor **Eigen agenda's** bij de agenda **Nieuw abonnementsadres
+    Voor uw eigen agenda's vinkt een beheerder bij de agenda **Nieuw abonnementsadres
     (oude werken niet meer)** aan en sla op. Voor de links voor
     verjaardagen en het bestuur is er geen knop om het gedeelde geheim
     te wijzigen.

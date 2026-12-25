@@ -74,7 +74,7 @@
     "email_log": "Email log",
     "notes": "Notes",
     "api_tokens": "API tokens",
-    "calendar_custom": "My calendars",
+    "calendar_custom": "Manage calendars",
     "processes": "Processes",
     "custom_fields": "Custom fields",
     "inspections": "Inspections"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Board only",
       "full_access_only_label": "Only visible to the board and full-access users",
       "ics_private_label": "Private subscription URL (keep it to yourself)",
-      "index_title": "Calendars",
+      "index_title": "Manage calendars",
       "list_title": "Calendars",
       "name_label": "Name",
       "name_placeholder": "e.g. Clubhouse bookings",
       "new_title": "New calendar",
-      "new_feed_link_label": "New subscription link (old ones stop working)"
+      "new_feed_link_label": "New subscription link (old ones stop working)",
+      "delete_forever": "Delete forever",
+      "delete_confirm": "Delete the calendar “{name}” forever? Entries deleted with it: {count}. This can't be undone. To keep the entries, archive the calendar instead."
     },
     "resources": {
       "col_item": "Item",

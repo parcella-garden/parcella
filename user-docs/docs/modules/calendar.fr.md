@@ -21,9 +21,8 @@ de calendrier sur téléphone ou ordinateur.
       pour en retirer.
     - **Absence du conseil** est l'exception : toute personne connectée
       qui peut ouvrir le calendrier peut enregistrer une absence.
-    - Créer et modifier vos propres calendriers sous **Mes calendriers**
-      nécessite l'accès complet (Conseil d'administration, Administrateur
-      ou un groupe à accès complet).
+    - Créer, modifier, archiver et supprimer vos propres calendriers sous
+      **Gérer les calendriers** est réservé aux administrateurs.
 
 Il n'y a volontairement pas de grille mensuelle. Chaque calendrier est
 une simple liste de ce qui arrive, à partir d'aujourd'hui. Les entrées
@@ -32,8 +31,10 @@ d'abonnement).
 
 Vous trouvez tous les calendriers dans la barre latérale sous
 **Calendrier** : **Calendrier communautaire**, **Anniversaires**,
-**Rendez-vous du conseil**, **Absence du conseil** et **Mes calendriers**.
-L'adresse simple du calendrier mène au **Calendrier communautaire**.
+**Rendez-vous du conseil**, **Absence du conseil**, puis
+**[Ressources](#resources)** et les calendriers propres à votre
+association, chacun avec son point de couleur. Les administrateurs voient
+en plus **Gérer les calendriers** à la fin. L'adresse simple du calendrier mène au **Calendrier communautaire**.
 
 ## Calendrier communautaire {#community-calendar}
 
@@ -235,34 +236,36 @@ Quand personne n'est absent : **Aucune absence à venir enregistrée.**
 Le bouton **S'abonner (ICS)** affiche un lien privé, comme pour les
 anniversaires. Les absences sont des entrées sur toute la journée.
 
-## Mes calendriers {#my-calendars}
+## Gérer les calendriers {#manage-calendars}
 
-![Mes calendriers](../assets/screenshots/calendar/custom-index.png)
+![Gérer les calendriers](../assets/screenshots/calendar/custom-index.png)
 
 Les calendriers supplémentaires de votre association, pour tout ce qui
 n'a pas sa place sur le calendrier communautaire public : réservations du
 local, dates du bureau, planning de tonte. Aucun de ces calendriers n'est
 jamais public.
 
+Toute personne ayant le droit **Calendrier** trouve les calendriers actifs
+directement dans la barre latérale. Cette page, où on les configure, est
+réservée aux administrateurs.
+
 La liste **Calendriers** affiche :
 
 - **Ressources** en haut, si le module [inventaire](inventory.md) est
-  activé et que vous pouvez le lire -- voir [Ressources](#resources)
-  ci-dessous.
+  activé. Elles sont toujours là et ne peuvent être ni archivées ni
+  supprimées -- voir [Ressources](#resources) ci-dessous.
 - Chaque calendrier avec son point de couleur, son nom et sa
   description. Cliquez sur le nom pour l'ouvrir.
 - **Bureau uniquement** sur les calendriers que seuls le bureau et les
   utilisateurs à accès complet peuvent voir. Les autres utilisateurs ne
   voient pas du tout ces calendriers.
-- **Archivé** sur les calendriers archivés. Seuls le bureau et les
-  utilisateurs à accès complet voient les calendriers archivés.
+- **Archivé** sur les calendriers archivés. Ils ne figurent plus dans la
+  barre latérale.
 
 S'il n'y a encore aucun calendrier, la liste indique **Aucun calendrier
 pour l'instant.**
 
 ### Nouveau calendrier {#new-calendar}
-
-Affiché seulement au bureau et aux utilisateurs à accès complet.
 
 | Champ / bouton | Ce qu'il fait |
 |---|---|
@@ -274,8 +277,7 @@ Affiché seulement au bureau et aux utilisateurs à accès complet.
 
 ### Modifier un calendrier {#editing-a-calendar}
 
-Ouvrez **Modifier** sous le nom d'un calendrier (bureau et utilisateurs
-à accès complet uniquement).
+Ouvrez **Modifier** sous le nom d'un calendrier.
 
 | Champ / bouton | Ce qu'il fait |
 |---|---|
@@ -284,17 +286,20 @@ Ouvrez **Modifier** sous le nom d'un calendrier (bureau et utilisateurs
 | **Actif (décocher pour archiver)** | Décochez pour archiver le calendrier. Ses entrées sont conservées, mais on ne peut plus en ajouter et son lien d'abonnement cesse de fonctionner. Recochez pour réactiver le calendrier. |
 | **Nouvelle adresse d'abonnement (les anciennes ne fonctionnent plus)** | Cochez cette case quand quelqu'un qui avait le lien ne doit plus voir le calendrier, par exemple après avoir quitté le bureau. |
 | **Enregistrer** | Enregistre les modifications. |
+| **Supprimer définitivement** | Supprime le calendrier et toutes ses entrées, y compris passées. Voir ci-dessous. |
 
-Il n'est pas possible de supprimer un calendrier. Archivez-le plutôt,
-pour que son historique reste.
+!!! warning "La suppression est irréversible"
+    **Supprimer définitivement** demande une confirmation qui indique le
+    calendrier et le nombre d'entrées supprimées avec lui. Son lien
+    d'abonnement cesse aussi de fonctionner. Si vous pourriez avoir encore
+    besoin des entrées, archivez plutôt le calendrier.
 
 ## La page d'un calendrier {#a-calendars-page}
 
 ![La page d'un calendrier](../assets/screenshots/calendar/custom-detail.png)
 
-Ouvrir un calendrier depuis **Mes calendriers** affiche sa couleur et
+Ouvrir un calendrier depuis la barre latérale affiche sa couleur et
 son nom comme titre de page, la description et ses entrées à venir.
-**Retour** revient à **Mes calendriers**.
 
 La carte **Nouvelle entrée** fonctionne comme celle du
 [Calendrier communautaire](#new-entry), sans le champ **Type**. Elle
@@ -320,10 +325,11 @@ utilisé par les calendriers des anniversaires et du conseil.
 ![Ressources](../assets/screenshots/calendar/resources.png)
 
 Une vue d'ensemble en lecture seule des objets de l'association que les
-membres peuvent emprunter, et de qui les a en ce moment. On y accède
-depuis **Mes calendriers** et elle ne fonctionne que si le module
+membres peuvent emprunter, et de qui les a en ce moment. C'est le
+premier des calendriers propres à l'association dans la barre latérale ;
+elle n'apparaît que si le module
 inventaire est activé et que vous avez le droit de le lire, car elle
-montre qui a emprunté quoi. **Retour** revient à **Mes calendriers**.
+montre qui a emprunté quoi.
 
 La liste comprend chaque objet appartenant à l'association, marqué comme
 empruntable et non retiré. Les objets se gèrent et se prêtent dans le
@@ -358,7 +364,7 @@ l'application.
 | Anniversaires | Privé, secret commun | Seulement les personnes qui doivent voir les anniversaires des membres. |
 | Rendez-vous du conseil | Privé, secret commun | Le bureau et les bénévoles. |
 | Absence du conseil | Privé, secret commun | Le bureau et les bénévoles. |
-| Chacun de **Mes calendriers** | Privé, un secret par calendrier | Qui doit voir ce calendrier. |
+| Chacun de vos propres calendriers | Privé, un secret par calendrier | Qui doit voir ce calendrier. |
 
 Les liens des anniversaires, des rendez-vous et des absences du conseil
 utilisent tous le **même** secret pour toute votre installation.
@@ -366,7 +372,7 @@ Quiconque possède l'un de ces liens peut lire les trois flux, sans se
 connecter. Ne les confiez qu'à des personnes de confiance.
 
 !!! warning "Si un lien privé fuite"
-    Pour **Mes calendriers**, cochez **Nouvelle adresse d'abonnement
+    Pour vos propres calendriers, un administrateur coche **Nouvelle adresse d'abonnement
     (les anciennes ne fonctionnent plus)** sur le calendrier et
     enregistrez. Pour les liens des anniversaires et du conseil, il n'y
     a pas de bouton pour changer le secret commun.

@@ -104,8 +104,8 @@ grupa z **Pełny dostęp do każdego modułu**):
 - zatwierdzanie lub odrzucanie [wniosku zakupowego](../modules/purchase-requests.md)
   -- oba wymagane zatwierdzenia muszą pochodzić od osób z pełnym
   dostępem,
-- tworzenie i edytowanie kalendarzy w **Własne kalendarze** w
-  [Kalendarzu](../modules/calendar.md),
+- zarządzanie własnymi kalendarzami stowarzyszenia w
+  [Kalendarzu](../modules/calendar.md) (tylko administratorzy),
 - folder w chmurze działki (przeglądanie, przesyłanie, pobieranie) oraz
   pobieranie załącznika faktury przychodzącej,
 - tworzenie zadania z rozmowy wsparcia lub łączenie jej z zadaniem.

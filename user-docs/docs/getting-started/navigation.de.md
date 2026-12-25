@@ -35,7 +35,7 @@ einem kleinen Pfeil. Ein Klick auf die Überschrift klappt ihre Seiten auf:
 | **Wasser** | **Übersicht**, **Zählpunkte**, **Ablesung**, **Auswertung**, **Konfiguration** |
 | **Strom** | **Übersicht**, **Zählpunkte**, **Ablesung**, **Auswertung**, **Konfiguration** |
 | **Versicherungen** | **Übersicht**, **Parzellen**, **Konfiguration**, **Auswertung** |
-| **Kalender** | **Vereinskalender**, **Geburtstage**, **Vorstandstermine**, **Vorstandsabwesenheit**, **Eigene Kalender** |
+| **Kalender** | **Vereinskalender**, **Geburtstage**, **Vorstandstermine**, **Vorstandsabwesenheit**, **Ressourcen** (wenn das Inventarmodul an ist und du es lesen darfst), die eigenen Kalender deines Vereins, **Kalender verwalten** (nur Administratoren) |
 | **Finanzen** | **Übersicht**, **Ausgangsrechnungen**, **Mahnungen**, **Eingangsrechnungen** |
 | **Administration** | **System**, **Benutzer**, **Gruppen**, **API-Tokens**, **Einstellungen**, **Integrationen**, **E-Mail-Protokoll**, **Beispieldaten** |
 

@@ -39,7 +39,7 @@ klein pijltje. Klikken op de kop klapt de pagina's uit:
 | **Water** | **Overzicht**, **Meetpunten**, **Meterstanden**, **Evaluatie**, **Configuratie** |
 | **Elektriciteit** | **Overzicht**, **Meetpunten**, **Meterstanden**, **Evaluatie**, **Configuratie** |
 | **Verzekering** | **Overzicht**, **Perceel**, **Configuratie**, **Evaluatie** |
-| **Kalender** | **Verenigingskalender**, **Verjaardagen**, **Bestuursafspraken**, **Afwezigheid bestuur**, **Eigen agenda's** |
+| **Kalender** | **Verenigingskalender**, **Verjaardagen**, **Bestuursafspraken**, **Afwezigheid bestuur**, **Middelen** (als de inventarismodule aan staat en u die mag lezen), de eigen agenda's van uw vereniging, **Agenda's beheren** (alleen beheerders) |
 | **Financiën** | **Overzicht**, **Uitgaande facturen**, **Herinneringen**, **Inkomende facturen** |
 | **Administratie** | **Systeem**, **Gebruikers**, **Groepen**, **API-tokens**, **Instellingen**, **Integraties**, **E-maillogboek**, **Voorbeeldgegevens** |
 

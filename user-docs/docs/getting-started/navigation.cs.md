@@ -38,7 +38,7 @@ Kliknutím na nadpis se rozbalí jeho stránky:
 | **Voda** | **Přehled**, **Měrná místa**, **Odečty**, **Vyhodnocení**, **Konfigurace** |
 | **Elektřina** | **Přehled**, **Měrná místa**, **Odečty**, **Vyhodnocení**, **Konfigurace** |
 | **Pojištění** | **Přehled**, **Parcely**, **Konfigurace**, **Vyhodnocení** |
-| **Kalendář** | **Kalendář spolku**, **Narozeniny**, **Termíny výboru**, **Nepřítomnost výboru**, **Vlastní kalendáře** |
+| **Kalendář** | **Kalendář spolku**, **Narozeniny**, **Termíny výboru**, **Nepřítomnost výboru**, **Zdroje** (pokud je zapnutý modul inventáře a smíte ho číst), vlastní kalendáře spolku, **Správa kalendářů** (jen správci) |
 | **Finance** | **Přehled**, **Vydané faktury**, **Upomínky**, **Přijaté faktury** |
 | **Administrace** | **Systém**, **Uživatelé**, **Skupiny**, **API tokeny**, **Nastavení**, **Integrace**, **Protokol e-mailů**, **Ukázková data** |
 

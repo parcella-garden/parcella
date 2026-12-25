@@ -241,8 +241,7 @@ k zjištění, kdo co má, před pracovní směnou nebo na konci sezóny.
 Pokud nic není venku, stránka uvádí **Momentálně nic není zapůjčeno.**
 
 !!! tip "Dostupnost v kalendáři"
-    Pokud je zapnutý modul kalendáře, **Kalendář → Vlastní kalendáře →
-    Zdroje** vypisuje předměty k zapůjčení ve vlastnictví spolku (bez
+    Pokud je zapnutý modul kalendáře, **Kalendář → Zdroje** vypisuje předměty k zapůjčení ve vlastnictví spolku (bez
     vyřazených) s jejich stavem -- **K dispozici**, **Zapůjčeno** nebo
     „K dispozici 1 z 2“ -- a kdo je má od kdy. Vyžaduje také oprávnění
     ke čtení inventáře. Viz [Kalendář](calendar.md).

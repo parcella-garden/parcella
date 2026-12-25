@@ -102,8 +102,8 @@ prístup ku každému modulu**):
 - [Oznamy](../modules/announcements.md),
 - schválenie alebo zamietnutie [žiadosti o nákup](../modules/purchase-requests.md)
   -- dve požadované schválenia musia prísť od ľudí s plným prístupom,
-- vytváranie a úprava kalendárov v časti **Vlastné kalendáre** v
-  [Kalendári](../modules/calendar.md),
+- správa vlastných kalendárov spolku v
+  [Kalendári](../modules/calendar.md) (len administrátori),
 - cloudový priečinok parcely (prehliadanie, nahrávanie, sťahovanie) a
   stiahnutie prílohy prijatej faktúry,
 - vytvorenie úlohy z konverzácie podpory alebo jej prepojenie s úlohou.

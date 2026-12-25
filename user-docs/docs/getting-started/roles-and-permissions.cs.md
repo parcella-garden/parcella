@@ -101,8 +101,8 @@ každému modulu**):
 - [Oznámení](../modules/announcements.md),
 - schválení nebo zamítnutí [žádosti o nákup](../modules/purchase-requests.md)
   -- obě požadovaná schválení musí přijít od lidí s plným přístupem,
-- vytváření a úpravy kalendářů v **Vlastní kalendáře** v modulu
-  [Kalendář](../modules/calendar.md),
+- správa vlastních kalendářů spolku v modulu
+  [Kalendář](../modules/calendar.md) (jen správci),
 - cloudová složka parcely (procházení, nahrávání, stahování) a stažení
   přílohy přijaté faktury,
 - vytvoření úkolu z konverzace podpory nebo propojení konverzace s

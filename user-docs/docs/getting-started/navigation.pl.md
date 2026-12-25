@@ -38,7 +38,7 @@ strzałką. Kliknięcie nagłówka rozwija jego strony:
 | **Woda** | **Przegląd**, **Punkty pomiarowe**, **Odczyty**, **Rozliczenie**, **Konfiguracja** |
 | **Prąd** | **Przegląd**, **Punkty pomiarowe**, **Odczyty**, **Rozliczenie**, **Konfiguracja** |
 | **Ubezpieczenia** | **Przegląd**, **Działki**, **Konfiguracja**, **Rozliczenie** |
-| **Kalendarz** | **Kalendarz stowarzyszenia**, **Urodziny**, **Terminy zarządu**, **Nieobecność zarządu**, **Własne kalendarze** |
+| **Kalendarz** | **Kalendarz stowarzyszenia**, **Urodziny**, **Terminy zarządu**, **Nieobecność zarządu**, **Zasoby** (jeśli moduł inwentarza jest włączony i możesz go czytać), własne kalendarze stowarzyszenia, **Zarządzanie kalendarzami** (tylko administratorzy) |
 | **Finanse** | **Przegląd**, **Faktury wychodzące**, **Upomnienia**, **Faktury przychodzące** |
 | **Administracja** | **System**, **Użytkownicy**, **Grupy**, **Tokeny API**, **Ustawienia**, **Integracje**, **Dziennik e-maili**, **Dane przykładowe** |
 

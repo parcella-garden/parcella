@@ -74,7 +74,7 @@
     "email_log": "Dziennik e-maili",
     "notes": "Notatki",
     "api_tokens": "Tokeny API",
-    "calendar_custom": "Własne kalendarze",
+    "calendar_custom": "Zarządzanie kalendarzami",
     "processes": "Procesy",
     "custom_fields": "Własne pola",
     "inspections": "Inspekcje"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Tylko zarząd",
       "full_access_only_label": "Widoczny tylko dla zarządu i użytkowników z pełnym dostępem",
       "ics_private_label": "Prywatny adres subskrypcji (nie udostępniaj)",
-      "index_title": "Kalendarze",
+      "index_title": "Zarządzanie kalendarzami",
       "list_title": "Kalendarze",
       "name_label": "Nazwa",
       "name_placeholder": "np. rezerwacje świetlicy",
       "new_title": "Nowy kalendarz",
-      "new_feed_link_label": "Nowy adres subskrypcji (stare przestaną działać)"
+      "new_feed_link_label": "Nowy adres subskrypcji (stare przestaną działać)",
+      "delete_forever": "Usuń na zawsze",
+      "delete_confirm": "Usunąć kalendarz „{name}” na zawsze? Liczba usuwanych wpisów: {count}. Tego nie można cofnąć. Aby zachować wpisy, zarchiwizuj kalendarz."
     },
     "resources": {
       "col_item": "Przedmiot",

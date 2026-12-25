@@ -34,7 +34,7 @@ from app.cloud_backup import get_cloud_backup_settings, is_backup_due, run_cloud
 from app.area_utils import compute_area_a_sqm
 from app.permissions import get_user_permissions, is_full_access_user, is_system_admin_user
 from app.services.work_hours import count_new_participations
-from app.nav_counts import NAV_COUNT_KEYS, load_nav_counts
+from app.nav_counts import NAV_COUNT_KEYS, load_nav_calendars, load_nav_counts
 from app.services.applicants import maybe_purge_expired_applicants
 from app.services.processes import count_open as count_open_processes
 from app.email_log import maybe_purge_expired_email_logs
@@ -318,6 +318,7 @@ async def request_context_middleware(request: Request, call_next):
     state = request.state
     state.new_participations_count = 0
     state.nav_counts = dict.fromkeys(NAV_COUNT_KEYS, 0)
+    state.nav_calendars = []
     must_change = False
     async with AsyncSessionLocal() as db:
         club_settings = settings_cache.get()
@@ -350,6 +351,8 @@ async def request_context_middleware(request: Request, call_next):
                 if not must_change:
                     state.new_participations_count = await count_new_participations(db)
                     state.nav_counts = await load_nav_counts(db)
+                    if state.module_flags.get("calendar"):
+                        state.nav_calendars = await load_nav_calendars(db, state.is_full_access)
                     await maybe_purge_expired_applicants(db)
                     await maybe_purge_expired_email_logs(db)
 

@@ -18,9 +18,8 @@ subskrybować w aplikacji kalendarza na telefonie lub komputerze.
       kalendarze, *zapis*, aby dodawać wpisy, *usuwanie*, aby je usuwać.
     - **Nieobecność zarządu** jest wyjątkiem: każdy, kto jest zalogowany
       i może otworzyć kalendarz, może wpisać nieobecność.
-    - Tworzenie i edycja własnych kalendarzy w **Własne kalendarze**
-      wymaga pełnego dostępu (Zarząd, Administrator lub grupa z pełnym
-      dostępem).
+    - Tworzyć, edytować, archiwizować i usuwać własne kalendarze w
+      **Zarządzanie kalendarzami** mogą tylko administratorzy.
 
 Celowo nie ma siatki miesięcznej. Każdy kalendarz to prosta lista tego,
 co nadchodzi, zaczynając od dziś. Minione wpisy automatycznie znikają z
@@ -28,7 +27,9 @@ listy (i z kanałów subskrypcji).
 
 Wszystkie kalendarze znajdziesz na pasku bocznym pod **Kalendarz**:
 **Kalendarz stowarzyszenia**, **Urodziny**, **Terminy zarządu**,
-**Nieobecność zarządu** i **Własne kalendarze**. Otwarcie samego adresu
+**Nieobecność zarządu**, a potem **[Zasoby](#resources)** i własne
+kalendarze stowarzyszenia, każdy z kolorową kropką. Administratorzy widzą
+na końcu także **Zarządzanie kalendarzami**. Otwarcie samego adresu
 kalendarza prowadzi do **Kalendarz stowarzyszenia**.
 
 ## Kalendarz stowarzyszenia {#community-calendar}
@@ -225,31 +226,34 @@ Gdy nikogo nie ma: **Brak wpisanych nieobecności.**
 Przycisk **Subskrybuj (ICS)** pokazuje prywatny link, jak przy
 urodzinach. Nieobecności to wpisy całodniowe.
 
-## Własne kalendarze {#my-calendars}
+## Zarządzanie kalendarzami {#manage-calendars}
 
-![Własne kalendarze](../assets/screenshots/calendar/custom-index.png)
+![Zarządzanie kalendarzami](../assets/screenshots/calendar/custom-index.png)
 
 Dodatkowe kalendarze Twojego stowarzyszenia, na wszystko, co nie należy
 do publicznego kalendarza stowarzyszenia: rezerwacje świetlicy, terminy
 zarządu, grafik koszenia. Żaden z tych kalendarzy nigdy nie jest
 publiczny.
 
+Każdy, kto ma uprawnienie **Kalendarz**, znajdzie aktywne kalendarze
+bezpośrednio na pasku bocznym. Ta strona, na której się je zakłada, jest
+tylko dla administratorów.
+
 Lista **Kalendarze** pokazuje:
 
 - **Zasoby** na górze, jeśli moduł [Inwentarz](inventory.md) jest
-  włączony i możesz go czytać -- zob. [Zasoby](#resources) niżej.
+  włączony. Są tam zawsze i nie można ich zarchiwizować ani usunąć --
+  zob. [Zasoby](#resources) niżej.
 - Każdy kalendarz z kolorową kropką, nazwą i opisem. Kliknij nazwę, aby
   go otworzyć.
 - **Tylko zarząd** przy kalendarzach, które widzą tylko zarząd i
   użytkownicy z pełnym dostępem. Inni użytkownicy w ogóle ich nie widzą.
-- **Zarchiwizowany** przy zarchiwizowanych kalendarzach. Zarchiwizowane
-  kalendarze widzą tylko zarząd i użytkownicy z pełnym dostępem.
+- **Zarchiwizowany** przy zarchiwizowanych kalendarzach. Nie ma ich już
+  na pasku bocznym.
 
 Jeśli nie ma jeszcze kalendarzy, lista mówi **Brak kalendarzy.**
 
 ### Nowy kalendarz {#new-calendar}
-
-Widoczny tylko dla zarządu i użytkowników z pełnym dostępem.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
@@ -261,8 +265,7 @@ Widoczny tylko dla zarządu i użytkowników z pełnym dostępem.
 
 ### Edycja kalendarza {#editing-a-calendar}
 
-Otwórz **Edytuj** pod nazwą kalendarza (tylko zarząd i użytkownicy z
-pełnym dostępem).
+Otwórz **Edytuj** pod nazwą kalendarza.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
@@ -271,17 +274,20 @@ pełnym dostępem).
 | **Aktywny (odznacz, aby zarchiwizować)** | Odznacz, aby zarchiwizować kalendarz. Jego wpisy zostają, ale nie można dodawać nowych, a link subskrypcji przestaje działać. Zaznacz ponownie, aby przywrócić kalendarz. |
 | **Nowy adres subskrypcji (stare przestaną działać)** | Zaznacz, gdy ktoś, kto miał link, nie powinien już widzieć kalendarza, np. po odejściu z zarządu. |
 | **Zapisz** | Zapisuje zmiany. |
+| **Usuń na zawsze** | Usuwa kalendarz i wszystkie jego wpisy, także minione. Zob. niżej. |
 
-Kalendarza nie da się usunąć. Zamiast tego zarchiwizuj go, aby jego
-historia została.
+!!! warning "Usunięcia nie można cofnąć"
+    **Usuń na zawsze** prosi o potwierdzenie, w którym podana jest nazwa
+    kalendarza i liczba usuwanych wpisów. Przestaje też działać link
+    subskrypcji. Jeśli wpisy mogą się jeszcze przydać, zarchiwizuj
+    kalendarz.
 
 ## Strona kalendarza {#a-calendars-page}
 
 ![Strona kalendarza](../assets/screenshots/calendar/custom-detail.png)
 
-Otwarcie kalendarza z **Własne kalendarze** pokazuje jego kolor i nazwę
-jako tytuł strony, opis i nadchodzące wpisy. **Wstecz** wraca do
-**Własne kalendarze**.
+Otwarcie kalendarza z paska bocznego pokazuje jego kolor i nazwę
+jako tytuł strony, opis i nadchodzące wpisy.
 
 Karta **Nowy wpis** działa jak ta w
 [Kalendarzu stowarzyszenia](#new-entry), bez pola **Typ**. Jest widoczna
@@ -306,10 +312,9 @@ używanego przez kalendarz urodzin i kalendarze zarządu.
 ![Zasoby](../assets/screenshots/calendar/resources.png)
 
 Przegląd tylko do odczytu przedmiotów stowarzyszenia, które członkowie
-mogą wypożyczać, i tego, kto je teraz ma. Dostępny z **Własne
-kalendarze** i działa tylko wtedy, gdy moduł inwentarza jest włączony i
-masz prawo jego odczytu, bo pokazuje, kto co wypożyczył. **Wstecz**
-wraca do **Własne kalendarze**.
+mogą wypożyczać, i tego, kto je teraz ma. Jest pierwszym z własnych
+kalendarzy na pasku bocznym i pojawia się tylko wtedy, gdy moduł inwentarza jest włączony i
+masz prawo jego odczytu, bo pokazuje, kto co wypożyczył.
 
 Lista obejmuje każdy przedmiot stowarzyszenia oznaczony jako do
 wypożyczenia, który nie został wycofany. Przedmiotami zarządza się i
@@ -342,7 +347,7 @@ pojawiają się same. Jak często sprawdza, zależy od aplikacji.
 | Urodziny | Prywatny, wspólny sekret | Tylko osoby, które powinny widzieć urodziny członków. |
 | Terminy zarządu | Prywatny, wspólny sekret | Zarząd i pomocnicy. |
 | Nieobecność zarządu | Prywatny, wspólny sekret | Zarząd i pomocnicy. |
-| Każdy z **Własne kalendarze** | Prywatny, jeden sekret na kalendarz | Ten, kto powinien widzieć ten kalendarz. |
+| Każdy z własnych kalendarzy | Prywatny, jeden sekret na kalendarz | Ten, kto powinien widzieć ten kalendarz. |
 
 Linki do urodzin, terminów zarządu i nieobecności zarządu używają tego
 **samego** sekretu dla całej Twojej instalacji. Każdy, kto ma jeden z
@@ -350,7 +355,7 @@ tych linków, może czytać wszystkie trzy kanały bez logowania. Przekazuj
 je tylko osobom, którym ufasz.
 
 !!! warning "Jeśli prywatny link wycieknie"
-    Dla **Własne kalendarze** zaznacz w kalendarzu **Nowy adres
+    Dla własnych kalendarzy administrator zaznacza w kalendarzu **Nowy adres
     subskrypcji (stare przestaną działać)** i zapisz. Dla linków do
     urodzin i zarządu nie ma tu przycisku do zmiany wspólnego sekretu.
     <!-- TODO(verify): there is no UI to rotate the shared ICS token (stored as a club setting); confirm whether an administrator can reset it somewhere, e.g. via the API club settings. -->
