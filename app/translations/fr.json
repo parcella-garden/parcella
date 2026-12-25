@@ -74,7 +74,7 @@
     "email_log": "Journal des e-mails",
     "notes": "Notes",
     "api_tokens": "Jetons API",
-    "calendar_custom": "Mes calendriers",
+    "calendar_custom": "Gérer les calendriers",
     "processes": "Procédures",
     "custom_fields": "Champs personnalisés",
     "inspections": "Inspections"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Bureau uniquement",
       "full_access_only_label": "Visible uniquement par le bureau et les utilisateurs à accès complet",
       "ics_private_label": "Adresse d'abonnement privée (à ne pas partager)",
-      "index_title": "Calendriers",
+      "index_title": "Gérer les calendriers",
       "list_title": "Calendriers",
       "name_label": "Nom",
       "name_placeholder": "p. ex. réservations du local",
       "new_title": "Nouveau calendrier",
-      "new_feed_link_label": "Nouvelle adresse d'abonnement (les anciennes ne fonctionnent plus)"
+      "new_feed_link_label": "Nouvelle adresse d'abonnement (les anciennes ne fonctionnent plus)",
+      "delete_forever": "Supprimer définitivement",
+      "delete_confirm": "Supprimer définitivement le calendrier « {name} » ? Entrées supprimées avec lui : {count}. Cette action est irréversible. Pour conserver les entrées, archivez plutôt le calendrier."
     },
     "resources": {
       "col_item": "Objet",

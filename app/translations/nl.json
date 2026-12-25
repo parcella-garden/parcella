@@ -74,7 +74,7 @@
     "email_log": "E-maillogboek",
     "notes": "Notities",
     "api_tokens": "API-tokens",
-    "calendar_custom": "Eigen agenda's",
+    "calendar_custom": "Agenda's beheren",
     "processes": "Processen",
     "custom_fields": "Eigen velden",
     "inspections": "Inspecties"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Alleen bestuur",
       "full_access_only_label": "Alleen zichtbaar voor het bestuur en gebruikers met volledige toegang",
       "ics_private_label": "Privé-abonnementsadres (niet delen)",
-      "index_title": "Agenda's",
+      "index_title": "Agenda's beheren",
       "list_title": "Agenda's",
       "name_label": "Naam",
       "name_placeholder": "bijv. reserveringen clubhuis",
       "new_title": "Nieuwe agenda",
-      "new_feed_link_label": "Nieuw abonnementsadres (oude werken niet meer)"
+      "new_feed_link_label": "Nieuw abonnementsadres (oude werken niet meer)",
+      "delete_forever": "Definitief verwijderen",
+      "delete_confirm": "Agenda “{name}” definitief verwijderen? Items die mee worden verwijderd: {count}. Dit kan niet ongedaan worden gemaakt. Archiveer de agenda als u de items wilt bewaren."
     },
     "resources": {
       "col_item": "Voorwerp",

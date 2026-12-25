@@ -246,8 +246,7 @@ heeft.
 Is er niets uit, dan zegt de pagina **Momenteel niets uitgeleend.**
 
 !!! tip "Beschikbaarheid in de kalender zien"
-    Staat de kalendermodule aan, dan toont **Kalender → Eigen agenda's →
-    Middelen** de uitleenbare items van de vereniging (zonder
+    Staat de kalendermodule aan, dan toont **Kalender → Middelen** de uitleenbare items van de vereniging (zonder
     uitgefaseerde) met hun status -- **Beschikbaar**, **Uitgeleend** of
     „1 van 2 beschikbaar“ -- en wie ze sinds wanneer heeft. Daarvoor is
     ook leesrecht op de inventaris nodig. Zie [Kalender](calendar.md).

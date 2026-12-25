@@ -40,7 +40,7 @@ avec une petite flèche. Cliquer sur le titre déplie ses pages :
 | **Eau** | **Aperçu**, **Points de mesure**, **Relevés**, **Évaluation**, **Configuration** |
 | **Électricité** | **Aperçu**, **Points de mesure**, **Relevés**, **Évaluation**, **Configuration** |
 | **Assurance** | **Aperçu**, **Parcelles**, **Configuration**, **Évaluation** |
-| **Calendrier** | **Calendrier communautaire**, **Anniversaires**, **Rendez-vous du conseil**, **Absence du conseil**, **Mes calendriers** |
+| **Calendrier** | **Calendrier communautaire**, **Anniversaires**, **Rendez-vous du conseil**, **Absence du conseil**, **Ressources** (si le module inventaire est activé et que vous pouvez le lire), les calendriers propres à votre association, **Gérer les calendriers** (administrateurs uniquement) |
 | **Finances** | **Aperçu**, **Factures émises**, **Relances**, **Factures reçues** |
 | **Administration** | **Système**, **Utilisateurs**, **Groupes**, **Jetons API**, **Paramètres**, **Intégrations**, **Journal des e-mails**, **Données d'exemple** |
 

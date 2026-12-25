@@ -243,8 +243,7 @@ kto má čo.
 Ak nie je nič vonku, stránka hovorí **Momentálne nič nie je požičané.**
 
 !!! tip "Dostupnosť v kalendári"
-    Ak je zapnutý modul kalendára, **Kalendár → Vlastné kalendáre →
-    Zdroje** uvádza požičiavateľné položky vo vlastníctve klubu (bez
+    Ak je zapnutý modul kalendára, **Kalendár → Zdroje** uvádza požičiavateľné položky vo vlastníctve klubu (bez
     vyradených) s ich stavom -- **K dispozícii**, **Zapožičané** alebo
     „K dispozícii 1 z 2“ -- a kto ich má a odkedy. Potrebuje aj
     oprávnenie na čítanie inventára. Pozri [Kalendár](calendar.md).

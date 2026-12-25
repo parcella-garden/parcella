@@ -108,8 +108,8 @@ administrateurs, ou un groupe avec **Accès complet à chaque module**) :
 - approuver ou refuser une [demande d'achat](../modules/purchase-requests.md)
   -- les deux approbations requises doivent venir de personnes ayant un
   accès complet,
-- créer et modifier des calendriers sous **Mes calendriers** dans le
-  [Calendrier](../modules/calendar.md),
+- gérer les calendriers propres à l'association dans le
+  [Calendrier](../modules/calendar.md) (administrateurs uniquement),
 - le dossier cloud d'une parcelle (parcourir, téléverser, télécharger)
   et le téléchargement de la pièce jointe d'une facture reçue,
 - créer une tâche à partir d'une conversation d'assistance ou en lier

@@ -100,8 +100,8 @@ access to every module**):
 - approving or rejecting a [purchase request](../modules/purchase-requests.md)
   -- the two required approvals have to come from people with full
   access,
-- creating and editing calendars under **My calendars** in the
-  [Calendar](../modules/calendar.md),
+- managing your club's own calendars in the
+  [Calendar](../modules/calendar.md) (administrators only),
 - the cloud folder of a parcel (browse, upload, download) and
   downloading the attachment of an incoming invoice,
 - creating a task from a support conversation or linking one to a task.

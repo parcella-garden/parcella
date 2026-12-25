@@ -4,11 +4,11 @@
 
 {% block content %}
 <div class="row g-3">
-    <div class="{% if can_manage %}col-lg-7{% else %}col-12{% endif %}">
+    <div class="col-lg-7">
         <div class="card">
             <div class="card-header"><i class="bi bi-calendar3 me-2"></i>{{ t('calendar.custom.list_title') }}</div>
             <ul class="list-group list-group-flush">
-                {% if show_resources %}
+                {% if request.state.module_flags.inventory %}
                 <li class="list-group-item">
                     <a href="/calendar/resources" class="text-decoration-none fw-semibold">
                         <i class="bi bi-box-seam me-2"></i>{{ t('calendar.resources.title') }}
@@ -16,7 +16,7 @@
                     <div class="text-muted small">{{ t('calendar.resources.desc') }}</div>
                 </li>
                 {% endif %}
-                {% for c in calendars %}
+                {% for c, entry_count in calendars %}
                 <li class="list-group-item">
                     <div class="d-flex align-items-start gap-2">
                         <span class="rounded-circle d-inline-block mt-1 flex-shrink-0" style="width: 12px; height: 12px; background: {{ c.color }};"></span>
@@ -29,7 +29,6 @@
                             {% endif %}
                             {% if c.full_access_only %}<span class="badge text-bg-light ms-1"><i class="bi bi-lock"></i> {{ t('calendar.custom.full_access_only_badge') }}</span>{% endif %}
                             {% if c.description %}<div class="text-muted small">{{ c.description }}</div>{% endif %}
-                            {% if can_manage %}
                             <details class="mt-2">
                                 <summary class="small text-muted">{{ t('calendar.custom.edit') }}</summary>
                                 <form method="post" action="/calendar/custom/{{ c.id }}/edit" class="mt-2">
@@ -54,13 +53,17 @@
                                     </div>
                                     <button type="submit" class="btn btn-sm btn-primary mt-2">{{ t('common.save') }}</button>
                                 </form>
+                                <form method="post" action="/calendar/custom/{{ c.id }}/delete" class="mt-2"
+                                      onsubmit="return confirm({{ t('calendar.custom.delete_confirm', name=c.name, count=entry_count)|tojson|forceescape }});">
+                                    {{ csrf_field() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>{{ t('calendar.custom.delete_forever') }}</button>
+                                </form>
                             </details>
-                            {% endif %}
                         </div>
                     </div>
                 </li>
                 {% else %}
-                {% if not show_resources %}
+                {% if not request.state.module_flags.inventory %}
                 <li class="list-group-item text-muted">{{ t('calendar.custom.empty') }}</li>
                 {% endif %}
                 {% endfor %}
@@ -68,7 +71,6 @@
         </div>
     </div>
 
-    {% if can_manage %}
     <div class="col-lg-5">
         <div class="card">
             <div class="card-header"><i class="bi bi-plus-lg me-2"></i>{{ t('calendar.custom.new_title') }}</div>
@@ -97,6 +99,5 @@
             </div>
         </div>
     </div>
-    {% endif %}
 </div>
 {% endblock %}

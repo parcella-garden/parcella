@@ -286,7 +286,7 @@ who has what before a work session or at the end of the season.
 If nothing is out, the page says **Nothing currently on loan.**
 
 !!! tip "Seeing availability in the calendar"
-    If the calendar module is on, **Calendar → My calendars → Resources**
+    If the calendar module is on, **Calendar → Resources**
     lists the club-owned borrowable items (retired ones left out) with
     their status -- **Available**, **Lent out** or "1 of 2 available" --
     and who has them since when. It needs read permission for the

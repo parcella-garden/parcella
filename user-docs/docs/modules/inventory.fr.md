@@ -251,8 +251,7 @@ Si rien n'est sorti, la page indique **Rien n'est actuellement
 emprunté.**
 
 !!! tip "Voir la disponibilité dans le calendrier"
-    Si le module calendrier est activé, **Calendrier → Mes calendriers →
-    Ressources** liste les objets empruntables appartenant à
+    Si le module calendrier est activé, **Calendrier → Ressources** liste les objets empruntables appartenant à
     l'association (sans les objets retirés) avec leur statut --
     **Disponible**, **Prêté** ou « 1 sur 2 disponibles » -- et qui les a
     depuis quand. Cela nécessite aussi le droit de lecture sur

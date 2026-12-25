@@ -19,17 +19,17 @@ kalendárovej aplikácie v telefóne alebo v počítači.
       ich odstraňovanie.
     - **Neprítomnosť výboru** je výnimka: neprítomnosť môže zadať
       každý, kto je prihlásený a môže otvoriť kalendár.
-    - Vytváranie a úprava vlastných kalendárov v časti **Vlastné
-      kalendáre** potrebuje plný prístup (Výbor, Administrátor alebo
-      skupina s plným prístupom).
+    - Vytvárať, upravovať, archivovať a mazať vlastné kalendáre v časti
+      **Správa kalendárov** môžu len administrátori.
 
 Mesačná mriežka zámerne neexistuje. Každý kalendár je jednoduchý zoznam
 toho, čo príde, od dneška. Minulé záznamy zo zoznamu (aj z kanálov na
 odber) vypadávajú automaticky.
 
 Všetky kalendáre nájdete v bočnom paneli pod **Kalendár**: **Kalendár
-klubu**, **Narodeniny**, **Termíny výboru**, **Neprítomnosť výboru**
-a **Vlastné kalendáre**. Otvorenie samotnej adresy kalendára vás
+klubu**, **Narodeniny**, **Termíny výboru**, **Neprítomnosť výboru**,
+potom **[Zdroje](#resources)** a vlastné kalendáre spolku, každý s farebnou
+bodkou. Administrátori na konci vidia aj **Správa kalendárov**. Otvorenie samotnej adresy kalendára vás
 zavedie do **Kalendára klubu**.
 
 ## Kalendár klubu {#community-calendar}
@@ -223,31 +223,33 @@ Keď nikto nie je preč: **Žiadne zadané neprítomnosti.**
 Tlačidlo **Odoberať (ICS)** ukáže súkromný odkaz, ako pri narodeninách.
 Neprítomnosti sú celodenné záznamy.
 
-## Vlastné kalendáre {#my-calendars}
+## Správa kalendárov {#manage-calendars}
 
-![Vlastné kalendáre](../assets/screenshots/calendar/custom-index.png)
+![Správa kalendárov](../assets/screenshots/calendar/custom-index.png)
 
 Ďalšie vlastné kalendáre vášho spolku na všetko, čo nepatrí do verejného
 kalendára spolku: rezervácie klubovne, termíny výboru, rozpis kosenia.
 Žiadny z týchto kalendárov nie je nikdy verejný.
 
+Každý s oprávnením **Kalendár** nájde aktívne kalendáre priamo v bočnom
+paneli. Táto stránka, kde sa nastavujú, je len pre administrátorov.
+
 Zoznam **Kalendáre** ukazuje:
 
-- **Zdroje** hore, ak je zapnutý modul [inventára](inventory.md) a
-  smiete ho čítať -- pozri [Zdroje](#resources) nižšie.
+- **Zdroje** hore, ak je zapnutý modul [inventára](inventory.md).
+  Sú tam vždy a nedajú sa archivovať ani zmazať -- pozri
+  [Zdroje](#resources) nižšie.
 - Každý kalendár s farebnou bodkou, názvom a popisom. Kliknutím na názov
   ho otvoríte.
 - **Len výbor** pri kalendároch, ktoré vidia len výbor a používatelia s
   plným prístupom. Ostatní používatelia tieto kalendáre vôbec nevidia.
-- **Archivované** pri kalendároch, ktoré boli archivované. Archivované
-  kalendáre vidia len výbor a používatelia s plným prístupom.
+- **Archivované** pri kalendároch, ktoré boli archivované. V bočnom paneli
+  už nie sú.
 
 Ak ešte nie sú žiadne kalendáre, zoznam hovorí **Zatiaľ žiadne
 kalendáre.**
 
 ### Nový kalendár {#new-calendar}
-
-Zobrazí sa len výboru a používateľom s plným prístupom.
 
 | Pole / tlačidlo | Čo robí |
 |---|---|
@@ -259,8 +261,7 @@ Zobrazí sa len výboru a používateľom s plným prístupom.
 
 ### Úprava kalendára {#editing-a-calendar}
 
-Otvorte **Upraviť** pod názvom kalendára (len výbor a používatelia s
-plným prístupom).
+Otvorte **Upraviť** pod názvom kalendára.
 
 | Pole / tlačidlo | Čo robí |
 |---|---|
@@ -269,17 +270,19 @@ plným prístupom).
 | **Aktívny (odškrtnite na archiváciu)** | Odškrtnutím kalendár archivujete. Jeho záznamy sa zachovajú, ale nové sa nedajú pridať a jeho adresa odberu prestane fungovať. Zaškrtnutím ho vrátite späť. |
 | **Nová adresa odberu (staré prestanú fungovať)** | Zaškrtnite, keď niekto, kto mal odkaz, by už nemal kalendár vidieť, napríklad po odchode z výboru. |
 | **Uložiť** | Uloží zmeny. |
+| **Zmazať navždy** | Zmaže kalendár a všetky jeho záznamy, aj minulé. Pozri nižšie. |
 
-Kalendár sa nedá zmazať. Namiesto toho ho archivujte, aby jeho história
-zostala.
+!!! warning "Zmazanie sa nedá vrátiť späť"
+    **Zmazať navždy** si vyžiada potvrdenie, ktoré uvádza názov kalendára
+    a počet zmazaných záznamov. Prestane fungovať aj jeho adresa odberu.
+    Ak by ste záznamy ešte mohli potrebovať, kalendár radšej archivujte.
 
 ## Stránka kalendára {#a-calendars-page}
 
 ![Stránka kalendára](../assets/screenshots/calendar/custom-detail.png)
 
-Otvorenie kalendára z **Vlastné kalendáre** ukáže jeho farbu a názov ako
-nadpis stránky, popis a nadchádzajúce záznamy. **Späť** vás vráti do
-**Vlastné kalendáre**.
+Otvorenie kalendára z bočného panela ukáže jeho farbu a názov ako
+nadpis stránky, popis a nadchádzajúce záznamy.
 
 Karta **Nový záznam** funguje ako v [Kalendári klubu](#new-entry), bez
 poľa **Typ**. Zobrazí sa len s oprávnením *zápis* a len kým je kalendár
@@ -303,10 +306,9 @@ používaného kalendármi narodenín a výboru.
 ![Zdroje](../assets/screenshots/calendar/resources.png)
 
 Prehľad len na čítanie o vlastných predmetoch spolku, ktoré si členovia
-môžu požičať, a o tom, kto ich práve má. Otvoríte ho z **Vlastné
-kalendáre** a funguje len vtedy, keď je zapnutý modul inventára a máte
+môžu požičať, a o tom, kto ich práve má. Je prvým z vlastných
+kalendárov v bočnom paneli a zobrazí sa len vtedy, keď je zapnutý modul inventára a máte
 preň oprávnenie na čítanie, pretože ukazuje, kto si čo požičal.
-**Späť** vás vráti do **Vlastné kalendáre**.
 
 Zoznam obsahuje každý predmet vo vlastníctve spolku označený na
 požičanie, ktorý nebol vyradený. Predmety sa spravujú a požičiavajú v
@@ -339,7 +341,7 @@ adresu pravidelne kontroluje, takže nové záznamy sa objavia samy. Ako
 | Narodeniny | Súkromný, spoločný tajný kľúč | Len ľudia, ktorí majú vidieť narodeniny členov. |
 | Termíny výboru | Súkromný, spoločný tajný kľúč | Výbor a pomocníci. |
 | Neprítomnosť výboru | Súkromný, spoločný tajný kľúč | Výbor a pomocníci. |
-| Každý z **Vlastné kalendáre** | Súkromný, jeden tajný kľúč na kalendár | Ktokoľvek, kto má daný kalendár vidieť. |
+| Každý z vlastných kalendárov | Súkromný, jeden tajný kľúč na kalendár | Ktokoľvek, kto má daný kalendár vidieť. |
 
 Odkazy na narodeniny, termíny výboru a neprítomnosť výboru používajú
 pre celú vašu inštaláciu **ten istý** tajný kľúč. Kto má jeden z týchto
@@ -347,7 +349,7 @@ odkazov, môže čítať všetky tri kanály bez prihlásenia. Dávajte ich len
 ľuďom, ktorým dôverujete.
 
 !!! warning "Ak sa súkromný odkaz dostane von"
-    Pri **Vlastné kalendáre** zaškrtnite pri kalendári **Nová adresa
+    Pri vlastných kalendároch zaškrtne administrátor pri kalendári **Nová adresa
     odberu (staré prestanú fungovať)** a uložte. Pri odkazoch na
     narodeniny a výbor tlačidlo na zmenu spoločného tajného kľúča
     neexistuje.

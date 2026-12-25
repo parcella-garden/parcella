@@ -595,10 +595,9 @@ async def test_board_only_calendar_is_invisible_to_other_users(client, admin_use
 
     reader = await _calendar_reader_client()
     try:
-        index = await reader.get("/calendar/custom")
-        assert index.status_code == 200
-        assert "Vereinsheim" in index.text and "Vorstandsklausur" not in index.text
-        assert "/calendar/custom/new" not in index.text  # no management form
+        page = await reader.get("/calendar/community")  # any page: the sidebar
+        assert f'href="/calendar/custom/{open_cal.id}"' in page.text and "Vorstandsklausur" not in page.text
+        assert 'href="/calendar/custom"' not in page.text  # no management link
         assert (await reader.get(f"/calendar/custom/{secret.id}")).status_code == 404
         assert (await reader.get(f"/calendar/custom/{open_cal.id}")).status_code == 200
         # Read-only: may not add entries or create calendars.
@@ -653,6 +652,67 @@ async def test_resources_view_shows_current_loans_and_needs_inventory_read(clien
     reader = await _calendar_reader_client()
     try:
         assert (await reader.get("/calendar/resources")).status_code == 403
-        assert "/calendar/resources" not in (await reader.get("/calendar/custom")).text
+        assert "/calendar/resources" not in (await reader.get("/calendar/community")).text
     finally:
         await reader.aclose()
+
+
+async def test_sidebar_lists_active_custom_calendars_and_resources(client, admin_user):
+    await web_login(client, "admin@example.com")
+    active = await _create_custom_calendar(client, name="Vereinsheim")
+    archived = await _create_custom_calendar(client, name="Altes")
+    await client.post(f"/calendar/custom/{archived.id}/edit", data={"name": "Altes", "color": "#1e40af"})
+
+    page = (await client.get("/calendar/community")).text
+    assert page.index('href="/calendar/council-absence"') < page.index('href="/calendar/resources"') \
+        < page.index(f'href="/calendar/custom/{active.id}"') < page.index('href="/calendar/custom"')
+    assert archived.id not in page
+
+
+async def test_only_administrators_manage_calendars(client, admin_user):
+    """Issue #527: not even the board, which has full access elsewhere."""
+    await web_login(client, "admin@example.com")
+    calendar = await _create_custom_calendar(client)
+    from httpx import ASGITransport
+    from app.auth import hash_password
+    from app.database import AsyncSessionLocal
+    from app.main import app as fastapi_app
+    from app.models import CustomCalendar, User, UserRole
+    from tests.conftest import CsrfAwareClient
+    async with AsyncSessionLocal() as session:
+        session.add(User(email="board@example.com", name="Board", password_hash=hash_password("testpasswort123"),
+                         role=UserRole.BOARD))
+        await session.commit()
+    async with CsrfAwareClient(transport=ASGITransport(app=fastapi_app), base_url="http://testserver") as board:
+        await web_login(board, "board@example.com")
+        assert (await board.get(f"/calendar/custom/{calendar.id}")).status_code == 200
+        assert (await board.get("/calendar/custom")).status_code == 403
+        assert (await board.post("/calendar/custom/new", data={"name": "Mine"})).status_code == 403
+        assert (await board.post(f"/calendar/custom/{calendar.id}/edit", data={"name": "Mine"})).status_code == 403
+        assert (await board.post(f"/calendar/custom/{calendar.id}/delete")).status_code == 403
+    async with AsyncSessionLocal() as session:
+        assert (await session.get(CustomCalendar, calendar.id)).name == "Vereinsheim"
+
+
+async def test_deleting_a_calendar_removes_its_entries_and_never_publishes_them(client, admin_user):
+    await web_login(client, "admin@example.com")
+    doomed = await _create_custom_calendar(client, name="Klausur", full_access_only="true")
+    kept = await _create_custom_calendar(client, name="Vereinsheim")
+    when = (date.today() + timedelta(days=3)).isoformat()
+    for calendar, title in [(doomed, "Geheimes Treffen"), (kept, "Sommerfest")]:
+        await client.post(f"/calendar/custom/{calendar.id}/new", data={"title": title, "start_date": when})
+    await client.post("/calendar/community/new", data={
+        "event_type": "OTHER", "title": "Offenes Treffen", "start_date": when})
+
+    assert (await client.post(f"/calendar/custom/{doomed.id}/delete")).status_code == 303
+    assert (await client.get(f"/calendar/custom/{doomed.id}")).status_code == 404
+    assert (await client.get(f"/calendar/custom/{doomed.id}/feed.ics?token={doomed.feed_token}")).status_code == 404
+    assert (await client.post(f"/calendar/custom/{doomed.id}/delete")).status_code == 404
+
+    from sqlalchemy import select
+    from app.database import AsyncSessionLocal
+    from app.models import CalendarEvent
+    async with AsyncSessionLocal() as session:
+        titles = set((await session.execute(select(CalendarEvent.title))).scalars().all())
+    assert titles == {"Sommerfest", "Offenes Treffen"}
+    assert "Geheimes" not in (await client.get("/calendar/community.ics")).text

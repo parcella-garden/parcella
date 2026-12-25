@@ -74,7 +74,7 @@
     "email_log": "Protokol e-mailov",
     "notes": "Poznámky",
     "api_tokens": "API tokeny",
-    "calendar_custom": "Vlastné kalendáre",
+    "calendar_custom": "Správa kalendárov",
     "processes": "Procesy",
     "custom_fields": "Vlastné polia",
     "inspections": "Kontroly"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Len výbor",
       "full_access_only_label": "Viditeľné len pre výbor a používateľov s plným prístupom",
       "ics_private_label": "Súkromná adresa odberu (nezdieľajte)",
-      "index_title": "Kalendáre",
+      "index_title": "Správa kalendárov",
       "list_title": "Kalendáre",
       "name_label": "Názov",
       "name_placeholder": "napr. rezervácie klubovne",
       "new_title": "Nový kalendár",
-      "new_feed_link_label": "Nová adresa odberu (staré prestanú fungovať)"
+      "new_feed_link_label": "Nová adresa odberu (staré prestanú fungovať)",
+      "delete_forever": "Zmazať navždy",
+      "delete_confirm": "Zmazať kalendár „{name}“ navždy? Počet zmazaných záznamov: {count}. Túto akciu nemožno vrátiť späť. Ak chcete záznamy zachovať, kalendár radšej archivujte."
     },
     "resources": {
       "col_item": "Predmet",

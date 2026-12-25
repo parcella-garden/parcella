@@ -294,8 +294,7 @@ siehst du vor einem Arbeitseinsatz oder am Saisonende, wer was hat.
 Ist nichts ausgeliehen, steht dort **Aktuell nichts ausgeliehen.**
 
 !!! tip "Verfügbarkeit im Kalender sehen"
-    Ist das Kalendermodul eingeschaltet, listet **Kalender → Eigene
-    Kalender → Ressourcen** die ausleihbaren Gegenstände des Vereins
+    Ist das Kalendermodul eingeschaltet, listet **Kalender → Ressourcen** die ausleihbaren Gegenstände des Vereins
     (ausgemusterte nicht) mit ihrem Status -- **Verfügbar**, **Verliehen**
     oder „1 von 2 verfügbar“ -- und wer sie seit wann hat. Dafür braucht es
     auch das Leserecht fürs Inventar. Siehe [Kalender](calendar.md).

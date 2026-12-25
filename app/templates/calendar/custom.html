@@ -3,7 +3,6 @@
 {% block page_title %}<span class="rounded-circle d-inline-block me-2" style="width: 12px; height: 12px; background: {{ calendar.color }};"></span>{{ calendar.name }}{% endblock %}
 
 {% block topbar_actions %}
-<a href="/calendar/custom" class="btn btn-sm btn-outline-secondary me-2"><i class="bi bi-arrow-left me-1"></i>{{ t('common.back') }}</a>
 {% if calendar.is_active %}
 <div class="dropdown d-inline-block">
     <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">

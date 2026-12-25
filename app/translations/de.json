@@ -74,7 +74,7 @@
     "email_log": "E-Mail-Protokoll",
     "notes": "Notizen",
     "api_tokens": "API-Tokens",
-    "calendar_custom": "Eigene Kalender",
+    "calendar_custom": "Kalender verwalten",
     "processes": "Vorgänge",
     "custom_fields": "Eigene Felder",
     "inspections": "Begehungen"
@@ -2031,12 +2031,14 @@
       "full_access_only_badge": "Nur Vorstand",
       "full_access_only_label": "Nur für Vorstand und Benutzer mit Vollzugriff sichtbar",
       "ics_private_label": "Private Abo-Adresse (nicht weitergeben)",
-      "index_title": "Kalender",
+      "index_title": "Kalender verwalten",
       "list_title": "Kalender",
       "name_label": "Name",
       "name_placeholder": "z. B. Vereinsheim-Belegung",
       "new_title": "Neuer Kalender",
-      "new_feed_link_label": "Neue Abo-Adresse (alte funktionieren nicht mehr)"
+      "new_feed_link_label": "Neue Abo-Adresse (alte funktionieren nicht mehr)",
+      "delete_forever": "Endgültig löschen",
+      "delete_confirm": "Kalender „{name}“ endgültig löschen? Einträge, die mitgelöscht werden: {count}. Das lässt sich nicht rückgängig machen. Wenn du die Einträge behalten willst, archiviere den Kalender stattdessen."
     },
     "resources": {
       "col_item": "Gegenstand",

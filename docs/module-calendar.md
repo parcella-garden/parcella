@@ -301,11 +301,13 @@ etc.) still have no API and still aren't planned speculatively.
   diverging from what the list-view pages already correctly showed
   (upcoming only). Fixed to filter consistently with their list views.
 
-## Custom calendars and resources (issue #314, ADR 0131)
+## Custom calendars and resources (issues #314 and #527, ADR 0131 and 0160)
 
-- **My calendars** (`/calendar/custom`): full-access users create
-  calendars there (name, colour, description, "board only") and edit
-  or archive them. Each one has a page at `/calendar/custom/{id}` with
+- **Sidebar:** Resources, then every active custom calendar the user may
+  see (`load_nav_calendars()` in `app/nav_counts.py`).
+- **Manage calendars** (`/calendar/custom`): administrators
+  (`require_system_admin`) create calendars there (name, colour,
+  description, "board only") and edit, archive or delete them. Each one has a page at `/calendar/custom/{id}` with
   the same entry form as the community calendar, and a private ICS feed
   at `/calendar/custom/{id}/feed.ics?token=...` with the calendar's
   *own* secret (`feed_token`, not the shared ICS token). The secret is
@@ -317,7 +319,11 @@ etc.) still have no API and still aren't planned speculatively.
 - **Board-only** calendars answer 404 to everyone else.
 - **Archived** calendars keep their entries but take no new ones (409),
   and their feed is gone.
-- **Resources** (`/calendar/resources`, linked from My calendars):
+- **Deleting** removes the calendar and all its entries. Never use
+  `db.delete(calendar)`: it would set the entries' `calendar_id` to
+  `NULL` and so publish them on the community calendar. Links to its
+  entries on task cards then lead to a 404.
+- **Resources** (`/calendar/resources`):
   club-owned, borrowable, non-retired items with their open loans. It's
   read-only and has no time grid, because loans have no planned period.
   It needs the inventory module and inventory read permission on top of

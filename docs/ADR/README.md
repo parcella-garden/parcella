@@ -163,3 +163,4 @@ in chronological order.
 157. [Inventory storage locations are a managed list, one per item](./0157-inventory-storage-locations-as-a-managed-list.md)
 158. [Inventory: straight-line depreciation, law-agnostic](./0158-inventory-straight-line-depreciation.md)
 159. [Task board: e-mail on assignment and @mentions](./0159-task-board-email-on-assignment-and-mentions.md)
+160. [Custom calendars: in the sidebar, managed by administrators, deletable](./0160-custom-calendars-managed-by-admins-and-deletable.md)

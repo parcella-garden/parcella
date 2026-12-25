@@ -28,7 +28,7 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Request, Form, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
@@ -37,8 +37,8 @@ from app.models import (
     CouncilPresence, CouncilAbsence, User, CustomCalendar,
     InventoryItem, InventoryOwnerType, ItemLoan,
 )
-from app.auth import require_admin
-from app.permissions import is_full_access_user, get_user_permissions, has_permission
+from app.auth import require_system_admin
+from app.permissions import is_full_access_user
 from app.auth import require_user
 from app.permissions import require_permission
 from app.module_flags import require_module
@@ -241,16 +241,6 @@ def _clean_color(value: str) -> str:
     return value.lower() if _HEX_COLOR_RE.match(value) else "#2e7d32"
 
 
-async def _visible_calendars(db: AsyncSession, user: User, include_archived: bool = False) -> list[CustomCalendar]:
-    query = select(CustomCalendar).order_by(CustomCalendar.name)
-    if not include_archived:
-        query = query.where(CustomCalendar.is_active.is_(True))
-    calendars = (await db.execute(query)).scalars().all()
-    if await is_full_access_user(db, user):
-        return list(calendars)
-    return [c for c in calendars if not c.full_access_only]
-
-
 async def _get_visible_calendar_or_404(request: Request, db: AsyncSession, user: User, calendar_id: str) -> CustomCalendar:
     """404 -- not 403 -- for a calendar this user may not see, so its
     existence doesn't leak."""
@@ -262,19 +252,23 @@ async def _get_visible_calendar_or_404(request: Request, db: AsyncSession, user:
 
 @router.get("/custom", response_class=HTMLResponse)
 async def custom_calendars_index(request: Request, db: AsyncSession = Depends(get_db)):
-    user = await require_permission(request, db, "calendar", "read")
-    is_admin = await is_full_access_user(db, user)
-    calendars = await _visible_calendars(db, user, include_archived=is_admin)
-    perms = await get_user_permissions(db, user)
+    """Manage calendars: administrators only (issue #527, ADR 0160).
+    Everyone else reaches the calendars from the sidebar."""
+    user = await require_system_admin(request, db)
+    rows = (await db.execute(
+        select(CustomCalendar, func.count(CalendarEvent.id))
+        .outerjoin(CalendarEvent, CalendarEvent.calendar_id == CustomCalendar.id)
+        .group_by(CustomCalendar.id)
+        .order_by(CustomCalendar.name)
+    )).all()
     return templates.TemplateResponse(request, "calendar/custom_index.html", {
-        "request": request, "user": user, "calendars": calendars, "can_manage": is_admin,
-        "show_resources": bool(request.state.module_flags.get("inventory")) and has_permission(perms, "inventory", "read"),
+        "request": request, "user": user, "calendars": rows,
     })
 
 
 @router.post("/custom/new")
 async def custom_calendar_create(request: Request, db: AsyncSession = Depends(get_db)):
-    await require_admin(request, db)
+    await require_system_admin(request, db)
     form = await request.form()
     name = (form.get("name") or "").strip()[:100]
     if not name:
@@ -289,9 +283,9 @@ async def custom_calendar_create(request: Request, db: AsyncSession = Depends(ge
 
 @router.post("/custom/{calendar_id}/edit")
 async def custom_calendar_update(calendar_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    """Rename/recolour, change visibility, archive or reactivate. There's
-    no delete: archiving keeps the calendar's past events (ADR 0005)."""
-    await require_admin(request, db)
+    """Rename/recolour, change visibility, archive or reactivate.
+    Archiving keeps the calendar's entries; deleting is below."""
+    await require_system_admin(request, db)
     calendar = await db.get(CustomCalendar, calendar_id)
     if calendar is None:
         raise HTTPException(status_code=404, detail=t_for(request, "calendar.errors.calendar_not_found"))
@@ -309,6 +303,21 @@ async def custom_calendar_update(calendar_id: str, request: Request, db: AsyncSe
         calendar.feed_token = secrets.token_urlsafe(32)
     calendar.full_access_only = full_access_only
     calendar.is_active = form.get("is_active") == "true"
+    await db.commit()
+    return RedirectResponse("/calendar/custom", status_code=303)
+
+
+@router.post("/custom/{calendar_id}/delete")
+async def custom_calendar_delete(calendar_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Delete a calendar and all its entries for good (ADR 0160)."""
+    await require_system_admin(request, db)
+    # Plain DELETEs, entries first: db.delete(calendar) would instead set
+    # the entries' calendar_id to NULL, which means "community calendar"
+    # and would publish them.
+    await db.execute(delete(CalendarEvent).where(CalendarEvent.calendar_id == calendar_id))
+    deleted = await db.execute(delete(CustomCalendar).where(CustomCalendar.id == calendar_id))
+    if not deleted.rowcount:
+        raise HTTPException(status_code=404, detail=t_for(request, "calendar.errors.calendar_not_found"))
     await db.commit()
     return RedirectResponse("/calendar/custom", status_code=303)
 

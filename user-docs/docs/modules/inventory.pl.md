@@ -247,8 +247,7 @@ Jeśli nic nie jest wypożyczone, strona mówi **Obecnie nic nie jest
 wypożyczone.**
 
 !!! tip "Dostępność w kalendarzu"
-    Jeśli moduł kalendarza jest włączony, **Kalendarz → Własne kalendarze
-    → Zasoby** pokazuje przedmioty stowarzyszenia do wypożyczenia (bez
+    Jeśli moduł kalendarza jest włączony, **Kalendarz → Zasoby** pokazuje przedmioty stowarzyszenia do wypożyczenia (bez
     wycofanych) z ich statusem -- **Dostępny**, **Wypożyczony** lub
     „Dostępne 1 z 2” -- oraz kto je ma i od kiedy. Wymaga też prawa
     odczytu inwentarza. Zob. [Kalendarz](calendar.md).

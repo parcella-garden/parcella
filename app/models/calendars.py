@@ -71,8 +71,9 @@ class CustomCalendar(Base):
     CalendarEvent rows with calendar_id set. Unlike the community
     calendar it is never public: the page needs calendar read
     permission (plus full access if full_access_only), the ICS feed the
-    installation's secret ICS token. Ending one archives it
-    (is_active=False) instead of deleting it and its history (ADR 0005).
+    calendar's own secret token. Ending one archives it
+    (is_active=False); an administrator can also delete it for good
+    together with its entries (ADR 0160).
     """
     __tablename__ = "custom_calendars"
 

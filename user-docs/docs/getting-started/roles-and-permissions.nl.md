@@ -104,8 +104,8 @@ beheerders, of een groep met **Volledige toegang tot elke module**):
 - een [aankoopaanvraag](../modules/purchase-requests.md) goedkeuren of
   afwijzen -- de twee vereiste goedkeuringen moeten van mensen met
   volledige toegang komen,
-- agenda's maken en bewerken onder **Eigen agenda's** in de
-  [Kalender](../modules/calendar.md),
+- de eigen agenda's van de vereniging beheren in de
+  [Kalender](../modules/calendar.md) (alleen beheerders),
 - de cloudmap van een perceel (bladeren, uploaden, downloaden) en het
   downloaden van de bijlage van een inkomende factuur,
 - een taak maken vanuit een ondersteuningsgesprek of er een aan een taak
