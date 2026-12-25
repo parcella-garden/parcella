@@ -41,7 +41,7 @@ stronie.
 ![Lista ogłoszeń](../assets/screenshots/announcements/list.png)
 
 Otwórz **Ogłoszenia** w menu. Lista pokazuje wszystkie ogłoszenia, od
-najnowszych.
+najnowszych: najpierw 30, kolejne pojawiają się podczas przewijania w dół.
 
 | Kolumna / przycisk | Co pokazuje |
 |---|---|

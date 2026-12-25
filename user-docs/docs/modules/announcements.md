@@ -36,7 +36,7 @@ All are written in the same form and listed on the same page.
 ![Announcement list](../assets/screenshots/announcements/list.png)
 
 Open **Announcements** in the menu. The list shows all announcements,
-newest first.
+newest first: 30 to begin with, more appear as you scroll down.
 
 | Column / button | What it shows |
 |---|---|

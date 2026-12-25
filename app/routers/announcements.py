@@ -44,7 +44,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, Request, Depends, HTTPException, UploadFile, BackgroundTasks, Response
+from fastapi import APIRouter, Request, Depends, HTTPException, Query, UploadFile, BackgroundTasks, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -315,16 +315,40 @@ async def _get_announcement_or_404(db: AsyncSession, announcement_id: str) -> An
 # List
 # ---------------------------------------------------------------------------
 
+ANNOUNCEMENTS_BATCH = 30
+
+
+async def _announcement_rows(db: AsyncSession, offset: int) -> dict:
+    """One batch of the list, newest first (issue #529). Reads one row
+    more than it shows, to know whether there is a next batch."""
+    rows = (await db.scalars(
+        select(Announcement).options(selectinload(Announcement.deliveries))
+        .order_by(Announcement.created_at.desc(), Announcement.id)
+        .offset(offset).limit(ANNOUNCEMENTS_BATCH + 1)
+    )).all()
+    more = len(rows) > ANNOUNCEMENTS_BATCH
+    return {
+        "announcements": rows[:ANNOUNCEMENTS_BATCH],
+        "next_offset": offset + ANNOUNCEMENTS_BATCH if more else None,
+    }
+
+
 @router.get("/", response_class=HTMLResponse)
 async def announcement_list(request: Request, db: AsyncSession = Depends(get_db)):
     user = await require_admin(request, db)
-    result = await db.execute(
-        select(Announcement).options(selectinload(Announcement.deliveries))
-        .order_by(Announcement.created_at.desc())
-    )
-    announcements = result.scalars().all()
     return templates.TemplateResponse(request, "announcements/list.html", {
-        "request": request, "user": user, "announcements": announcements,
+        "request": request, "user": user, **await _announcement_rows(db, 0),
+    })
+
+
+@router.get("/rows", response_class=HTMLResponse)
+async def announcement_list_rows(
+    request: Request, offset: int = Query(..., ge=0, le=2**31 - 1), db: AsyncSession = Depends(get_db),
+):
+    """The next batch as bare table rows, fetched while scrolling."""
+    await require_admin(request, db)
+    return templates.TemplateResponse(request, "announcements/_list_rows.html", {
+        "request": request, **await _announcement_rows(db, offset),
     })
 
 

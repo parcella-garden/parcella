@@ -40,7 +40,7 @@ Všechny se píší ve stejném formuláři a jsou uvedeny na stejné stránce.
 ![Seznam oznámení](../assets/screenshots/announcements/list.png)
 
 Otevřete **Oznámení** v menu. Seznam ukazuje všechna oznámení, nejnovější
-první.
+první: nejdřív 30, další se objeví při posouvání dolů.
 
 | Sloupec / tlačítko | Co ukazuje |
 |---|---|

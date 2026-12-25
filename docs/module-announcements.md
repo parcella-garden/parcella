@@ -524,6 +524,17 @@ board/admin with the module on).
   and QR switch, deleting. `/announcements/new` is the no-JavaScript
   fallback.
 
+## Infinite scroll in the list (issue #529)
+
+`/announcements/` renders the 30 newest messages; `/announcements/rows`
+returns the next batch as bare table rows from the same partial
+(`announcements/_list_rows.html`). A batch that isn't the last one ends
+with a `.more-rows` row carrying the next offset, and the page swaps that
+row for the next batch when it comes near the viewport. Unlike the task
+board, nothing here is filtered in the browser, so rows that aren't shown
+are never read or sent. If a filter is added, it has to be a query
+parameter of both routes.
+
 ## What's not built yet
 
 Nothing -- all three channels (email, blog, print) are now built. Any
