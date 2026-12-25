@@ -79,6 +79,22 @@ Formularz jest taki sam dla nowych i istniejących ogłoszeń.
 Jeśli brakuje tytułu lub treści, formularz pokazuje **Podaj tytuł i
 treść.** i zachowuje to, co wpisałeś.
 
+### Zacznij od notatki {#starting-from-a-note}
+
+Gdy moduł [notatek](notes.md) jest włączony, okno nowego ogłoszenia ma na
+górze pole **Zacznij od notatki**. Kliknij je, aby zobaczyć ostatnio
+zmienione notatki, albo pisz, aby przeszukać wszystkie notatki według
+tytułu, tekstu lub tagu, a potem kliknij jedną z nich:
+
+- Jej tytuł i tekst trafią do pól tytułu i tekstu. Przeczytaj je i zmień
+  przed wysłaniem. Sama notatka się nie zmienia.
+- Jeśli wybierzesz inną notatkę, nie zmieniwszy niczego, zastąpi ona
+  pierwszą. Jeśli masz już własny tekst, tekst notatki zostanie wstawiony w
+  miejscu kursora, a Twój tytuł zostanie.
+
+Dostępne są wszystkie notatki, także protokoły i wewnętrzne; brakuje tylko
+notatek bez żadnego tekstu.
+
 ### Edytor tekstu {#the-text-editor}
 
 Pole **Treść** to edytor Markdown z paskiem narzędzi: pogrubienie,

@@ -2165,7 +2165,6 @@
       "loading": "Wird geladen…",
       "error_generic": "Da ist etwas schiefgegangen.",
       "full_page": "Stattdessen die ganze Seite öffnen",
-      "club_news": "Vereinsnachricht: per E-Mail an {count} Mitglied(er), die Vereins-E-Mails erhalten",
       "more_options": "Zusammenfassung und Bild",
       "send_via": "Versenden per",
       "send_via_hint": "Alles Weitere (einen Kanal erneut versuchen, den Website-Entwurf aktualisieren, neu drucken) bleibt auf der Seite der Nachricht.",
@@ -2183,7 +2182,11 @@
       "result_failed": "Hat nicht geklappt. Auf der Seite der Nachricht kann es erneut versucht werden.",
       "result_skipped": "Auf diesem Kanal gibt es nichts Neues zu senden.",
       "open_message": "Nachricht öffnen",
-      "close": "Schließen"
+      "close": "Schließen",
+      "note_label": "Mit einer Notiz beginnen (optional)",
+      "note_placeholder": "Notizen durchsuchen…",
+      "note_none": "Keine Notizen mit Text gefunden.",
+      "note_hint": "Übernimmt Titel und Text der Notiz in die Felder darunter; dort kannst du sie ändern. Die Notiz selbst bleibt, wie sie ist."
     },
     "parcels": {
       "reference": "Parzelle {plot}",

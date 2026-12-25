@@ -79,6 +79,23 @@ Das Formular ist für neue und bestehende Mitteilungen gleich.
 Fehlt Titel oder Text, zeigt das Formular **Bitte Titel und Text angeben.**
 und behält, was du eingetippt hast.
 
+### Mit einer Notiz beginnen {#starting-from-a-note}
+
+Ist das Modul [Notizen](notes.md) eingeschaltet, steht im Fenster für eine
+neue Mitteilung oben **Mit einer Notiz beginnen**. Klick hinein, um die
+zuletzt geänderten Notizen zu sehen, oder tippe, um alle Notizen nach
+Titel, Text oder Schlagwort zu durchsuchen. Dann klick eine an:
+
+- Ihr Titel und ihr Text stehen danach in den Feldern **Titel** und
+  **Text**. Lies und ändere sie dort, bevor du sendest. Die Notiz selbst
+  ändert sich nicht.
+- Wählst du eine andere Notiz, ohne etwas geändert zu haben, ersetzt sie die
+  erste. Hast du schon etwas geschrieben, wird der Text der Notiz an der
+  Schreibmarke eingefügt, und dein Titel bleibt.
+
+Angeboten werden alle Notizen, auch Protokolle und interne; nur Notizen
+ganz ohne Text fehlen.
+
 ### Der Texteditor {#the-text-editor}
 
 Das Feld **Text** ist ein Markdown-Editor mit Werkzeugleiste: fett, kursiv,

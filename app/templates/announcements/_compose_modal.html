@@ -114,6 +114,95 @@
             form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = tooLarge; });
         });
         form.addEventListener('submit', submit);
+        setUpNotePicker(form);
+    }
+
+    // Issue #533: search the notes and put the picked one's text into the editor.
+    function setUpNotePicker(form) {
+        const search = document.getElementById('compose-note-search');
+        if (!search) return;
+        const results = document.getElementById('compose-note-results');
+        const title = document.getElementById('compose-title');
+        const textarea = document.getElementById('compose-body');
+        let timer = null, turn = 0, picked = null;
+
+        function message(text) {
+            const line = document.createElement('div');
+            line.className = 'list-group-item text-muted small';
+            line.textContent = text;
+            results.replaceChildren(line);
+            results.classList.remove('d-none');
+        }
+
+        async function getJson(url) {
+            const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+        }
+
+        async function find() {
+            const mine = ++turn;
+            let notes;
+            try {
+                notes = await getJson('/announcements/note-texts?q=' + encodeURIComponent(search.value));
+            } catch (e) {
+                if (mine === turn) message(search.dataset.failed);
+                return;
+            }
+            if (mine !== turn) return;  // typed on or picked meanwhile
+            if (!notes.length) { message(search.dataset.none); return; }
+            results.replaceChildren(...notes.map(function (note) {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action d-flex justify-content-between gap-2 py-1';
+                const name = document.createElement('span');
+                name.textContent = note.title;
+                const day = document.createElement('span');
+                day.className = 'text-muted small text-nowrap';
+                day.textContent = note.date;
+                item.append(name, day);
+                item.addEventListener('click', function () { pick(note.id); });
+                return item;
+            }));
+            results.classList.remove('d-none');
+        }
+
+        async function pick(id) {
+            const mine = ++turn;
+            let note;
+            try {
+                note = await getJson('/announcements/note-texts/' + id);
+            } catch (e) {
+                if (mine === turn) message(search.dataset.failed);
+                return;
+            }
+            if (mine !== turn) return;
+            const text = function () { return editor ? editor.value() : textarea.value; };
+            // An untouched earlier pick is swapped; anything the user wrote stays.
+            if (!text().trim() || (picked && text() === picked.text)) {
+                if (editor) editor.value(note.body_markdown); else textarea.value = note.body_markdown;
+                if (!title.value.trim() || (picked && title.value === picked.title)) title.value = note.title;
+                picked = {title: title.value, text: text()};
+            } else if (editor) {
+                editor.codemirror.replaceSelection(note.body_markdown);
+            } else {
+                textarea.setRangeText(note.body_markdown);
+            }
+            search.value = '';
+            results.classList.add('d-none');
+            if (editor) editor.codemirror.focus(); else textarea.focus();
+        }
+
+        search.addEventListener('focus', find);
+        search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 250); });
+        // Enter would submit the message.
+        search.addEventListener('keydown', function (event) { if (event.key === 'Enter') event.preventDefault(); });
+        form.addEventListener('focusin', function (event) {
+            if (event.target.closest('#compose-note')) return;
+            clearTimeout(timer);
+            turn++;
+            results.classList.add('d-none');
+        });
     }
 
     function download(file) {

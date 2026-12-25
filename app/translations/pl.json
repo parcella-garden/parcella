@@ -2165,7 +2165,6 @@
       "loading": "Ładowanie…",
       "error_generic": "Coś poszło nie tak.",
       "full_page": "Otwórz zamiast tego pełną stronę",
-      "club_news": "Wiadomość klubowa: e-mailem do {count} członka(-ów), którzy otrzymują e-maile klubu",
       "more_options": "Podsumowanie i obraz",
       "send_via": "Wyślij przez",
       "send_via_hint": "Wszystko inne (ponowienie kanału, aktualizacja szkicu na stronie, ponowny wydruk) pozostaje na stronie wiadomości.",
@@ -2183,7 +2182,11 @@
       "result_failed": "Nie udało się. Możesz spróbować ponownie na stronie wiadomości.",
       "result_skipped": "Brak nowych treści do wysłania tym kanałem.",
       "open_message": "Otwórz wiadomość",
-      "close": "Zamknij"
+      "close": "Zamknij",
+      "note_label": "Zacznij od notatki (opcjonalnie)",
+      "note_placeholder": "Szukaj w notatkach…",
+      "note_none": "Nie znaleziono notatek z tekstem.",
+      "note_hint": "Wstawia tytuł i tekst notatki do pól poniżej, gdzie możesz je zmienić. Sama notatka pozostaje bez zmian."
     },
     "parcels": {
       "reference": "Działka {plot}",

@@ -79,6 +79,22 @@ Formulář je stejný pro nová i existující oznámení.
 Pokud chybí název nebo text, formulář ukáže **Zadejte prosím název i
 text.** a ponechá, co jste napsali.
 
+### Začít od poznámky {#starting-from-a-note}
+
+Je-li zapnutý modul [poznámek](notes.md), má okno nového oznámení nahoře
+pole **Začít od poznámky**. Klikněte do něj a uvidíte naposledy změněné
+poznámky, nebo pište a prohledejte všechny poznámky podle názvu, textu či
+štítku. Pak na jednu klikněte:
+
+- Její název a text se vloží do polí pro název a text. Před odesláním si je
+  tam přečtěte a upravte. Samotná poznámka se nezmění.
+- Vyberete-li jinou poznámku, aniž jste něco změnili, nahradí tu první.
+  Pokud jste už něco napsali, text poznámky se vloží na místo kurzoru a váš
+  název zůstane.
+
+Nabízejí se všechny poznámky, i zápisy a interní; chybí jen poznámky bez
+textu.
+
 ### Textový editor {#the-text-editor}
 
 Pole **Text** je editor Markdownu s panelem nástrojů: tučné písmo,

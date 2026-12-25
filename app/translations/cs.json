@@ -2165,7 +2165,6 @@
       "loading": "Načítání…",
       "error_generic": "Něco se pokazilo.",
       "full_page": "Otevřít raději celou stránku",
-      "club_news": "Zpráva spolku: e-mailem {count} členům, kteří dostávají e-maily spolku",
       "more_options": "Shrnutí a obrázek",
       "send_via": "Odeslat přes",
       "send_via_hint": "Vše ostatní (zopakovat kanál, aktualizovat koncept na webu, znovu vytisknout) zůstává na stránce zprávy.",
@@ -2183,7 +2182,11 @@
       "result_failed": "Nepovedlo se. Můžete to zkusit znovu na stránce zprávy.",
       "result_skipped": "Tímto kanálem není co nového odeslat.",
       "open_message": "Otevřít zprávu",
-      "close": "Zavřít"
+      "close": "Zavřít",
+      "note_label": "Začít od poznámky (nepovinné)",
+      "note_placeholder": "Hledat v poznámkách…",
+      "note_none": "Nebyly nalezeny žádné poznámky s textem.",
+      "note_hint": "Vloží název a text poznámky do polí níže, kde je můžete upravit. Samotná poznámka zůstane beze změny."
     },
     "parcels": {
       "reference": "Parcela {plot}",

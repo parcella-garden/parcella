@@ -51,10 +51,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
+from app.services.notes import NoteFilter, get_note, refresh_note
 from app.services.parcels import filtered_parcels_query
 from app.models import (
     Announcement, AnnouncementDelivery, AnnouncementChannel, AnnouncementDeliveryStatus, Applicant, ExternalContact,
-    MemberTag, Parcel, User,
+    MemberTag, Note, Parcel, User,
 )
 from app.contact_filters import ContactListFilter
 from app.member_filters import MemberListFilter
@@ -696,6 +697,37 @@ async def announcement_compose_form(request: Request, db: AsyncSession = Depends
     context = await _compose_context(request, db, user, preview)
     context["test_email_value"] = user.email
     return _compose_form_response(context)
+
+
+# Issue #533: the popup's "start from a note". Full access, which
+# opening the popup takes anyway, includes reading every note.
+
+NOTE_CHOICES = 20
+
+
+@router.get("/note-texts", dependencies=[Depends(require_module("notes"))])
+async def note_texts(request: Request, q: str = "", db: AsyncSession = Depends(get_db)):
+    """The notes matching the notes list's own search, last changed
+    first. Notes without a text (plain bookmarks) are left out."""
+    await require_admin(request, db)
+    notes = await db.scalars(
+        NoteFilter.build(search=q, sort="updated").apply().where(Note.body_markdown != "").limit(NOTE_CHOICES)
+    )
+    return [{"id": n.id, "title": n.title, "date": n.note_date.strftime("%d.%m.%Y")} for n in notes]
+
+
+@router.get("/note-texts/{note_id}", dependencies=[Depends(require_module("notes"))])
+async def note_text(note_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    await require_admin(request, db)
+    note = await get_note(db, note_id)
+    if note is None:
+        raise HTTPException(status_code=404)
+    # The cloud file is the master (ADR 0123). If it can't be read, the
+    # last known text is used; the user sees it in the editor either way.
+    await refresh_note(db, note)
+    await db.commit()
+    note = await get_note(db, note_id)
+    return {"title": note.title, "body_markdown": note.body_markdown}
 
 
 async def _update_compose_draft(announcement: Announcement, form) -> None:

@@ -43,7 +43,8 @@
     </div>
     {% endif %}
 
-    {#- Who it goes to. -#}
+    {#- Who it goes to. Club news needs no box: "Send via" shows the numbers (issue #533). -#}
+    {% if preview.is_targeted %}
     <div class="border rounded p-2 mb-3 small" style="background: #f8faf9;">
         {% if preview.is_applicant_message %}
         <div class="fw-semibold"><i class="bi bi-person-raised-hand me-1"></i>{{ t('announcements.applicants.header', count=audience.email|length) }}</div>
@@ -61,7 +62,7 @@
         {% elif preview.is_contact_message %}
         <div class="fw-semibold"><i class="bi bi-person-vcard me-1"></i>{{ t('announcements.contacts.header', count=audience_contact_ids|length) }}</div>
         {% include "announcements/_contact_recipients.html" %}
-        {% elif preview.is_targeted %}
+        {% else %}
         <div class="d-flex justify-content-between flex-wrap gap-2">
             <span class="fw-semibold"><i class="bi bi-people me-1"></i>{{ t('announcements.audience.header', count=audience.member_count) }}</span>
             <a href="{{ audience_list_url }}" target="_blank" rel="noopener" class="text-decoration-none">{{ t('announcements.audience.show_list') }}</a>
@@ -81,10 +82,21 @@
         <div class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('announcements.audience.unreachable', count=audience.unreachable|length) }}:
             {{ audience.unreachable | map(attribute='full_name') | join(', ') }}</div>
         {% endif %}
-        {% else %}
-        <div class="fw-semibold"><i class="bi bi-megaphone me-1"></i>{{ t('announcements.compose.club_news', count=audience.email|length) }}</div>
         {% endif %}
     </div>
+    {% endif %}
+
+    {% if request.state.module_flags.notes %}
+    {#- No name attribute: the search isn't part of the message. -#}
+    <div class="mb-3" id="compose-note">
+        <label class="form-label" for="compose-note-search">{{ t('announcements.compose.note_label') }}</label>
+        <input type="search" id="compose-note-search" class="form-control" autocomplete="off"
+               placeholder="{{ t('announcements.compose.note_placeholder') }}"
+               data-none="{{ t('announcements.compose.note_none') }}" data-failed="{{ t('announcements.compose.error_generic') }}">
+        <div id="compose-note-results" class="list-group mt-1 overflow-auto d-none" style="max-height: 220px;"></div>
+        <div class="form-text">{{ t('announcements.compose.note_hint') }}</div>
+    </div>
+    {% endif %}
 
     <div class="mb-3">
         <label class="form-label" for="compose-title">{{ t('announcements.form.label_title') }}</label>

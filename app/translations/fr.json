@@ -2165,7 +2165,6 @@
       "loading": "Chargement…",
       "error_generic": "Une erreur s'est produite.",
       "full_page": "Ouvrir plutôt la page complète",
-      "club_news": "Actualité du club : par e-mail à {count} membre(s) qui reçoivent les e-mails du club",
       "more_options": "Résumé et image",
       "send_via": "Envoyer par",
       "send_via_hint": "Tout le reste (relancer un canal, mettre à jour le brouillon du site, réimprimer) reste sur la page du message.",
@@ -2183,7 +2182,11 @@
       "result_failed": "Échec. Vous pouvez réessayer depuis la page du message.",
       "result_skipped": "Rien de nouveau à envoyer sur ce canal.",
       "open_message": "Ouvrir le message",
-      "close": "Fermer"
+      "close": "Fermer",
+      "note_label": "Partir d'une note (facultatif)",
+      "note_placeholder": "Rechercher dans les notes…",
+      "note_none": "Aucune note contenant du texte trouvée.",
+      "note_hint": "Reprend le titre et le texte de la note dans les champs ci-dessous, où vous pouvez les modifier. La note elle-même ne change pas."
     },
     "parcels": {
       "reference": "Parcelle {plot}",

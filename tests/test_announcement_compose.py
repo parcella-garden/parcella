@@ -248,3 +248,57 @@ async def test_popup_resets_the_table_button_against_bootstrap(client, admin_use
     _, ids = await _setup(client)
     page = await client.get("/members/")
     assert 'id="compose-modal"' in page.text and ".editor-toolbar button.table" in page.text
+
+
+async def _notes():
+    from datetime import date
+    from app.models import Note
+    async with AsyncSessionLocal() as db:
+        db.add_all([
+            Note(title="Water off", note_date=date(2026, 10, 1), body_markdown="We turn the **water** off."),
+            Note(title="Board minutes", note_date=date(2026, 9, 1), body_markdown="Secret <b>vote</b>"),
+            Note(title="Only a bookmark", note_date=date(2026, 9, 2), body_markdown="", source_url="https://example.org"),
+        ])
+        await db.commit()
+
+
+async def test_club_news_has_no_audience_box_but_a_picked_audience_does(client, admin_user):
+    """Issue #533: the numbers stand next to the channels."""
+    _, ids = await _setup(client)
+    box = 'class="border rounded p-2 mb-3 small"'
+    assert box not in (await client.get("/announcements/compose")).json()["html"]
+    assert box in (await client.get("/announcements/compose", params=_picked(ids["Unbeteiligt"]))).json()["html"]
+
+
+async def test_start_from_a_note(client, admin_user):
+    await _setup(client)
+    token = await login(client, "admin@example.com")
+    await _notes()
+    assert 'id="compose-note-search"' in (await client.get("/announcements/compose")).json()["html"]
+
+    everything = (await client.get("/announcements/note-texts")).json()
+    assert {n["title"] for n in everything} == {"Water off", "Board minutes"}  # nothing without a text
+    found = (await client.get("/announcements/note-texts", params={"q": "TURN the"})).json()
+    assert [(n["title"], n["date"]) for n in found] == [("Water off", "01.10.2026")]
+    text = (await client.get(f"/announcements/note-texts/{found[0]['id']}")).json()
+    assert text == {"title": "Water off", "body_markdown": "We turn the **water** off."}
+    assert (await client.get("/announcements/note-texts/unknown")).status_code == 404
+
+    off = await client.put("/api/v1/club-settings/modul_notes", json={"value": "false"}, headers=auth_header(token))
+    assert off.status_code == 200, off.text
+    assert 'id="compose-note-search"' not in (await client.get("/announcements/compose")).json()["html"]
+    assert (await client.get("/announcements/note-texts")).status_code == 404
+    assert (await client.get(f"/announcements/note-texts/{found[0]['id']}")).status_code == 404
+
+
+async def test_note_texts_need_full_access(client, admin_user):
+    await _setup(client)
+    await _notes()
+    note_id = (await client.get("/announcements/note-texts")).json()[0]["id"]
+    async with AsyncSessionLocal() as db:
+        db.add(User(email="reader@example.com", name="Reader", password_hash=hash_password("testpasswort123"),
+                    role=UserRole.READONLY))
+        await db.commit()
+    await web_login(client, "reader@example.com")
+    assert (await client.get("/announcements/note-texts")).status_code == 403
+    assert (await client.get(f"/announcements/note-texts/{note_id}")).status_code == 403

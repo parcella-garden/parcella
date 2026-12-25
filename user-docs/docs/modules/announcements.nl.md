@@ -80,6 +80,22 @@ Het formulier is hetzelfde voor nieuwe en bestaande mededelingen.
 Ontbreekt de titel of de tekst, dan toont het formulier **Vul zowel een
 titel als een tekst in.** en houdt het vast wat u hebt getypt.
 
+### Beginnen met een notitie {#starting-from-a-note}
+
+Staat de module [notities](notes.md) aan, dan heeft het venster voor een
+nieuwe mededeling bovenaan **Beginnen met een notitie**. Klik erin om de
+laatst gewijzigde notities te zien, of typ om alle notities te doorzoeken
+op titel, tekst of label, en klik er een aan:
+
+- De titel en tekst komen in de velden voor titel en tekst. Lees en wijzig
+  ze daar voordat u verstuurt. De notitie zelf verandert niet.
+- Kiest u een andere notitie zonder iets te hebben gewijzigd, dan vervangt
+  die de eerste. Hebt u al iets geschreven, dan wordt de tekst van de
+  notitie bij de cursor ingevoegd en blijft uw titel staan.
+
+Alle notities worden aangeboden, ook notulen en interne; alleen notities
+zonder tekst ontbreken.
+
 ### De teksteditor {#the-text-editor}
 
 Het veld **Tekst** is een Markdown-editor met een werkbalk: vet,
