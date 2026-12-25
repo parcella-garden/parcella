@@ -31,6 +31,7 @@ uložená poštová adresa).
 | Správa vyfiltrovaným členom | **Napísať týmto členom ({count})** na vyfiltrovanom [zozname členov](members.md) alebo označte členov a kliknite na **Napísať vybratým**. | E-mail, koncept na webe, oznam, listy |
 | Oznámenie nájomcom vybraných parciel | Označte parcely v [zozname parciel](parcels.md#picking-parcels) a kliknite na **Napísať nájomcom**. Týka sa nájmu, nie členstva: jedno oznámenie na parcelu, s jej číslom; e-mail len nájomcom, ktorí s tým súhlasia, jeden list na adresu pre ostatných. | E-mail, koncept na webe, oznam, listy |
 | Správa vybraným uchádzačom | Označte uchádzačov v [zozname uchádzačov](applicants.md) a kliknite na **Napísať vybraným uchádzačom**. | E-mail, koncept na webe, oznam |
+| Správa externým kontaktom | Označte kontakty v [zozname externých kontaktov](external-contacts.md#picking-contacts) a kliknite na **Napísať vybratým**, alebo vo vyfiltrovanom zozname kliknite na **Napísať týmto kontaktom (…)**. | E-mail, koncept na webe, oznam, listy |
 
 Všetky sa píšu v tom istom formulári a uvádzajú na tej istej stránke.
 
@@ -296,6 +297,22 @@ V [zozname uchádzačov](applicants.md) označte uchádzačov a kliknite na
 - Potrebujete aj prístup k modulu uchádzačov.
 - **Odoslať teraz** sa pýta **Odoslať túto správu teraz e-mailom na
   {count} adries uchádzačov? Nedá sa to vrátiť späť.**
+
+## Správy externým kontaktom {#messages-to-external-contacts}
+
+V [zozname externých kontaktov](external-contacts.md#picking-contacts)
+označte kontakty a kliknite na **Napísať vybratým**, alebo zoznam
+vyfiltrujte a kliknite na **Napísať týmto kontaktom (…)**. Formulár ukáže, kto dostane e-mail,
+kto list a kto je nedosiahnuteľný.
+
+- Správu dostanú presne vybrané kontakty: osoby z firmy len vtedy, keď
+  sú tiež vybrané.
+- E-mail ide na hlavnú adresu, na každú adresu raz.
+- Kontakt bez e-mailovej adresy dostane list. Osoba bez vlastnej
+  poštovej adresy ho dostane na adresu svojej firmy.
+- **Poslať list aj kontaktom, ktoré dostanú e-mail** vytlačí list pre každého, kto má poštovú adresu.
+- Výber je pevný: kontakty, ktoré označíte neskôr, sa nepridajú.
+- Potrebujete aj prístup k modulu externých kontaktov.
 
 ## Stránka „zatiaľ nie je online“ {#the-not-online-yet-page}
 

@@ -2189,6 +2189,16 @@
       "show_list": "Afficher les parcelles",
       "hint": "Un avis par parcelle, avec son numéro. E-mail à chaque locataire qui a donné son accord ; une lettre par adresse pour les autres, même si un colocataire reçoit l'e-mail.",
       "list_badge": "Parcelles"
+    },
+    "contacts": {
+      "header": "Message à {count} contact(s) externe(s)",
+      "show_list": "Afficher les contacts externes",
+      "duplicates_merged": "{count} contact(s) sélectionné(s) partagent une adresse e-mail avec un autre et ne reçoivent le message qu'une fois.",
+      "unreachable": "{count} injoignable(s) (pas d'adresse e-mail, pas d'adresse postale)",
+      "letters_for_all": "Envoyer aussi un courrier aux contacts qui reçoivent l'e-mail",
+      "hint": "Exactement les contacts sélectionnés : les personnes d'une entreprise ne le reçoivent que si elles sont aussi sélectionnées. E-mail à l'adresse principale ; sans adresse e-mail, un courrier. Les contacts cochés plus tard ne sont pas ajoutés.",
+      "send_email_confirm": "Envoyer maintenant ce message par e-mail à {count} contact(s) externe(s) ? C'est irréversible.",
+      "list_badge": "Contacts externes"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Plusieurs e-mails, numéros ou étiquettes vont dans une même cellule, séparés par des points-virgules.",
       "csv_match_help": "Type « Firma » ou « Person » ; sans lui, une ligne avec un nom est une personne. Une entreprise est reconnue par son nom, une personne par le sien, et la « Firma » d'une personne lie cette entreprise (créée si besoin). Une correspondance est mise à jour, rien n'est supprimé.",
       "col_name": "Nom",
-      "open": "Ouvrir"
+      "open": "Ouvrir",
+      "write_to_contacts": "Écrire à ces {count} contacts"
     },
     "form": {
       "title_new": "Nouveau contact externe",

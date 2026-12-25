@@ -71,6 +71,21 @@ When a search or tag matches a person, their company is listed too,
 and the matching person is highlighted beneath it. The footer shows
 how many entries (companies and people without a company) are listed.
 
+### Picking contacts
+
+Every row has a checkbox, for companies and people alike.
+
+| Button | What it does |
+|---|---|
+| **Select all** | Ticks every contact on the page that the search and tag filter match. A company or colleague that is only shown around a match stays unticked; you can tick it by hand. |
+| **Select all … matching the filter** | Only shown when the list has more than one page, after you click **Select all**. Selects every match on all pages. |
+| **Select none** | Clears all ticks. |
+| **Export selected** | Downloads a CSV file with only the ticked contacts. |
+| **Write to selected** | Starts a new [announcement](announcements.md#messages-to-external-contacts) to only the ticked contacts. Only shown while the **Announcements** module is on, and only to board members and administrators. |
+| **Write to these … contacts** | At the top while a search or tag filter is active: writes to every contact the filter matches. |
+
+The ticks are lost when you search, filter or change the page.
+
 ## Contact form
 
 ![New external contact](../assets/screenshots/external-contacts/form-new.png)

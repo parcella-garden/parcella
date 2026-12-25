@@ -100,6 +100,10 @@ class Announcement(Base):
     # letter per address for the others -- naming the parcel. Mutually
     # exclusive with audience_filter/audience_applicant_ids.
     audience_parcel_ids: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    # A message to external contacts picked on /contacts/ (issue #521) --
+    # a list of ExternalContact ids, fixed at creation. Email, or a letter
+    # to those without an address. Mutually exclusive with the others.
+    audience_contact_ids: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     created_by_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
@@ -126,11 +130,11 @@ class Announcement(Base):
     @property
     def is_targeted(self) -> bool:
         """A message to filtered members (issue #242), to picked
-        applicants (issue #247) or to the leaseholders of picked parcels
-        (issue #397), not club news."""
+        applicants (issue #247), to the leaseholders of picked parcels
+        (issue #397) or to external contacts (issue #521), not club news."""
         return (
             self.audience_filter is not None or self.audience_applicant_ids is not None
-            or self.audience_parcel_ids is not None
+            or self.audience_parcel_ids is not None or self.audience_contact_ids is not None
         )
 
     @property
@@ -142,6 +146,11 @@ class Announcement(Base):
     def is_parcel_message(self) -> bool:
         """A notice to the leaseholders of parcels picked on /parcels/ (issue #397)."""
         return self.audience_parcel_ids is not None
+
+    @property
+    def is_contact_message(self) -> bool:
+        """A message to external contacts picked on /contacts/ (issue #521)."""
+        return self.audience_contact_ids is not None
 
     def delivery_for(self, channel: "AnnouncementChannel") -> Optional["AnnouncementDelivery"]:
         return next((d for d in self.deliveries if d.channel == channel), None)

@@ -31,6 +31,7 @@ nie dostają listów, bo nie zapisuje się dla nich adresu pocztowego).
 | Wiadomość do przefiltrowanych członków | **Napisz do tych członków ({count})** na przefiltrowanej [liście członków](members.md) albo zaznacz członków i kliknij **Napisz do zaznaczonych**. | E-mail, szkic na stronie, ogłoszenie do druku, listy |
 | Zawiadomienie do dzierżawców wybranych działek | Zaznacz działki na [liście działek](parcels.md#picking-parcels) i kliknij **Napisz do dzierżawców**. Dotyczy dzierżawy, nie członkostwa: jedno zawiadomienie na działkę, z jej nazwą; e-mail tylko do dzierżawców, którzy się na to zgadzają, dla pozostałych jeden list na adres. | E-mail, szkic na stronie, ogłoszenie do druku, listy |
 | Wiadomość do wybranych kandydatów | Zaznacz kandydatów na [liście kandydatów](applicants.md) i kliknij **Napisz do zaznaczonych kandydatów**. | E-mail, szkic na stronie, ogłoszenie do druku |
+| Wiadomość do kontaktów zewnętrznych | Zaznacz kontakty na [liście kontaktów zewnętrznych](external-contacts.md#picking-contacts) i kliknij **Napisz do zaznaczonych** albo kliknij **Napisz do tych kontaktów (…)** na przefiltrowanej liście. | E-mail, szkic na stronie, ogłoszenie do druku, listy |
 
 Wszystkie pisze się w tym samym formularzu i wyświetla na tej samej
 stronie.
@@ -308,6 +309,22 @@ linkami) i **Pokaż kandydatów**.
 - Potrzebujesz też dostępu do modułu kandydatów.
 - **Wyślij teraz** pyta **Wysłać teraz tę wiadomość e-mailem na {count}
   adres(y) kandydatów? Tego nie można cofnąć.**
+
+## Wiadomości do kontaktów zewnętrznych {#messages-to-external-contacts}
+
+Na [liście kontaktów zewnętrznych](external-contacts.md#picking-contacts)
+zaznacz kontakty i kliknij **Napisz do zaznaczonych** albo przefiltruj listę i
+kliknij **Napisz do tych kontaktów (…)**. Formularz pokazuje, kto dostanie e-mail, kto list, a kto
+jest nieosiągalny.
+
+- Wiadomość dostają dokładnie zaznaczone kontakty: osoby z firmy tylko
+  wtedy, gdy też są zaznaczone.
+- E-mail idzie na adres główny, raz na adres.
+- Kontakt bez adresu e-mail dostaje list. Osoba bez własnego adresu
+  pocztowego dostaje go na adres swojej firmy.
+- **Wyślij list także kontaktom, które dostaną e-mail** drukuje list dla każdego, kto ma adres pocztowy.
+- Wybór jest stały: kontakty zaznaczone później nie są dodawane.
+- Potrzebujesz też dostępu do modułu kontaktów zewnętrznych.
 
 ## Strona „jeszcze nie online” {#the-not-online-yet-page}
 

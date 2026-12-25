@@ -76,6 +76,21 @@ Gdy wyszukiwanie lub tag pasuje do osoby, wymieniana jest też jej
 firma, a pasująca osoba jest wyróżniona pod nią. Stopka pokazuje, ile
 wpisów (firm i osób bez firmy) jest na liście.
 
+### Ręczny wybór kontaktów {#picking-contacts}
+
+Każdy wiersz ma pole wyboru, zarówno firmy, jak i osoby.
+
+| Przycisk | Do czego służy |
+|---|---|
+| **Zaznacz wszystkie** | Zaznacza każdy kontakt na stronie, który pasuje do wyszukiwania i filtra tagów. Firma lub współpracownik widoczni tylko przy trafieniu pozostają niezaznaczeni; możesz zaznaczyć ich ręcznie. |
+| **Zaznacz wszystkie … pasujące do filtra** | Widoczne tylko, gdy lista ma więcej niż jedną stronę, po kliknięciu **Zaznacz wszystkie**. Zaznacza wszystkie trafienia na wszystkich stronach. |
+| **Odznacz wszystkie** | Usuwa wszystkie zaznaczenia. |
+| **Eksportuj zaznaczonych** | Pobiera plik CSV tylko z zaznaczonymi kontaktami. |
+| **Napisz do zaznaczonych** | Zaczyna nowe [ogłoszenie](announcements.md#messages-to-external-contacts) tylko do zaznaczonych kontaktów. Widoczne tylko, gdy moduł **Ogłoszenia** jest włączony, i tylko dla zarządu i administratorów. |
+| **Napisz do tych kontaktów (…)** | U góry, gdy aktywne jest wyszukiwanie lub filtr tagów: pisze do wszystkich kontaktów pasujących do filtra. |
+
+Zaznaczenia znikają, gdy szukasz, filtrujesz lub zmieniasz stronę.
+
 ## Formularz kontaktu {#contact-form}
 
 ![Nowy kontakt zewnętrzny](../assets/screenshots/external-contacts/form-new.png)

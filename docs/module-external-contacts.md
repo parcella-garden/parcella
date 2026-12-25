@@ -105,6 +105,24 @@ purchase_requests.external_contact_id   – optional link (SET NULL), company or
   website and documents folder fill in where it has none, notes are appended, and
   the merged company is soft-deleted.
 
+## Picking contacts (issue #521)
+
+Checkbox per row, "Select all/none", "Export selected" and "Write to
+selected" as on `/members/`. Differences:
+
+- 50 rows a page instead of 100 (ADR 0145): a company brings its people
+  along, and ticked `ids` travel in the URL (nginx allows 8 KB).
+- Ticked `ids` ignore the list's filter
+  (`ContactListFilter.apply_picked()`): the list also shows a match's
+  company and colleagues, and those can be ticked too.
+- "Select all" and "all N matching" take only what the filter itself
+  matches (`data-match`), not those surrounding rows.
+- "Export selected" writes exactly the ticked rows; the "CSV export"
+  button still adds a company's people.
+
+Messages: see "Messages to external contacts" in
+`docs/module-announcements.md`.
+
 ## CSV import / export
 
 - Export columns: Typ; Firma; Vorname; Nachname; Position; Strasse;

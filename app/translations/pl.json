@@ -2189,6 +2189,16 @@
       "show_list": "Pokaż działki",
       "hint": "Jeden komunikat na działkę, z jej numerem. E-mail do każdego dzierżawcy, który wyraził zgodę; jeden list na adres dla pozostałych, także gdy domownik dostaje e-mail.",
       "list_badge": "Działki"
+    },
+    "contacts": {
+      "header": "Wiadomość do kontaktów zewnętrznych: {count}",
+      "show_list": "Pokaż kontakty zewnętrzne",
+      "duplicates_merged": "Zaznaczone kontakty z tym samym adresem e-mail co inny: {count}. Otrzymają wiadomość tylko raz.",
+      "unreachable": "Nieosiągalni: {count} (brak adresu e-mail, brak adresu pocztowego)",
+      "letters_for_all": "Wyślij list także kontaktom, które dostaną e-mail",
+      "hint": "Dokładnie zaznaczone kontakty: osoby z firmy dostaną wiadomość tylko wtedy, gdy też są zaznaczone. E-mail na adres główny; kto go nie ma, dostaje list. Kontakty zaznaczone później nie zostaną dodane.",
+      "send_email_confirm": "Wysłać teraz tę wiadomość e-mailem do kontaktów zewnętrznych ({count})? Tego nie można cofnąć.",
+      "list_badge": "Kontakty zewnętrzne"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Kilka e-maili, numerów telefonów lub tagów wpisuje się w jedną komórkę, oddzielając średnikiem.",
       "csv_match_help": "Typ „Firma” lub „Person”; bez niego wiersz z imieniem i nazwiskiem to osoba. Firma jest dopasowywana po nazwie, osoba po imieniu i nazwisku, a „Firma” osoby wiąże tę firmę (w razie potrzeby tworzy ją). Dopasowanie jest aktualizowane, nic nie jest usuwane.",
       "col_name": "Nazwa",
-      "open": "Otwórz"
+      "open": "Otwórz",
+      "write_to_contacts": "Napisz do tych kontaktów ({count})"
     },
     "form": {
       "title_new": "Nowy kontakt zewnętrzny",

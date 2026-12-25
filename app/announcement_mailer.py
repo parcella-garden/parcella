@@ -78,9 +78,10 @@ from sqlalchemy.orm import selectinload
 from app.database import AsyncSessionLocal, active_member_filter
 from app.models import (
     Announcement, AnnouncementChannel, AnnouncementDelivery,
-    AnnouncementDeliveryStatus, Applicant, Member, MemberParcel, Parcel,
+    AnnouncementDeliveryStatus, Applicant, ExternalContact, Member, MemberParcel, Parcel,
 )
 from app.email_service import send_email
+from app.contact_filters import ContactListFilter
 from app.member_filters import MemberListFilter
 from app.insurance_utils import _normalized_address
 from app.branding import load_branding
@@ -117,8 +118,8 @@ async def get_active_recipient_emails(db: AsyncSession) -> List[Tuple[Member, st
     return recipients
 
 
-def primary_email(member: Member) -> Optional[str]:
-    """The member's primary email if marked, otherwise the first one on
+def primary_email(member: Member | ExternalContact) -> Optional[str]:
+    """The member's (or external contact's) primary email if marked, otherwise the first one on
     file (email_addresses must be loaded)."""
     emails = member.email_addresses
     if not emails:
@@ -126,9 +127,19 @@ def primary_email(member: Member) -> Optional[str]:
     return next((e for e in emails if e.is_primary), emails[0]).address
 
 
-def has_postal_address(member: Member) -> bool:
+def has_postal_address(member: Member | ExternalContact) -> bool:
     """Enough of an address to put on an envelope."""
     return bool((member.street or "").strip() and ((member.city or "").strip() or (member.postal_code or "").strip()))
+
+
+@dataclass(frozen=True)
+class LetterRecipient:
+    """One name line of a letter to an external contact, with the address
+    it goes to -- a person's letter can go to their company's address."""
+    full_name: str
+    street: Optional[str]
+    postal_code: Optional[str]
+    city: Optional[str]
 
 
 @dataclass
@@ -137,7 +148,9 @@ class Audience:
     in both `email` and `letter` (letters_for_all). For a message to
     applicants (issue #247) `email` holds (Applicant, address) pairs,
     one per distinct address, and `duplicates` counts the picked
-    applications whose address was already in the list."""
+    applications whose address was already in the list. For a message to
+    external contacts (issue #521) all three lists hold ExternalContacts
+    and `letter_groups` LetterRecipients."""
     email: List[Tuple[Member, str]] = field(default_factory=list)
     letter: List[Member] = field(default_factory=list)
     unreachable: List[Member] = field(default_factory=list)
@@ -178,6 +191,9 @@ async def resolve_audience(db: AsyncSession, announcement: Announcement) -> Audi
 
     if announcement.is_parcel_message:
         return await _resolve_parcel_audience(db, announcement.audience_parcel_ids, announcement.letters_for_all)
+
+    if announcement.is_contact_message:
+        return await _resolve_contact_audience(db, announcement.audience_contact_ids, announcement.letters_for_all)
 
     members = (await db.scalars(
         MemberListFilter.from_dict(announcement.audience_filter).apply()
@@ -289,6 +305,45 @@ async def _resolve_applicant_audience(db: AsyncSession, applicant_ids: List[str]
     return audience
 
 
+def _contact_letter(contact: ExternalContact) -> Optional[List[LetterRecipient]]:
+    """The address window of a letter to this contact: company and person
+    by name, at the person's own address or else the company's. None
+    without a postal address."""
+    source = contact if has_postal_address(contact) else contact.company
+    if source is None or not has_postal_address(source):
+        return None
+    names = [name for name in (contact.organisation_name, contact.full_name) if name] or [""]
+    return [LetterRecipient(name, source.street, source.postal_code, source.city) for name in names]
+
+
+async def _resolve_contact_audience(db: AsyncSession, contact_ids: List[str], letters_for_all: bool) -> Audience:
+    """Issue #521: exactly the picked external contacts -- a company
+    doesn't stand for its people, nor the other way round. Email to the
+    primary address, one per address; a letter to each without one (or to
+    everyone with letters_for_all) who has a postal address. Contacts
+    have no email consent flag. A deleted contact is simply gone."""
+    contacts = (await db.scalars(
+        ContactListFilter().apply().where(ExternalContact.id.in_(contact_ids or []))
+        .options(selectinload(ExternalContact.email_addresses))
+    )).all()
+    audience = Audience()
+    seen = set()
+    for contact in contacts:
+        address = (primary_email(contact) or "").strip()
+        if address and address.lower() in seen:
+            audience.duplicates += 1
+        elif address:
+            seen.add(address.lower())
+            audience.email.append((contact, address))
+        letter = _contact_letter(contact) if not address or letters_for_all else None
+        if letter:
+            audience.letter.append(contact)
+            audience.letter_groups.append(letter)
+        elif not address:
+            audience.unreachable.append(contact)
+    return audience
+
+
 async def _resolve_image_url(announcement: Announcement, base_url: str) -> Optional[str]:
     return f"{base_url}{announcement.image_url}" if announcement.image_url else None
 
@@ -368,6 +423,8 @@ async def start_paced_email_send(announcement: Announcement, db: AsyncSession) -
         delivery.error_message = (
             "No recipients found (none of the selected applicants exists any more)."
             if announcement.is_applicant_message else
+            "No recipients found (none of the selected contacts has a stored email address)."
+            if announcement.is_contact_message else
             "No recipients found (nobody in the selected members has a stored email address)."
             if announcement.is_targeted else
             "No recipients found (no current members with email notifications enabled and a stored email address)."

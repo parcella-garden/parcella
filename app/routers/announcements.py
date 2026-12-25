@@ -53,9 +53,10 @@ from sqlalchemy.orm import selectinload
 from app.database import get_db
 from app.services.parcels import filtered_parcels_query
 from app.models import (
-    Announcement, AnnouncementDelivery, AnnouncementChannel, AnnouncementDeliveryStatus, Applicant, MemberTag,
-    Parcel, User,
+    Announcement, AnnouncementDelivery, AnnouncementChannel, AnnouncementDeliveryStatus, Applicant, ExternalContact,
+    MemberTag, Parcel, User,
 )
+from app.contact_filters import ContactListFilter
 from app.member_filters import MemberListFilter
 from app.auth import require_admin
 from app.permissions import require_permission
@@ -272,6 +273,13 @@ async def _audience_context(db: AsyncSession, announcement: Announcement) -> dic
             "audience_parcel_ids": announcement.audience_parcel_ids,
             "audience_list_url": "/parcels/",
         }
+    if announcement.is_contact_message:
+        return {
+            "audience": await resolve_audience(db, announcement),
+            "contact_audience": True,
+            "audience_contact_ids": announcement.audience_contact_ids,
+            "audience_list_url": "/contacts/",
+        }
     if announcement.is_applicant_message:
         return {
             "audience": await resolve_audience(db, announcement),
@@ -393,15 +401,37 @@ async def _picked_parcel_ids(request: Request, db: AsyncSession, params) -> Opti
     return picked
 
 
+async def _picked_contact_ids(request: Request, db: AsyncSession, params) -> Optional[List[str]]:
+    """The external contacts ticked on /contacts/, or everything its
+    filter matches (issue #521); None when this isn't a message to
+    contacts. Same rules as for applicants: only existing contacts, an
+    empty selection is refused."""
+    if params.get("audience_kind") != "contacts":
+        return None
+    if not request.state.module_flags.get("external_contacts"):
+        raise HTTPException(status_code=404, detail="External contacts module is disabled")
+    await require_permission(request, db, "external_contacts", "read")
+    filters = ContactListFilter.from_query(params.get("search", ""), params.get("tag", ""))
+    query = filters.apply_picked(params.getlist("ids"), params.get("all_matching") == "1")
+    picked = list((await db.scalars(query.with_only_columns(ExternalContact.id))).all()) if query is not None else []
+    if len(picked) > MAX_PICKED_APPLICANTS:
+        raise HTTPException(status_code=400, detail="Too many contacts selected")
+    if not picked:
+        raise HTTPException(status_code=400, detail="No contacts selected")
+    return picked
+
+
 @dataclass
 class _Picked:
-    """A hand-picked audience: applicants (#247) or parcels (#397)."""
+    """A hand-picked audience: applicants (#247), parcels (#397) or external contacts (#521)."""
     kind: str
     ids: List[str]
 
     def apply(self, announcement: Announcement) -> None:
         if self.kind == "parcels":
             announcement.audience_parcel_ids = self.ids
+        elif self.kind == "contacts":
+            announcement.audience_contact_ids = self.ids
         else:
             announcement.audience_applicant_ids = self.ids
 
@@ -413,6 +443,9 @@ async def _picked_audience(request: Request, db: AsyncSession, params) -> Option
     parcel_ids = await _picked_parcel_ids(request, db, params)
     if parcel_ids is not None:
         return _Picked("parcels", parcel_ids)
+    contact_ids = await _picked_contact_ids(request, db, params)
+    if contact_ids is not None:
+        return _Picked("contacts", contact_ids)
     return None
 
 

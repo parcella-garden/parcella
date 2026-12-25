@@ -2189,6 +2189,16 @@
       "show_list": "Zobrazit parcely",
       "hint": "Jedno sdělení na parcelu, s jejím číslem. E-mail každému nájemci, který dal souhlas; jeden dopis na adresu pro ostatní, i když spolubydlící dostane e-mail.",
       "list_badge": "Parcely"
+    },
+    "contacts": {
+      "header": "Zpráva externím kontaktům: {count}",
+      "show_list": "Zobrazit externí kontakty",
+      "duplicates_merged": "Vybrané kontakty, které sdílí e-mailovou adresu s jiným: {count}. Zprávu dostanou jen jednou.",
+      "unreachable": "Nedosažitelní: {count} (bez e-mailové adresy, bez poštovní adresy)",
+      "letters_for_all": "Poslat dopis i kontaktům, které dostanou e-mail",
+      "hint": "Přesně vybrané kontakty: osoby z firmy zprávu dostanou, jen pokud jsou také vybrané. E-mail na hlavní adresu; kdo ji nemá, dostane dopis. Později zaškrtnuté kontakty se nepřidají.",
+      "send_email_confirm": "Odeslat tuto zprávu nyní e-mailem externím kontaktům ({count})? Nelze to vrátit zpět.",
+      "list_badge": "Externí kontakty"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Více e-mailů, telefonních čísel nebo štítků patří do jedné buňky, oddělených středníkem.",
       "csv_match_help": "Typ „Firma“ nebo „Person“; bez něj je řádek se jménem osoba. Firma se páruje podle názvu, osoba podle jména a „Firma“ osoby propojí tuto firmu (v případě potřeby ji založí). Shoda se aktualizuje, nic se neodstraňuje.",
       "col_name": "Název",
-      "open": "Otevřít"
+      "open": "Otevřít",
+      "write_to_contacts": "Napsat těmto kontaktům ({count})"
     },
     "form": {
       "title_new": "Nový externí kontakt",

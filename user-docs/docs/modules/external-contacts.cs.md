@@ -72,6 +72,21 @@ Když hledání nebo štítek odpovídá osobě, je uvedena i její firma a
 odpovídající osoba je pod ní zvýrazněna. Zápatí ukazuje, kolik položek
 (firem a osob bez firmy) je uvedeno.
 
+### Ruční výběr kontaktů {#picking-contacts}
+
+Každý řádek má zaškrtávací políčko, u firem i osob.
+
+| Tlačítko | Co dělá |
+|---|---|
+| **Vybrat vše** | Zaškrtne každý kontakt na stránce, který odpovídá hledání a filtru štítků. Firma nebo kolega zobrazení jen kolem nálezu zůstanou nezaškrtnutí; můžete je zaškrtnout ručně. |
+| **Vybrat všech … odpovídajících filtru** | Zobrazí se, jen když má seznam více než jednu stránku, po kliknutí na **Vybrat vše**. Vybere všechny nálezy na všech stránkách. |
+| **Zrušit výběr** | Zruší všechna zaškrtnutí. |
+| **Exportovat vybrané** | Stáhne soubor CSV jen se zaškrtnutými kontakty. |
+| **Napsat vybraným** | Zahájí nové [oznámení](announcements.md#messages-to-external-contacts) jen zaškrtnutým kontaktům. Zobrazí se, jen když je zapnutý modul **Oznámení**, a jen výboru a administrátorům. |
+| **Napsat těmto kontaktům (…)** | Nahoře, dokud je aktivní hledání nebo filtr štítků: napíše všem kontaktům, které filtru odpovídají. |
+
+Zaškrtnutí se ztratí, když hledáte, filtrujete nebo změníte stránku.
+
 ## Formulář kontaktu {#contact-form}
 
 ![Nový externí kontakt](../assets/screenshots/external-contacts/form-new.png)

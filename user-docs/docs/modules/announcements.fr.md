@@ -32,6 +32,7 @@ de courriers, car aucune adresse postale n'est enregistrée pour eux).
 | Message aux membres filtrés | **Écrire à ces {count} membres** sur une [liste des membres](members.md) filtrée, ou cochez des membres et cliquez sur **Écrire à la sélection**. | E-mail, brouillon sur le site, avis, courriers |
 | Avis aux locataires des parcelles choisies | Cochez des parcelles dans la [liste des parcelles](parcels.md#picking-parcels) et cliquez sur **Écrire aux locataires**. Concerne le bail, pas l'adhésion : un avis par parcelle, qui la nomme ; e-mail seulement aux locataires qui l'acceptent, un courrier par adresse pour les autres. | E-mail, brouillon sur le site, avis, courriers |
 | Message aux candidats sélectionnés | Cochez des candidats dans la [liste des candidats](applicants.md) et cliquez sur **Écrire aux candidats sélectionnés**. | E-mail, brouillon sur le site, avis |
+| Message aux contacts externes | Cochez des contacts dans la [liste des contacts externes](external-contacts.md#picking-contacts) et cliquez sur **Écrire à la sélection**, ou cliquez sur **Écrire à ces … contacts** dans une liste filtrée. | E-mail, brouillon sur le site, avis, courriers |
 
 Tous les trois se rédigent dans le même formulaire et sont listés sur la
 même page.
@@ -319,6 +320,23 @@ des candidats (avec liens) et **Afficher les candidats**.
 - Vous avez aussi besoin de l'accès au module des candidats.
 - **Envoyer maintenant** demande **Envoyer maintenant ce message par
   e-mail à {count} adresse(s) de candidats ? C'est irréversible.**
+
+## Messages aux contacts externes {#messages-to-external-contacts}
+
+Dans la [liste des contacts externes](external-contacts.md#picking-contacts),
+cochez des contacts et cliquez sur **Écrire à la sélection**, ou filtrez la
+liste et cliquez sur **Écrire à ces … contacts**. Le formulaire montre qui reçoit un e-mail,
+qui reçoit un courrier et qui est injoignable.
+
+- Seuls les contacts sélectionnés le reçoivent : les personnes d'une
+  entreprise uniquement si elles sont aussi sélectionnées.
+- L'e-mail part à l'adresse principale, une fois par adresse.
+- Un contact sans adresse e-mail reçoit un courrier. Une personne sans
+  adresse postale propre le reçoit à celle de son entreprise.
+- **Envoyer aussi un courrier aux contacts qui reçoivent l'e-mail** imprime un courrier pour tous ceux qui ont une adresse postale.
+- La sélection est figée : les contacts que vous cochez plus tard ne sont
+  pas ajoutés.
+- Vous avez aussi besoin de l'accès au module des contacts externes.
 
 ## La page « pas encore en ligne » {#the-not-online-yet-page}
 
