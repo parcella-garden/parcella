@@ -29,8 +29,9 @@ keine Postadresse gespeichert ist).
 | Nachricht an gefilterte Mitglieder | **Diesen … Mitgliedern schreiben** in einer gefilterten [Mitgliederliste](members.md), oder Mitglieder anhaken und **An Auswahl schreiben** klicken. | E-Mail, Webseiten-Entwurf, Aushang, Briefe |
 | Mitteilung an die Pächter ausgewählter Parzellen | Parzellen in der [Parzellenliste](parcels.md#picking-parcels) anhaken und **An die Pächter schreiben** klicken. Betrifft den Pachtvertrag, nicht die Mitgliedschaft: eine Mitteilung je Parzelle, mit ihrer Nummer; E-Mail nur an Pächter, die es erlauben, ein Brief je Adresse für die anderen. | E-Mail, Webseiten-Entwurf, Aushang, Briefe |
 | Nachricht an ausgewählte Bewerber | Bewerber in der [Bewerberliste](applicants.md) anhaken und **An ausgewählte Bewerber schreiben** klicken. | E-Mail, Webseiten-Entwurf, Aushang |
+| Nachricht an externe Kontakte | Kontakte in der [Liste der externen Kontakte](external-contacts.md#picking-contacts) anhaken und **An Auswahl schreiben** klicken, oder in einer gefilterten Liste **Diesen … Kontakten schreiben** klicken. | E-Mail, Webseiten-Entwurf, Aushang, Briefe |
 
-Alle drei schreibst du im selben Formular, und alle stehen auf derselben
+Alle schreibst du im selben Formular, und sie stehen auf derselben
 Seite.
 
 ## Mitteilungsliste {#announcement-list}
@@ -307,6 +308,22 @@ an … Bewerber-Adresse(n)** mit den Namen der Bewerber (verlinkt) und
 - Du brauchst auch Zugriff aufs Bewerbermodul.
 - **Jetzt senden** fragt **Diese Nachricht jetzt per E-Mail an …
   Bewerber-Adresse(n) senden? Das lässt sich nicht rückgängig machen.**
+
+## Nachrichten an externe Kontakte {#messages-to-external-contacts}
+
+Hak in der [Liste der externen Kontakte](external-contacts.md#picking-contacts)
+Kontakte an und klick auf **An Auswahl schreiben**, oder filtere die Liste und
+klick auf **Diesen … Kontakten schreiben**. Das Formular zeigt, wer eine E-Mail bekommt, wer einen
+Brief und wer nicht erreichbar ist.
+
+- Genau die ausgewählten Kontakte bekommen die Nachricht: Personen einer
+  Firma nur, wenn sie auch ausgewählt sind.
+- Die E-Mail geht an die Hauptadresse, einmal je Adresse.
+- Ein Kontakt ohne E-Mail-Adresse bekommt einen Brief. Eine Person ohne
+  eigene Postadresse bekommt ihn an die Adresse ihrer Firma.
+- **Auch Kontakten mit E-Mail zusätzlich einen Brief schicken** druckt einen Brief für alle, die eine Postadresse haben.
+- Die Auswahl steht fest: Später angehakte Kontakte kommen nicht dazu.
+- Du brauchst auch Zugriff auf das Modul Externe Kontakte.
 
 ## Die Seite „Noch nicht online“ {#the-not-online-yet-page}
 

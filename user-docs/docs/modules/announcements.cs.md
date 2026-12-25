@@ -31,6 +31,7 @@ nich není uložena poštovní adresa).
 | Zpráva vyfiltrovaným členům | **Napsat těmto členům ({count})** ve vyfiltrovaném [seznamu členů](members.md), nebo zaškrtněte členy a klikněte na **Napsat vybraným**. | E-mail, koncept na webu, vývěska, dopisy |
 | Oznámení nájemcům vybraných parcel | Zaškrtněte parcely v [seznamu parcel](parcels.md#picking-parcels) a klikněte na **Napsat nájemcům**. Týká se nájmu, ne členství: jedno oznámení na parcelu, s jejím uvedením; e-mail jen nájemcům, kteří ho povolují, ostatním jeden dopis na adresu. | E-mail, koncept na webu, vývěska, dopisy |
 | Zpráva vybraným uchazečům | Zaškrtněte uchazeče v [seznamu uchazečů](applicants.md) a klikněte na **Napsat vybraným uchazečům**. | E-mail, koncept na webu, vývěska |
+| Zpráva externím kontaktům | Zaškrtněte kontakty v [seznamu externích kontaktů](external-contacts.md#picking-contacts) a klikněte na **Napsat vybraným**, nebo ve vyfiltrovaném seznamu klikněte na **Napsat těmto kontaktům (…)**. | E-mail, koncept na webu, vývěska, dopisy |
 
 Všechny se píší ve stejném formuláři a jsou uvedeny na stejné stránce.
 
@@ -296,6 +297,22 @@ uchazeče**.
 - Potřebujete také přístup k modulu uchazečů.
 - **Odeslat nyní** se zeptá **Odeslat tuto zprávu nyní e-mailem na
   {count} adres(y) uchazečů? Nelze to vrátit zpět.**
+
+## Zprávy externím kontaktům {#messages-to-external-contacts}
+
+V [seznamu externích kontaktů](external-contacts.md#picking-contacts)
+zaškrtněte kontakty a klikněte na **Napsat vybraným**, nebo seznam
+vyfiltrujte a klikněte na **Napsat těmto kontaktům (…)**. Formulář ukáže, kdo dostane e-mail,
+kdo dopis a kdo je nedosažitelný.
+
+- Zprávu dostanou přesně vybrané kontakty: osoby z firmy jen tehdy, když
+  jsou také vybrané.
+- E-mail jde na hlavní adresu, na každou adresu jednou.
+- Kontakt bez e-mailové adresy dostane dopis. Osoba bez vlastní poštovní
+  adresy ho dostane na adresu své firmy.
+- **Poslat dopis i kontaktům, které dostanou e-mail** vytiskne dopis pro každého, kdo má poštovní adresu.
+- Výběr je pevný: kontakty, které zaškrtnete později, se nepřidají.
+- Potřebujete také přístup k modulu externích kontaktů.
 
 ## Stránka „zatím není online“ {#the-not-online-yet-page}
 

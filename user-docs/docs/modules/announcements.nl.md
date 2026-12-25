@@ -31,6 +31,7 @@ brieven, omdat er geen postadres van hen wordt opgeslagen).
 | Bericht aan gefilterde leden | **Deze {aantal} leden schrijven** op een gefilterde [ledenlijst](members.md), of leden aanvinken en op **Selectie aanschrijven** klikken. | E-mail, websiteconcept, mededeling, brieven |
 | Bericht aan de huurders van gekozen percelen | Percelen aanvinken in de [perceellijst](parcels.md#picking-parcels) en op **Schrijf naar de pachters** klikken. Over de huur, niet het lidmaatschap: één bericht per perceel, met het nummer; e-mail alleen aan huurders die dat toestaan, één brief per adres voor de anderen. | E-mail, websiteconcept, mededeling, brieven |
 | Bericht aan geselecteerde aanmelders | Aanmelders aanvinken in de [lijst met aanmelders](applicants.md) en op **Schrijf naar de geselecteerde aanvragers** klikken. | E-mail, websiteconcept, mededeling |
+| Bericht aan externe contacten | Contacten aanvinken in de [lijst met externe contacten](external-contacts.md#picking-contacts) en op **Selectie aanschrijven** klikken, of in een gefilterde lijst op **Deze … contacten schrijven** klikken. | E-mail, websiteconcept, mededeling, brieven |
 
 Ze worden allemaal in hetzelfde formulier geschreven en op dezelfde
 pagina getoond.
@@ -312,6 +313,23 @@ de aanmelders (gelinkt) en **Aanvragers tonen**.
 - **Nu verzenden** vraagt **Dit bericht nu per e-mail naar {aantal}
   adres(sen) van aanvragers sturen? Dit kan niet ongedaan worden
   gemaakt.**
+
+## Berichten aan externe contacten {#messages-to-external-contacts}
+
+Vink in de [lijst met externe contacten](external-contacts.md#picking-contacts)
+contacten aan en klik op **Selectie aanschrijven**, of filter de lijst en klik
+op **Deze … contacten schrijven**. Het formulier toont wie een e-mail krijgt, wie een brief en
+wie niet bereikbaar is.
+
+- Precies de geselecteerde contacten krijgen het: personen van een
+  bedrijf alleen als ze ook geselecteerd zijn.
+- De e-mail gaat naar het primaire adres, één keer per adres.
+- Een contact zonder e-mailadres krijgt een brief. Een persoon zonder
+  eigen postadres krijgt die op het adres van zijn bedrijf.
+- **Ook een brief sturen aan contacten die de e-mail krijgen** drukt een brief af voor iedereen met een postadres.
+- De selectie ligt vast: later aangevinkte contacten worden niet
+  toegevoegd.
+- U hebt ook toegang tot de module Externe contacten nodig.
 
 ## De pagina „nog niet online“ {#the-not-online-yet-page}
 

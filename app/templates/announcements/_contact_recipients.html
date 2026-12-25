@@ -1,0 +1,12 @@
+{#- Who a message to external contacts reaches (issue #521): the send page and the compose popup. -#}
+{% macro names(contacts) %}{% for contact in contacts %}<a href="/contacts/{{ contact.id }}" target="_blank" rel="noopener" class="text-decoration-none">{{ contact.display_name or t('external_contacts.unnamed') }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+<ul class="list-unstyled mb-1">
+    <li><i class="bi bi-envelope me-1"></i>{{ t('announcements.audience.by_email', count=audience.email|length) }}{% if audience.email %}: {{ names(audience.email | map(attribute=0)) }}{% endif %}</li>
+    <li><i class="bi bi-mailbox me-1"></i>{{ t('announcements.audience.by_letter', count=audience.letter_groups|length) }}{% if audience.letter %}: {{ names(audience.letter) }}{% endif %}</li>
+    {% if audience.duplicates %}
+    <li class="text-muted"><i class="bi bi-intersect me-1"></i>{{ t('announcements.contacts.duplicates_merged', count=audience.duplicates) }}</li>
+    {% endif %}
+    {% if audience.unreachable %}
+    <li class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('announcements.contacts.unreachable', count=audience.unreachable|length) }}: {{ names(audience.unreachable) }}</li>
+    {% endif %}
+</ul>

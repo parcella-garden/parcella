@@ -9,11 +9,18 @@ the list page's rows: companies and persons without a company, where
 the row itself or one of its people matches (ADR 0110).
 """
 from dataclasses import dataclass
+from typing import List, Optional
 from urllib.parse import urlencode
 
 from sqlalchemy import Select, func, or_, select
 
 from app.models import ExternalContact, ExternalContactEmail, ExternalContactPhone, external_contact_tag_links
+
+
+def clean_contact_ids(ids: List[str]) -> List[str]:
+    """Contact ids ticked on the list, as given: blanks, duplicates and
+    anything longer than an id dropped, order kept."""
+    return list(dict.fromkeys(i for i in ids if i and len(i) <= 36))
 
 
 @dataclass(frozen=True)
@@ -39,6 +46,17 @@ class ContactListFilter:
         )
         return self._filter(query)
 
+    def apply_picked(self, contact_ids: List[str], all_matching: bool) -> Optional[Select]:
+        """What was ticked on the list (issue #521), for "export selected"
+        and "write to selected": everything the filter itself matches, or
+        exactly the given ids -- those ignore the filter, since the list
+        also shows a match's company and colleagues, and they can be
+        ticked too. None if nothing was picked."""
+        if all_matching:
+            return self.apply()
+        ids = clean_contact_ids(contact_ids)
+        return ContactListFilter().apply().where(ExternalContact.id.in_(ids)) if ids else None
+
     def apply_top_level(self) -> Select:
         query = (
             select(ExternalContact)
@@ -48,6 +66,7 @@ class ContactListFilter:
                     ExternalContact.company_name, ExternalContact.last_name, ExternalContact.first_name,
                 )).asc().nulls_last(),
                 ExternalContact.first_name,
+                ExternalContact.id,  # same names: a fixed order, or paging skips rows
             )
         )
         if not self.active:

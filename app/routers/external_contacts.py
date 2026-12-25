@@ -10,9 +10,9 @@ import base64
 import csv
 import io
 import urllib.parse
-from typing import Optional
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +34,7 @@ from app.contact_filters import ContactListFilter
 from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_browse_subpath
 from app.models import ExternalContact, ExternalContactKind, ExternalContactTag, IncomingInvoice, PurchaseRequest
 from app.module_flags import require_module
+from app.paging import page_of, paginate, with_page
 from app.permissions import has_permission, require_permission
 from app.services.errors import ServiceError
 from app.services.applicants import load_red_flag_tag, save_red_flag_tag
@@ -46,6 +47,10 @@ from app.services.external_contacts import (
 from app.templating import templates
 
 MODULE = "external_contacts"
+# Half of the member list's page: every company brings its people along,
+# and ticked rows travel in the URL (40 bytes each, nginx allows 8 KB).
+# shortcut: over ~195 ticked rows on one page the URL gets too long; send them by POST if that happens
+CONTACTS_PER_PAGE = 50
 
 router = APIRouter(
     prefix="/contacts",
@@ -97,21 +102,22 @@ def _redirect_with_error(request: Request, url: str, error: ServiceError) -> Red
 async def contacts_list(
     request: Request,
     filters: ContactListFilter = Depends(ContactListFilter.from_query),
+    page: int = 1,
     db: AsyncSession = Depends(get_db),
 ):
     user = await require_permission(request, db, MODULE, "read")
-    contacts = (await db.scalars(filters.apply_top_level().options(
+    contacts_page = await paginate(db, filters.apply_top_level().options(
         selectinload(ExternalContact.email_addresses),
         selectinload(ExternalContact.phone_numbers),
         selectinload(ExternalContact.tags),
         _with_people(),
-    ))).all()
+    ), page, CONTACTS_PER_PAGE)
     # People that match the search/tag themselves get highlighted under
-    # their company.
-    matched_ids = set((await db.scalars(filters.apply().with_only_columns(ExternalContact.id))).all()) \
-        if filters.active else set()
+    # their company, and "Select all" ticks matches only (issue #521).
+    matched_ids = set((await db.scalars(filters.apply().with_only_columns(ExternalContact.id))).all())
     return templates.TemplateResponse(request, "external_contacts/list.html", {
-        "request": request, "user": user, "contacts": contacts, "matched_ids": matched_ids,
+        "request": request, "user": user, "contacts": contacts_page.items, "page": contacts_page,
+        "matched_ids": matched_ids, "filtered": filters.active,
         "search": filters.search, "tag": filters.tag, "all_tags": await list_tags(db),
         "list_query_string": filters.query_string(),
     })
@@ -333,18 +339,25 @@ def _uncsv_safe(value: Optional[str]) -> str:
 async def contacts_export_csv(
     request: Request,
     filters: ContactListFilter = Depends(ContactListFilter.from_query),
+    ids: List[str] = Query(default=[]),
+    all_matching: bool = False,
     db: AsyncSession = Depends(get_db),
 ):
     await require_permission(request, db, MODULE, "read")
-    top_level = (await db.scalars(filters.apply_top_level().options(
+    details = (
         selectinload(ExternalContact.email_addresses),
         selectinload(ExternalContact.phone_numbers),
         selectinload(ExternalContact.tags),
-        _with_people(),
-    ))).all()
-    # Each company followed by its people -- the list's order, so the
-    # file imports back with every company existing before its people.
-    contacts = [row for c in top_level for row in [c, *(c.active_people if c.is_company else [])]]
+    )
+    picked = filters.apply_picked(ids, all_matching)
+    if picked is not None:
+        # Exactly what was ticked, companies first (sorted before people).
+        contacts = (await db.scalars(picked.options(*details))).all()
+    else:
+        top_level = (await db.scalars(filters.apply_top_level().options(*details, _with_people()))).all()
+        # Each company followed by its people -- the list's order, so the
+        # file imports back with every company existing before its people.
+        contacts = [row for c in top_level for row in [c, *(c.active_people if c.is_company else [])]]
 
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
@@ -493,6 +506,11 @@ async def contact_detail(
 
     ordered_ids = (await db.scalars(filters.apply_top_level().with_only_columns(ExternalContact.id))).all()
     prev_id = next_id = None
+    list_page = 1
+    # A person at a company has no row of their own: back to the company's.
+    row_id = contact_id if contact_id in ordered_ids else contact.company_id
+    if row_id in ordered_ids:
+        list_page = page_of(ordered_ids.index(row_id), CONTACTS_PER_PAGE)
     if contact_id in ordered_ids:
         idx = ordered_ids.index(contact_id)
         prev_id = ordered_ids[idx - 1] if idx > 0 else None
@@ -543,6 +561,7 @@ async def contact_detail(
         "request": request, "user": user, "contact": contact, "all_tags": await list_tags(db),
         "prev_contact_id": prev_id, "next_contact_id": next_id,
         "nav_query_suffix": f"?{list_query_string}" if list_query_string else "",
+        "back_query_suffix": with_page(list_query_string, list_page),
         "incoming_invoices": incoming_invoices, "purchase_requests": purchase_requests,
         "documents": documents, "merge_targets": merge_targets,
     })

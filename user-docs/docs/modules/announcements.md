@@ -27,8 +27,9 @@ because no postal address is stored for them).
 | Message to filtered members | **Write to these {count} members** on a filtered [member list](members.md), or tick members and click **Write to selected**. | E-mail, website draft, notice, letters |
 | Notice to the leaseholders of picked parcels | Tick parcels on the [parcel list](parcels.md#picking-parcels) and click **Write to their leaseholders**. About the lease, not the membership: one notice per parcel, naming it; e-mail only to leaseholders who allow it, one letter per address for the others. | E-mail, website draft, notice, letters |
 | Message to selected applicants | Tick applicants on the [applicant list](applicants.md) and click **Write to the selected applicants**. | E-mail, website draft, notice |
+| Message to external contacts | Tick contacts on the [external contacts list](external-contacts.md#picking-contacts) and click **Write to selected**, or click **Write to these … contacts** on a filtered list. | E-mail, website draft, notice, letters |
 
-All three are written in the same form and listed on the same page.
+All are written in the same form and listed on the same page.
 
 ## Announcement list
 
@@ -294,6 +295,22 @@ On the [applicant list](applicants.md), tick applicants and click
 - You need access to the applicants module as well.
 - **Send now** asks **Send this message by email to {count} applicant
   address(es) now? This can't be undone.**
+
+## Messages to external contacts
+
+On the [external contacts list](external-contacts.md#picking-contacts),
+tick contacts and click **Write to selected**, or filter the list and
+click **Write to these … contacts**. The form shows who gets an e-mail, who gets a letter and
+who can't be reached.
+
+- Exactly the selected contacts get it: a company's people only if they
+  are selected too.
+- The e-mail goes to the primary address, once per address.
+- A contact without an e-mail address gets a letter. A person without a
+  postal address of their own gets it at their company's.
+- **Also send a letter to contacts who get the email** prints a letter for everyone with a postal address.
+- The selection is fixed: contacts you tick later are not added.
+- You need access to the external contacts module as well.
 
 ## The "not online yet" page
 

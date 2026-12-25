@@ -18,6 +18,10 @@
     <input type="hidden" name="audience_kind" value="parcels">
     {% for parcel_id in audience_parcel_ids %}<input type="hidden" name="parcel_ids" value="{{ parcel_id }}">
     {% endfor %}
+    {% elif preview.is_contact_message %}
+    <input type="hidden" name="audience_kind" value="contacts">
+    {% for contact_id in audience_contact_ids %}<input type="hidden" name="ids" value="{{ contact_id }}">
+    {% endfor %}
     {% elif preview.is_targeted %}
     <input type="hidden" name="audience" value="1">
     <input type="hidden" name="audience_query" value="{{ audience_query }}">
@@ -54,6 +58,9 @@
         <div class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('announcements.audience.unreachable', count=audience.unreachable|length) }}:
             {{ audience.unreachable | map(attribute='full_name') | join(', ') }}</div>
         {% endif %}
+        {% elif preview.is_contact_message %}
+        <div class="fw-semibold"><i class="bi bi-person-vcard me-1"></i>{{ t('announcements.contacts.header', count=audience_contact_ids|length) }}</div>
+        {% include "announcements/_contact_recipients.html" %}
         {% elif preview.is_targeted %}
         <div class="d-flex justify-content-between flex-wrap gap-2">
             <span class="fw-semibold"><i class="bi bi-people me-1"></i>{{ t('announcements.audience.header', count=audience.member_count) }}</span>
@@ -133,7 +140,7 @@
         <div class="form-check mt-1">
             <input class="form-check-input" type="checkbox" name="letters_for_all" value="true" id="compose-letters-for-all"
                    {% if letters_for_all_value %}checked{% endif %}>
-            <label class="form-check-label small" for="compose-letters-for-all">{{ t('announcements.audience.letters_for_all') }}</label>
+            <label class="form-check-label small" for="compose-letters-for-all">{{ t('announcements.contacts.letters_for_all') if preview.is_contact_message else t('announcements.audience.letters_for_all') }}</label>
         </div>
         {% endif %}
         <div class="form-text">{{ t('announcements.compose.send_via_hint') }}</div>

@@ -73,6 +73,21 @@ Keď vyhľadávanie alebo štítok zodpovedá osobe, uvedie sa aj jej firma a
 zodpovedajúca osoba je pod ňou zvýraznená. Päta ukazuje, koľko záznamov
 (firiem a osôb bez firmy) je uvedených.
 
+### Ručný výber kontaktov {#picking-contacts}
+
+Každý riadok má zaškrtávacie políčko, pri firmách aj osobách.
+
+| Tlačidlo | Čo robí |
+|---|---|
+| **Vybrať všetky** | Označí každý kontakt na stránke, ktorý zodpovedá vyhľadávaniu a filtru štítkov. Firma alebo kolega zobrazení len okolo nálezu zostanú neoznačení; môžete ich označiť ručne. |
+| **Vybrať všetkých … zodpovedajúcich filtru** | Zobrazí sa, len keď má zoznam viac ako jednu stránku, po kliknutí na **Vybrať všetky**. Vyberie všetky nálezy na všetkých stránkach. |
+| **Zrušiť výber** | Zruší všetky označenia. |
+| **Exportovať vybraté** | Stiahne súbor CSV len s označenými kontaktmi. |
+| **Napísať vybratým** | Začne nový [oznam](announcements.md#messages-to-external-contacts) len označeným kontaktom. Zobrazí sa, len keď je zapnutý modul **Oznamy**, a len výboru a administrátorom. |
+| **Napísať týmto kontaktom (…)** | Hore, kým je aktívne vyhľadávanie alebo filter štítkov: napíše všetkým kontaktom, ktoré filtru zodpovedajú. |
+
+Označenia sa stratia, keď hľadáte, filtrujete alebo zmeníte stránku.
+
 ## Formulár kontaktu {#contact-form}
 
 ![Nový externý kontakt](../assets/screenshots/external-contacts/form-new.png)

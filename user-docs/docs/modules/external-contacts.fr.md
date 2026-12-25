@@ -79,6 +79,21 @@ entreprise est aussi listée, et la personne correspondante est mise en
 évidence en dessous. Le pied indique combien d'entrées (entreprises et
 personnes sans entreprise) sont listées.
 
+### Sélectionner des contacts à la main {#picking-contacts}
+
+Chaque ligne a une case à cocher, pour les entreprises comme pour les personnes.
+
+| Bouton | Ce qu'il fait |
+|---|---|
+| **Tout sélectionner** | Coche chaque contact de la page qui correspond à la recherche et au filtre par étiquette. Une entreprise ou un collègue affiché seulement autour d'un résultat reste décoché ; vous pouvez le cocher à la main. |
+| **Sélectionner les … résultats du filtre** | Affiché seulement quand la liste a plus d'une page, après un clic sur **Tout sélectionner**. Sélectionne tous les résultats de toutes les pages. |
+| **Tout désélectionner** | Décoche tout. |
+| **Exporter la sélection** | Télécharge un fichier CSV avec les seuls contacts cochés. |
+| **Écrire à la sélection** | Commence une nouvelle [annonce](announcements.md#messages-to-external-contacts) aux seuls contacts cochés. Affiché seulement si le module **Annonces** est actif, et seulement pour le comité et les administrateurs. |
+| **Écrire à ces … contacts** | En haut, tant qu'une recherche ou un filtre est actif : écrit à tous les contacts qui correspondent au filtre. |
+
+Les coches sont perdues quand vous cherchez, filtrez ou changez de page.
+
 ## Formulaire de contact {#contact-form}
 
 ![Nouveau contact externe](../assets/screenshots/external-contacts/form-new.png)

@@ -2189,6 +2189,16 @@
       "show_list": "Show parcels",
       "hint": "One notice per parcel, naming it. Email to each leaseholder who consented; one letter per address for the others, also when a housemate gets the email.",
       "list_badge": "Parcels"
+    },
+    "contacts": {
+      "header": "Message to {count} external contact(s)",
+      "show_list": "Show external contacts",
+      "duplicates_merged": "{count} selected contact(s) share an email address with another one and get the message only once.",
+      "unreachable": "{count} can't be reached (no email address, no postal address)",
+      "letters_for_all": "Also send a letter to contacts who get the email",
+      "hint": "Exactly the selected contacts: a company's people only get it if they are selected too. Email to the primary address; whoever has none gets a letter. Contacts you tick later are not added.",
+      "send_email_confirm": "Send this message by email to {count} external contact(s) now? This can't be undone.",
+      "list_badge": "External contacts"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Several emails, phone numbers or tags go into one cell, separated by semicolons.",
       "csv_match_help": "Type \"Firma\" or \"Person\"; without it, a row with a name is a person. A company matches by its name, a person by theirs, and a person's \"Firma\" links that company (created if needed). A match is updated, nothing is removed.",
       "col_name": "Name",
-      "open": "Open"
+      "open": "Open",
+      "write_to_contacts": "Write to these {count} contacts"
     },
     "form": {
       "title_new": "New external contact",

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_pagination.html" import pagination with context %}
 {% block title %}{{ t('external_contacts.list.title') }}{% endblock %}
 {% block page_title %}{{ t('external_contacts.list.title') }}{% endblock %}
 
@@ -13,6 +14,12 @@
        class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-download me-1"></i>{{ t('external_contacts.list.csv_export') }}
     </a>
+    {% set can_write_to = request.state.module_flags.announcements and is_full_access(request) %}
+    {% if can_write_to and filtered and matched_ids %}
+    <a href="/announcements/new?audience_kind=contacts&amp;all_matching=1&amp;{{ list_query_string }}" class="btn btn-sm btn-outline-primary" data-compose>
+        <i class="bi bi-envelope-paper me-1"></i>{{ t('external_contacts.list.write_to_contacts', count=matched_ids|length) }}
+    </a>
+    {% endif %}
     <a href="/contacts/tags" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-tags me-1"></i>{{ t('external_contacts.tags.manage_link') }}
     </a>
@@ -59,12 +66,45 @@
     </div>
 </div>
 
+{#- Issue #521: tick contacts for the CSV export or a message, like members.
+    "Select all" ticks what the filter matches, not the companies and
+    colleagues shown around a match. The filter fields are only sent for
+    "all matching"; ticked ids stand on their own. -#}
+{% if contacts %}
+{% set can_write_to = request.state.module_flags.announcements and is_full_access(request) %}
+<form id="contact-pick" method="get" action="/contacts/export/csv"
+      class="d-flex gap-2 align-items-center flex-wrap mb-2">
+    <input type="hidden" name="all_matching" value="1" class="pick-filter" disabled>
+    <input type="hidden" name="search" value="{{ search }}" class="pick-filter" disabled>
+    <input type="hidden" name="tag" value="{{ tag }}" class="pick-filter" disabled>
+    <input type="hidden" name="audience_kind" value="contacts">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pick-all">{{ t('members.list.select_all') }}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="pick-none">{{ t('members.list.select_none') }}</button>
+    <span class="text-muted small" id="pick-count" data-template="{{ t('members.list.selected_count', count='__N__') }}">{{ t('members.list.selected_count', count=0) }}</span>
+    {% if page.pages > 1 %}
+    <button type="button" class="btn btn-sm btn-link p-0 d-none" id="pick-all-matching"
+            data-all-text="{{ t('members.list.all_selected', count=matched_ids|length) }}">{{ t('members.list.select_all_matching', count=matched_ids|length) }}</button>
+    {% endif %}
+    <span class="ms-auto d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-sm btn-outline-secondary pick-action" disabled>
+            <i class="bi bi-download me-1"></i>{{ t('members.list.export_selected') }}
+        </button>
+        {% if can_write_to %}
+        <button type="submit" formaction="/announcements/new" class="btn btn-sm btn-outline-primary pick-action" data-compose disabled>
+            <i class="bi bi-envelope-paper me-1"></i>{{ t('members.list.write_to_selected') }}
+        </button>
+        {% endif %}
+    </span>
+</form>
+{% endif %}
+
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
+                        <th style="width: 1%;"><span class="visually-hidden">{{ t('members.list.col_select') }}</span></th>
                         <th>{{ t('external_contacts.list.col_name') }}</th>
                         <th>{{ t('external_contacts.list.col_tags') }}</th>
                         <th>{{ t('external_contacts.list.col_phone') }}</th>
@@ -76,7 +116,10 @@
                 <tbody>
                     {% macro contact_row(c, nested=false) %}
                     {% set detail_url = '/contacts/' ~ c.id ~ ('?' ~ list_query_string if list_query_string else '') %}
-                    <tr{% if nested %} class="contact-person-row{% if c.id in matched_ids %} table-active{% endif %}"{% endif %}>
+                    <tr{% if nested %} class="contact-person-row{% if filtered and c.id in matched_ids %} table-active{% endif %}"{% endif %}>
+                        <td><input type="checkbox" class="form-check-input pick-contact" form="contact-pick"
+                                   name="ids" value="{{ c.id }}" {% if c.id in matched_ids %}data-match{% endif %}
+                                   aria-label="{{ t('members.list.col_select') }}: {{ c.display_name or t('external_contacts.unnamed') }}"></td>
                         <td{% if nested %} style="padding-left: 2.25rem;"{% endif %}>
                             {% if c.is_company %}
                             <i class="bi bi-building text-muted me-1" title="{{ t('external_contacts.kind.COMPANY') }}"></i>
@@ -113,7 +156,7 @@
                     {% endfor %}
                     {% else %}
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
+                        <td colspan="7" class="text-center py-5 text-muted">
                             {% if search %}
                             <i class="bi bi-search d-block mb-2" style="font-size: 1.5rem;"></i>
                             {{ t('external_contacts.list.empty_search', query=search) }}
@@ -133,10 +176,11 @@
     </div>
     {% if contacts %}
     <div class="card-footer text-muted" style="font-size: 0.82rem;">
-        {{ t('external_contacts.list.count', count=contacts | length) }}
+        {{ t('external_contacts.list.count', count=page.total) }}
     </div>
     {% endif %}
 </div>
+{{ pagination(page, '/contacts/', list_query_string) }}
 
 {% if has_perm(request, 'external_contacts', 'write') %}
 <div class="modal fade" id="csvImportModal" tabindex="-1" aria-hidden="true">
@@ -167,4 +211,38 @@
     </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('contact-pick');
+    if (!form) return;
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.pick-contact'));
+    var matches = boxes.filter(function (b) { return 'match' in b.dataset; });
+    var filterFields = Array.prototype.slice.call(form.querySelectorAll('.pick-filter'));
+    var actions = Array.prototype.slice.call(form.querySelectorAll('.pick-action'));
+    var count = document.getElementById('pick-count');
+    var allMatching = document.getElementById('pick-all-matching');
+    var everything = false;  // the whole filter, not just this page
+    function update() {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        count.textContent = everything ? allMatching.dataset.allText : count.dataset.template.replace('__N__', n);
+        actions.forEach(function (a) { a.disabled = n === 0; });
+        filterFields.forEach(function (f) { f.disabled = !everything; });
+        if (allMatching) allMatching.classList.toggle('d-none', everything || !matches.every(function (b) { return b.checked; }));
+    }
+    function pick(checked, all) {
+        everything = all;
+        // Disabled boxes aren't submitted: "all matching" sends the filter alone.
+        boxes.forEach(function (b) { b.checked = checked && 'match' in b.dataset; b.disabled = all; });
+        update();
+    }
+    document.getElementById('pick-all').addEventListener('click', function () { pick(true, false); });
+    document.getElementById('pick-none').addEventListener('click', function () { pick(false, false); });
+    if (allMatching) allMatching.addEventListener('click', function () { pick(true, true); });
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    update();
+});
+</script>
 {% endblock %}

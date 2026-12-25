@@ -73,6 +73,21 @@ Passt eine Suche oder ein Tag auf eine Person, wird ihre Firma mit
 aufgelistet und die passende Person darunter hervorgehoben. Die Fußzeile
 zeigt, wie viele Einträge (Firmen und Personen ohne Firma) gelistet sind.
 
+### Kontakte von Hand auswählen {#picking-contacts}
+
+Jede Zeile hat ein Kästchen, bei Firmen wie bei Personen.
+
+| Schaltfläche | Was sie bewirkt |
+|---|---|
+| **Alle auswählen** | Hakt jeden Kontakt der Seite an, auf den Suche und Tag-Filter zutreffen. Eine Firma oder ein Kollege, die nur rund um einen Treffer angezeigt werden, bleiben ohne Haken; du kannst sie von Hand anhaken. |
+| **Alle … Treffer des Filters auswählen** | Erscheint nur, wenn die Liste mehr als eine Seite hat und du **Alle auswählen** angeklickt hast. Wählt alle Treffer auf allen Seiten aus. |
+| **Auswahl aufheben** | Entfernt alle Haken. |
+| **Auswahl exportieren** | Lädt eine CSV-Datei nur mit den angehakten Kontakten herunter. |
+| **An Auswahl schreiben** | Beginnt eine neue [Mitteilung](announcements.md#messages-to-external-contacts) nur an die angehakten Kontakte. Erscheint nur, wenn das Modul **Mitteilungen** aktiv ist, und nur für Vorstand und Administratoren. |
+| **Diesen … Kontakten schreiben** | Oben, solange eine Suche oder ein Tag-Filter aktiv ist: schreibt allen Kontakten, auf die der Filter zutrifft. |
+
+Die Haken gehen verloren, wenn du suchst, filterst oder die Seite wechselst.
+
 ## Kontaktformular {#contact-form}
 
 ![Neuer externer Kontakt](../assets/screenshots/external-contacts/form-new.png)

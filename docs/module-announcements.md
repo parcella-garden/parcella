@@ -474,6 +474,25 @@ The third kind of announcement, next to club news and filtered members.
 - **Channels**: EMAIL only. BLOG, PRINT and LETTER are hidden and
   refused with 409.
 
+## Messages to external contacts (issue #521)
+
+- **Start**: "Write to selected" on `/contacts/` (`ids`), or
+  "Write to these N contacts" on a filtered list (`all_matching=1` plus
+  the filter), both with `audience_kind=contacts`. Resolved to ids by
+  `_picked_contact_ids()` and stored in
+  `Announcement.audience_contact_ids` (migration 0145), so the list is
+  fixed at creation, as for applicants (ADR 0112). Needs the
+  external_contacts module and read permission; an empty selection is a
+  400, never club news.
+- **Who gets what** (`_resolve_contact_audience`): exactly the picked
+  contacts. A company doesn't stand for its people, nor the other way
+  round. Email to the primary address, one per address; a letter to
+  everyone without one (or to all with letters_for_all). Contacts have
+  no email consent flag, so none is checked.
+- **Letters** name the company and the person, at the person's own
+  address or else the company's (`LetterRecipient`). One letter per
+  contact, not grouped by address as for members.
+
 ## Compose popup: write and send in one step (issue #345, ADR 0139)
 
 Wherever a message can be started -- "Write to these N members" and

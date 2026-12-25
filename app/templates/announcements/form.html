@@ -94,6 +94,28 @@
             <div class="form-text">{{ t('announcements.parcels.hint') }}</div>
         </div>
     </div>
+    {% elif contact_audience %}
+    {#- Issue #521: a message to external contacts picked on /contacts/. -#}
+    {% if not announcement %}
+    <input type="hidden" name="audience_kind" value="contacts">
+    {% for contact_id in audience_contact_ids %}<input type="hidden" name="ids" value="{{ contact_id }}">
+    {% endfor %}
+    {% endif %}
+    <div class="card mb-3 border-primary-subtle">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="bi bi-person-vcard me-2"></i>{{ t('announcements.contacts.header', count=audience_contact_ids|length) }}</span>
+            <a href="{{ audience_list_url }}" class="small text-decoration-none">{{ t('announcements.contacts.show_list') }}</a>
+        </div>
+        <div class="card-body" style="font-size: 0.9rem;">
+            {% include "announcements/_contact_recipients.html" %}
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="letters_for_all" value="true" id="letters_for_all_contacts"
+                       {% if letters_for_all_value %}checked{% endif %}>
+                <label class="form-check-label" for="letters_for_all_contacts">{{ t('announcements.contacts.letters_for_all') }}</label>
+            </div>
+            <div class="form-text">{{ t('announcements.contacts.hint') }}</div>
+        </div>
+    </div>
     {% elif audience_filter is defined %}
     {#- Issue #242: a message to filtered members, started from /members/. -#}
     {% if not announcement %}
@@ -276,7 +298,7 @@
             <span class="text-muted" style="font-size: 0.8rem;">{{ t('announcements.form.sending_refresh_hint') }}</span>
             {% elif email.available %}
             <form method="post" action="/announcements/{{ announcement.id }}/send/email"
-                  onsubmit="return confirm({{ (t('announcements.applicants.send_email_confirm', count=audience.email|length) if applicant_audience else t('announcements.audience.send_email_confirm', count=audience.email|length) if audience else t('announcements.form.send_email_confirm'))|tojson|forceescape }});">
+                  onsubmit="return confirm({{ (t('announcements.applicants.send_email_confirm', count=audience.email|length) if applicant_audience else t('announcements.contacts.send_email_confirm', count=audience.email|length) if contact_audience else t('announcements.audience.send_email_confirm', count=audience.email|length) if audience else t('announcements.form.send_email_confirm'))|tojson|forceescape }});">
                 {{ csrf_field() }}
                 <button type="submit" class="btn btn-sm btn-outline-primary">{{ t('announcements.form.send_email_button') }}</button>
             </form>

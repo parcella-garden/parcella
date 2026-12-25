@@ -2189,6 +2189,16 @@
       "show_list": "Parzellen anzeigen",
       "hint": "Eine Mitteilung je Parzelle, mit ihrer Nummer. E-Mail an jeden Pächter mit Einwilligung; ein Brief je Adresse für die anderen, auch wenn jemand im selben Haushalt die E-Mail bekommt.",
       "list_badge": "Parzellen"
+    },
+    "contacts": {
+      "header": "Nachricht an {count} externe(n) Kontakt(e)",
+      "show_list": "Externe Kontakte anzeigen",
+      "duplicates_merged": "{count} ausgewählte(r) Kontakt(e) teilen sich eine E-Mail-Adresse mit einem anderen und bekommen die Nachricht nur einmal.",
+      "unreachable": "{count} nicht erreichbar (keine E-Mail-Adresse, keine Postadresse)",
+      "letters_for_all": "Auch Kontakten mit E-Mail zusätzlich einen Brief schicken",
+      "hint": "Genau die ausgewählten Kontakte: Personen einer Firma bekommen die Nachricht nur, wenn sie auch ausgewählt sind. E-Mail an die Hauptadresse; wer keine hat, bekommt einen Brief. Später angehakte Kontakte kommen nicht dazu.",
+      "send_email_confirm": "Diese Nachricht jetzt per E-Mail an {count} externe(n) Kontakt(e) senden? Das lässt sich nicht rückgängig machen.",
+      "list_badge": "Externe Kontakte"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Mehrere E-Mails, Telefonnummern oder Tags stehen in einer Zelle, getrennt durch Semikolon.",
       "csv_match_help": "Typ „Firma“ oder „Person“; ohne Typ ist eine Zeile mit Namen eine Person. Eine Firma wird über ihren Namen gefunden, eine Person über ihren; die „Firma“ einer Person verknüpft diese Firma (wird bei Bedarf angelegt). Treffer werden aktualisiert, nichts wird entfernt.",
       "col_name": "Name",
-      "open": "Öffnen"
+      "open": "Öffnen",
+      "write_to_contacts": "Diesen {count} Kontakten schreiben"
     },
     "form": {
       "title_new": "Neuer externer Kontakt",

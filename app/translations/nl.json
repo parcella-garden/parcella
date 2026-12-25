@@ -2189,6 +2189,16 @@
       "show_list": "Percelen tonen",
       "hint": "Eén bericht per perceel, met het nummer. E-mail aan elke pachter die toestemming gaf; één brief per adres voor de anderen, ook als een huisgenoot de e-mail krijgt.",
       "list_badge": "Percelen"
+    },
+    "contacts": {
+      "header": "Bericht aan {count} extern(e) contact(en)",
+      "show_list": "Externe contacten tonen",
+      "duplicates_merged": "{count} geselecteerd(e) contact(en) delen een e-mailadres met een ander en krijgen het bericht maar één keer.",
+      "unreachable": "{count} niet bereikbaar (geen e-mailadres, geen postadres)",
+      "letters_for_all": "Ook een brief sturen aan contacten die de e-mail krijgen",
+      "hint": "Precies de geselecteerde contacten: personen van een bedrijf krijgen het bericht alleen als ze ook geselecteerd zijn. E-mail naar het primaire adres; wie er geen heeft, krijgt een brief. Later aangevinkte contacten worden niet toegevoegd.",
+      "send_email_confirm": "Dit bericht nu per e-mail naar {count} extern(e) contact(en) sturen? Dit kan niet ongedaan worden gemaakt.",
+      "list_badge": "Externe contacten"
     }
   },
   "inventory": {
@@ -3278,7 +3288,8 @@
       "csv_multi_help": "Meerdere e-mails, telefoonnummers of labels staan in één cel, gescheiden door puntkomma's.",
       "csv_match_help": "Type \"Firma\" of \"Person\"; zonder type is een regel met een naam een persoon. Een bedrijf wordt op naam gevonden, een persoon op de eigen naam, en de \"Firma\" van een persoon koppelt dat bedrijf (zo nodig aangemaakt). Een treffer wordt bijgewerkt, er wordt niets verwijderd.",
       "col_name": "Naam",
-      "open": "Openen"
+      "open": "Openen",
+      "write_to_contacts": "Deze {count} contacten schrijven"
     },
     "form": {
       "title_new": "Nieuw extern contact",

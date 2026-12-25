@@ -77,6 +77,21 @@ zijn bedrijf getoond, met de overeenkomende persoon eronder gemarkeerd.
 Onderaan staat hoeveel items (bedrijven en personen zonder bedrijf) er
 getoond worden.
 
+### Contacten met de hand kiezen {#picking-contacts}
+
+Elke rij heeft een selectievakje, voor bedrijven en personen.
+
+| Knop | Wat hij doet |
+|---|---|
+| **Alles selecteren** | Vinkt elk contact op de pagina aan dat bij de zoekopdracht en het labelfilter past. Een bedrijf of collega die alleen rond een resultaat wordt getoond, blijft uit; u kunt die met de hand aanvinken. |
+| **Alle … resultaten van het filter selecteren** | Alleen zichtbaar als de lijst meer dan één pagina heeft, nadat u op **Alles selecteren** hebt geklikt. Selecteert alle resultaten op alle pagina's. |
+| **Niets selecteren** | Verwijdert alle vinkjes. |
+| **Selectie exporteren** | Downloadt een CSV-bestand met alleen de aangevinkte contacten. |
+| **Selectie aanschrijven** | Begint een nieuwe [mededeling](announcements.md#messages-to-external-contacts) aan alleen de aangevinkte contacten. Alleen zichtbaar als de module **Mededelingen** aan staat, en alleen voor het bestuur en beheerders. |
+| **Deze … contacten schrijven** | Bovenaan zolang een zoekopdracht of labelfilter actief is: schrijft alle contacten die bij het filter passen. |
+
+De vinkjes gaan verloren als u zoekt, filtert of van pagina wisselt.
+
 ## Contactformulier {#contact-form}
 
 ![Nieuw extern contact](../assets/screenshots/external-contacts/form-new.png)
