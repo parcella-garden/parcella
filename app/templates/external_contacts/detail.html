@@ -35,7 +35,7 @@
     <i class="bi bi-check-circle-fill"></i> {{ request.query_params.get('message') }}
 </div>
 {% endif %}
-{# A person at a company shows the company's address and IBAN unless it has its own. #}
+{# A person at a company shows the company's address and IBAN unless it has its own, and always the company's website. #}
 {% set company = contact.company %}
 {% set own_address = address_html(contact.street, contact.postal_code, contact.city) %}
 <div class="row g-3">
@@ -81,6 +81,14 @@
                         {% if contact.iban %}<code>{{ contact.iban }}</code>
                         {% elif company and company.iban %}<code>{{ company.iban }}</code>
                         <div class="text-muted small">{{ t('external_contacts.detail.company_iban_hint') }}</div>
+                        {% else %}–{% endif %}
+                    </dd>
+
+                    {% set website = contact.website if contact.is_company else (company.website if company else None) %}
+                    <dt class="col-sm-5 text-muted">{{ t('external_contacts.detail.label_website') }}</dt>
+                    <dd class="col-sm-7">
+                        {% if website %}<a href="{{ website }}" target="_blank" rel="noopener noreferrer" class="text-break">{{ website }}</a>
+                        {% if not contact.is_company %}<div class="text-muted small">{{ t('external_contacts.detail.company_website_hint') }}</div>{% endif %}
                         {% else %}–{% endif %}
                     </dd>
                 </dl>

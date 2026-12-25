@@ -28,11 +28,11 @@ môžete prepojiť s prijatými faktúrami a žiadosťami o nákup, označiť ic
 
 ## Firmy a osoby {#companies-and-people}
 
-- **Firma** má názov firmy, adresu, IBAN a vlastné telefónne čísla a
+- **Firma** má názov firmy, adresu, IBAN, webovú stránku a vlastné telefónne čísla a
   e-mailové adresy.
 - **Osoba** má meno a priezvisko, pozíciu (napr. „Úradník“,
   „Majiteľ“) a voliteľne firmu. Ak osoba nemá vlastnú adresu alebo
-  IBAN, jej stránka ukazuje údaje firmy.
+  IBAN, jej stránka ukazuje údaje firmy. Webová stránka patrí vždy k firme.
 - Či je kontakt firma alebo osoba, sa rozhodne pri vytvorení a neskôr sa
   to nedá zmeniť.
 - Názov firmy môže existovať len raz, rovnako meno osoby (na veľkých
@@ -56,7 +56,7 @@ priezviska.
 | **Export CSV** | Stiahne zoznam ako súbor CSV (pozri [Export CSV](#csv-export)). Použije aktuálne vyhľadávanie a filter štítkov. |
 | **Spravovať štítky** | Otvorí [stránku štítkov](#contact-tags). |
 | **Nový kontakt** | Otvorí [formulár kontaktu](#contact-form). Potrebuje oprávnenie na zápis. |
-| Pole vyhľadávania | Hľadá v názve firmy, mene a priezvisku, pozícii, ulici, PSČ, meste, IBAN, poznámkach, telefónnych číslach a e-mailových adresách. Kliknutím na **Hľadať** ho použijete. |
+| Pole vyhľadávania | Hľadá v názve firmy, mene a priezvisku, pozícii, ulici, PSČ, meste, IBAN, webovej stránke, poznámkach, telefónnych číslach a e-mailových adresách. Kliknutím na **Hľadať** ho použijete. |
 | **Všetky štítky** / štítok | Ukáže len kontakty s týmto štítkom. Zobrazí sa, až keď existujú štítky. |
 | **Zrušiť filter** | Zruší vyhľadávanie a filter štítkov. Zobrazí sa len, kým je filter aktívny. |
 
@@ -89,6 +89,7 @@ Formulár potom ukáže len polia pre tento druh.
 |---|---|---|
 | **Meno**, **Priezvisko** | Osoba | Meno osoby. Stačí jedna časť. |
 | **Názov firmy** | Firma | Názov firmy. |
+| **Webová stránka** | Firma | Internetová adresa firmy, napr. www.example.org. Ak na začiatku chýba http:// alebo https://, doplní sa https://. |
 | **Firma (nepovinné)** | Osoba | Firma, v ktorej osoba pracuje. Počas písania navrhuje existujúce firmy. Existujúca firma sa prepojí; nový názov túto firmu vytvorí. Pre samostatnú osobu nechajte prázdne. Pri **Upraviť** vymazanie odoberie osobu z firmy. |
 | **Pozícia** | Osoba | Napr. „Úradník, Majiteľ“. |
 | **E-mail**, **Telefón** | Nové kontakty | Prvá e-mailová adresa a telefónne číslo. Ďalšie pridáte neskôr na stránke kontaktu. |
@@ -142,6 +143,7 @@ zachová, čo ste napísali.
 | **Meno**, **Pozícia**, **Firma** (osoba) | Meno osoby, pozícia a odkaz na jej firmu. Zmazaná firma je označená „(zmazaná)“. |
 | **Adresa** | Adresa kontaktu. Pri osobe bez nej adresa firmy, označená **Adresa firmy**. |
 | **IBAN** | IBAN kontaktu. Pri osobe bez neho IBAN firmy, označený **IBAN firmy**. |
+| **Webová stránka** | Webová stránka firmy; otvorí sa na novej karte. Pri osobe stránka jej firmy, označená **Webová stránka firmy**. |
 
 ### Osoby {#people}
 
@@ -216,7 +218,7 @@ Zobrazí sa s oprávnením na mazanie.
 
 | Pole / tlačidlo | Čo robí |
 |---|---|
-| **Zlúčiť do** + **Zlúčiť** | Len na stránke firmy. Pre dva záznamy tej istej firmy (napr. „Müller GmbH“ a „Mueller GmbH“): vyberte firmu, ktorá zostane, kliknite na **Zlúčiť** a potvrďte. Osoby, telefónne čísla, e-mailové adresy, štítky a prepojené faktúry a žiadosti o nákup sa presunú do vybranej firmy. Jej adresa, IBAN a priečinok dokumentov sa doplnia z tejto, kde ich nemá; poznámky sa pridajú k jej poznámkam. Táto firma sa potom zmaže a otvorí sa ponechaná. |
+| **Zlúčiť do** + **Zlúčiť** | Len na stránke firmy. Pre dva záznamy tej istej firmy (napr. „Müller GmbH“ a „Mueller GmbH“): vyberte firmu, ktorá zostane, kliknite na **Zlúčiť** a potvrďte. Osoby, telefónne čísla, e-mailové adresy, štítky a prepojené faktúry a žiadosti o nákup sa presunú do vybranej firmy. Jej adresa, IBAN, webová stránka a priečinok dokumentov sa doplnia z tejto, kde ich nemá; poznámky sa pridajú k jej poznámkam. Táto firma sa potom zmaže a otvorí sa ponechaná. |
 | **Zmazať kontakt** | Po potvrdení zmaže kontakt. Zmizne zo zoznamu a z výberov, ale prepojené faktúry a žiadosti o nákup ho naďalej ukazujú (tam, kde ho ukazujú, označený ako „zmazaný“). Jeho meno sa znova uvoľní. Firmu, ktorá má ešte osoby, nemožno zmazať: „Táto firma má ešte osoby. Najprv ich presuňte alebo zmažte.“ |
 
 ## Štítky kontaktov {#contact-tags}
@@ -241,9 +243,9 @@ na tejto stránke.
 
 **Export CSV** stiahne `external-contacts.csv`: oddelený bodkočiarkou,
 jeden riadok na firmu alebo osobu, so stĺpcami Typ, Firma, Vorname,
-Nachname, Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen,
+Nachname, Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen,
 Telefonnummern, Tags, Notizen (typ, firma, meno, priezvisko, pozícia,
-ulica, PSČ, mesto, IBAN, e-mailové adresy, telefónne čísla, štítky,
+ulica, PSČ, mesto, IBAN, webová stránka, e-mailové adresy, telefónne čísla, štítky,
 poznámky). „Typ“ je „Firma“ alebo „Person“. Každá firma ide prvá, za
 ňou jej ľudia. Viac e-mailových adries, čísel alebo štítkov je v jednej
 bunke, oddelených bodkočiarkami.
@@ -269,7 +271,7 @@ nadpisom a prvými piatimi riadkami. Pre každý stĺpec vyberte pole, do
 ktorého patrí, alebo **— ignorovať —**:
 
 **Typ (firma/osoba)**, **Názov firmy**, **Meno**, **Priezvisko**,
-**Pozícia**, **Ulica**, **PSČ**, **Mesto**, **IBAN**, **E-mailové
+**Pozícia**, **Ulica**, **PSČ**, **Mesto**, **IBAN**, **Webová stránka**, **E-mailové
 adresy**, **Telefónne čísla**, **Štítky**, **Poznámky**.
 
 Parcella pole predvyberie pri bežných nemeckých a anglických nadpisoch
@@ -289,7 +291,10 @@ Ako sa spracuje každý riadok:
 - **Nové kontakty** sa vytvoria pre riadky bez zhody.
 - **Firma osoby:** stĺpec firmy prepojí osobu s firmou tohto názvu,
   ktorá sa v prípade potreby vytvorí. Adresa a IBAN riadku doplnia, čo
-  firme chýba, a pri osobe zostanú len tam, kde sa líšia.
+  firme chýba, a pri osobe zostanú len tam, kde sa líšia. Webová
+  stránka sa doplní firme, ak ešte žiadnu nemá.
+- Riadok, ktorého webová stránka nie je internetová adresa, sa preskočí a
+  nahlási.
 - Úplne prázdne riadky sa preskočia.
 
 Potom zoznam ukáže zhrnutie, napr. „Vytvorené kontakty: 3,

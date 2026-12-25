@@ -25,11 +25,12 @@ requests, tag them, and keep their documents in the club's cloud.
 
 ## Companies and people
 
-- A **company** has a company name, an address, an IBAN and its own
+- A **company** has a company name, an address, an IBAN, a website and its own
   phone numbers and e-mail addresses.
 - A **person** has a first and last name, a position (e.g. "Clerk",
   "Owner") and optionally a company. If the person has no address or
-  IBAN of their own, their page shows the company's.
+  IBAN of their own, their page shows the company's. The website always
+  belongs to the company.
 - Whether a contact is a company or a person is decided when you
   create it and can't be changed later.
 - A company name can exist only once, and so can a person's name
@@ -53,7 +54,7 @@ name for people without a company.
 | **CSV export** | Downloads the list as a CSV file (see [CSV export](#csv-export)). Uses the current search and tag filter. |
 | **Manage tags** | Opens the [tags page](#contact-tags). |
 | **New contact** | Opens the [contact form](#contact-form). Needs write permission. |
-| Search box | Searches company name, first and last name, position, street, postal code, city, IBAN, notes, phone numbers and e-mail addresses. Click **Search** to apply. |
+| Search box | Searches company name, first and last name, position, street, postal code, city, IBAN, website, notes, phone numbers and e-mail addresses. Click **Search** to apply. |
 | **All tags** / a tag | Shows only contacts with that tag. Only shown once tags exist. |
 | **Reset** | Clears search and tag filter. Only shown while a filter is active. |
 
@@ -86,6 +87,7 @@ The form then shows only the fields for that kind.
 |---|---|---|
 | **First name**, **Last name** | Person | The person's name. Either part is enough. |
 | **Company name** | Company | The company's name. |
+| **Website** | Company | The company's web address, e.g. www.example.org. Without http:// or https:// in front, https:// is added. |
 | **Company (optional)** | Person | The company the person works at. Suggests existing companies as you type. An existing company is linked; a new name creates that company. Leave empty for a person on their own. On **Edit**, clearing it removes the person from the company. |
 | **Position** | Person | E.g. "Clerk, Owner". |
 | **Email**, **Phone** | New contacts | The first e-mail address and phone number. Add more later on the contact page. |
@@ -139,6 +141,7 @@ exists." and keeps what you typed.
 | **Name**, **Position**, **Company** (person) | The person's name, position and a link to their company. A deleted company is marked "(deleted)". |
 | **Address** | The contact's address. For a person without one, the company's, marked **Company address**. |
 | **IBAN** | The contact's IBAN. For a person without one, the company's, marked **Company IBAN**. |
+| **Website** | The company's website; opens in a new tab. A person's page shows the one of their company, marked **Company website**. |
 
 ### People
 
@@ -213,7 +216,7 @@ Shown with delete permission.
 
 | Field / button | What it does |
 |---|---|
-| **Merge into** + **Merge** | Only on a company's page. For two entries of the same firm (e.g. "Müller GmbH" and "Mueller GmbH"): choose the company to keep and click **Merge**, then confirm. People, phone numbers, e-mail addresses, tags and linked invoices and purchase requests move to the chosen company. Its address, IBAN and documents folder are filled in from this one where it has none; notes are added to its notes. This company is then deleted, and the kept one opens. |
+| **Merge into** + **Merge** | Only on a company's page. For two entries of the same firm (e.g. "Müller GmbH" and "Mueller GmbH"): choose the company to keep and click **Merge**, then confirm. People, phone numbers, e-mail addresses, tags and linked invoices and purchase requests move to the chosen company. Its address, IBAN, website and documents folder are filled in from this one where it has none; notes are added to its notes. This company is then deleted, and the kept one opens. |
 | **Delete contact** | Deletes the contact after a confirmation. It disappears from the list and the pickers, but linked invoices and purchase requests still show it (marked "deleted" where they show it). Its name becomes free again. A company that still has people can't be deleted: "This company still has people. Move or delete them first." |
 
 ## Contact tags
@@ -238,9 +241,9 @@ page.
 
 **CSV export** downloads `external-contacts.csv`: semicolon-separated,
 one row per company or person, with the columns Typ, Firma, Vorname,
-Nachname, Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen,
+Nachname, Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen,
 Telefonnummern, Tags, Notizen (type, company, first name, last name,
-position, street, postal code, city, IBAN, e-mail addresses, phone
+position, street, postal code, city, IBAN, website, e-mail addresses, phone
 numbers, tags, notes). "Typ" is "Firma" or "Person". Each company comes
 first, followed by its people. Several e-mail addresses, numbers or
 tags share one cell, separated by semicolons.
@@ -267,7 +270,7 @@ goes into, or **— ignore —**:
 
 **Type (company/person)**, **Company name**, **First name**, **Last
 name**, **Position**, **Street**, **Postal code**, **City**, **IBAN**,
-**Email addresses**, **Phone numbers**, **Tags**, **Notes**.
+**Website**, **Email addresses**, **Phone numbers**, **Tags**, **Notes**.
 
 Parcella pre-selects the field for common German and English
 headings, and maps its own export completely. No field is required.
@@ -287,7 +290,8 @@ How each row is handled:
 - **A person's company:** the company column links the person to the
   company of that name, which is created if needed. The row's address
   and IBAN fill in what that company is missing and stay on the person
-  only where they differ.
+  only where they differ. A website goes to the company if it has none yet.
+- A row whose website isn't a web address is skipped and reported.
 - Completely empty rows are skipped.
 
 Afterwards the list shows a summary, e.g. "3 contact(s) created, 1

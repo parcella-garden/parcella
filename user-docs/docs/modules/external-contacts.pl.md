@@ -30,11 +30,12 @@ chmurze stowarzyszenia.
 
 ## Firmy i osoby {#companies-and-people}
 
-- **Firma** ma nazwę firmy, adres, IBAN oraz własne numery telefonów i
+- **Firma** ma nazwę firmy, adres, IBAN, stronę internetową oraz własne numery telefonów i
   adresy e-mail.
 - **Osoba** ma imię i nazwisko, stanowisko (np. „Urzędnik”,
   „Właściciel”) i opcjonalnie firmę. Jeśli osoba nie ma własnego adresu
-  ani IBAN, jej strona pokazuje dane firmy.
+  ani IBAN, jej strona pokazuje dane firmy. Strona internetowa
+  zawsze należy do firmy.
 - To, czy kontakt jest firmą, czy osobą, ustala się przy tworzeniu i
   nie można tego później zmienić.
 - Nazwa firmy może wystąpić tylko raz, tak samo imię i nazwisko osoby
@@ -58,7 +59,7 @@ firmy, według nazwiska.
 | **Eksport CSV** | Pobiera listę jako plik CSV (zob. [Eksport CSV](#csv-export)). Uwzględnia bieżące wyszukiwanie i filtr tagów. |
 | **Zarządzaj tagami** | Otwiera [stronę tagów](#contact-tags). |
 | **Nowy kontakt** | Otwiera [formularz kontaktu](#contact-form). Wymaga prawa zapisu. |
-| Pole wyszukiwania | Przeszukuje nazwę firmy, imię i nazwisko, stanowisko, ulicę, kod pocztowy, miejscowość, IBAN, notatki, numery telefonów i adresy e-mail. Kliknij **Szukaj**, aby zastosować. |
+| Pole wyszukiwania | Przeszukuje nazwę firmy, imię i nazwisko, stanowisko, ulicę, kod pocztowy, miejscowość, IBAN, stronę internetową, notatki, numery telefonów i adresy e-mail. Kliknij **Szukaj**, aby zastosować. |
 | **Wszystkie tagi** / tag | Pokazuje tylko kontakty z tym tagiem. Widoczne, gdy istnieją tagi. |
 | **Wyczyść** | Czyści wyszukiwanie i filtr tagów. Widoczny tylko, gdy filtr jest aktywny. |
 
@@ -91,6 +92,7 @@ Formularz pokazuje wtedy tylko pola dla tego rodzaju.
 |---|---|---|
 | **Imię**, **Nazwisko** | Osoba | Imię i nazwisko osoby. Wystarczy jedna część. |
 | **Nazwa firmy** | Firma | Nazwa firmy. |
+| **Strona internetowa** | Firma | Adres internetowy firmy, np. www.example.org. Jeśli na początku brakuje http:// lub https://, dodawane jest https://. |
 | **Firma (opcjonalnie)** | Osoba | Firma, w której osoba pracuje. Podczas pisania podpowiada istniejące firmy. Istniejąca firma jest łączona; nowa nazwa tworzy tę firmę. Zostaw puste dla osoby niezwiązanej z firmą. Przy **Edytuj** wyczyszczenie usuwa osobę z firmy. |
 | **Stanowisko** | Osoba | Np. „Urzędnik, właściciel”. |
 | **E-mail**, **Telefon** | Nowe kontakty | Pierwszy adres e-mail i numer telefonu. Kolejne dodasz później na stronie kontaktu. |
@@ -144,6 +146,7 @@ to, co wpisałeś.
 | **Imię i nazwisko**, **Stanowisko**, **Firma** (osoba) | Imię i nazwisko osoby, stanowisko i link do jej firmy. Usunięta firma jest odpowiednio oznaczona. |
 | **Adres** | Adres kontaktu. Dla osoby bez adresu adres firmy, oznaczony **Adres firmy**. |
 | **IBAN** | IBAN kontaktu. Dla osoby bez IBAN IBAN firmy, oznaczony **IBAN firmy**. |
+| **Strona internetowa** | Strona internetowa firmy; otwiera się w nowej karcie. Dla osoby strona jej firmy, oznaczona **Strona internetowa firmy**. |
 
 ### Osoby {#people}
 
@@ -219,7 +222,7 @@ Widoczna z prawem usuwania.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
-| **Połącz z** + **Połącz** | Tylko na stronie firmy. Dla dwóch wpisów tej samej firmy (np. „Müller GmbH” i „Mueller GmbH”): wybierz firmę, którą chcesz zachować, kliknij **Połącz** i potwierdź. Osoby, numery telefonów, adresy e-mail, tagi oraz powiązane faktury i wnioski zakupowe przechodzą do wybranej firmy. Jej adres, IBAN i folder dokumentów są uzupełniane z tej firmy tam, gdzie ich nie ma; notatki są dopisywane do jej notatek. Ta firma jest potem usuwana, a otwiera się zachowana. |
+| **Połącz z** + **Połącz** | Tylko na stronie firmy. Dla dwóch wpisów tej samej firmy (np. „Müller GmbH” i „Mueller GmbH”): wybierz firmę, którą chcesz zachować, kliknij **Połącz** i potwierdź. Osoby, numery telefonów, adresy e-mail, tagi oraz powiązane faktury i wnioski zakupowe przechodzą do wybranej firmy. Jej adres, IBAN, strona internetowa i folder dokumentów są uzupełniane z tej firmy tam, gdzie ich nie ma; notatki są dopisywane do jej notatek. Ta firma jest potem usuwana, a otwiera się zachowana. |
 | **Usuń kontakt** | Po potwierdzeniu usuwa kontakt. Znika z listy i z list wyboru, ale powiązane faktury i wnioski zakupowe nadal go pokazują (oznaczonego jako usunięty tam, gdzie go pokazują). Jego nazwa znów jest wolna. Firmy, która ma jeszcze osoby, nie można usunąć: „Ta firma ma jeszcze osoby. Najpierw je przenieś lub usuń.” |
 
 ## Tagi kontaktów {#contact-tags}
@@ -244,9 +247,9 @@ tej stronie.
 
 **Eksport CSV** pobiera `external-contacts.csv`: rozdzielany
 średnikami, jeden wiersz na firmę lub osobę, z kolumnami Typ, Firma,
-Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen,
+Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen,
 Telefonnummern, Tags, Notizen (typ, firma, imię, nazwisko, stanowisko,
-ulica, kod pocztowy, miejscowość, IBAN, adresy e-mail, numery telefonów,
+ulica, kod pocztowy, miejscowość, IBAN, strona internetowa, adresy e-mail, numery telefonów,
 tagi, notatki). „Typ” to „Firma” lub „Person”. Najpierw każda firma, a
 po niej jej osoby. Kilka adresów e-mail, numerów lub tagów dzieli jedną
 komórkę, rozdzielone średnikami.
@@ -273,7 +276,7 @@ którego trafia, albo **— pomiń —**:
 
 **Typ (firma/osoba)**, **Nazwa firmy**, **Imię**, **Nazwisko**,
 **Stanowisko**, **Ulica**, **Kod pocztowy**, **Miejscowość**, **IBAN**,
-**Adresy e-mail**, **Numery telefonów**, **Tagi**, **Notatki**.
+**Strona internetowa**, **Adresy e-mail**, **Numery telefonów**, **Tagi**, **Notatki**.
 
 Parcella wybiera pole wstępnie dla typowych nagłówków niemieckich i
 angielskich i w pełni mapuje swój własny eksport. Żadne pole nie jest
@@ -294,7 +297,9 @@ Jak obsługiwany jest każdy wiersz:
 - **Firma osoby:** kolumna firmy łączy osobę z firmą o tej nazwie,
   tworzoną w razie potrzeby. Adres i IBAN z wiersza uzupełniają to,
   czego brakuje tej firmie, a przy osobie zostają tylko tam, gdzie się
-  różnią.
+  różnią. Strona internetowa trafia do firmy, jeśli ta jeszcze jej nie ma.
+- Wiersz, w którym strona internetowa nie jest adresem internetowym, jest
+  pomijany i zgłaszany.
 - Całkowicie puste wiersze są pomijane.
 
 Potem lista pokazuje podsumowanie, np. „Utworzono kontakty: 3,

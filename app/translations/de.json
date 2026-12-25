@@ -3291,6 +3291,7 @@
       "label_postal_code": "PLZ",
       "label_city": "Ort",
       "label_iban": "IBAN",
+      "label_website": "Webseite",
       "person_header": "Ansprechpartner",
       "label_first_name": "Vorname",
       "label_last_name": "Nachname",
@@ -3319,6 +3320,7 @@
       "label_contact_person": "Ansprechpartner",
       "label_address": "Adresse",
       "label_iban": "IBAN",
+      "label_website": "Webseite",
       "phones_header": "Telefonnummern",
       "no_phones": "Keine Telefonnummern.",
       "emails_header": "E-Mail-Adressen",
@@ -3341,6 +3343,7 @@
       "label_position": "Position",
       "company_address_hint": "Adresse der Firma",
       "company_iban_hint": "IBAN der Firma",
+      "company_website_hint": "Webseite der Firma",
       "people_header": "Personen",
       "add_person": "Person hinzufügen",
       "no_people": "Noch keine Personen bei dieser Firma."
@@ -3383,7 +3386,8 @@
       "company_not_found": "Firma nicht gefunden.",
       "company_has_people": "Diese Firma hat noch Personen. Bitte erst verschieben oder löschen.",
       "merge_invalid": "Nur eine Firma kann mit einer anderen, bestehenden Firma zusammengeführt werden.",
-      "kind_fixed": "Ein Kontakt kann nicht zwischen Firma und Person wechseln."
+      "kind_fixed": "Ein Kontakt kann nicht zwischen Firma und Person wechseln.",
+      "website_invalid": "Die Webseite muss eine Internetadresse sein, z. B. www.example.org."
     },
     "import": {
       "empty_error": "Die CSV-Datei ist leer.",
@@ -3404,6 +3408,7 @@
       "map_field_postal_code": "PLZ",
       "map_field_city": "Ort",
       "map_field_iban": "IBAN",
+      "map_field_website": "Webseite",
       "map_field_email_addresses": "E-Mail-Adressen",
       "map_field_phone_numbers": "Telefonnummern",
       "map_field_tags": "Tags",

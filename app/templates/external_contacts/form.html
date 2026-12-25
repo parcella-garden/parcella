@@ -72,6 +72,11 @@
                                placeholder="{{ t('external_contacts.form.position_placeholder') }}">
                     </div>
                     <div class="col-12 form-text mt-1">{{ t('external_contacts.form.name_unique_help') }}</div>
+                    <div class="col-12" {{ shown_for('COMPANY') }}>
+                        <label class="form-label fw-semibold" for="website">{{ t('external_contacts.form.label_website') }}</label>
+                        <input type="text" inputmode="url" name="website" id="website" class="form-control" maxlength="2048"
+                               placeholder="www.example.org" value="{{ field('website') }}">
+                    </div>
                     {% if not contact %}
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">{{ t('external_contacts.form.label_email') }}</label>

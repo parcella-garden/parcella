@@ -64,6 +64,8 @@ class ExternalContact(Base):
     city: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
 
     iban: Mapped[Optional[str]] = mapped_column(String(34), nullable=True)
+    # Companies only; always http(s), it's rendered as a link (clean_website()).
+    website: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     # Documents received from / sent to this contact: the name of one

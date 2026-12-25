@@ -32,12 +32,12 @@ documents dans le cloud de l'association.
 
 ## Entreprises et personnes {#companies-and-people}
 
-- Une **entreprise** a un nom d'entreprise, une adresse, un IBAN et ses
+- Une **entreprise** a un nom d'entreprise, une adresse, un IBAN, un site web et ses
   propres numéros de téléphone et adresses e-mail.
 - Une **personne** a un prénom et un nom, une fonction (par ex.
   « Employé », « Gérant ») et éventuellement une entreprise. Si la
   personne n'a pas d'adresse ou d'IBAN propre, sa page affiche ceux de
-  l'entreprise.
+  l'entreprise. Le site web appartient toujours à l'entreprise.
 - Qu'un contact soit une entreprise ou une personne se décide à sa
   création et ne peut plus être changé ensuite.
 - Un nom d'entreprise ne peut exister qu'une fois, de même que le nom
@@ -61,7 +61,7 @@ l'entreprise, ou du nom de famille pour les personnes sans entreprise.
 | **Export CSV** | Télécharge la liste sous forme de fichier CSV (voir [Export CSV](#csv-export)). Utilise la recherche et le filtre d'étiquette actuels. |
 | **Gérer les étiquettes** | Ouvre la [page des étiquettes](#contact-tags). |
 | **Nouveau contact** | Ouvre le [formulaire de contact](#contact-form). Nécessite le droit d'écriture. |
-| Champ de recherche | Cherche dans le nom de l'entreprise, le prénom et le nom, la fonction, la rue, le code postal, la ville, l'IBAN, les notes, les numéros de téléphone et les adresses e-mail. Cliquez sur **Rechercher** pour appliquer. |
+| Champ de recherche | Cherche dans le nom de l'entreprise, le prénom et le nom, la fonction, la rue, le code postal, la ville, l'IBAN, le site web, les notes, les numéros de téléphone et les adresses e-mail. Cliquez sur **Rechercher** pour appliquer. |
 | **Toutes les étiquettes** / une étiquette | N'affiche que les contacts avec cette étiquette. Affiché seulement une fois que des étiquettes existent. |
 | **Réinitialiser** | Efface la recherche et le filtre d'étiquette. Affiché seulement tant qu'un filtre est actif. |
 
@@ -97,6 +97,7 @@ type.
 |---|---|---|
 | **Prénom**, **Nom** | Personne | Le nom de la personne. L'un des deux suffit. |
 | **Nom de l'entreprise** | Entreprise | Le nom de l'entreprise. |
+| **Site web** | Entreprise | L'adresse Internet de l'entreprise, par ex. www.example.org. Sans http:// ou https:// au début, https:// est ajouté. |
 | **Entreprise (facultatif)** | Personne | L'entreprise où travaille la personne. Propose les entreprises existantes pendant la saisie. Une entreprise existante est reliée ; un nouveau nom crée cette entreprise. Laissez vide pour une personne seule. Lors d'une **Modification**, le vider retire la personne de l'entreprise. |
 | **Fonction** | Personne | Par ex. « Employé, Gérant ». |
 | **E-mail**, **Téléphone** | Nouveaux contacts | La première adresse e-mail et le premier numéro de téléphone. Ajoutez-en d'autres plus tard sur la page du contact. |
@@ -154,6 +155,7 @@ avez saisi.
 | **Nom**, **Fonction**, **Entreprise** (personne) | Le nom de la personne, sa fonction et un lien vers son entreprise. Une entreprise supprimée est marquée « (supprimé) ». |
 | **Adresse** | L'adresse du contact. Pour une personne qui n'en a pas, celle de l'entreprise, marquée **Adresse de l'entreprise**. |
 | **IBAN** | L'IBAN du contact. Pour une personne qui n'en a pas, celui de l'entreprise, marqué **IBAN de l'entreprise**. |
+| **Site web** | Le site web de l'entreprise ; s'ouvre dans un nouvel onglet. Pour une personne, celui de son entreprise, marqué **Site web de l'entreprise**. |
 
 ### Personnes {#people}
 
@@ -234,7 +236,7 @@ Affichée avec le droit de suppression.
 
 | Champ / bouton | Ce qu'il fait |
 |---|---|
-| **Fusionner avec** + **Fusionner** | Seulement sur la page d'une entreprise. Pour deux entrées de la même société (par ex. « Müller GmbH » et « Mueller GmbH ») : choisissez l'entreprise à conserver et cliquez sur **Fusionner**, puis confirmez. Les personnes, numéros de téléphone, adresses e-mail, étiquettes et factures et demandes d'achat reliées passent à l'entreprise choisie. Son adresse, son IBAN et son dossier de documents sont complétés à partir de celle-ci là où ils manquent ; les notes sont ajoutées à ses notes. Cette entreprise est ensuite supprimée, et celle conservée s'ouvre. |
+| **Fusionner avec** + **Fusionner** | Seulement sur la page d'une entreprise. Pour deux entrées de la même société (par ex. « Müller GmbH » et « Mueller GmbH ») : choisissez l'entreprise à conserver et cliquez sur **Fusionner**, puis confirmez. Les personnes, numéros de téléphone, adresses e-mail, étiquettes et factures et demandes d'achat reliées passent à l'entreprise choisie. Son adresse, son IBAN, son site web et son dossier de documents sont complétés à partir de celle-ci là où ils manquent ; les notes sont ajoutées à ses notes. Cette entreprise est ensuite supprimée, et celle conservée s'ouvre. |
 | **Supprimer le contact** | Supprime le contact après confirmation. Il disparaît de la liste et des sélecteurs, mais les factures et demandes d'achat reliées l'affichent toujours (marqué « supprimé » là où elles l'affichent). Son nom redevient libre. Une entreprise qui a encore des personnes ne peut pas être supprimée : « Cette entreprise a encore des personnes. Déplacez-les ou supprimez-les d'abord. » |
 
 ## Étiquettes des contacts {#contact-tags}
@@ -261,8 +263,8 @@ de contact, pas sur cette page.
 **Export CSV** télécharge `external-contacts.csv` : séparé par des
 points-virgules, une ligne par entreprise ou personne, avec les colonnes
 Typ, Firma, Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN,
-E-Mail-Adressen, Telefonnummern, Tags, Notizen (type, entreprise,
-prénom, nom, fonction, rue, code postal, ville, IBAN, adresses e-mail,
+Webseite, E-Mail-Adressen, Telefonnummern, Tags, Notizen (type, entreprise,
+prénom, nom, fonction, rue, code postal, ville, IBAN, site web, adresses e-mail,
 numéros de téléphone, étiquettes, notes). « Typ » vaut « Firma » ou
 « Person ». Chaque entreprise vient en premier, suivie de ses personnes.
 Plusieurs adresses e-mail, numéros ou étiquettes partagent une cellule,
@@ -291,7 +293,7 @@ colonne, choisissez le champ dans lequel elle va, ou **— ignorer —** :
 
 **Type (entreprise/personne)**, **Nom de l'entreprise**, **Prénom**,
 **Nom**, **Fonction**, **Rue**, **Code postal**, **Ville**, **IBAN**,
-**Adresses e-mail**, **Numéros de téléphone**, **Étiquettes**, **Notes**.
+**Site web**, **Adresses e-mail**, **Numéros de téléphone**, **Étiquettes**, **Notes**.
 
 Parcella présélectionne le champ pour les en-têtes allemands et anglais
 courants, et associe complètement son propre export. Aucun champ n'est
@@ -314,7 +316,10 @@ Comment chaque ligne est traitée :
 - **L'entreprise d'une personne :** la colonne entreprise relie la
   personne à l'entreprise de ce nom, créée si nécessaire. L'adresse et
   l'IBAN de la ligne complètent ce qui manque à cette entreprise et ne
-  restent sur la personne que là où ils diffèrent.
+  restent sur la personne que là où ils diffèrent. Un site web va à
+  l'entreprise si elle n'en a pas encore.
+- Une ligne dont le site web n'est pas une adresse Internet est ignorée et
+  signalée.
 - Les lignes complètement vides sont ignorées.
 
 Ensuite, la liste affiche un résumé, par ex. « 3 contact(s) créé(s),
