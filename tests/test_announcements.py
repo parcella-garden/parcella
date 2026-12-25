@@ -1894,10 +1894,52 @@ async def test_list_comes_in_batches(client, admin_user):
     page = (await client.get("/announcements/")).text
     first = re.findall(r"News \d\d", page)
     assert len(first) == 30 and set(first[:2]) == {"News 58", "News 59"}
-    assert 'data-offset="30"' in page
+    assert 'data-url="/announcements/rows?offset=30"' in page
 
     rest = await client.get("/announcements/rows?offset=30")
     second = re.findall(r"News \d\d", rest.text)
     assert len(set(first + second)) == 60 == len(first + second)
     assert "more-rows" not in rest.text and "<html" not in rest.text  # exactly full: no empty third batch
     assert (await client.get("/announcements/rows?offset=-1")).status_code == 422
+
+
+async def test_list_search_covers_all_texts_and_all_batches(client, admin_user):
+    """Issue #531: the search also finds messages not scrolled to yet, and
+    the next batch stays within the results."""
+    import html
+    import re
+    from datetime import datetime, timedelta, timezone
+    from app.database import AsyncSessionLocal
+    from app.models import Announcement
+    await _enable_module(client, auth_header(await login(client, "admin@example.com")))
+    await web_login(client, "admin@example.com")
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    async with AsyncSessionLocal() as session:
+        session.add_all([
+            Announcement(title="In the text", body_markdown="Das **Öffnen** der Schranke", created_at=start),
+            Announcement(title="In the summary", body_markdown="x", summary="öffnen", created_at=start),
+            Announcement(title="In the print text", body_markdown="x", print_text_override="öffnen", created_at=start),
+            Announcement(title="Water & 100% off", body_markdown="x", created_at=start),
+        ] + [
+            Announcement(title=f"{'Water & tap' if n % 2 else 'Other'} {n:02}", body_markdown="x",
+                         created_at=start + timedelta(days=n + 1))
+            for n in range(70)
+        ])
+        await session.commit()
+
+    def titles(page):
+        return re.findall(r'class="text-decoration-none fw-semibold"[^>]*>([^<]*)</a>', html.unescape(page))
+
+    found = titles((await client.get("/announcements/", params={"search": " öffnen "})).text)
+    assert sorted(found) == ["In the print text", "In the summary", "In the text"]
+    assert titles((await client.get("/announcements/", params={"search": "0%"})).text) == ["Water & 100% off"]
+
+    page = (await client.get("/announcements/", params={"search": "water &"})).text
+    next_url = html.unescape(re.search(r'data-url="([^"]+)"', page).group(1))
+    rest = (await client.get(next_url)).text
+    both = titles(page) + titles(rest)
+    assert len(titles(page)) == 30 and len(both) == len(set(both)) == 36
+    assert all(t.startswith("Water & ") for t in both) and "more-rows" not in rest
+
+    nothing = (await client.get("/announcements/", params={"search": '"><script>x'})).text
+    assert titles(nothing) == [] and '"><script>x' not in nothing

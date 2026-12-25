@@ -43,6 +43,11 @@ stronie.
 Otwórz **Ogłoszenia** w menu. Lista pokazuje wszystkie ogłoszenia, od
 najnowszych: najpierw 30, kolejne pojawiają się podczas przewijania w dół.
 
+**Szukaj** przeszukuje tytuł, tekst, streszczenie i tekst do druku
+wszystkich ogłoszeń, nie tylko widocznych na ekranie; wielkość liter nie
+ma znaczenia. **Resetuj** pokazuje znów całą listę. Gdy nic nie pasuje,
+lista mówi **Nie znaleziono ogłoszeń dla „...”.**
+
 | Kolumna / przycisk | Co pokazuje |
 |---|---|
 | **Nowe ogłoszenie** | Otwiera pusty formularz aktualności stowarzyszenia. |

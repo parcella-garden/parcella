@@ -2069,7 +2069,11 @@
       "channel_state_sent": "done",
       "channel_state_sending": "sending",
       "channel_state_failed": "failed",
-      "channel_state_none": "not yet"
+      "channel_state_none": "not yet",
+      "search_placeholder": "Title or text…",
+      "search_button": "Search",
+      "reset_button": "Reset",
+      "empty_search": "No announcements found for \"{query}\"."
     },
     "form": {
       "title": "Announcement",

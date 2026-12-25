@@ -44,6 +44,11 @@ Open **Mededelingen** in het menu. De lijst toont alle mededelingen, de
 nieuwste eerst: eerst 30, er verschijnen er meer als u naar beneden
 scrolt.
 
+**Zoeken** doorzoekt titel, tekst, samenvatting en printtekst van alle
+mededelingen, niet alleen die in beeld; hoofdletters maken niet uit.
+**Wissen** toont weer de hele lijst. Is er niets gevonden, dan zegt de
+lijst **Geen mededelingen gevonden voor "...".**
+
 | Kolom / knop | Wat ze toont |
 |---|---|
 | **Nieuwe mededeling** | Opent een leeg formulier voor verenigingsnieuws. |
