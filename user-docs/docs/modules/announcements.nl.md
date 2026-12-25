@@ -106,7 +106,9 @@ Het venster biedt twee manieren om af te ronden:
   kunt aanpassen en elk kanaal apart kunt starten. Dit is de veilige weg.
 - **Snel versturen** start meteen alle aangevinkte kanalen. Vooraf toont een
   vraag de kanalen met het aantal ontvangers. Een e-mail kan niet worden
-  teruggehaald.
+  teruggehaald. Het kan alleen voor e-mail en website: zodra **Afdrukbare
+  PDF** of **Brieven** is aangevinkt, verdwijnt de knop, want drukwerk
+  controleert u beter vooraf. Kies dan het concept.
 
 ### De teksteditor {#the-text-editor}
 

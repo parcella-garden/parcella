@@ -506,11 +506,11 @@ board/admin with the module on).
 - `GET /announcements/compose` returns the form as an HTML fragment
   (JSON `{state, html}`), for the same audience parameters as `/new`.
 - `POST /announcements/compose` with `action`:
-  - `send` saves the message and runs the ticked channels through the
-    send page's own helpers (`start_email_channel`,
-    `push_website_draft`, `generate_print_channel`,
-    `generate_letter_channel`), so ADR 0087's rules hold. Generated PDFs
-    come back base64-encoded in `downloads` and the browser saves them.
+  - `send` ("Quick send") saves the message and runs the ticked channels
+    through the send page's own helpers (`start_email_channel`,
+    `push_website_draft`), so ADR 0087's rules hold. Email and website
+    only: with print or letters ticked the button is hidden and the
+    server answers 400 before saving anything (issue #533).
   - `draft` only saves.
   - `test` saves a draft and sends a test email; the popup keeps working
     on that draft (`announcement_id`) until something is delivered (a 409

@@ -106,7 +106,9 @@ Im Fenster gibt es zwei Wege zum Abschluss:
   auslösen. Das ist der sichere Weg.
 - **Schnellversand** löst sofort alle angehakten Kanäle aus. Vorher zeigt
   eine Rückfrage die Kanäle mit der Zahl der Empfänger. Eine E-Mail lässt
-  sich nicht zurückholen.
+  sich nicht zurückholen. Es gibt ihn nur für E-Mail und Website: Sobald
+  **Druckbares PDF** oder **Briefe** angehakt ist, verschwindet der Knopf,
+  denn Gedrucktes solltest du vorher prüfen. Nimm dann den Entwurf.
 
 ### Der Texteditor {#the-text-editor}
 

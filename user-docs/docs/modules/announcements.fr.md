@@ -110,7 +110,9 @@ La fenêtre propose deux façons de terminer :
   séparément. C'est la voie sûre.
 - **Envoi rapide** lance aussitôt tous les canaux cochés. Auparavant, une
   question indique les canaux avec le nombre de destinataires. Un e-mail ne
-  peut pas être rappelé.
+  peut pas être rappelé. Il n'existe que pour l'e-mail et le site web : dès
+  que **PDF imprimable** ou **Courriers** est coché, le bouton disparaît, car
+  mieux vaut vérifier avant d'imprimer. Passez alors par le brouillon.
 
 ### L'éditeur de texte {#the-text-editor}
 

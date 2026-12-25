@@ -99,7 +99,9 @@ The popup has two ways to finish:
   on its own. This is the safe way.
 - **Quick send** runs every channel you ticked right away. Before that, it
   lists the channels with the number of recipients and asks once more. An
-  e-mail can't be called back.
+  e-mail can't be called back. It's only there for e-mail and website: once
+  **Printable PDF** or **Letters** is ticked, the button disappears, because
+  paper is worth a check before it's printed. Take the draft then.
 
 ### The text editor
 

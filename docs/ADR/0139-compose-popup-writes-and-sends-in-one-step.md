@@ -62,6 +62,9 @@ send" became "Quick send", outlined in red, and asks before it runs *any*
 channel, naming each ticked one with its number of recipients; before, it
 only asked for email. Going through the draft is the safer way, because
 the print text can only be adjusted on the message's page (kermie's call).
+For the same reason quick send is for digital channels only: ticking
+print or letters hides it and the server refuses it. The popup therefore
+no longer creates or downloads PDFs (point 3).
 
 **Rejected alternatives:**
 

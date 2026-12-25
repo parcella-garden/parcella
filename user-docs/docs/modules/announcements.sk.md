@@ -103,7 +103,9 @@ Okno ponúka dva spôsoby dokončenia:
   [text vytlačeného oznamu](#the-printed-notice) a spustiť každý kanál
   zvlášť. To je bezpečná cesta.
 - **Rýchle odoslanie** hneď spustí všetky zaškrtnuté kanály. Predtým otázka
-  ukáže kanály s počtom príjemcov. E-mail sa nedá vziať späť.
+  ukáže kanály s počtom príjemcov. E-mail sa nedá vziať späť. Je iba pre
+  e-mail a web: keď zaškrtnete **Tlačiteľné PDF** alebo **Listy**, tlačidlo
+  zmizne, lebo tlač je lepšie vopred skontrolovať. Použite vtedy koncept.
 
 ### Textový editor {#the-text-editor}
 

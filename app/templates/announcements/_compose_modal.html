@@ -113,6 +113,13 @@
             image.classList.toggle('is-invalid', tooLarge);
             form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = tooLarge; });
         });
+        // Paper is checked on the message's page first, so no quick send with it (issue #533).
+        function offerQuickSend() {
+            document.getElementById('compose-send').classList.toggle(
+                'd-none', !!form.querySelector('#compose-channel-PRINT:checked, #compose-channel-LETTER:checked'));
+        }
+        form.addEventListener('change', offerQuickSend);
+        offerQuickSend();
         form.addEventListener('submit', submit);
         setUpNotePicker(form);
     }
@@ -205,20 +212,6 @@
         });
     }
 
-    function download(file) {
-        const raw = atob(file.data);
-        const bytes = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-        const url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
-    }
-
     async function submit(event) {
         event.preventDefault();
         const form = event.target;
@@ -245,7 +238,6 @@
             if (!result.html) throw new Error(result.detail || response.status);
             if (result.state === 'done') changedSomething = true;
             await show(result.html);
-            (result.downloads || []).forEach(download);
         } catch (e) {
             showFailure();
         }

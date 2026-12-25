@@ -105,7 +105,9 @@ W oknie są dwa sposoby zakończenia:
   każdy kanał osobno. To bezpieczna droga.
 - **Szybka wysyłka** od razu uruchamia wszystkie zaznaczone kanały. Najpierw
   pojawia się pytanie z listą kanałów i liczbą odbiorców. E-maila nie da się
-  cofnąć.
+  cofnąć. Działa tylko dla e-maila i strony internetowej: gdy zaznaczysz
+  **PDF do druku** lub **Listy**, przycisk znika, bo wydruk warto najpierw
+  sprawdzić. Wybierz wtedy szkic.
 
 ### Edytor tekstu {#the-text-editor}
 
