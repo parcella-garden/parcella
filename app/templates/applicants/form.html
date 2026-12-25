@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_custom_fields.html" import form_card with context %}
 {% block title %}{{ t('applicants.form.title') }}{% endblock %}
 {% block page_title %}{{ t('applicants.form.title') }}{% endblock %}
 
@@ -10,7 +11,7 @@
 
 {% block content %}
 <div style="max-width: 640px;">
-    {% if error %}<div class="alert alert-danger">{{ t(error) }}</div>{% endif %}
+    {% if error %}<div class="alert alert-danger">{{ t(error, **(error_params or {})) }}</div>{% endif %}
     <form method="post" action="/applicants/new">
         {{ csrf_field() }}
         <div class="card">
@@ -19,10 +20,9 @@
                 <p class="text-muted" style="font-size: 0.85rem;">{{ t('applicants.form.manual_hint') }}</p>
                 {% include "applicants/_fields.html" %}
             </div>
-            <div class="card-footer">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('applicants.form.save') }}</button>
-            </div>
         </div>
+        {{ form_card(custom_fields, custom_values) }}
+        <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-check-lg me-1"></i>{{ t('applicants.form.save') }}</button>
     </form>
 </div>
 {% endblock %}

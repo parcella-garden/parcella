@@ -189,6 +189,14 @@ a general mailer (that's "Writing to applicants" above).
 - Logic: `send_contact_email()`, `contact_template()`,
   `fill_contact_template()` in `app/services/applicants.py`.
 
+## Custom fields (issue #523)
+
+The club's own fields (`docs/module-custom-fields.md`): a card on the
+"new" form and the application page, a filter on the list, changes in
+the status history, `/api/v1/applicants/{id}/custom-fields`. They are
+the board's notes, so the public form doesn't offer them. A refused form
+(web) now comes back with everything typed.
+
 ## Known gaps
 
 - Handing over a parcel copies only name, email and phone. Address, IBAN

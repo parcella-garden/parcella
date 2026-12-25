@@ -1,4 +1,4 @@
-# Custom fields (members, parcels, inspection checklist, external contacts)
+# Custom fields (members, parcels, inspection checklist, external contacts, applicants)
 
 Issue #443, [ADR 0147](./ADR/0147-custom-fields.md). Fields of the club's
 own on members and parcels, set up by a system admin; not a toggleable
@@ -7,10 +7,11 @@ module (no fields defined = nothing shows).
 ## Data model
 
 ```
-custom_fields          target MEMBER|PARCEL|INSPECTION|EXTERNAL_CONTACT, parent_id (-> group), key (fixed slug), label,
+custom_fields          target MEMBER|PARCEL|INSPECTION|EXTERNAL_CONTACT|APPLICANT, parent_id (-> group), key (fixed slug), label,
                        kind TEXT|LONG_TEXT|NUMBER|DATE|YEAR|CHECKBOX|CHOICE|GROUP, unit, options (JSON),
                        required, position, archived_at
-custom_field_values    field_id, exactly one of member_id / parcel_id / inspection_id / external_contact_id,
+custom_field_values    field_id, exactly one of member_id / parcel_id / inspection_id / external_contact_id /
+                       applicant_id,
                        value_text | value_number | value_date | value_bool
 ```
 
@@ -41,7 +42,8 @@ custom_field_values    field_id, exactly one of member_id / parcel_id / inspecti
 - `app/routers/api_custom_fields.py` -- `GET /api/v1/custom-fields?target=`,
   `GET|PUT /api/v1/members/{id}/custom-fields`,
   `GET|PUT /api/v1/parcels/{id}/custom-fields`,
-  `GET|PUT /api/v1/external-contacts/{id}/custom-fields`.
+  `GET|PUT /api/v1/external-contacts/{id}/custom-fields`,
+  `GET|PUT /api/v1/applicants/{id}/custom-fields`.
 
 ## Hooks in the member and parcel modules
 
@@ -77,8 +79,19 @@ migration 0146). One set of fields for companies and people.
   takes the submitted form.
 - `merge_companies()` moves the values the target doesn't have.
 - The definitions endpoint asks for `external_contacts` read for this
-  target, `members_parcels` read for the others.
+  target (applicants: `applicants` read), `members_parcels` read for the
+  others.
 - `TARGET_MODULES`: which module's flag shows the admin tab.
+
+## Fifth target: applicants
+
+Issue #523 added `APPLICANT` (values in `applicant_id`, migration 0147).
+
+- The history entity is `Applicant`, the one the application page shows
+  and `delete_applicant()` / the retention purge remove. So deleting an
+  applicant leaves no values and no old values behind (ADR 0091).
+- Not on the public application form, and a handover doesn't copy the
+  values to the member. No CSV: applicants have none.
 
 ## Known gaps
 
@@ -89,4 +102,4 @@ migration 0146). One set of fields for companies and people.
   label; **the member and contact pages have no history view
   yet**.
 - Labels have no translations.
-- No inventory, metering points or applicants yet.
+- No inventory or metering points yet.

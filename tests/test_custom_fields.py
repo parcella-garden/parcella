@@ -511,4 +511,61 @@ async def test_contact_fields_need_the_contacts_permission(client):
         await db.commit()
     headers = auth_header(await login(client, "plain@example.com"))
     assert (await client.get("/api/v1/custom-fields?target=EXTERNAL_CONTACT", headers=headers)).status_code == 403
+    assert (await client.get("/api/v1/custom-fields?target=APPLICANT", headers=headers)).status_code == 403
     assert (await client.get("/api/v1/custom-fields?target=MEMBER", headers=headers)).status_code == 200
+
+
+async def test_applicants_have_custom_fields(client, admin_user):
+    """Issue #523: form, page with history, list filter, API; all gone with the applicant."""
+    from app.models import Applicant, ChangeHistory
+    from tests.conftest import auth_header, login
+    await web_login(client, "admin@example.com")
+    assert "target=APPLICANT" in (await client.get("/admin/custom-fields")).text
+    size = await _add(client, "APPLICANT", "Wanted size", "NUMBER", unit="m²")
+    district = await _add(client, "APPLICANT", "District", "CHOICE", options="North\nSouth")
+
+    def form(email, **custom):
+        return {"email": email, "custom_fields_present": "1", **custom}
+
+    # A value that doesn't fit: nothing is created, everything typed stays.
+    refused = await client.post("/applicants/new", data=form("anna@example.org", **{f"cf_{size.id}": "big"}))
+    assert refused.status_code == 400 and "“Wanted size” must be a number." in refused.text
+    assert 'value="anna@example.org"' in refused.text and 'value="big"' in refused.text
+    async with AsyncSessionLocal() as db:
+        assert (await db.scalars(select(Applicant))).all() == []
+
+    r = await client.post("/applicants/new", data=form(
+        "anna@example.org", **{f"cf_{size.id}": "250", f"cf_{district.id}": "North"}))
+    anna = r.headers["location"].split("/")[-1]
+    await client.post("/applicants/new", data=form("bert@example.org"))
+    page = (await client.get(f"/applicants/{anna}")).text
+    assert 'value="250"' in page and "District:" in page  # the form, and the history below
+
+    refused = await client.post(f"/applicants/{anna}/edit", data={
+        **form("typed@example.org"), "status": "CONTACTED", f"cf_{size.id}": "x"})
+    assert refused.status_code == 400 and 'value="typed@example.org"' in refused.text
+    assert '<option value="CONTACTED" selected>' in refused.text
+    # An invalid address refuses the custom fields too.
+    refused = await client.post(f"/applicants/{anna}/edit", data=form("nonsense", **{f"cf_{size.id}": "999"}))
+    assert refused.status_code == 400
+    r = await client.post(f"/applicants/{anna}/edit", data=form(
+        "anna@example.org", **{f"cf_{size.id}": "300", f"cf_{district.id}": "North"}))
+    assert r.status_code == 303
+
+    query = {"cf_field": district.id, "cf_value": "=North"}
+    listed = (await client.get("/applicants/", params={"filter": "all", **query})).text
+    assert "anna@example.org" in listed and "bert@example.org" not in listed
+    assert f"filter=open&amp;cf_field={district.id}&amp;cf_value=%3DNorth" in listed  # kept by the status buttons
+    assert "bert@example.org" in (await client.get("/applicants/", params={"filter": "all", "cf_field": district.id})).text
+
+    headers = auth_header(await login(client, "admin@example.com"))
+    url = f"/api/v1/applicants/{anna}/custom-fields"
+    assert (await client.get(url, headers=headers)).json() == {"wanted-size": "300", "district": "North"}
+    assert (await client.put(url, headers=headers, json={"district": "South"})).json()["district"] == "South"
+    assert len((await client.get("/api/v1/custom-fields?target=APPLICANT", headers=headers)).json()) == 2
+
+    # Deleting an applicant leaves nothing of them behind (ADR 0091).
+    assert (await client.post(f"/applicants/{anna}/delete")).status_code == 303
+    async with AsyncSessionLocal() as db:
+        assert (await db.scalars(select(CustomFieldValue))).all() == []
+        assert (await db.scalars(select(ChangeHistory).where(ChangeHistory.entity_id == anna))).all() == []

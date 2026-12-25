@@ -140,8 +140,9 @@ async def update_applicant(
 
 
 async def delete_applicant(db, applicant: Applicant) -> None:
-    """Hard delete -- see ADR 0091. Its change_history rows go too: they
-    carry nothing personal, but would be orphans pointing at nothing."""
+    """Hard delete -- see ADR 0091. Its custom field
+    values go by cascade, its change_history rows here: they can hold old
+    values of custom fields (issue #523)."""
     await db.execute(delete(ChangeHistory).where(
         ChangeHistory.entity_type == "Applicant", ChangeHistory.entity_id == applicant.id,
     ))

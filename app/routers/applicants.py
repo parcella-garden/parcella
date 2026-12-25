@@ -12,6 +12,7 @@ historization).
 The public side -- the application form on the club website -- lives in
 app/routers/api_public.py, behind its own module flag.
 """
+import urllib.parse
 from datetime import date
 from typing import List, Optional
 
@@ -23,7 +24,7 @@ from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models import (
-    APPLICANT_OPEN_STATUSES, Applicant, ApplicantSource, ApplicantStatus, ChangeHistory,
+    APPLICANT_OPEN_STATUSES, Applicant, ApplicantSource, ApplicantStatus, ChangeHistory, CustomFieldTarget,
 )
 from app.permissions import require_permission
 from app.module_flags import require_module
@@ -32,6 +33,7 @@ from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
 from app.routers.signatures import lease_panel, signature_panel
 from app.services.signatures import takeover_preview as signature_takeover
+from app.services import custom_fields as cf
 from app.services.errors import ServiceError
 from app.services.applicants import (
     contact_template, create_applicant, delete_applicant, fill_contact_template, find_red_flags,
@@ -46,6 +48,8 @@ router = APIRouter(
     tags=["applicants"],
     dependencies=[Depends(require_module("applicants"))],
 )
+
+CF_TARGET = CustomFieldTarget.APPLICANT
 
 # ?filter= on the list page. The default is "new" while there are new
 # applications, "open" otherwise (issue #254); the dashboard card counts
@@ -77,7 +81,10 @@ def _form_values(form) -> dict:
 # ---------------------------------------------------------------------------
 
 @router.get("/", response_class=HTMLResponse)
-async def applicants_list(request: Request, filter: str = "", search: str = "", db: AsyncSession = Depends(get_db)):
+async def applicants_list(
+    request: Request, filter: str = "", search: str = "", cf_field: str = "", cf_value: str = "",
+    db: AsyncSession = Depends(get_db),
+):
     user = await require_permission(request, db, "applicants", "read")
     new_count = await db.scalar(
         select(func.count()).select_from(Applicant).where(Applicant.status == ApplicantStatus.NEW)
@@ -99,6 +106,11 @@ async def applicants_list(request: Request, filter: str = "", search: str = "", 
             Applicant.email.ilike(pattern), Applicant.phone.ilike(pattern),
             Applicant.message.ilike(pattern), Applicant.board_note.ilike(pattern),
         ))
+    # A field picked without a value yet doesn't filter, it only offers its values.
+    cf_active, cf_value = cf.clean_filter(cf_field, cf_value)
+    custom = cf.filter_condition(CF_TARGET, Applicant.id, cf_active, cf_value)
+    if custom is not None:
+        query = query.where(custom)
     applicants = (await db.execute(query)).scalars().all()
 
     # How often each listed address has applied in total -- a hint for
@@ -116,6 +128,11 @@ async def applicants_list(request: Request, filter: str = "", search: str = "", 
         "request": request, "user": user, "applicants": applicants,
         "filter": filter, "search": search, "application_counts": counts, "new_count": new_count,
         "red_flags": await _red_flags(request, db, applicants),
+        "cf_field": cf_field[:36], "cf_value": cf_value, **await cf.filter_context(db, CF_TARGET, cf_field[:36]),
+        # What the status buttons keep.
+        "list_query": urllib.parse.urlencode({
+            k: v for k, v in (("search", search), ("cf_field", cf_active), ("cf_value", cf_value)) if v
+        }),
     })
 
 
@@ -128,21 +145,27 @@ async def applicant_new_page(request: Request, db: AsyncSession = Depends(get_db
     user = await require_permission(request, db, "applicants", "write")
     return templates.TemplateResponse(request, "applicants/form.html", {
         "request": request, "user": user, "values": {}, "today": date.today(),
+        **await cf.form_context(db, CF_TARGET, None),
     })
 
 
 @router.post("/new")
 async def applicant_create(request: Request, db: AsyncSession = Depends(get_db)):
     user = await require_permission(request, db, "applicants", "write")
-    values = _form_values(await request.form())
+    form = await request.form()
+    values = _form_values(form)
     try:
+        await cf.check_form_values(db, CF_TARGET, form)
         applicant = await create_applicant(
             db, **values, source=ApplicantSource.MANUAL, created_by_id=user.id,
         )
     except ServiceError as e:
         return templates.TemplateResponse(request, "applicants/form.html", {
-            "request": request, "user": user, "values": values, "error": e.key, "today": date.today(),
+            "request": request, "user": user, "values": values, "today": date.today(),
+            "error": e.key, "error_params": e.params, **await cf.form_context(db, CF_TARGET, None, form),
         }, status_code=e.http_status)
+    await cf.save_form_values(db, CF_TARGET, applicant.id, form, user.id)
+    await db.commit()
     return RedirectResponse(url=f"/applicants/{applicant.id}", status_code=303)
 
 
@@ -158,7 +181,8 @@ async def _red_flags(request: Request, db: AsyncSession, applicants) -> dict:
     return await find_red_flags(db, applicants)
 
 
-async def _detail_context(request, db, user, applicant, error=None, contact_body=None) -> dict:
+async def _detail_context(request, db, user, applicant, error=None, contact_body=None, error_params=None, form=None) -> dict:
+    """`form`: a refused submission, shown again as typed."""
     others = (await db.execute(
         select(Applicant)
         .where(Applicant.email == applicant.email, Applicant.id != applicant.id)
@@ -173,7 +197,10 @@ async def _detail_context(request, db, user, applicant, error=None, contact_body
     return {
         "request": request, "user": user, "applicant": applicant,
         "other_applications": others, "history": history,
-        "statuses": list(ApplicantStatus), "error": error, "today": date.today(),
+        "statuses": list(ApplicantStatus), "error": error, "error_params": error_params, "today": date.today(),
+        "typed": {**_form_values(form), "status": form.get("status")} if form else None,
+        **await cf.form_context(db, CF_TARGET, applicant.id, form),
+        "custom_field_names": await cf.history_fields(db, CF_TARGET),
         "is_open": applicant.status in APPLICANT_OPEN_STATUSES,
         "red_flags": (await _red_flags(request, db, [applicant])).get(applicant.id, []),
         # Issue #267: the "Contact applicant" box, only on a NEW application.
@@ -209,12 +236,14 @@ async def applicant_update(applicant_id: str, request: Request, db: AsyncSession
     if form.get("status") in ApplicantStatus.__members__:
         changes["status"] = form.get("status")
     try:
+        await cf.save_form_values(db, CF_TARGET, applicant_id, form, user.id)  # committed with the rest
         await update_applicant(db, applicant, changed_by_id=user.id, **changes)
     except ServiceError as e:
         await db.rollback()
         applicant = await _get_or_404(db, applicant_id)
         return templates.TemplateResponse(
-            request, "applicants/detail.html", await _detail_context(request, db, user, applicant, error=e.key),
+            request, "applicants/detail.html",
+            await _detail_context(request, db, user, applicant, error=e.key, error_params=e.params, form=form),
             status_code=e.http_status,
         )
     return RedirectResponse(url=f"/applicants/{applicant_id}", status_code=303)

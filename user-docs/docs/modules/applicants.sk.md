@@ -84,6 +84,7 @@ najnovší dátum prihlášky prvý.
 | **Uzavreté** | Prihlášky v stave **Uzavreté (záhrada pridelená)** alebo **Zamietnuté**. |
 | **Všetky** | Každá prihláška. |
 | **Meno, e-mail, telefón, správa, poznámky…** | Hľadá v mene a priezvisku, e-mailovej adrese, telefónnom čísle, správe uchádzača a poznámke výboru. Kombinuje sa s tlačidlami filtra. Keďže sa prehľadáva aj poznámka výboru, číslo tiketu, ktoré ste si tam poznačili, nájde uchádzača. |
+| **– vlastné pole –** | Zobrazí sa, až keď existuje [vlastné pole](../administration/custom-fields.md) pre uchádzačov. Vyberte pole a potom, čo hľadáte. Kombinuje sa s vyhľadávaním a tlačidlami filtra. |
 | **Hľadať** | Použije vyhľadávanie. |
 | **Zrušiť filter** | Zruší vyhľadávanie, tlačidlo filtra ponechá. |
 
@@ -357,6 +358,19 @@ Nastavenie:
 !!! note
     Parcella uchádzačovi automatické potvrdenie neposiela. Na prvú
     odpoveď použite [Kontaktovať žiadateľa](#contact-applicant).
+
+## Vlastné polia {#custom-fields}
+
+Administrátor môže pre uchádzačov založiť vlastné polia, napr.
+požadovanú veľkosť záhrady -- pozri [Vlastné polia](../administration/custom-fields.md).
+
+- Sú na karte **Ďalšie údaje** vo formulári nového uchádzača a na stránke
+  prihlášky a ukladajú sa tlačidlom **Uložiť**.
+- V zozname **– vlastné pole –** filtruje podľa jedného z nich.
+- Zmeny nájdete na karte **História stavu**.
+- Sú len pre výbor: formulár na vašom webe sa na ne nepýta a odovzdanie
+  parcely ich nekopíruje k novému členovi.
+- Mažú sa spolu s prihláškou.
 
 ## Automatické mazanie {#automatic-deletion}
 

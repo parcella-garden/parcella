@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_custom_fields.html" import custom_field_filter with context %}
 {% block title %}{{ t('applicants.list.title') }}{% endblock %}
 {% block page_title %}{{ t('applicants.list.title') }}{% endblock %}
 
@@ -18,7 +19,7 @@
         <div class="btn-group btn-group-sm flex-wrap" role="group">
             {#- Issue #254: "New" first, and only while there are new applications. -#}
             {% for key in ('new', 'open', 'closed', 'all') if key != 'new' or new_count or filter == 'new' %}
-            <a href="/applicants/?filter={{ key }}{% if search %}&search={{ search | urlencode }}{% endif %}" class="btn btn-{{ 'primary' if filter == key else 'outline-secondary' }}">{{ t('applicants.list.filter_' ~ key) }}</a>
+            <a href="/applicants/?filter={{ key }}{% if list_query %}&amp;{{ list_query }}{% endif %}" class="btn btn-{{ 'primary' if filter == key else 'outline-secondary' }}">{{ t('applicants.list.filter_' ~ key) }}</a>
             {% endfor %}
         </div>
         <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
@@ -26,8 +27,9 @@
             <i class="bi bi-search text-muted"></i>
             <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm border-0"
                    placeholder="{{ t('applicants.list.search_placeholder') }}" style="box-shadow: none; max-width: 260px;">
+            {{ custom_field_filter(cf_fields, cf_picked, cf_field, cf_value) }}
             <button type="submit" class="btn btn-sm btn-primary">{{ t('applicants.list.search_button') }}</button>
-            {% if search %}
+            {% if search or cf_picked %}
             <a href="/applicants/?filter={{ filter }}" class="btn btn-sm btn-outline-secondary">{{ t('applicants.list.reset_button') }}</a>
             {% endif %}
         </form>

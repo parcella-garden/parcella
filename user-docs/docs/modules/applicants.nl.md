@@ -85,6 +85,7 @@ de meest recente aanmeldingsdatum eerst.
 | **Afgerond** | Aanmeldingen die **Afgesloten (tuin toegewezen)** of **Afgewezen** zijn. |
 | **Alle** | Elke aanmelding. |
 | **Naam, e-mail, telefoon, bericht, notities…** | Doorzoekt voor- en achternaam, e-mailadres, telefoonnummer, het bericht van de aanmelder en de notitie van het bestuur. Werkt samen met de filterknoppen. Omdat de notitie van het bestuur wordt doorzocht, vindt een ticketnummer dat u daar hebt genoteerd de aanmelder. |
+| **– eigen veld –** | Alleen zichtbaar als er een [eigen veld](../administration/custom-fields.md) voor aanmelders bestaat. Kies een veld en daarna waarnaar u zoekt. Werkt samen met de zoekopdracht en de filterknoppen. |
 | **Zoeken** | Past de zoekopdracht toe. |
 | **Wissen** | Wist de zoekopdracht, houdt de filterknop. |
 
@@ -368,6 +369,19 @@ Wat aanmelders zien, staat in [Voor tuinders](../gardeners/index.md).
     Parcella stuurt de aanmelder geen automatische bevestiging. Gebruik
     [Aanvrager contacteren](#contact-applicant) voor het eerste
     antwoord.
+
+## Eigen velden {#custom-fields}
+
+Een beheerder kan voor aanmelders eigen velden aanmaken, bijv. de
+gewenste tuingrootte -- zie [Eigen velden](../administration/custom-fields.md).
+
+- Ze staan in de kaart **Verdere gegevens** op het formulier voor nieuwe aanmelders
+  en op de aanmeldingspagina, en worden met **Opslaan** opgeslagen.
+- In de lijst filtert u met **– eigen veld –** op een ervan.
+- Wijzigingen staan in de **Statusgeschiedenis**.
+- Ze zijn alleen voor het bestuur: het formulier op uw website vraagt er
+  niet naar, en een overdracht kopieert ze niet naar het nieuwe lid.
+- Ze worden samen met de aanmelding verwijderd.
 
 ## Automatisch verwijderen {#automatic-deletion}
 

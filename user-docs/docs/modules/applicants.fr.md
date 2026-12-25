@@ -89,6 +89,7 @@ candidatures, la date de candidature la plus récente en premier.
 | **Clôturées** | Les candidatures **Clôturée (parcelle attribuée)** ou **Refusée**. |
 | **Toutes** | Chaque candidature. |
 | **Nom, e-mail, téléphone, message, notes…** | Cherche dans le prénom et le nom, l'adresse e-mail, le numéro de téléphone, le message du candidat et la note du bureau. Se combine avec les boutons de filtre. Comme la note du bureau est incluse, un numéro de ticket noté là retrouve le candidat. |
+| **– champ personnalisé –** | Affiché seulement une fois qu'un [champ personnalisé](../administration/custom-fields.md) existe pour les candidats. Choisissez un champ, puis ce que vous cherchez. Se combine avec la recherche et les boutons de filtre. |
 | **Rechercher** | Applique la recherche. |
 | **Réinitialiser** | Efface la recherche, garde le bouton de filtre. |
 
@@ -382,6 +383,21 @@ Ce que voient les candidats est décrit dans
     Parcella n'envoie pas de confirmation automatique au candidat.
     Utilisez [Contacter le candidat](#contact-applicant) pour la première
     réponse.
+
+## Champs personnalisés {#custom-fields}
+
+Un administrateur peut créer des champs propres à l'association pour les
+candidats, par ex. la taille de parcelle souhaitée -- voir
+[Champs personnalisés](../administration/custom-fields.md).
+
+- Ils se trouvent dans la carte **Autres informations** du formulaire de nouveau
+  candidat et de la page de la candidature, et s'enregistrent avec
+  **Enregistrer**.
+- Dans la liste, **– champ personnalisé –** filtre selon l'un d'eux.
+- Les changements figurent dans **Historique du statut**.
+- Ils sont réservés au bureau : le formulaire de votre site ne les demande
+  pas, et une remise de parcelle ne les copie pas vers le nouveau membre.
+- Ils sont supprimés avec la candidature.
 
 ## Suppression automatique {#automatic-deletion}
 

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_custom_fields.html" import form_card with context %}
 {% block title %}{{ applicant.display_name }}{% endblock %}
 {% block page_title %}{{ applicant.display_name }}{% endblock %}
 
@@ -19,7 +20,7 @@
 {% set can_write = has_perm(request, 'applicants', 'write') %}
 <div class="row g-3">
     <div class="col-lg-7">
-        {% if error %}<div class="alert alert-danger">{{ t(error) }}</div>{% endif %}
+        {% if error %}<div class="alert alert-danger">{{ t(error, **(error_params or {})) }}</div>{% endif %}
         {% for match in red_flags %}
         {% set field_labels %}{% for f in match.fields %}{{ t('applicants.red_flag.field_' ~ f) }}{% if not loop.last %}, {% endif %}{% endfor %}{% endset %}
         {% set contact_name = match.contact.display_name or t('external_contacts.unnamed') %}
@@ -45,18 +46,17 @@
                         <label class="form-label fw-semibold" for="applicant-status">{{ t('applicants.fields.status') }}</label>
                         <select id="applicant-status" name="status" class="form-select" {% if not can_write %}disabled{% endif %}>
                             {% for status in statuses %}
-                            <option value="{{ status.value }}" {% if status == applicant.status %}selected{% endif %}>{{ t('applicants.status.' ~ status.value) }}</option>
+                            <option value="{{ status.value }}" {% if status.value == (typed.status if typed and typed.status else applicant.status.value) %}selected{% endif %}>{{ t('applicants.status.' ~ status.value) }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    {% with values=applicant %}{% include "applicants/_fields.html" %}{% endwith %}
+                    {% with values=typed or applicant %}{% include "applicants/_fields.html" %}{% endwith %}
                 </div>
-                {% if can_write %}
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('applicants.form.save') }}</button>
-                </div>
-                {% endif %}
             </div>
+            {{ form_card(custom_fields, custom_values) }}
+            {% if can_write %}
+            <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-check-lg me-1"></i>{{ t('applicants.form.save') }}</button>
+            {% endif %}
         </form>
     </div>
 
@@ -140,7 +140,15 @@
                 {% for entry in history %}
                 <li class="list-group-item" style="font-size: 0.85rem;">
                     <span class="text-muted">{{ entry.changed_at.strftime('%d.%m.%Y %H:%M') }}{% if entry.changed_by %} · {{ entry.changed_by.name }}{% endif %}</span><br>
-                    {% if entry.field_name == 'applied_at' %}
+                    {% if entry.field_name.startswith('cf:') %}
+                    {#- A custom field (issue #523): its label, a ticked yes/no as "Yes". A deleted field keeps its key. -#}
+                    {% set cfield = custom_field_names.get(entry.field_name) %}
+                    {% set yes_no = cfield and cfield.kind.name in ('CHECKBOX', 'GROUP') %}
+                    {{ cfield.label if cfield else entry.field_name[3:] }}:
+                    {{ (t('custom_fields.yes') if yes_no and entry.old_value else entry.old_value) or '–' }}
+                    <i class="bi bi-arrow-right mx-1"></i>
+                    {{ (t('custom_fields.yes') if yes_no and entry.new_value else entry.new_value) or '–' }}
+                    {% elif entry.field_name == 'applied_at' %}
                     {#- Stored as str(datetime): "YYYY-MM-DD HH:MM:SS+00:00". -#}
                     {{ t('applicants.fields.applied_at') }}:
                     {% for value in (entry.old_value, entry.new_value) %}

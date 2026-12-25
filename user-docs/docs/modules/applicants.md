@@ -81,6 +81,7 @@ most recent application date first.
 | **Closed** | Applications that are **Closed (parcel assigned)** or **Rejected**. |
 | **All** | Every application. |
 | **Name, email, phone, message, notes…** | Searches first and last name, email address, phone number, the applicant's message and the board note. Combines with the filter buttons. Because the board note is searched, a ticket number you noted there finds the applicant. |
+| **– custom field –** | Only shown once a [custom field](../administration/custom-fields.md) for applicants exists. Pick a field, then what to look for. Combines with the search and the filter buttons. |
 | **Search** | Applies the search. |
 | **Reset** | Clears the search, keeps the filter button. |
 
@@ -253,7 +254,8 @@ applicant. **Start a process** starts a new one.
 
 ### Status history
 
-Every status change and every change of the application date, with
+Every status change and every change of the application date or a
+[custom field](#custom-fields), with
 date, time and the user who made it -- newest first. Changes made by
 Parcella itself (a handover) appear here too.
 
@@ -356,6 +358,20 @@ What applicants see is described in [For gardeners](../gardeners/index.md).
 !!! note
     Parcella doesn't send the applicant an automatic confirmation.
     Use [Contact applicant](#contact-applicant) for the first reply.
+
+## Custom fields
+
+An administrator can set up fields of the club's own for applicants, e.g.
+the plot size someone is looking for -- see
+[Custom fields](../administration/custom-fields.md).
+
+- They are in the card **Further details** on the **New applicant** form and on the
+  application page, and are saved with **Save**.
+- On the list, **– custom field –** filters by one of them.
+- Changes appear in the **Status history**.
+- They are for the board only: the form on your website doesn't ask for
+  them, and a handover doesn't copy them to the new member.
+- They are deleted together with the application.
 
 ## Automatic deletion
 
