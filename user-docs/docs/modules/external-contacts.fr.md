@@ -63,6 +63,7 @@ l'entreprise, ou du nom de famille pour les personnes sans entreprise.
 | **Nouveau contact** | Ouvre le [formulaire de contact](#contact-form). Nécessite le droit d'écriture. |
 | Champ de recherche | Cherche dans le nom de l'entreprise, le prénom et le nom, la fonction, la rue, le code postal, la ville, l'IBAN, le site web, les notes, les numéros de téléphone et les adresses e-mail. Cliquez sur **Rechercher** pour appliquer. |
 | **Toutes les étiquettes** / une étiquette | N'affiche que les contacts avec cette étiquette. Affiché seulement une fois que des étiquettes existent. |
+| **– champ personnalisé –** | Affiché seulement une fois qu'un [champ personnalisé](../administration/custom-fields.md) existe. Choisissez un champ, puis ce que vous cherchez. L'export et l'envoi de messages en tiennent compte aussi. |
 | **Réinitialiser** | Efface la recherche et le filtre d'étiquette. Affiché seulement tant qu'un filtre est actif. |
 
 | Colonne | Ce qu'elle affiche |
@@ -273,6 +274,23 @@ Affichée avec le droit de suppression.
 
 Les nouvelles étiquettes se créent sur un contact ou dans le formulaire
 de contact, pas sur cette page.
+
+## Champs personnalisés {#custom-fields}
+
+Un administrateur peut créer des champs propres à l'association pour les
+contacts, par ex. un numéro de client -- voir
+[Champs personnalisés](../administration/custom-fields.md). Les mêmes champs valent
+pour les entreprises et les personnes.
+
+- Dans le formulaire et sur la page du contact, ils se trouvent dans la
+  carte **Autres informations**.
+- Dans la liste, **– champ personnalisé –** filtre selon l'un d'eux.
+- L'export CSV a une colonne par champ après les colonnes fixes, et
+  l'import propose les champs dans ses listes. Seules les cellules
+  remplies changent une valeur ; « Nein » dans la colonne d'un groupe vide
+  ses champs.
+- Si vous fusionnez deux entreprises, celle qui reste garde ses valeurs et
+  reprend celles qui lui manquent.
 
 ## Export CSV {#csv-export}
 

@@ -57,6 +57,7 @@ seřazený abecedně podle názvu firmy, u osob bez firmy podle příjmení.
 | **Nový kontakt** | Otevře [formulář kontaktu](#contact-form). Vyžaduje oprávnění k zápisu. |
 | Pole hledání | Hledá v názvu firmy, jménu a příjmení, pozici, ulici, PSČ, městě, IBAN, webové stránce, poznámkách, telefonních číslech a e-mailových adresách. Použijete kliknutím na **Hledat**. |
 | **Všechny štítky** / štítek | Ukáže jen kontakty s tímto štítkem. Zobrazí se, až štítky existují. |
+| **– vlastní pole –** | Zobrazí se, až existuje [vlastní pole](../administration/custom-fields.md). Vyberte pole a pak, co hledáte. Použije ho i export a psaní kontaktům. |
 | **Zrušit filtr** | Zruší hledání a filtr štítku. Zobrazí se, jen dokud je filtr aktivní. |
 
 | Sloupec | Co ukazuje |
@@ -253,6 +254,20 @@ oddělené od štítků členů. **Zpět na kontakty** vás vrátí na seznam.
 
 Nové štítky se vytvářejí u kontaktu nebo ve formuláři kontaktu, ne na
 této stránce.
+
+## Vlastní pole {#custom-fields}
+
+Administrátor může pro kontakty založit vlastní pole, např. zákaznické
+číslo -- viz [Vlastní pole](../administration/custom-fields.md). Pro firmy i osoby platí
+stejná pole.
+
+- Ve formuláři a na stránce kontaktu jsou na kartě **Další údaje**.
+- V seznamu **– vlastní pole –** filtruje podle jednoho z nich.
+- Export CSV má po pevných sloupcích jeden sloupec na pole a import pole
+  nabízí ve svých seznamech. Hodnotu mění jen vyplněné buňky; „Nein“ ve
+  sloupci skupiny vyprázdní její pole.
+- Když sloučíte dvě firmy, zbývající si ponechá své hodnoty a převezme ty,
+  které jí chybí.
 
 ## Export CSV {#csv-export}
 

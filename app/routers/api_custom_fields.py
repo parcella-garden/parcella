@@ -1,19 +1,20 @@
 """REST API for custom fields (issue #443, ADR 0147).
 
 Definitions are read-only here -- setting them up stays with a system
-admin in the web UI. Values are read and written per member or parcel,
-by field key, with the same members_parcels permission as the member
-and parcel endpoints themselves.
+admin in the web UI. Values are read and written per member, parcel or
+external contact, by field key, with the same permission as those
+endpoints themselves.
 """
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api_auth import require_api_permission
+from app.api_auth import get_current_api_user, require_api_permission
 from app.database import get_db
 from app.i18n import t_for
-from app.models import CustomFieldTarget, Member, Parcel, User
+from app.models import CustomFieldTarget, ExternalContact, Member, Parcel, User
+from app.module_flags import require_module
 from app.schemas import CustomFieldOut
 from app.services import custom_fields as cf
 from app.services.errors import ServiceError
@@ -31,15 +32,18 @@ async def custom_field_definitions(
     request: Request,
     target: str = "MEMBER",
     db: AsyncSession = Depends(get_db),
-    user: User = Depends(require_api_permission("members_parcels", "read")),
+    user: User = Depends(get_current_api_user),
 ):
     """The active custom fields of members (`target=MEMBER`), parcels
-    (`target=PARCEL`) or the inspection checklist (`target=INSPECTION`),
-    in display order."""
+    (`target=PARCEL`), the inspection checklist (`target=INSPECTION`) or
+    external contacts (`target=EXTERNAL_CONTACT`, needs read permission
+    for external contacts), in display order."""
     try:
         target_enum = cf.parse_target(target.upper())
     except ServiceError as e:
         raise _error(request, e)
+    module = "external_contacts" if target_enum == CustomFieldTarget.EXTERNAL_CONTACT else "members_parcels"
+    await require_api_permission(module, "read")(request, user, db)
     fields = await cf.list_fields(db, target_enum)
     keys = {f.id: f.key for f in fields}
     return [
@@ -114,3 +118,24 @@ async def parcel_custom_fields_update(
     user: User = Depends(require_api_permission("members_parcels", "write")),
 ):
     return await _put(request, db, CustomFieldTarget.PARCEL, Parcel, parcel_id, changes, user.id)
+
+
+@router.get("/external-contacts/{contact_id}/custom-fields", response_model=Dict[str, Any],
+            summary="An external contact's custom field values",
+            dependencies=[Depends(require_module("external_contacts"))])
+async def external_contact_custom_fields(
+    contact_id: str, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("external_contacts", "read")),
+):
+    return await _get(db, CustomFieldTarget.EXTERNAL_CONTACT, ExternalContact, contact_id)
+
+
+@router.put("/external-contacts/{contact_id}/custom-fields", response_model=Dict[str, Any],
+            summary="Set an external contact's custom field values", description=_PUT_DOC,
+            dependencies=[Depends(require_module("external_contacts"))])
+async def external_contact_custom_fields_update(
+    contact_id: str, request: Request, changes: Dict[str, Optional[Any]] = Body(...),
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("external_contacts", "write")),
+):
+    return await _put(request, db, CustomFieldTarget.EXTERNAL_CONTACT, ExternalContact, contact_id, changes, user.id)

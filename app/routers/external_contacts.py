@@ -32,10 +32,13 @@ from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.contact_documents import contact_folder_path, load_base_folder, sanitize_folder_name, upload_filename
 from app.contact_filters import ContactListFilter
 from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_browse_subpath
-from app.models import ExternalContact, ExternalContactKind, ExternalContactTag, IncomingInvoice, PurchaseRequest
+from app.models import (
+    CustomFieldTarget, ExternalContact, ExternalContactKind, ExternalContactTag, IncomingInvoice, PurchaseRequest,
+)
 from app.module_flags import require_module
 from app.paging import page_of, paginate, with_page
 from app.permissions import has_permission, require_permission
+from app.services import custom_fields as cf
 from app.services.errors import ServiceError
 from app.services.applicants import load_red_flag_tag, save_red_flag_tag
 from app.services.external_contacts import (
@@ -47,6 +50,8 @@ from app.services.external_contacts import (
 from app.templating import templates
 
 MODULE = "external_contacts"
+CF_TARGET = CustomFieldTarget.EXTERNAL_CONTACT
+
 # Half of the member list's page: every company brings its people along,
 # and ticked rows travel in the URL (40 bytes each, nginx allows 8 KB).
 # shortcut: over ~195 ticked rows on one page the URL gets too long; send them by POST if that happens
@@ -103,6 +108,7 @@ async def contacts_list(
     request: Request,
     filters: ContactListFilter = Depends(ContactListFilter.from_query),
     page: int = 1,
+    cf_field: str = "",
     db: AsyncSession = Depends(get_db),
 ):
     user = await require_permission(request, db, MODULE, "read")
@@ -120,6 +126,8 @@ async def contacts_list(
         "matched_ids": matched_ids, "filtered": filters.active,
         "search": filters.search, "tag": filters.tag, "all_tags": await list_tags(db),
         "list_query_string": filters.query_string(),
+        # The picked field also without a value yet: the filter then offers its values.
+        "cf_field": cf_field[:36], "cf_value": filters.cf_value, **await cf.filter_context(db, CF_TARGET, cf_field[:36]),
     })
 
 
@@ -134,6 +142,7 @@ async def _form_context(
     return {
         "request": request, "user": user, "contact": contact, "all_tags": await list_tags(db),
         "values": values or {}, "fehler": error, "company_names": [c.company_name for c in companies],
+        **await cf.form_context(db, CF_TARGET, contact.id if contact else None, await request.form() if error else None),
     }
 
 
@@ -194,7 +203,9 @@ async def contact_create(
         # Hidden for a person: something typed before switching mustn't count.
         website="" if kind == ExternalContactKind.PERSON.value else website,
     )
+    form = await request.form()
     try:
+        await cf.check_form_values(db, CF_TARGET, form)
         contact = await create_contact(db, **fields)
     except ServiceError as e:
         # Raised before anything was added to the session -- nothing to roll back.
@@ -208,6 +219,7 @@ async def contact_create(
         await add_email(db, contact.id, address=email, is_primary=True)
     if phone.strip():
         await add_phone(db, contact.id, number=phone, is_primary=True)
+    await cf.save_form_values(db, CF_TARGET, contact.id, form, user.id)
     if not await _sync_form_tags(request, db, contact.id):
         return RedirectResponse(f"/contacts/{contact.id}/edit", status_code=303)
     await db.commit()
@@ -361,7 +373,9 @@ async def contacts_export_csv(
 
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
-    writer.writerow(CONTACTS_EXPORT_HEADERS)
+    custom_columns = await cf.csv_columns(db, CF_TARGET)
+    custom_values = await cf.csv_values(db, CF_TARGET, [c.id for c in contacts])
+    writer.writerow(CONTACTS_EXPORT_HEADERS + [csv_safe(header) for _, header in custom_columns])
     for c in contacts:
         writer.writerow([
             "Firma" if c.is_company else "Person",
@@ -373,6 +387,7 @@ async def contacts_export_csv(
             csv_safe("; ".join(p.number for p in c.phone_numbers)),
             csv_safe("; ".join(tag.name for tag in c.tags)),
             csv_safe(c.notes or ""),
+            *(csv_safe(cf.csv_cell(f, custom_values.get(c.id, {}).get(f.id))) for f, _ in custom_columns),
         ])
     return StreamingResponse(
         iter([output.getvalue()]),
@@ -394,11 +409,12 @@ async def contacts_import_preview(request: Request, file: UploadFile = File(...)
         message = t_for(request, "external_contacts.import.empty_error")
         return RedirectResponse(f"/contacts/?error={urllib.parse.quote(message)}", status_code=303)
     headers = [h.strip() for h in rows[0]]
+    custom_targets, custom_labels, custom_aliases = await cf.import_targets(db, CF_TARGET)
     return templates.TemplateResponse(request, "external_contacts/import_preview.html", {
         "request": request, "user": user,
         "headers": headers, "preview_rows": rows[1:1 + CSV_IMPORT_PREVIEW_ROWS],
-        "default_mapping": guess_column_mapping(headers, CONTACTS_IMPORT_FIELD_ALIASES),
-        "target_fields": CONTACTS_IMPORT_TARGET_FIELDS,
+        "default_mapping": guess_column_mapping(headers, {**CONTACTS_IMPORT_FIELD_ALIASES, **custom_aliases}),
+        "target_fields": CONTACTS_IMPORT_TARGET_FIELDS + custom_targets, "custom_labels": custom_labels,
         "csv_content_b64": base64.b64encode(content).decode("ascii"), "delimiter": delimiter,
     })
 
@@ -420,9 +436,10 @@ async def contacts_import_finalize(
     cells, and phones, emails and tags it doesn't have yet added;
     nothing is removed. Every field is optional; only completely empty
     rows are skipped."""
-    await require_permission(request, db, MODULE, "write")
+    user = await require_permission(request, db, MODULE, "write")
     form = await request.form()
-    column_mapping = parse_column_mapping(form, CONTACTS_IMPORT_TARGET_FIELDS)
+    custom_targets, _, _ = await cf.import_targets(db, CF_TARGET)
+    column_mapping = parse_column_mapping(form, CONTACTS_IMPORT_TARGET_FIELDS + custom_targets)
     if not column_mapping:
         message = t_for(request, "external_contacts.import.mapping_required_error")
         return RedirectResponse(f"/contacts/?error={urllib.parse.quote(message)}", status_code=303)
@@ -473,6 +490,8 @@ async def contacts_import_finalize(
             )
             for tag_name in _split_multi(values.get("tags")):
                 await tag_contact(db, contact.id, name=tag_name)
+            # Last: a value that doesn't fit is reported, the rest of the row stays.
+            await cf.import_values(db, CF_TARGET, contact.id, cf.import_cells(values), user.id)
         except ServiceError as e:
             errors.append(t_for(request, "external_contacts.import.row_error", row=row_number,
                                 error=t_for(request, e.key, **e.params)))
@@ -564,6 +583,7 @@ async def contact_detail(
         "back_query_suffix": with_page(list_query_string, list_page),
         "incoming_invoices": incoming_invoices, "purchase_requests": purchase_requests,
         "documents": documents, "merge_targets": merge_targets,
+        "custom_field_rows": await cf.view_rows(db, CF_TARGET, contact.id),
     })
 
 
@@ -736,7 +756,9 @@ async def contact_update(
         company_name=company_name, first_name=first_name, last_name=last_name, position=position,
         street=street, postal_code=postal_code, city=city, iban=iban, website=website, notes=notes,
     )
+    form = await request.form()
     try:
+        await cf.check_form_values(db, CF_TARGET, form)
         await update_contact(db, contact, **fields)
     except ServiceError as e:
         # Raised before any field was changed (update_contact validates
@@ -747,6 +769,7 @@ async def contact_update(
             await _form_context(request, db, user, contact, fields, t_for(request, e.key, **e.params)),
             status_code=e.http_status,
         )
+    await cf.save_form_values(db, CF_TARGET, contact_id, form, user.id)
     if not await _sync_form_tags(request, db, contact_id):
         return RedirectResponse(f"/contacts/{contact_id}/edit", status_code=303)
     await db.commit()

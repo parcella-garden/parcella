@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Eigen velden",
-      "intro": "Eigen velden voor leden en percelen, bijv. het beroep van een lid of het tuinhuisje op een perceel met oppervlakte en bouwjaar. Ze verschijnen in het bewerkformulier en op de detailpagina. Alleen systeembeheerders kunnen ze aanmaken; waarden invullen kan iedereen die leden en percelen mag bewerken.",
+      "intro": "Eigen velden, bijv. het beroep van een lid, het tuinhuisje op een perceel met oppervlakte en bouwjaar of het klantnummer bij een bedrijf. Ze verschijnen in het bewerkformulier en op de detailpagina. Alleen systeembeheerders kunnen ze aanmaken; waarden invullen kan iedereen die de gegevens zelf mag bewerken.",
       "list_header": "Velden",
       "col_label": "Naam",
       "col_kind": "Type",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Stoplicht (rood/geel/groen)",
     "rating_red": "Rood",
     "rating_yellow": "Geel",
-    "rating_green": "Groen"
+    "rating_green": "Groen",
+    "target_external_contact": "Externe contacten"
   },
   "signatures": {
     "card": {

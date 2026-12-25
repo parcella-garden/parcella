@@ -56,6 +56,7 @@ name for people without a company.
 | **New contact** | Opens the [contact form](#contact-form). Needs write permission. |
 | Search box | Searches company name, first and last name, position, street, postal code, city, IBAN, website, notes, phone numbers and e-mail addresses. Click **Search** to apply. |
 | **All tags** / a tag | Shows only contacts with that tag. Only shown once tags exist. |
+| **– custom field –** | Only shown once a [custom field](../administration/custom-fields.md) exists. Pick a field, then what to look for. Export and writing to contacts use it too. |
 | **Reset** | Clears search and tag filter. Only shown while a filter is active. |
 
 | Column | What it shows |
@@ -252,6 +253,20 @@ member tags. **Back to contacts** returns to the list.
 
 New tags are created on a contact or in the contact form, not on this
 page.
+
+## Custom fields
+
+An administrator can set up fields of the club's own for contacts, e.g.
+a customer number -- see [Custom fields](../administration/custom-fields.md). The same
+fields apply to companies and people.
+
+- On the form and the contact page they are in the card **Further details**.
+- On the list, **– custom field –** filters by one of them.
+- The CSV export has one column per field after the fixed ones, and the
+  import offers the fields in its dropdowns. Only filled-in cells change
+  a value; "Nein" in a group's column clears its fields.
+- When you merge two companies, the remaining one keeps its values and
+  takes over those it doesn't have.
 
 ## CSV export
 

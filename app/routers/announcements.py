@@ -411,7 +411,9 @@ async def _picked_contact_ids(request: Request, db: AsyncSession, params) -> Opt
     if not request.state.module_flags.get("external_contacts"):
         raise HTTPException(status_code=404, detail="External contacts module is disabled")
     await require_permission(request, db, "external_contacts", "read")
-    filters = ContactListFilter.from_query(params.get("search", ""), params.get("tag", ""))
+    filters = ContactListFilter.from_query(
+        params.get("search", ""), params.get("tag", ""), params.get("cf_field", ""), params.get("cf_value", ""),
+    )
     query = filters.apply_picked(params.getlist("ids"), params.get("all_matching") == "1")
     picked = list((await db.scalars(query.with_only_columns(ExternalContact.id))).all()) if query is not None else []
     if len(picked) > MAX_PICKED_APPLICANTS:

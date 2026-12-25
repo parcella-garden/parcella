@@ -61,6 +61,7 @@ firmy, według nazwiska.
 | **Nowy kontakt** | Otwiera [formularz kontaktu](#contact-form). Wymaga prawa zapisu. |
 | Pole wyszukiwania | Przeszukuje nazwę firmy, imię i nazwisko, stanowisko, ulicę, kod pocztowy, miejscowość, IBAN, stronę internetową, notatki, numery telefonów i adresy e-mail. Kliknij **Szukaj**, aby zastosować. |
 | **Wszystkie tagi** / tag | Pokazuje tylko kontakty z tym tagiem. Widoczne, gdy istnieją tagi. |
+| **– własne pole –** | Widoczne, gdy istnieje [własne pole](../administration/custom-fields.md). Wybierz pole, a potem, czego szukasz. Uwzględnia je też eksport i pisanie do kontaktów. |
 | **Wyczyść** | Czyści wyszukiwanie i filtr tagów. Widoczny tylko, gdy filtr jest aktywny. |
 
 | Kolumna | Co pokazuje |
@@ -258,6 +259,20 @@ oddzielone od tagów członków. **Wróć do kontaktów** wraca do listy.
 
 Nowe tagi tworzy się przy kontakcie lub w formularzu kontaktu, nie na
 tej stronie.
+
+## Własne pola {#custom-fields}
+
+Administrator może założyć własne pola dla kontaktów, np. numer klienta
+-- zob. [Własne pola](../administration/custom-fields.md). Te same pola dotyczą firm i
+osób.
+
+- W formularzu i na stronie kontaktu są na karcie **Dalsze informacje**.
+- Na liście **– własne pole –** filtruje według jednego z nich.
+- Eksport CSV ma po stałych kolumnach jedną kolumnę na pole, a import
+  proponuje pola na swoich listach. Tylko wypełnione komórki zmieniają
+  wartość; „Nein” w kolumnie grupy czyści jej pola.
+- Gdy łączysz dwie firmy, pozostająca zachowuje swoje wartości i przejmuje
+  te, których jej brakuje.
 
 ## Eksport CSV {#csv-export}
 

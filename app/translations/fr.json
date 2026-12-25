@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Champs personnalisés",
-      "intro": "Vos propres champs pour les membres et les parcelles, par ex. la profession d'un membre ou l'abri de jardin d'une parcelle avec sa surface et son année de construction. Ils apparaissent dans le formulaire de modification et sur la page de détail. Seuls les administrateurs système peuvent les créer ; toute personne autorisée à modifier membres et parcelles peut saisir les valeurs.",
+      "intro": "Vos propres champs, par ex. la profession d'un membre, l'abri de jardin d'une parcelle avec sa surface et son année de construction ou le numéro de client auprès d'une entreprise. Ils apparaissent dans le formulaire de modification et sur la page de détail. Seuls les administrateurs système peuvent les créer ; toute personne autorisée à modifier la fiche elle-même peut saisir les valeurs.",
       "list_header": "Champs",
       "col_label": "Libellé",
       "col_kind": "Type",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Feu (rouge/jaune/vert)",
     "rating_red": "Rouge",
     "rating_yellow": "Jaune",
-    "rating_green": "Vert"
+    "rating_green": "Vert",
+    "target_external_contact": "Contacts externes"
   },
   "signatures": {
     "card": {

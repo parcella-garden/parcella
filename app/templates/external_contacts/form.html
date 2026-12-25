@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_custom_fields.html" import form_card with context %}
 {% block title %}{% if contact %}{{ t('external_contacts.form.title_edit', name=(contact.display_name or t('external_contacts.unnamed'))) }}{% else %}{{ t('external_contacts.form.title_new') }}{% endif %}{% endblock %}
 {% block page_title %}{% if contact %}{{ t('external_contacts.form.heading_edit') }}{% else %}{{ t('external_contacts.form.heading_new') }}{% endif %}{% endblock %}
 
@@ -153,6 +154,12 @@
             </div>
         </div>
     </div>
+
+    {% if custom_fields %}
+    <div class="col-12">
+        {{ form_card(custom_fields, custom_values) }}
+    </div>
+    {% endif %}
 
     <div class="col-12">
         <div class="d-flex gap-2 justify-content-end">

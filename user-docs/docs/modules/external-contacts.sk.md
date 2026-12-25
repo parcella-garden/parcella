@@ -58,6 +58,7 @@ priezviska.
 | **Nový kontakt** | Otvorí [formulár kontaktu](#contact-form). Potrebuje oprávnenie na zápis. |
 | Pole vyhľadávania | Hľadá v názve firmy, mene a priezvisku, pozícii, ulici, PSČ, meste, IBAN, webovej stránke, poznámkach, telefónnych číslach a e-mailových adresách. Kliknutím na **Hľadať** ho použijete. |
 | **Všetky štítky** / štítok | Ukáže len kontakty s týmto štítkom. Zobrazí sa, až keď existujú štítky. |
+| **– vlastné pole –** | Zobrazí sa, až keď existuje [vlastné pole](../administration/custom-fields.md). Vyberte pole a potom, čo hľadáte. Použije ho aj export a písanie kontaktom. |
 | **Zrušiť filter** | Zruší vyhľadávanie a filter štítkov. Zobrazí sa len, kým je filter aktívny. |
 
 | Stĺpec | Čo ukazuje |
@@ -254,6 +255,20 @@ oddelené od štítkov členov. **Späť na kontakty** vás vráti do zoznamu.
 
 Nové štítky sa vytvárajú pri kontakte alebo vo formulári kontaktu, nie
 na tejto stránke.
+
+## Vlastné polia {#custom-fields}
+
+Administrátor môže pre kontakty založiť vlastné polia, napr. zákaznícke
+číslo -- pozri [Vlastné polia](../administration/custom-fields.md). Pre firmy aj osoby
+platia rovnaké polia.
+
+- Vo formulári a na stránke kontaktu sú na karte **Ďalšie údaje**.
+- V zozname **– vlastné pole –** filtruje podľa jedného z nich.
+- Export CSV má po pevných stĺpcoch jeden stĺpec na pole a import polia
+  ponúka vo svojich zoznamoch. Hodnotu menia len vyplnené bunky; „Nein“ v
+  stĺpci skupiny vyprázdni jej polia.
+- Keď zlúčite dve firmy, zostávajúca si ponechá svoje hodnoty a prevezme
+  tie, ktoré jej chýbajú.
 
 ## Export CSV {#csv-export}
 

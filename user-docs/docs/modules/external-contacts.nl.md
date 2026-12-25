@@ -61,6 +61,7 @@ achternaam bij personen zonder bedrijf.
 | **Nieuw contact** | Opent het [contactformulier](#contact-form). Vraagt schrijfrecht. |
 | Zoekveld | Doorzoekt bedrijfsnaam, voor- en achternaam, functie, straat, postcode, plaats, IBAN, website, notities, telefoonnummers en e-mailadressen. Klik op **Zoeken** om toe te passen. |
 | **Alle labels** / een label | Toont alleen contacten met dat label. Alleen zichtbaar als er labels bestaan. |
+| **– eigen veld –** | Alleen zichtbaar als er een [eigen veld](../administration/custom-fields.md) bestaat. Kies een veld en daarna waarnaar u zoekt. De export en het aanschrijven gebruiken het ook. |
 | **Wissen** | Wist zoekopdracht en labelfilter. Alleen zichtbaar zolang er een filter actief is. |
 
 | Kolom | Wat ze toont |
@@ -264,6 +265,21 @@ de ledentags. **Terug naar contacten** brengt u naar de lijst.
 
 Nieuwe labels worden bij een contact of in het contactformulier
 aangemaakt, niet op deze pagina.
+
+## Eigen velden {#custom-fields}
+
+Een beheerder kan voor contacten eigen velden aanmaken, bijv. een
+klantnummer -- zie [Eigen velden](../administration/custom-fields.md). Voor bedrijven en
+personen gelden dezelfde velden.
+
+- In het formulier en op de contactpagina staan ze in de kaart **Verdere gegevens**.
+- In de lijst filtert u met **– eigen veld –** op een ervan.
+- De CSV-export heeft na de vaste kolommen één kolom per veld, en de
+  import biedt de velden in zijn keuzelijsten aan. Alleen ingevulde cellen
+  wijzigen een waarde; „Nein“ in de kolom van een groep maakt haar velden
+  leeg.
+- Voegt u twee bedrijven samen, dan houdt het overblijvende zijn waarden
+  en neemt het de ontbrekende over.
 
 ## CSV-export {#csv-export}
 

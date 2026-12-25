@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Vlastné polia",
-      "intro": "Vlastné polia pre členov a parcely, napr. povolanie člena alebo záhradná chatka na parcele s plochou a rokom stavby. Zobrazujú sa vo formulári úprav a na stránke detailu. Zakladať ich môžu len správcovia systému; hodnoty zadáva každý, kto smie upravovať členov a parcely.",
+      "intro": "Vlastné polia, napr. povolanie člena, záhradná chatka na parcele s plochou a rokom stavby alebo zákaznícke číslo vo firme. Zobrazujú sa vo formulári úprav a na stránke detailu. Zakladať ich môžu len správcovia systému; hodnoty zadáva každý, kto smie upravovať samotný záznam.",
       "list_header": "Polia",
       "col_label": "Názov",
       "col_kind": "Typ",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Semafor (červená/žltá/zelená)",
     "rating_red": "Červená",
     "rating_yellow": "Žltá",
-    "rating_green": "Zelená"
+    "rating_green": "Zelená",
+    "target_external_contact": "Externé kontakty"
   },
   "signatures": {
     "card": {

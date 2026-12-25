@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Własne pola",
-      "intro": "Własne pola dla członków i działek, np. zawód członka albo altana na działce z powierzchnią i rokiem budowy. Pojawiają się w formularzu edycji i na stronie szczegółów. Zakładać je mogą tylko administratorzy systemu; wartości wpisuje każdy, kto może edytować członków i działki.",
+      "intro": "Własne pola, np. zawód członka, altana na działce z powierzchnią i rokiem budowy albo numer klienta w firmie. Pojawiają się w formularzu edycji i na stronie szczegółów. Zakładać je mogą tylko administratorzy systemu; wartości wpisuje każdy, kto może edytować dany wpis.",
       "list_header": "Pola",
       "col_label": "Nazwa",
       "col_kind": "Typ",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Sygnalizacja (czerwony/żółty/zielony)",
     "rating_red": "Czerwony",
     "rating_yellow": "Żółty",
-    "rating_green": "Zielony"
+    "rating_green": "Zielony",
+    "target_external_contact": "Kontakty zewnętrzne"
   },
   "signatures": {
     "card": {

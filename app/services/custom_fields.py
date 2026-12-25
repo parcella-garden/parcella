@@ -1,8 +1,9 @@
-"""Custom fields on members and parcels (issue #443, ADR 0147), and the
-checklist of parcel inspections (issue #469, ADR 0154).
+"""Custom fields on members and parcels (issue #443, ADR 0147), the
+checklist of parcel inspections (issue #469, ADR 0154) and external
+contacts (issue #522).
 
 Definitions are set up by a system admin (the routes check that); values
-are written by whoever may edit the member or parcel. No HTTP here: the
+are written by whoever may edit the member, parcel, ... No HTTP here: the
 routes turn ServiceError into a message.
 """
 import math
@@ -46,6 +47,13 @@ OWNER_COLUMNS = {
     CustomFieldTarget.MEMBER: CustomFieldValue.member_id,
     CustomFieldTarget.PARCEL: CustomFieldValue.parcel_id,
     CustomFieldTarget.INSPECTION: CustomFieldValue.inspection_id,
+    CustomFieldTarget.EXTERNAL_CONTACT: CustomFieldValue.external_contact_id,
+}
+
+# Targets that belong to an optional module: no admin tab while it's off.
+TARGET_MODULES = {
+    CustomFieldTarget.INSPECTION: "inspections",
+    CustomFieldTarget.EXTERNAL_CONTACT: "external_contacts",
 }
 
 # A RATING field's three values, worst first (issue #469).
@@ -306,15 +314,9 @@ def parse_input(field: CustomField, text: Optional[str]):
     return text
 
 
-async def save_values(db: AsyncSession, target: CustomFieldTarget, owner_id: str, submitted: Dict[str, Optional[str]],
-                      user_id: Optional[str] = None) -> None:
-    """Writes the values of all active fields from `submitted`
-    ({field_id: text}; a missing checkbox means "no"). Everything is
-    validated before anything is written. An unticked group clears its
-    sub-fields: no pool, no pool measurements. Archived fields keep
-    their values untouched."""
-    fields = await list_fields(db, target)
-    by_id = {f.id: f for f in fields}
+def _parse_submitted(fields: List[CustomField], submitted: Dict[str, Optional[str]]) -> dict:
+    """{field id: Python value} of a submitted form, or a ServiceError. An
+    unticked group clears its sub-fields: no pool, no pool measurements."""
     parsed = {f.id: parse_input(f, submitted.get(f.id)) for f in fields}
     for f in fields:
         group_on = f.parent_id is None or (f.parent_id in parsed and parsed[f.parent_id])
@@ -322,6 +324,18 @@ async def save_values(db: AsyncSession, target: CustomFieldTarget, owner_id: str
             parsed[f.id] = None
         elif f.required and parsed[f.id] is None:
             raise ServiceError("custom_fields.errors.required", label=f.label)
+    return parsed
+
+
+async def save_values(db: AsyncSession, target: CustomFieldTarget, owner_id: str, submitted: Dict[str, Optional[str]],
+                      user_id: Optional[str] = None) -> None:
+    """Writes the values of all active fields from `submitted`
+    ({field_id: text}; a missing checkbox means "no"). Everything is
+    validated before anything is written. Archived fields keep their
+    values untouched."""
+    fields = await list_fields(db, target)
+    by_id = {f.id: f for f in fields}
+    parsed = _parse_submitted(fields, submitted)
     existing = await load_values(db, target, owner_id)
     for field_id, value in parsed.items():
         await _write(db, target, owner_id, by_id[field_id], existing, value, user_id)
@@ -332,10 +346,19 @@ async def save_form_values(db: AsyncSession, target: CustomFieldTarget, owner_id
                            user_id: Optional[str] = None) -> None:
     """The custom-field part of a member/parcel edit form. A post without
     the marker (an older form, a script) leaves the values alone."""
-    if form.get(FORM_MARKER) != "1":
-        return
-    submitted = {k[len(FORM_PREFIX):]: v for k, v in form.items() if k.startswith(FORM_PREFIX)}
-    await save_values(db, target, owner_id, submitted, user_id)
+    if form.get(FORM_MARKER) == "1":
+        await save_values(db, target, owner_id, _submitted(form), user_id)
+
+
+def _submitted(form) -> Dict[str, str]:
+    return {k[len(FORM_PREFIX):]: v for k, v in form.items() if k.startswith(FORM_PREFIX)}
+
+
+async def check_form_values(db: AsyncSession, target: CustomFieldTarget, form) -> None:
+    """Raises what save_form_values() would, before the caller has written
+    anything -- so it can show the form again with everything typed."""
+    if form.get(FORM_MARKER) == "1":
+        _parse_submitted(await list_fields(db, target), _submitted(form))
 
 
 def _is_empty(value) -> bool:
@@ -366,9 +389,19 @@ async def view_rows(db: AsyncSession, target: CustomFieldTarget, owner_id: str) 
     return rows
 
 
-async def form_context(db: AsyncSession, target: CustomFieldTarget, owner_id: Optional[str]) -> dict:
-    """Template context for the edit form's custom-field card."""
+async def form_context(db: AsyncSession, target: CustomFieldTarget, owner_id: Optional[str], form=None) -> dict:
+    """Template context for the edit form's custom-field card. With `form`
+    (a refused submission) it shows what was typed, not what is stored."""
     fields = await list_fields(db, target)
+    if form is not None and form.get(FORM_MARKER) == "1":
+        typed = _submitted(form)
+        yes_no = (CustomFieldKind.CHECKBOX, CustomFieldKind.GROUP)
+        return {
+            "custom_fields": fields,
+            "custom_values": {
+                f.id: str(parse_input(f, typed.get(f.id))) if f.kind in yes_no else typed.get(f.id, "") for f in fields
+            },
+        }
     values = await load_values(db, target, owner_id) if owner_id else {}
     return {
         "custom_fields": fields,
@@ -519,6 +552,7 @@ async def import_values(db: AsyncSession, target: CustomFieldTarget, owner_id: s
 HISTORY_PREFIX = "cf:"  # ChangeHistory.field_name of a custom field: "cf:<key>"
 HISTORY_ENTITY = {
     CustomFieldTarget.MEMBER: "Member", CustomFieldTarget.PARCEL: "Parcel", CustomFieldTarget.INSPECTION: "Inspection",
+    CustomFieldTarget.EXTERNAL_CONTACT: "ExternalContact",
 }
 
 

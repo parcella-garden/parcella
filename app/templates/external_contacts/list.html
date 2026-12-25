@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pagination.html" import pagination with context %}
+{% from "_custom_fields.html" import custom_field_filter with context %}
 {% block title %}{{ t('external_contacts.list.title') }}{% endblock %}
 {% block page_title %}{{ t('external_contacts.list.title') }}{% endblock %}
 
@@ -58,8 +59,9 @@
                 {% endfor %}
             </select>
             {% endif %}
+            {{ custom_field_filter(cf_fields, cf_picked, cf_field, cf_value) }}
             <button type="submit" class="btn btn-sm btn-primary">{{ t('external_contacts.list.search_button') }}</button>
-            {% if list_query_string %}
+            {% if list_query_string or cf_picked %}
             <a href="/contacts/" class="btn btn-sm btn-outline-secondary">{{ t('external_contacts.list.reset_button') }}</a>
             {% endif %}
         </form>
@@ -77,6 +79,8 @@
     <input type="hidden" name="all_matching" value="1" class="pick-filter" disabled>
     <input type="hidden" name="search" value="{{ search }}" class="pick-filter" disabled>
     <input type="hidden" name="tag" value="{{ tag }}" class="pick-filter" disabled>
+    {% if cf_value %}<input type="hidden" name="cf_field" value="{{ cf_field }}" class="pick-filter" disabled>
+    <input type="hidden" name="cf_value" value="{{ cf_value }}" class="pick-filter" disabled>{% endif %}
     <input type="hidden" name="audience_kind" value="contacts">
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pick-all">{{ t('members.list.select_all') }}</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" id="pick-none">{{ t('members.list.select_none') }}</button>

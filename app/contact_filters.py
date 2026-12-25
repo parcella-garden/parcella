@@ -14,7 +14,10 @@ from urllib.parse import urlencode
 
 from sqlalchemy import Select, func, or_, select
 
-from app.models import ExternalContact, ExternalContactEmail, ExternalContactPhone, external_contact_tag_links
+from app.models import (
+    CustomFieldTarget, ExternalContact, ExternalContactEmail, ExternalContactPhone, external_contact_tag_links,
+)
+from app.services.custom_fields import clean_filter, filter_condition
 
 
 def clean_contact_ids(ids: List[str]) -> List[str]:
@@ -27,13 +30,20 @@ def clean_contact_ids(ids: List[str]) -> List[str]:
 class ContactListFilter:
     search: str = ""
     tag: str = ""  # ExternalContactTag.id, "" = any
+    # Custom field and value, as in MemberListFilter (issue #522).
+    cf_field: str = ""
+    cf_value: str = ""
 
     @classmethod
-    def from_query(cls, search: str = "", tag: str = "") -> "ContactListFilter":
-        return cls(search.strip(), tag.strip())
+    def from_query(
+        cls, search: str = "", tag: str = "", cf_field: str = "", cf_value: str = "",
+    ) -> "ContactListFilter":
+        return cls(search.strip(), tag.strip(), *clean_filter(cf_field, cf_value))
 
     def query_string(self) -> str:
-        return urlencode({k: v for k, v in (("search", self.search), ("tag", self.tag)) if v})
+        return urlencode({k: v for k, v in (
+            ("search", self.search), ("tag", self.tag), ("cf_field", self.cf_field), ("cf_value", self.cf_value),
+        ) if v})
 
     def apply(self) -> Select:
         query = (
@@ -81,7 +91,7 @@ class ContactListFilter:
 
     @property
     def active(self) -> bool:
-        return bool(self.search or self.tag)
+        return bool(self.search or self.tag or self.cf_field)
 
     def _filter(self, query: Select) -> Select:
         if self.search:
@@ -106,4 +116,7 @@ class ContactListFilter:
             query = query.where(ExternalContact.id.in_(
                 select(external_contact_tag_links.c.contact_id).where(external_contact_tag_links.c.tag_id == self.tag)
             ))
+        custom = filter_condition(CustomFieldTarget.EXTERNAL_CONTACT, ExternalContact.id, self.cf_field, self.cf_value)
+        if custom is not None:
+            query = query.where(custom)
         return query

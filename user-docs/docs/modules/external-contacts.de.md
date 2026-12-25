@@ -58,6 +58,7 @@ nach Nachname.
 | **Neuer Kontakt** | Öffnet das [Kontaktformular](#contact-form). Braucht Schreibrecht. |
 | Suchfeld | Durchsucht Firmenname, Vor- und Nachname, Position, Straße, PLZ, Ort, IBAN, Webseite, Notizen, Telefonnummern und E-Mail-Adressen. **Suchen** wendet die Suche an. |
 | **Alle Tags** / ein Tag | Zeigt nur Kontakte mit diesem Tag. Erscheint erst, wenn es Tags gibt. |
+| **– eigenes Feld –** | Erscheint erst, wenn es ein [eigenes Feld](../administration/custom-fields.md) gibt. Wähle ein Feld, dann, wonach du suchst. Wirkt auch für den Export und das Anschreiben. |
 | **Zurücksetzen** | Hebt Suche und Tag-Filter auf. Erscheint nur, solange ein Filter aktiv ist. |
 
 | Spalte | Was sie zeigt |
@@ -255,6 +256,21 @@ den Mitglieder-Tags. **Zurück zu den Kontakten** führt zur Liste zurück.
 
 Neue Tags legst du bei einem Kontakt oder im Kontaktformular an, nicht auf
 dieser Seite.
+
+## Eigene Felder {#custom-fields}
+
+Ein Administrator kann für Kontakte eigene Felder anlegen, z. B. eine
+Kundennummer -- siehe [Eigene Felder](../administration/custom-fields.md). Für Firmen
+und Personen gelten dieselben Felder.
+
+- Im Formular und auf der Kontaktseite stehen sie in der Karte **Weitere Angaben**.
+- In der Liste filterst du mit **– eigenes Feld –** nach einem davon.
+- Der CSV-Export hat nach den festen Spalten eine Spalte pro Feld, und der
+  Import bietet die Felder in seinen Auswahllisten an. Nur ausgefüllte
+  Zellen ändern einen Wert; „Nein“ in der Spalte einer Gruppe leert ihre
+  Felder.
+- Führst du zwei Firmen zusammen, behält die verbleibende ihre Werte und
+  übernimmt die, die ihr fehlen.
 
 ## CSV-Export {#csv-export}
 
