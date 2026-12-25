@@ -38,6 +38,11 @@ All are written in the same form and listed on the same page.
 Open **Announcements** in the menu. The list shows all announcements,
 newest first: 30 to begin with, more appear as you scroll down.
 
+**Search** looks through the title, text, summary and print text of all
+announcements, not just the ones on screen; upper and lower case don't
+matter. **Reset** shows the whole list again. If nothing matches, the list
+says **No announcements found for "..."**.
+
 | Column / button | What it shows |
 |---|---|
 | **New Announcement** | Opens an empty form for club news. |

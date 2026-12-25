@@ -2069,7 +2069,11 @@
       "channel_state_sent": "gedaan",
       "channel_state_sending": "wordt verzonden",
       "channel_state_failed": "mislukt",
-      "channel_state_none": "nog niet"
+      "channel_state_none": "nog niet",
+      "search_placeholder": "Titel of tekst…",
+      "search_button": "Zoeken",
+      "reset_button": "Wissen",
+      "empty_search": "Geen mededelingen gevonden voor \"{query}\"."
     },
     "form": {
       "title": "Mededeling",

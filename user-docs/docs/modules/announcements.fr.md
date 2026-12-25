@@ -45,6 +45,12 @@ Ouvrez **Annonces** dans le menu. La liste affiche toutes les annonces,
 la plus récente en premier : 30 d'abord, les suivantes apparaissent quand
 vous faites défiler vers le bas.
 
+**Rechercher** parcourt le titre, le texte, le résumé et le texte de
+l'avis imprimé de toutes les annonces, pas seulement de celles à l'écran ;
+les majuscules ne comptent pas. **Réinitialiser** affiche de nouveau toute
+la liste. Sans résultat, la liste indique **Aucune annonce trouvée pour
+« ... ».**
+
 | Colonne / bouton | Ce qu'elle affiche |
 |---|---|
 | **Nouvelle annonce** | Ouvre un formulaire vide pour des nouvelles de l'association. |
