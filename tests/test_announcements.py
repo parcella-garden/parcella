@@ -1889,7 +1889,7 @@ async def test_list_comes_in_batches(client, admin_user):
         ])
         await session.commit()
 
-    assert (await client.get("/announcements/rows?offset=30")).status_code == 302  # login first
+    assert (await client.get("/announcements/rows?offset=30")).status_code == 303  # login first
     await web_login(client, "admin@example.com")
     page = (await client.get("/announcements/")).text
     first = re.findall(r"News \d\d", page)
