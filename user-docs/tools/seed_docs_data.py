@@ -105,7 +105,8 @@ def seed_contacts(cl: Client) -> dict:
         return {"company": (cl.ids("/contacts/?search=Grünwerk", "/contacts/{id}") or [None])[0]}
     company = location_id(cl.post("/contacts/new", {
         "kind": "COMPANY", "company_name": "Grünwerk Gartenbau GmbH", "street": "Lindenweg 12",
-        "postal_code": "12345", "city": "Musterstadt", "iban": "", "email": "info@gruenwerk.example",
+        "postal_code": "12345", "city": "Musterstadt", "iban": "", "website": "www.gruenwerk.example",
+        "email": "info@gruenwerk.example",
         "phone": "+49 30 0000100", "notes": "Hedge cutting and tree care for the communal areas.",
     }))
     person = location_id(cl.post("/contacts/new", {

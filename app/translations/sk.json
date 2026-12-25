@@ -3267,6 +3267,7 @@
       "col_contact_person": "Kontaktná osoba",
       "col_phone": "Telefón",
       "col_email": "E-mail",
+      "col_website": "Webová stránka",
       "empty_search": "Pre „{query}“ sa nenašli žiadne kontakty.",
       "empty_none": "Zatiaľ žiadne externé kontakty.",
       "create_first": "Pridať prvý kontakt",

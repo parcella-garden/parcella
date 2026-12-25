@@ -66,6 +66,7 @@ priezviska.
 | **Štítky** | Štítky kontaktu. Kliknutím na štítok podľa neho zoznam vyfiltrujete. |
 | **Telefón** | Prvé telefónne číslo. |
 | **E-mail** | Prvá e-mailová adresa ako odkaz na e-mail. |
+| **Webová stránka** | Webová stránka firmy ako odkaz, ktorý sa otvorí na novej karte. |
 | Tlačidlo s okom | Otvorí kontakt. |
 
 Keď vyhľadávanie alebo štítok zodpovedá osobe, uvedie sa aj jej firma a

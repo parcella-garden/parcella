@@ -69,6 +69,7 @@ achternaam bij personen zonder bedrijf.
 | **Tags** | De labels van het contact. Klik op een label om de lijst erop te filteren. |
 | **Telefoon** | Het eerste telefoonnummer. |
 | **E-mail** | Het eerste e-mailadres, als maillink. |
+| **Website** | De website van het bedrijf, als link die in een nieuw tabblad opent. |
 | Oogknop | Opent het contact. |
 
 Komt een zoekopdracht of label overeen met een persoon, dan wordt ook

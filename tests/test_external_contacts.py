@@ -689,7 +689,8 @@ async def test_company_website_form_detail_search_and_merge(client, admin_user):
     company_id = await _create(client, company_name="Bauhof", first_name="", last_name="", website="bauhof.example.org")
     link = '<a href="https://bauhof.example.org" target="_blank" rel="noopener noreferrer"'
     assert link in (await client.get(f"/contacts/{company_id}")).text
-    assert "Bauhof" in (await client.get("/contacts/?search=bauhof.example")).text
+    listed = (await client.get("/contacts/?search=bauhof.example")).text
+    assert link in listed and ">bauhof.example.org</a>" in listed
 
     # A person shows the company's; a value left over in the hidden field is ignored.
     person_id = await _create(client, kind="PERSON", company_name="Bauhof", website="javascript:alert(1)")

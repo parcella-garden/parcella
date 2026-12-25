@@ -66,6 +66,7 @@ nach Nachname.
 | **Tags** | Die Tags des Kontakts. Ein Klick auf einen Tag filtert die Liste danach. |
 | **Telefon** | Die erste Telefonnummer. |
 | **E-Mail** | Die erste E-Mail-Adresse, als E-Mail-Link. |
+| **Webseite** | Die Webseite der Firma, als Link, der sich in einem neuen Tab öffnet. |
 | Augen-Schaltfläche | Öffnet den Kontakt. |
 
 Passt eine Suche oder ein Tag auf eine Person, wird ihre Firma mit

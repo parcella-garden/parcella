@@ -3267,6 +3267,7 @@
       "col_contact_person": "Contactpersoon",
       "col_phone": "Telefoon",
       "col_email": "E-mail",
+      "col_website": "Website",
       "empty_search": "Geen contacten gevonden voor \"{query}\".",
       "empty_none": "Nog geen externe contacten.",
       "create_first": "Eerste contact toevoegen",

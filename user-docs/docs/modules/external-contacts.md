@@ -64,6 +64,7 @@ name for people without a company.
 | **Tags** | The contact's tags. Click a tag to filter the list by it. |
 | **Phone** | The first phone number. |
 | **Email** | The first e-mail address, as a mail link. |
+| **Website** | The company's website, as a link that opens in a new tab. |
 | Eye button | Opens the contact. |
 
 When a search or tag matches a person, their company is listed too,

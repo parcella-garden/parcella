@@ -71,6 +71,7 @@ l'entreprise, ou du nom de famille pour les personnes sans entreprise.
 | **Étiquettes** | Les étiquettes du contact. Cliquez sur une étiquette pour filtrer la liste dessus. |
 | **Téléphone** | Le premier numéro de téléphone. |
 | **E-mail** | La première adresse e-mail, sous forme de lien mail. |
+| **Site web** | Le site web de l'entreprise, sous forme de lien qui s'ouvre dans un nouvel onglet. |
 | Bouton œil | Ouvre le contact. |
 
 Quand une recherche ou une étiquette correspond à une personne, son

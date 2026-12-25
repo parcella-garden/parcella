@@ -69,6 +69,7 @@ firmy, według nazwiska.
 | **Tagi** | Tagi kontaktu. Kliknij tag, aby przefiltrować po nim listę. |
 | **Telefon** | Pierwszy numer telefonu. |
 | **E-mail** | Pierwszy adres e-mail, jako link pocztowy. |
+| **Strona internetowa** | Strona internetowa firmy jako link otwierany w nowej karcie. |
 | Przycisk oka | Otwiera kontakt. |
 
 Gdy wyszukiwanie lub tag pasuje do osoby, wymieniana jest też jej

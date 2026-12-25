@@ -3267,6 +3267,7 @@
       "col_contact_person": "Osoba kontaktowa",
       "col_phone": "Telefon",
       "col_email": "E-mail",
+      "col_website": "Strona internetowa",
       "empty_search": "Nie znaleziono kontaktów dla „{query}”.",
       "empty_none": "Brak kontaktów zewnętrznych.",
       "create_first": "Dodaj pierwszy kontakt",

@@ -65,6 +65,7 @@ seřazený abecedně podle názvu firmy, u osob bez firmy podle příjmení.
 | **Štítky** | Štítky kontaktu. Kliknutím na štítek podle něj seznam vyfiltrujete. |
 | **Telefon** | První telefonní číslo. |
 | **E-mail** | První e-mailová adresa jako odkaz pro e-mail. |
+| **Webová stránka** | Webová stránka firmy jako odkaz, který se otevře na nové kartě. |
 | Tlačítko s okem | Otevře kontakt. |
 
 Když hledání nebo štítek odpovídá osobě, je uvedena i její firma a
