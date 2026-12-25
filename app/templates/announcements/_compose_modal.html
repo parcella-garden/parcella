@@ -120,6 +120,10 @@
         }
         form.addEventListener('change', offerQuickSend);
         offerQuickSend();
+        // Enter in a field would press the first button, "Test email". It only may in that button's own field.
+        form.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && event.target.matches('input:not([type="file"]):not(#compose-test-email)')) event.preventDefault();
+        });
         form.addEventListener('submit', submit);
         setUpNotePicker(form);
     }
@@ -202,8 +206,6 @@
 
         search.addEventListener('focus', find);
         search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 250); });
-        // Enter would submit the message.
-        search.addEventListener('keydown', function (event) { if (event.key === 'Enter') event.preventDefault(); });
         form.addEventListener('focusin', function (event) {
             if (event.target.closest('#compose-note')) return;
             clearTimeout(timer);
