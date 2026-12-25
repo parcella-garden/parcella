@@ -2069,7 +2069,11 @@
       "channel_state_sent": "hotovo",
       "channel_state_sending": "odosiela sa",
       "channel_state_failed": "zlyhalo",
-      "channel_state_none": "zatiaľ nie"
+      "channel_state_none": "zatiaľ nie",
+      "search_placeholder": "Názov alebo text…",
+      "search_button": "Hľadať",
+      "reset_button": "Zrušiť filter",
+      "empty_search": "Pre „{query}“ sa nenašli žiadne oznamy."
     },
     "form": {
       "title": "Oznam",

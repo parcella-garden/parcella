@@ -42,6 +42,11 @@ Seite.
 neuesten zuerst: zunächst 30, weitere erscheinen, wenn du nach unten
 scrollst.
 
+**Suchen** durchsucht Titel, Text, Zusammenfassung und Aushangtext aller
+Mitteilungen, nicht nur der gerade sichtbaren; Groß- und Kleinschreibung
+spielt keine Rolle. **Zurücksetzen** zeigt wieder die ganze Liste. Passt
+nichts, sagt die Liste **Keine Mitteilungen zu „...“ gefunden.**
+
 | Spalte / Schaltfläche | Was sie zeigt |
 |---|---|
 | **Neue Mitteilung** | Öffnet ein leeres Formular für eine Vereinsnachricht. |

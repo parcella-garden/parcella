@@ -2069,7 +2069,11 @@
       "channel_state_sent": "erledigt",
       "channel_state_sending": "wird gesendet",
       "channel_state_failed": "fehlgeschlagen",
-      "channel_state_none": "noch nicht"
+      "channel_state_none": "noch nicht",
+      "search_placeholder": "Titel oder Text…",
+      "search_button": "Suchen",
+      "reset_button": "Zurücksetzen",
+      "empty_search": "Keine Mitteilungen zu „{query}“ gefunden."
     },
     "form": {
       "title": "Mitteilung",

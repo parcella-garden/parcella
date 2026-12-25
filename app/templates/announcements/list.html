@@ -9,6 +9,21 @@
 {% endblock %}
 
 {% block content %}
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
+            <i class="bi bi-search text-muted"></i>
+            <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm border-0"
+                   placeholder="{{ t('announcements.list.search_placeholder') }}"
+                   aria-label="{{ t('announcements.list.search_placeholder') }}" style="box-shadow: none; max-width: 260px;">
+            <button type="submit" class="btn btn-sm btn-primary">{{ t('announcements.list.search_button') }}</button>
+            {% if search %}
+            <a href="/announcements/" class="btn btn-sm btn-outline-secondary">{{ t('announcements.list.reset_button') }}</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -27,8 +42,13 @@
                     {% if not announcements %}
                     <tr>
                         <td colspan="5" class="text-center py-5 text-muted">
+                            {% if search %}
+                            <i class="bi bi-search d-block mb-2" style="font-size: 1.5rem;"></i>
+                            {{ t('announcements.list.empty_search', query=search) }}
+                            {% else %}
                             <i class="bi bi-megaphone d-block mb-2" style="font-size: 1.5rem;"></i>
                             {{ t('announcements.list.empty') }}
+                            {% endif %}
                         </td>
                     </tr>
                     {% endif %}
@@ -46,7 +66,7 @@ const moreRows = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     const row = entry.target;
     moreRows.unobserve(row);
-    fetch('/announcements/rows?offset=' + row.dataset.offset).then(response => {
+    fetch(row.dataset.url).then(response => {
         // Logged out meanwhile: show the login page instead of putting it into the table.
         if (response.redirected) return location.reload();
         if (!response.ok) throw new Error(response.status);

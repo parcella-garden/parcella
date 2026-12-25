@@ -46,7 +46,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Request, Depends, HTTPException, Query, UploadFile, BackgroundTasks, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
@@ -318,37 +318,48 @@ async def _get_announcement_or_404(db: AsyncSession, announcement_id: str) -> An
 ANNOUNCEMENTS_BATCH = 30
 
 
-async def _announcement_rows(db: AsyncSession, offset: int) -> dict:
-    """One batch of the list, newest first (issue #529). Reads one row
-    more than it shows, to know whether there is a next batch."""
+async def _announcement_rows(db: AsyncSession, offset: int, search: str) -> dict:
+    """One batch of the list, newest first (issue #529), of the messages
+    matching the search (issue #531). Reads one row more than it shows,
+    to know whether there is a next batch."""
+    query = select(Announcement).options(selectinload(Announcement.deliveries))
+    search = search.strip()
+    if search:
+        # Every text a message can carry; autoescape: "100%" means the text.
+        query = query.where(or_(*(
+            column.icontains(search, autoescape=True) for column in (
+                Announcement.title, Announcement.body_markdown,
+                Announcement.summary, Announcement.print_text_override,
+            )
+        )))
     rows = (await db.scalars(
-        select(Announcement).options(selectinload(Announcement.deliveries))
-        .order_by(Announcement.created_at.desc(), Announcement.id)
+        query.order_by(Announcement.created_at.desc(), Announcement.id)
         .offset(offset).limit(ANNOUNCEMENTS_BATCH + 1)
     )).all()
-    more = len(rows) > ANNOUNCEMENTS_BATCH
-    return {
-        "announcements": rows[:ANNOUNCEMENTS_BATCH],
-        "next_offset": offset + ANNOUNCEMENTS_BATCH if more else None,
-    }
+    next_url = None
+    if len(rows) > ANNOUNCEMENTS_BATCH:
+        params = {"offset": offset + ANNOUNCEMENTS_BATCH, **({"search": search} if search else {})}
+        next_url = f"/announcements/rows?{urllib.parse.urlencode(params)}"
+    return {"announcements": rows[:ANNOUNCEMENTS_BATCH], "next_url": next_url, "search": search}
 
 
 @router.get("/", response_class=HTMLResponse)
-async def announcement_list(request: Request, db: AsyncSession = Depends(get_db)):
+async def announcement_list(request: Request, search: str = "", db: AsyncSession = Depends(get_db)):
     user = await require_admin(request, db)
     return templates.TemplateResponse(request, "announcements/list.html", {
-        "request": request, "user": user, **await _announcement_rows(db, 0),
+        "request": request, "user": user, **await _announcement_rows(db, 0, search),
     })
 
 
 @router.get("/rows", response_class=HTMLResponse)
 async def announcement_list_rows(
-    request: Request, offset: int = Query(..., ge=0, le=2**31 - 1), db: AsyncSession = Depends(get_db),
+    request: Request, offset: int = Query(..., ge=0, le=2**31 - 1), search: str = "",
+    db: AsyncSession = Depends(get_db),
 ):
     """The next batch as bare table rows, fetched while scrolling."""
     await require_admin(request, db)
     return templates.TemplateResponse(request, "announcements/_list_rows.html", {
-        "request": request, **await _announcement_rows(db, offset),
+        "request": request, **await _announcement_rows(db, offset, search),
     })
 
 

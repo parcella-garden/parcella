@@ -2069,7 +2069,11 @@
       "channel_state_sent": "hotovo",
       "channel_state_sending": "odesílá se",
       "channel_state_failed": "selhalo",
-      "channel_state_none": "zatím ne"
+      "channel_state_none": "zatím ne",
+      "search_placeholder": "Název nebo text…",
+      "search_button": "Hledat",
+      "reset_button": "Zrušit filtr",
+      "empty_search": "Pro „{query}“ nebyla nalezena žádná oznámení."
     },
     "form": {
       "title": "Oznámení",

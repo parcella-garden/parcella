@@ -42,6 +42,11 @@ Všechny se píší ve stejném formuláři a jsou uvedeny na stejné stránce.
 Otevřete **Oznámení** v menu. Seznam ukazuje všechna oznámení, nejnovější
 první: nejdřív 30, další se objeví při posouvání dolů.
 
+**Hledat** prohledá název, text, shrnutí a text pro tisk všech oznámení,
+nejen těch na obrazovce; na velikosti písmen nezáleží. **Zrušit filtr**
+zobrazí opět celý seznam. Pokud nic neodpovídá, seznam uvádí **Pro „...“
+nebyla nalezena žádná oznámení.**
+
 | Sloupec / tlačítko | Co ukazuje |
 |---|---|
 | **Nové oznámení** | Otevře prázdný formulář pro novinky spolku. |

@@ -2069,7 +2069,11 @@
       "channel_state_sent": "fait",
       "channel_state_sending": "envoi en cours",
       "channel_state_failed": "échec",
-      "channel_state_none": "pas encore"
+      "channel_state_none": "pas encore",
+      "search_placeholder": "Titre ou texte…",
+      "search_button": "Rechercher",
+      "reset_button": "Réinitialiser",
+      "empty_search": "Aucune annonce trouvée pour « {query} »."
     },
     "form": {
       "title": "Annonce",

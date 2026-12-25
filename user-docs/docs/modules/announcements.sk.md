@@ -42,6 +42,11 @@ Všetky sa píšu v tom istom formulári a uvádzajú na tej istej stránke.
 Otvorte **Oznamy** v menu. Zoznam ukazuje všetky oznamy, najnovšie
 navrchu: najprv 30, ďalšie sa objavia pri posúvaní nadol.
 
+**Hľadať** prehľadá názov, text, zhrnutie a text na tlač všetkých oznamov,
+nielen tých na obrazovke; na veľkosti písmen nezáleží. **Zrušiť filter**
+zobrazí opäť celý zoznam. Ak nič nezodpovedá, zoznam hovorí **Pre „...“ sa
+nenašli žiadne oznamy.**
+
 | Stĺpec / tlačidlo | Čo ukazuje |
 |---|---|
 | **Nový oznam** | Otvorí prázdny formulár pre novinky spolku. |
