@@ -100,6 +100,18 @@ notes par titre, texte ou étiquette, puis cliquez sur une note :
 Toutes les notes sont proposées, y compris les comptes rendus et les notes
 internes ; seules celles sans aucun texte manquent.
 
+### Brouillon ou envoi rapide {#draft-or-quick-send}
+
+La fenêtre propose deux façons de terminer :
+
+- **Enregistrer comme brouillon** n'envoie rien. **Ouvrir le message** mène
+  ensuite à [sa page](#the-edit-page), où vous pouvez tout vérifier, adapter
+  le [texte de l'avis imprimé](#the-printed-notice) et lancer chaque canal
+  séparément. C'est la voie sûre.
+- **Envoi rapide** lance aussitôt tous les canaux cochés. Auparavant, une
+  question indique les canaux avec le nombre de destinataires. Un e-mail ne
+  peut pas être rappelé.
+
 ### L'éditeur de texte {#the-text-editor}
 
 La zone **Texte** est un éditeur Markdown avec une barre d'outils :

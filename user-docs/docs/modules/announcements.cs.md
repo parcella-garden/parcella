@@ -95,6 +95,17 @@ poznámky, nebo pište a prohledejte všechny poznámky podle názvu, textu či
 Nabízejí se všechny poznámky, i zápisy a interní; chybí jen poznámky bez
 textu.
 
+### Koncept, nebo rychlé odeslání {#draft-or-quick-send}
+
+Okno nabízí dva způsoby dokončení:
+
+- **Uložit jako koncept** nic neodešle. **Otevřít zprávu** vás pak vezme na
+  [její stránku](#the-edit-page), kde můžete vše zkontrolovat, upravit
+  [text vytištěného oznámení](#the-printed-notice) a spustit každý kanál
+  zvlášť. To je bezpečná cesta.
+- **Rychlé odeslání** ihned spustí všechny zaškrtnuté kanály. Předtím dotaz
+  ukáže kanály s počtem příjemců. E-mail nelze vzít zpět.
+
 ### Textový editor {#the-text-editor}
 
 Pole **Text** je editor Markdownu s panelem nástrojů: tučné písmo,

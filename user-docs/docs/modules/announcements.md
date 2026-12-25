@@ -89,6 +89,18 @@ last, or type to search all notes by title, text or tag, then click one:
 All notes are offered, minutes and internal ones included; only notes
 without any text are left out.
 
+### Draft or quick send
+
+The popup has two ways to finish:
+
+- **Save as draft** sends nothing. **Open the message** then takes you to
+  [its page](#the-edit-page), where you can check everything, adjust the
+  [text of the printed notice](#the-printed-notice) and send each channel
+  on its own. This is the safe way.
+- **Quick send** runs every channel you ticked right away. Before that, it
+  lists the channels with the number of recipients and asks once more. An
+  e-mail can't be called back.
+
 ### The text editor
 
 The **Body text** box is a Markdown editor with a toolbar: bold,

@@ -96,6 +96,18 @@ Titel, Text oder Schlagwort zu durchsuchen. Dann klick eine an:
 Angeboten werden alle Notizen, auch Protokolle und interne; nur Notizen
 ganz ohne Text fehlen.
 
+### Entwurf oder Schnellversand {#draft-or-quick-send}
+
+Im Fenster gibt es zwei Wege zum Abschluss:
+
+- **Als Entwurf speichern** versendet nichts. **Nachricht öffnen** führt
+  danach auf [ihre Seite](#the-edit-page). Dort kannst du alles prüfen, den
+  [Text des Aushangs](#the-printed-notice) anpassen und jeden Kanal einzeln
+  auslösen. Das ist der sichere Weg.
+- **Schnellversand** löst sofort alle angehakten Kanäle aus. Vorher zeigt
+  eine Rückfrage die Kanäle mit der Zahl der Empfänger. Eine E-Mail lässt
+  sich nicht zurückholen.
+
 ### Der Texteditor {#the-text-editor}
 
 Das Feld **Text** ist ein Markdown-Editor mit Werkzeugleiste: fett, kursiv,

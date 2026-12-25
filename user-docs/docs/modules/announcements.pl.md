@@ -95,6 +95,18 @@ tytułu, tekstu lub tagu, a potem kliknij jedną z nich:
 Dostępne są wszystkie notatki, także protokoły i wewnętrzne; brakuje tylko
 notatek bez żadnego tekstu.
 
+### Szkic czy szybka wysyłka {#draft-or-quick-send}
+
+W oknie są dwa sposoby zakończenia:
+
+- **Zapisz jako szkic** niczego nie wysyła. **Otwórz wiadomość** prowadzi
+  potem na [jej stronę](#the-edit-page), gdzie możesz wszystko sprawdzić,
+  dostosować [tekst ogłoszenia do druku](#the-printed-notice) i uruchomić
+  każdy kanał osobno. To bezpieczna droga.
+- **Szybka wysyłka** od razu uruchamia wszystkie zaznaczone kanały. Najpierw
+  pojawia się pytanie z listą kanałów i liczbą odbiorców. E-maila nie da się
+  cofnąć.
+
 ### Edytor tekstu {#the-text-editor}
 
 Pole **Treść** to edytor Markdown z paskiem narzędzi: pogrubienie,

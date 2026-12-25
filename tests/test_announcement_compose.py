@@ -270,6 +270,15 @@ async def test_club_news_has_no_audience_box_but_a_picked_audience_does(client, 
     assert box in (await client.get("/announcements/compose", params=_picked(ids["Unbeteiligt"]))).json()["html"]
 
 
+async def test_draft_is_the_main_button_and_quick_send_asks_first(client, admin_user):
+    await _setup(client)
+    page = (await client.get("/announcements/compose")).json()["html"]
+    draft = re.search(r'<button[^>]*value="draft"[^>]*>', page).group(0)
+    send = re.search(r'<button[^>]*value="send"[^>]*>', page).group(0)
+    assert "btn-primary" in draft and "btn-outline-danger" in send
+    assert "__CHANNELS__" in send  # the popup's script puts the ticked channels here
+
+
 async def test_start_from_a_note(client, admin_user):
     await _setup(client)
     token = await login(client, "admin@example.com")

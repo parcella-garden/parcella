@@ -96,6 +96,18 @@ op titel, tekst of label, en klik er een aan:
 Alle notities worden aangeboden, ook notulen en interne; alleen notities
 zonder tekst ontbreken.
 
+### Concept of snel versturen {#draft-or-quick-send}
+
+Het venster biedt twee manieren om af te ronden:
+
+- **Opslaan als concept** verstuurt niets. **Bericht openen** brengt u
+  daarna naar [de pagina ervan](#the-edit-page), waar u alles kunt
+  controleren, de [tekst van de afgedrukte mededeling](#the-printed-notice)
+  kunt aanpassen en elk kanaal apart kunt starten. Dit is de veilige weg.
+- **Snel versturen** start meteen alle aangevinkte kanalen. Vooraf toont een
+  vraag de kanalen met het aantal ontvangers. Een e-mail kan niet worden
+  teruggehaald.
+
 ### De teksteditor {#the-text-editor}
 
 Het veld **Tekst** is een Markdown-editor met een werkbalk: vet,

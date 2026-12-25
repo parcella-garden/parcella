@@ -37,9 +37,9 @@
     </ul>
     {% endif %}
     <div class="d-flex gap-2 justify-content-end flex-wrap">
-        <a href="/announcements/{{ announcement.id }}/edit" class="btn btn-outline-secondary">
+        <a href="/announcements/{{ announcement.id }}/edit" class="btn btn-{{ 'primary' if draft_only else 'outline-secondary' }}">
             <i class="bi bi-box-arrow-up-right me-1"></i>{{ t('announcements.compose.open_message') }}
         </a>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{ t('announcements.compose.close') }}</button>
+        <button type="button" class="btn btn-{{ 'outline-secondary' if draft_only else 'primary' }}" data-bs-dismiss="modal">{{ t('announcements.compose.close') }}</button>
     </div>
 </div>

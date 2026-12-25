@@ -166,11 +166,11 @@
             <i class="bi bi-envelope-check me-1"></i>{{ t('announcements.compose.test_button') }}
         </button>
         <span class="ms-auto d-flex gap-2 flex-wrap">
-            <button type="submit" name="action" value="draft" class="btn btn-outline-secondary">{{ t('announcements.compose.draft_button') }}</button>
-            <button type="submit" name="action" value="send" class="btn btn-primary" id="compose-send"
-                    data-confirm-email="{{ t('announcements.compose.send_confirm', count=audience.email|length) }}"
+            <button type="submit" name="action" value="draft" class="btn btn-primary"><i class="bi bi-save me-1"></i>{{ t('announcements.compose.draft_button') }}</button>
+            <button type="submit" name="action" value="send" class="btn btn-outline-danger" id="compose-send"
+                    data-confirm="{{ t('announcements.compose.send_confirm', channels='__CHANNELS__') }}"
                     data-none-ticked="{{ t('announcements.compose.none_ticked') }}">
-                <i class="bi bi-send me-1"></i>{{ t('announcements.compose.send_button') }}
+                <i class="bi bi-lightning-charge me-1"></i>{{ t('announcements.compose.send_button') }}
             </button>
         </span>
     </div>

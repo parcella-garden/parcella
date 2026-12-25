@@ -225,9 +225,12 @@
         const button = event.submitter;
         const action = button ? button.value : 'draft';
         if (action === 'send') {
-            const ticked = Array.from(form.querySelectorAll('input[name="channels"]:checked')).map(function (c) { return c.value; });
+            // Names every ticked channel, e.g. "Member email (104)": nothing leaves unseen (issue #533).
+            const ticked = Array.from(form.querySelectorAll('input[name="channels"]:checked')).map(function (c) {
+                return '• ' + c.labels[0].textContent.trim().replace(/\s+/g, ' ');
+            });
             if (!ticked.length) { alert(button.dataset.noneTicked); return; }
-            if (ticked.includes('EMAIL') && !confirm(button.dataset.confirmEmail)) return;
+            if (!confirm(button.dataset.confirm.replace('__CHANNELS__', ticked.join('\n')))) return;
         }
         const data = new FormData(form);
         data.set('action', action);
