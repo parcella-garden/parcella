@@ -84,6 +84,7 @@ jüngste Bewerbungsdatum zuerst.
 | **Abgeschlossen** | Bewerbungen mit **Abgeschlossen (Garten vergeben)** oder **Abgelehnt**. |
 | **Alle** | Jede Bewerbung. |
 | **Name, E-Mail, Telefon, Nachricht, Notizen…** | Durchsucht Vor- und Nachname, E-Mail-Adresse, Telefonnummer, die Nachricht des Bewerbers und die Vorstandsnotiz. Lässt sich mit den Filter-Schaltflächen kombinieren. Weil die Vorstandsnotiz durchsucht wird, findet eine dort notierte Ticketnummer den Bewerber. |
+| **– eigenes Feld –** | Erscheint erst, wenn es ein [eigenes Feld](../administration/custom-fields.md) für Bewerber gibt. Wähle ein Feld, dann, wonach du suchst. Lässt sich mit der Suche und den Filter-Schaltflächen kombinieren. |
 | **Suchen** | Wendet die Suche an. |
 | **Zurücksetzen** | Hebt die Suche auf, behält die Filter-Schaltfläche. |
 
@@ -361,6 +362,19 @@ Was Bewerber sehen, steht unter [Für Gärtner](../gardeners/index.md).
 !!! note
     Parcella schickt dem Bewerber keine automatische Bestätigung. Nutz
     [Bewerber kontaktieren](#contact-applicant) für die erste Antwort.
+
+## Eigene Felder {#custom-fields}
+
+Ein Administrator kann für Bewerber eigene Felder anlegen, z. B. die
+gewünschte Gartengröße -- siehe [Eigene Felder](../administration/custom-fields.md).
+
+- Sie stehen in der Karte **Weitere Angaben** im Formular für neue Bewerber und auf
+  der Bewerbungsseite und werden mit **Speichern** gespeichert.
+- In der Liste filterst du mit **– eigenes Feld –** nach einem davon.
+- Änderungen stehen im **Statusverlauf**.
+- Sie sind nur für den Vorstand: Das Formular auf eurer Webseite fragt
+  nicht danach, und eine Übergabe kopiert sie nicht zum neuen Mitglied.
+- Sie werden zusammen mit der Bewerbung gelöscht.
 
 ## Automatisches Löschen {#automatic-deletion}
 

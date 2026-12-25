@@ -86,6 +86,7 @@ najnowszej daty zgłoszenia.
 | **Zamknięte** | Zgłoszenia, które są **Zamknięte (działka przydzielona)** lub **Odrzucone**. |
 | **Wszystkie** | Każde zgłoszenie. |
 | **Imię i nazwisko, e-mail, telefon, wiadomość, notatki…** | Przeszukuje imię i nazwisko, adres e-mail, numer telefonu, wiadomość kandydata i notatkę zarządu. Łączy się z przyciskami filtrów. Ponieważ przeszukiwana jest notatka zarządu, numer zgłoszenia zapisany tam znajduje kandydata. |
+| **– własne pole –** | Widoczne, gdy istnieje [własne pole](../administration/custom-fields.md) dla kandydatów. Wybierz pole, a potem, czego szukasz. Łączy się z wyszukiwaniem i przyciskami filtrów. |
 | **Szukaj** | Stosuje wyszukiwanie. |
 | **Wyczyść** | Czyści wyszukiwanie, zachowuje przycisk filtra. |
 
@@ -365,6 +366,19 @@ Co widzą kandydaci, opisuje strona [Dla działkowców](../gardeners/index.md).
 !!! note
     Parcella nie wysyła kandydatowi automatycznego potwierdzenia. Do
     pierwszej odpowiedzi użyj [Kontaktu z kandydatem](#contact-applicant).
+
+## Własne pola {#custom-fields}
+
+Administrator może założyć własne pola dla kandydatów, np. szukaną
+wielkość działki -- zob. [Własne pola](../administration/custom-fields.md).
+
+- Są na karcie **Dalsze informacje** w formularzu nowego kandydata i na stronie
+  zgłoszenia; zapisuje je **Zapisz**.
+- Na liście **– własne pole –** filtruje według jednego z nich.
+- Zmiany pojawiają się na karcie **Historia statusu**.
+- Są tylko dla zarządu: formularz na stronie internetowej o nie nie pyta,
+  a przekazanie działki nie kopiuje ich do nowego członka.
+- Są usuwane razem ze zgłoszeniem.
 
 ## Automatyczne usuwanie {#automatic-deletion}
 

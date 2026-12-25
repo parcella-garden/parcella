@@ -4240,7 +4240,8 @@
     "rating_red": "Rouge",
     "rating_yellow": "Jaune",
     "rating_green": "Vert",
-    "target_external_contact": "Contacts externes"
+    "target_external_contact": "Contacts externes",
+    "target_applicant": "Candidats"
   },
   "signatures": {
     "card": {

@@ -4240,7 +4240,8 @@
     "rating_red": "Červená",
     "rating_yellow": "Žlutá",
     "rating_green": "Zelená",
-    "target_external_contact": "Externí kontakty"
+    "target_external_contact": "Externí kontakty",
+    "target_applicant": "Uchazeči"
   },
   "signatures": {
     "card": {

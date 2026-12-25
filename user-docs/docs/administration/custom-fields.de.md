@@ -9,7 +9,7 @@ in den Formularen wie jedes andere Feld.
 !!! info "Wer das nutzen kann"
     Einrichten: nur Administratoren. Öffne
     **Administration → Eigene Felder**. Ausfüllen: jeder, der
-    das Mitglied, die Parzelle oder den Kontakt bearbeiten darf.
+    das Mitglied, die Parzelle, den Kontakt oder den Bewerber bearbeiten darf.
 
 ## Die Seite {#the-page}
 
@@ -17,7 +17,8 @@ Oben wählst du den Bereich: **Mitglieder**, **Parzellen** oder, solange
 das Modul [Begehungen](../modules/inspections.md) an ist, **Checkliste
 Begehung**, und mit dem Modul
 [Externe Kontakte](../modules/external-contacts.md) **Externe Kontakte**
-(Firmen und Personen zusammen). Jeder hat seine eigenen Felder.
+(Firmen und Personen zusammen), und mit dem Modul
+[Bewerber](../modules/applicants.md) **Bewerber**. Jeder hat seine eigenen Felder.
 
 Die Karte **Felder** zeigt sie in der Reihenfolge, in der sie in den
 Formularen erscheinen. Felder in einer Gruppe stehen eingerückt darunter (↳).
@@ -106,16 +107,18 @@ archiviere es lieber.
 
 ## Wo eigene Felder erscheinen {#where-custom-fields-show-up}
 
-- **Bearbeitungsformular** eines Mitglieds, einer Parzelle oder eines
-  externen Kontakts: die Karte **Weitere Angaben**. Siehe
+- **Bearbeitungsformular** eines Mitglieds, einer Parzelle, eines
+  externen Kontakts oder eines Bewerbers: die Karte **Weitere Angaben**. Siehe
   [Mitglieder](../modules/members.md#further-details_1),
-  [Parzellen](../modules/parcels.md#further-details_1) und
-  [Externe Kontakte](../modules/external-contacts.md#custom-fields).
+  [Parzellen](../modules/parcels.md#further-details_1),
+  [Externe Kontakte](../modules/external-contacts.md#custom-fields) und
+  [Bewerber](../modules/applicants.md#custom-fields).
 - **Detailseite**: die Karte **Weitere Angaben** mit den Feldern, die
   einen Wert haben. Eine Gruppe erscheint nur, wenn sie angehakt ist.
 - **Listenfilter**: die Auswahl **– eigenes Feld –** in der Mitglieder-,
-  der Parzellen- und der Kontaktliste.
-- **CSV-Export und -Import**: eine Spalte pro Feld.
+  der Parzellen-, der Kontakt- und der Bewerberliste.
+- **CSV-Export und -Import**: eine Spalte pro Feld (für Bewerber gibt es
+  keine CSV-Dateien).
 - **REST-API**: für Entwickler, siehe die [REST-API-Referenz](../api/index.md).
 
 Nimmst du im Formular den Haken einer Gruppe weg, werden die Felder
@@ -123,7 +126,8 @@ darin geleert: kein Pool, keine Poolmaße.
 
 Jede Änderung an einem eigenen Feld einer Parzelle steht in der
 [Änderungshistorie](../modules/parcels.md#change-history) der Parzelle,
-mit der Person, die sie gemacht hat. Änderungen an eigenen Feldern von Mitgliedern
+mit der Person, die sie gemacht hat. Bei Bewerbern stehen sie im
+**Statusverlauf**. Änderungen an eigenen Feldern von Mitgliedern
 und externen Kontakten werden auch festgehalten, ihre Seiten zeigen aber
 noch keine Historie.
 
@@ -132,4 +136,5 @@ noch keine Historie.
 - [Mitglieder](../modules/members.md)
 - [Parzellen](../modules/parcels.md)
 - [Externe Kontakte](../modules/external-contacts.md)
+- [Bewerber](../modules/applicants.md)
 - [Rollen, Gruppen und Rechte](../getting-started/roles-and-permissions.md)

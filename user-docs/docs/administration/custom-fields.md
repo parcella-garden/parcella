@@ -9,7 +9,7 @@ once; after that they appear on the forms like any other field.
 !!! info "Who can use this"
     Setting fields up: administrators only. Open
     **Administration → Custom fields**. Filling them in: everyone who
-    may edit the member, parcel or contact.
+    may edit the member, parcel, contact or applicant.
 
 ## The page
 
@@ -17,7 +17,8 @@ At the top you choose the area: **Members**, **Parcels** or, while the
 [inspections](../modules/inspections.md) module is on, **Inspection
 checklist**, and with the [external
 contacts](../modules/external-contacts.md) module **External contacts**
-(companies and people together). Each has its own fields.
+(companies and people together), and with the
+[applicants](../modules/applicants.md) module **Applicants**. Each has its own fields.
 
 The card **Fields** lists them in the order they appear on the forms.
 Fields inside a group are indented under it (↳).
@@ -104,15 +105,17 @@ archive it instead.
 
 ## Where custom fields show up
 
-- **Edit form** of a member, parcel or external contact: the card
+- **Edit form** of a member, parcel, external contact or applicant: the card
   **Further details**. See [Members](../modules/members.md),
-  [Parcels](../modules/parcels.md) and
-  [External contacts](../modules/external-contacts.md#custom-fields).
+  [Parcels](../modules/parcels.md),
+  [External contacts](../modules/external-contacts.md#custom-fields) and
+  [Applicants](../modules/applicants.md#custom-fields).
 - **Detail page**: the card **Further details**, with the fields that
   have a value. A group only appears when it's ticked.
 - **List filter**: the dropdown **– custom field –** on the member,
-  parcel and contact lists.
-- **CSV export and import**: one column per field.
+  parcel, contact and applicant lists.
+- **CSV export and import**: one column per field (applicants have no
+  CSV files).
 - **REST API**: for developers, see the [REST API reference](../api/index.md).
 - **Inspection checklist**: the items appear in the card **Checklist**
   of every [inspection](../modules/inspections.md).
@@ -121,7 +124,8 @@ Unticking a group on the form clears the fields inside it: no pool, no
 pool measurements.
 
 Every change to a parcel's custom field is recorded in the parcel's
-[change history](../modules/parcels.md), with who made it. Changes to
+[change history](../modules/parcels.md), with who made it. An
+applicant's changes are in the **Status history**. Changes to
 the custom fields of members and external contacts are recorded too, but
 their pages have no history view yet.
 
@@ -131,4 +135,5 @@ their pages have no history view yet.
 - [Parcels](../modules/parcels.md)
 - [Inspections](../modules/inspections.md)
 - [External contacts](../modules/external-contacts.md)
+- [Applicants](../modules/applicants.md)
 - [Roles, groups and permissions](../getting-started/roles-and-permissions.md)

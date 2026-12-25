@@ -4240,7 +4240,8 @@
     "rating_red": "Red",
     "rating_yellow": "Yellow",
     "rating_green": "Green",
-    "target_external_contact": "External contacts"
+    "target_external_contact": "External contacts",
+    "target_applicant": "Applicants"
   },
   "signatures": {
     "card": {

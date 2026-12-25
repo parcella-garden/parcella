@@ -1,6 +1,6 @@
 """Custom fields on members and parcels (issue #443, ADR 0147), the
-checklist of parcel inspections (issue #469, ADR 0154) and external
-contacts (issue #522).
+checklist of parcel inspections (issue #469, ADR 0154), external
+contacts (issue #522) and applicants (issue #523).
 
 Definitions are set up by a system admin (the routes check that); values
 are written by whoever may edit the member, parcel, ... No HTTP here: the
@@ -48,12 +48,14 @@ OWNER_COLUMNS = {
     CustomFieldTarget.PARCEL: CustomFieldValue.parcel_id,
     CustomFieldTarget.INSPECTION: CustomFieldValue.inspection_id,
     CustomFieldTarget.EXTERNAL_CONTACT: CustomFieldValue.external_contact_id,
+    CustomFieldTarget.APPLICANT: CustomFieldValue.applicant_id,
 }
 
 # Targets that belong to an optional module: no admin tab while it's off.
 TARGET_MODULES = {
     CustomFieldTarget.INSPECTION: "inspections",
     CustomFieldTarget.EXTERNAL_CONTACT: "external_contacts",
+    CustomFieldTarget.APPLICANT: "applicants",
 }
 
 # A RATING field's three values, worst first (issue #469).
@@ -553,6 +555,7 @@ HISTORY_PREFIX = "cf:"  # ChangeHistory.field_name of a custom field: "cf:<key>"
 HISTORY_ENTITY = {
     CustomFieldTarget.MEMBER: "Member", CustomFieldTarget.PARCEL: "Parcel", CustomFieldTarget.INSPECTION: "Inspection",
     CustomFieldTarget.EXTERNAL_CONTACT: "ExternalContact",
+    CustomFieldTarget.APPLICANT: "Applicant",  # deleted with the applicant (ADR 0091)
 }
 
 

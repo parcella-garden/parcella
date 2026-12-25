@@ -83,6 +83,7 @@ nejnovější datum přihlášky první.
 | **Uzavřené** | Přihlášky ve stavu **Uzavřeno (zahrada přidělena)** nebo **Zamítnuto**. |
 | **Vše** | Každá přihláška. |
 | **Jméno, e-mail, telefon, zpráva, poznámky…** | Hledá ve jménu a příjmení, e-mailové adrese, telefonním čísle, zprávě uchazeče a poznámce výboru. Kombinuje se s tlačítky filtru. Protože se prohledává i poznámka výboru, najdete uchazeče i podle čísla tiketu, které jste si tam poznamenali. |
+| **– vlastní pole –** | Zobrazí se, až existuje [vlastní pole](../administration/custom-fields.md) pro uchazeče. Vyberte pole a pak, co hledáte. Kombinuje se s hledáním a tlačítky filtru. |
 | **Hledat** | Použije hledání. |
 | **Zrušit filtr** | Zruší hledání, ponechá tlačítko filtru. |
 
@@ -354,6 +355,19 @@ Co uchazeči vidí, popisuje stránka [Pro zahrádkáře](../gardeners/index.md)
 !!! note "Poznámka"
     Parcella uchazeči neposílá automatické potvrzení. Pro první odpověď
     použijte [Kontaktovat žadatele](#contact-applicant).
+
+## Vlastní pole {#custom-fields}
+
+Administrátor může pro uchazeče založit vlastní pole, např. požadovanou
+velikost zahrady -- viz [Vlastní pole](../administration/custom-fields.md).
+
+- Jsou na kartě **Další údaje** ve formuláři nového uchazeče a na stránce
+  přihlášky a ukládají se tlačítkem **Uložit**.
+- V seznamu **– vlastní pole –** filtruje podle jednoho z nich.
+- Změny najdete na kartě **Historie stavu**.
+- Jsou jen pro výbor: formulář na vašem webu se na ně neptá a předání
+  parcely je nekopíruje k novému členovi.
+- Mažou se společně s přihláškou.
 
 ## Automatické mazání {#automatic-deletion}
 
