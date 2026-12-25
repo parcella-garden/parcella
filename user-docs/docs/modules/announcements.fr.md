@@ -42,7 +42,8 @@ même page.
 ![Liste des annonces](../assets/screenshots/announcements/list.png)
 
 Ouvrez **Annonces** dans le menu. La liste affiche toutes les annonces,
-la plus récente en premier.
+la plus récente en premier : 30 d'abord, les suivantes apparaissent quand
+vous faites défiler vers le bas.
 
 | Colonne / bouton | Ce qu'elle affiche |
 |---|---|

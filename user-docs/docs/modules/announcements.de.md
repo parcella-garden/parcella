@@ -39,7 +39,8 @@ Seite.
 ![Mitteilungsliste](../assets/screenshots/announcements/list.png)
 
 Öffne **Mitteilungen** im Menü. Die Liste zeigt alle Mitteilungen, die
-neuesten zuerst.
+neuesten zuerst: zunächst 30, weitere erscheinen, wenn du nach unten
+scrollst.
 
 | Spalte / Schaltfläche | Was sie zeigt |
 |---|---|

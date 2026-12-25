@@ -1871,3 +1871,33 @@ async def test_short_link_is_rate_limited(client, admin_user):
     client.cookies.clear()
     codes = [(await client.get("/a/" + "y" * 22)).status_code for _ in range(31)]
     assert codes[:30] == [200] * 30 and codes[30] == 429
+
+
+async def test_list_comes_in_batches(client, admin_user):
+    """Issue #529: 30 at a time, newest first, nothing twice or left out."""
+    import re
+    from datetime import datetime, timedelta, timezone
+    from app.database import AsyncSessionLocal
+    from app.models import Announcement
+    await _enable_module(client, auth_header(await login(client, "admin@example.com")))
+    # Pairs share a timestamp: the order must still be stable across batches.
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    async with AsyncSessionLocal() as session:
+        session.add_all([
+            Announcement(title=f"News {n:02}", body_markdown="x", created_at=start + timedelta(days=n // 2))
+            for n in range(60)
+        ])
+        await session.commit()
+
+    assert (await client.get("/announcements/rows?offset=30")).status_code == 303  # login first
+    await web_login(client, "admin@example.com")
+    page = (await client.get("/announcements/")).text
+    first = re.findall(r"News \d\d", page)
+    assert len(first) == 30 and set(first[:2]) == {"News 58", "News 59"}
+    assert 'data-offset="30"' in page
+
+    rest = await client.get("/announcements/rows?offset=30")
+    second = re.findall(r"News \d\d", rest.text)
+    assert len(set(first + second)) == 60 == len(first + second)
+    assert "more-rows" not in rest.text and "<html" not in rest.text  # exactly full: no empty third batch
+    assert (await client.get("/announcements/rows?offset=-1")).status_code == 422

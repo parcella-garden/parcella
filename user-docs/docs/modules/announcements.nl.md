@@ -41,7 +41,8 @@ pagina getoond.
 ![Lijst met mededelingen](../assets/screenshots/announcements/list.png)
 
 Open **Mededelingen** in het menu. De lijst toont alle mededelingen, de
-nieuwste eerst.
+nieuwste eerst: eerst 30, er verschijnen er meer als u naar beneden
+scrolt.
 
 | Kolom / knop | Wat ze toont |
 |---|---|

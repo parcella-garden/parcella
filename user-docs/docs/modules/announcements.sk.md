@@ -40,7 +40,7 @@ Všetky sa píšu v tom istom formulári a uvádzajú na tej istej stránke.
 ![Zoznam oznamov](../assets/screenshots/announcements/list.png)
 
 Otvorte **Oznamy** v menu. Zoznam ukazuje všetky oznamy, najnovšie
-navrchu.
+navrchu: najprv 30, ďalšie sa objavia pri posúvaní nadol.
 
 | Stĺpec / tlačidlo | Čo ukazuje |
 |---|---|
