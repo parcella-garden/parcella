@@ -113,21 +113,105 @@
             image.classList.toggle('is-invalid', tooLarge);
             form.querySelectorAll('button[type="submit"]').forEach(function (b) { b.disabled = tooLarge; });
         });
+        // Paper is checked on the message's page first, so no quick send with it (issue #533).
+        function offerQuickSend() {
+            document.getElementById('compose-send').classList.toggle(
+                'd-none', !!form.querySelector('#compose-channel-PRINT:checked, #compose-channel-LETTER:checked'));
+        }
+        form.addEventListener('change', offerQuickSend);
+        offerQuickSend();
+        // Enter in a field would press the first button, "Test email". It only may in that button's own field.
+        form.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && event.target.matches('input:not([type="file"]):not(#compose-test-email)')) event.preventDefault();
+        });
         form.addEventListener('submit', submit);
+        setUpNotePicker(form);
     }
 
-    function download(file) {
-        const raw = atob(file.data);
-        const bytes = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-        const url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    // Issue #533: search the notes and put the picked one's text into the editor.
+    function setUpNotePicker(form) {
+        const search = document.getElementById('compose-note-search');
+        if (!search) return;
+        const results = document.getElementById('compose-note-results');
+        const title = document.getElementById('compose-title');
+        const textarea = document.getElementById('compose-body');
+        let timer = null, turn = 0, picked = null;
+
+        function message(text) {
+            const line = document.createElement('div');
+            line.className = 'list-group-item text-muted small';
+            line.textContent = text;
+            results.replaceChildren(line);
+            results.classList.remove('d-none');
+        }
+
+        async function getJson(url) {
+            const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+        }
+
+        async function find() {
+            const mine = ++turn;
+            let notes;
+            try {
+                notes = await getJson('/announcements/note-texts?q=' + encodeURIComponent(search.value));
+            } catch (e) {
+                if (mine === turn) message(search.dataset.failed);
+                return;
+            }
+            if (mine !== turn) return;  // typed on or picked meanwhile
+            if (!notes.length) { message(search.dataset.none); return; }
+            results.replaceChildren(...notes.map(function (note) {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'list-group-item list-group-item-action d-flex justify-content-between gap-2 py-1';
+                const name = document.createElement('span');
+                name.textContent = note.title;
+                const day = document.createElement('span');
+                day.className = 'text-muted small text-nowrap';
+                day.textContent = note.date;
+                item.append(name, day);
+                item.addEventListener('click', function () { pick(note.id); });
+                return item;
+            }));
+            results.classList.remove('d-none');
+        }
+
+        async function pick(id) {
+            const mine = ++turn;
+            let note;
+            try {
+                note = await getJson('/announcements/note-texts/' + id);
+            } catch (e) {
+                if (mine === turn) message(search.dataset.failed);
+                return;
+            }
+            if (mine !== turn) return;
+            const text = function () { return editor ? editor.value() : textarea.value; };
+            // An untouched earlier pick is swapped; anything the user wrote stays.
+            if (!text().trim() || (picked && text() === picked.text)) {
+                if (editor) editor.value(note.body_markdown); else textarea.value = note.body_markdown;
+                if (!title.value.trim() || (picked && title.value === picked.title)) title.value = note.title;
+                picked = {title: title.value, text: text()};
+            } else if (editor) {
+                editor.codemirror.replaceSelection(note.body_markdown);
+            } else {
+                textarea.setRangeText(note.body_markdown);
+            }
+            search.value = '';
+            results.classList.add('d-none');
+            if (editor) editor.codemirror.focus(); else textarea.focus();
+        }
+
+        search.addEventListener('focus', find);
+        search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 250); });
+        form.addEventListener('focusin', function (event) {
+            if (event.target.closest('#compose-note')) return;
+            clearTimeout(timer);
+            turn++;
+            results.classList.add('d-none');
+        });
     }
 
     async function submit(event) {
@@ -136,9 +220,12 @@
         const button = event.submitter;
         const action = button ? button.value : 'draft';
         if (action === 'send') {
-            const ticked = Array.from(form.querySelectorAll('input[name="channels"]:checked')).map(function (c) { return c.value; });
+            // Names every ticked channel, e.g. "Member email (104)": nothing leaves unseen (issue #533).
+            const ticked = Array.from(form.querySelectorAll('input[name="channels"]:checked')).map(function (c) {
+                return '• ' + c.labels[0].textContent.trim().replace(/\s+/g, ' ');
+            });
             if (!ticked.length) { alert(button.dataset.noneTicked); return; }
-            if (ticked.includes('EMAIL') && !confirm(button.dataset.confirmEmail)) return;
+            if (!confirm(button.dataset.confirm.replace('__CHANNELS__', ticked.join('\n')))) return;
         }
         const data = new FormData(form);
         data.set('action', action);
@@ -153,7 +240,6 @@
             if (!result.html) throw new Error(result.detail || response.status);
             if (result.state === 'done') changedSomething = true;
             await show(result.html);
-            (result.downloads || []).forEach(download);
         } catch (e) {
             showFailure();
         }

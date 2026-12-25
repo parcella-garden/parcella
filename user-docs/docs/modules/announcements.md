@@ -79,6 +79,35 @@ The form is the same for new and existing announcements.
 If the title or body is missing, the form shows **Please provide both a
 title and a body text.** and keeps what you typed.
 
+### Starting from a note
+
+With the [notes](notes.md) module on, the popup for a new announcement has
+**Start from a note** at the top. Click into it to see the notes changed
+last, or type to search all notes by title, text or tag, then click one:
+
+- Its title and text go into the **Title** and **Body text** fields. Read
+  and change them there before you send. The note itself doesn't change.
+- If you pick another note without having changed anything, it replaces the
+  first one. If you already wrote something, the note's text is added at
+  the cursor and your title stays.
+
+All notes are offered, minutes and internal ones included; only notes
+without any text are left out.
+
+### Draft or quick send
+
+The popup has two ways to finish:
+
+- **Save as draft** sends nothing. **Open the message** then takes you to
+  [its page](#the-edit-page), where you can check everything, adjust the
+  [text of the printed notice](#the-printed-notice) and send each channel
+  on its own. This is the safe way.
+- **Quick send** runs every channel you ticked right away. Before that, it
+  lists the channels with the number of recipients and asks once more. An
+  e-mail can't be called back. It's only there for e-mail and website: once
+  **Printable PDF** or **Letters** is ticked, the button disappears, because
+  paper is worth a check before it's printed. Take the draft then.
+
 ### The text editor
 
 The **Body text** box is a Markdown editor with a toolbar: bold,

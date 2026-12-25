@@ -32,7 +32,7 @@ needs a separate page for the *first* send, though.
    but it needs `frame-ancestors`/`X-Frame-Options` relaxed (ADR 0064).
    Doing this the way the existing popups work keeps those headers as
    they are.
-3. **"Save & send" saves the message and runs the ticked channels**
+3. **"Quick send" (first called "Save & send") saves the message and runs the ticked channels**
    through the same helpers as the send page (`start_email_channel`,
    `push_website_draft`, `generate_print_channel`,
    `generate_letter_channel`). So ADR 0087's rules apply unchanged: a
@@ -56,6 +56,15 @@ needs a separate page for the *first* send, though.
    retries, website updates, printing again, the print text and QR code
    switch, and deleting. The full-page `/announcements/new` stays as the
    no-JavaScript fallback.
+
+**Update (issue #533):** "Save as draft" is now the main button. "Save &
+send" became "Quick send", outlined in red, and asks before it runs *any*
+channel, naming each ticked one with its number of recipients; before, it
+only asked for email. Going through the draft is the safer way, because
+the print text can only be adjusted on the message's page (kermie's call).
+For the same reason quick send is for digital channels only: ticking
+print or letters hides it and the server refuses it. The popup therefore
+no longer creates or downloads PDFs (point 3).
 
 **Rejected alternatives:**
 

@@ -84,6 +84,36 @@ Formularz jest taki sam dla nowych i istniejących ogłoszeń.
 Jeśli brakuje tytułu lub treści, formularz pokazuje **Podaj tytuł i
 treść.** i zachowuje to, co wpisałeś.
 
+### Zacznij od notatki {#starting-from-a-note}
+
+Gdy moduł [notatek](notes.md) jest włączony, okno nowego ogłoszenia ma na
+górze pole **Zacznij od notatki**. Kliknij je, aby zobaczyć ostatnio
+zmienione notatki, albo pisz, aby przeszukać wszystkie notatki według
+tytułu, tekstu lub tagu, a potem kliknij jedną z nich:
+
+- Jej tytuł i tekst trafią do pól tytułu i tekstu. Przeczytaj je i zmień
+  przed wysłaniem. Sama notatka się nie zmienia.
+- Jeśli wybierzesz inną notatkę, nie zmieniwszy niczego, zastąpi ona
+  pierwszą. Jeśli masz już własny tekst, tekst notatki zostanie wstawiony w
+  miejscu kursora, a Twój tytuł zostanie.
+
+Dostępne są wszystkie notatki, także protokoły i wewnętrzne; brakuje tylko
+notatek bez żadnego tekstu.
+
+### Szkic czy szybka wysyłka {#draft-or-quick-send}
+
+W oknie są dwa sposoby zakończenia:
+
+- **Zapisz jako szkic** niczego nie wysyła. **Otwórz wiadomość** prowadzi
+  potem na [jej stronę](#the-edit-page), gdzie możesz wszystko sprawdzić,
+  dostosować [tekst ogłoszenia do druku](#the-printed-notice) i uruchomić
+  każdy kanał osobno. To bezpieczna droga.
+- **Szybka wysyłka** od razu uruchamia wszystkie zaznaczone kanały. Najpierw
+  pojawia się pytanie z listą kanałów i liczbą odbiorców. E-maila nie da się
+  cofnąć. Działa tylko dla e-maila i strony internetowej: gdy zaznaczysz
+  **PDF do druku** lub **Listy**, przycisk znika, bo wydruk warto najpierw
+  sprawdzić. Wybierz wtedy szkic.
+
 ### Edytor tekstu {#the-text-editor}
 
 Pole **Treść** to edytor Markdown z paskiem narzędzi: pogrubienie,

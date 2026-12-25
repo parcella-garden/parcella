@@ -34,7 +34,6 @@ public_signup_api's Integrations page: this creates content that will
 be pushed to a public blog and to every member's inbox, so authoring
 it isn't a general member-facing feature.
 """
-import base64
 from dataclasses import dataclass
 import re
 import secrets
@@ -51,10 +50,11 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
+from app.services.notes import NoteFilter, get_note, refresh_note
 from app.services.parcels import filtered_parcels_query
 from app.models import (
     Announcement, AnnouncementDelivery, AnnouncementChannel, AnnouncementDeliveryStatus, Applicant, ExternalContact,
-    MemberTag, Parcel, User,
+    MemberTag, Note, Parcel, User,
 )
 from app.contact_filters import ContactListFilter
 from app.member_filters import MemberListFilter
@@ -628,7 +628,7 @@ async def announcement_create(
 #
 # The popup opens wherever a message can be started (/members/, a member's
 # page, /applicants/, /announcements/) and does the normal case in one
-# step: text plus ticked channels, "Save & send". It runs the very same
+# step: text plus ticked channels, "Quick send". It runs the very same
 # channel helpers as the send page, so ADR 0087's rules hold unchanged
 # (the email goes out once, a channel without anything new is skipped).
 # The send page stays for everything later: retries, "update website
@@ -636,9 +636,10 @@ async def announcement_create(
 # keeps working on that draft (announcement_id), but only while nothing
 # has been delivered from it. See ADR 0139.
 
-COMPOSE_ORDER = (
-    AnnouncementChannel.EMAIL, AnnouncementChannel.BLOG, AnnouncementChannel.PRINT, AnnouncementChannel.LETTER,
-)
+# Only digital channels can be sent from the popup, in this order. Paper
+# is looked at first, on the message's own page (kermie, issue #533).
+QUICK_SEND_CHANNELS = (AnnouncementChannel.EMAIL, AnnouncementChannel.BLOG)
+PAPER_CHANNELS = {AnnouncementChannel.PRINT.name, AnnouncementChannel.LETTER.name}
 
 
 def _compose_channels(announcement: Announcement, website_type: Optional[str], audience) -> List[dict]:
@@ -709,6 +710,37 @@ async def announcement_compose_form(request: Request, db: AsyncSession = Depends
     return _compose_form_response(context)
 
 
+# Issue #533: the popup's "start from a note". Full access, which
+# opening the popup takes anyway, includes reading every note.
+
+NOTE_CHOICES = 20
+
+
+@router.get("/note-texts", dependencies=[Depends(require_module("notes"))])
+async def note_texts(request: Request, q: str = "", db: AsyncSession = Depends(get_db)):
+    """The notes matching the notes list's own search, last changed
+    first. Notes without a text (plain bookmarks) are left out."""
+    await require_admin(request, db)
+    notes = await db.scalars(
+        NoteFilter.build(search=q, sort="updated").apply().where(Note.body_markdown != "").limit(NOTE_CHOICES)
+    )
+    return [{"id": n.id, "title": n.title, "date": n.note_date.strftime("%d.%m.%Y")} for n in notes]
+
+
+@router.get("/note-texts/{note_id}", dependencies=[Depends(require_module("notes"))])
+async def note_text(note_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    await require_admin(request, db)
+    note = await get_note(db, note_id)
+    if note is None:
+        raise HTTPException(status_code=404)
+    # The cloud file is the master (ADR 0123). If it can't be read, the
+    # last known text is used; the user sees it in the editor either way.
+    await refresh_note(db, note)
+    await db.commit()
+    note = await get_note(db, note_id)
+    return {"title": note.title, "body_markdown": note.body_markdown}
+
+
 async def _update_compose_draft(announcement: Announcement, form) -> None:
     """The popup's form applied to the draft it saved for a test email.
     Same fields as creating; the audience was fixed when it was saved."""
@@ -735,7 +767,7 @@ async def _update_compose_draft(announcement: Announcement, form) -> None:
 
 async def _run_compose_channel(
     request: Request, db: AsyncSession, background_tasks: BackgroundTasks,
-    announcement: Announcement, channel: AnnouncementChannel, downloads: List[dict],
+    announcement: Announcement, channel: AnnouncementChannel,
 ) -> dict:
     """Runs one ticked channel and describes the outcome for the popup."""
     await db.refresh(announcement, attribute_names=["deliveries"])
@@ -752,22 +784,8 @@ async def _run_compose_channel(
         result["ok"] = delivery.status == AnnouncementDeliveryStatus.SENT
         if result["ok"] and (delivery.external_reference or "").startswith(("https://", "http://")):
             result["link"] = delivery.external_reference
-    elif channel == AnnouncementChannel.PRINT:
-        pdf_bytes = await generate_print_channel(request, db, announcement)
-        if pdf_bytes is not None:
-            result["ok"] = True
-            result["link"] = f"/announcements/{announcement.id}/print/download"
-            downloads.append({"filename": _print_pdf_download_name(announcement),
-                              "data": base64.b64encode(pdf_bytes).decode("ascii")})
-    elif channel == AnnouncementChannel.LETTER:
-        result["count"] = len((await resolve_audience(db, announcement)).letter_groups)
-        pdf_bytes = await generate_letter_channel(db, announcement)
-        if pdf_bytes is not None:
-            result["ok"] = True
-            downloads.append({"filename": _download_name(announcement, "_letters"),
-                              "data": base64.b64encode(pdf_bytes).decode("ascii")})
 
-    if not result["ok"] or channel == AnnouncementChannel.PRINT:
+    if not result["ok"]:
         await db.refresh(announcement, attribute_names=["deliveries"])
         delivery = announcement.delivery_for(channel)
         result["detail"] = delivery.error_message if delivery is not None else None
@@ -785,6 +803,8 @@ async def announcement_compose(
     action = form.get("action")
     if action not in ("send", "draft", "test"):
         raise HTTPException(status_code=400, detail="Unknown action")
+    if action == "send" and PAPER_CHANNELS.intersection(form.getlist("channels")):
+        raise HTTPException(status_code=400, detail="Print and letters can't be quick-sent; save a draft instead")
 
     draft_id = (form.get("announcement_id") or "").strip()
     if draft_id:
@@ -830,17 +850,16 @@ async def announcement_compose(
 
     offered = {c["name"] for c in _compose_channels(announcement, await get_active_type(db),
                                                      await resolve_audience(db, announcement))}
-    ticked = [c for c in COMPOSE_ORDER if c.name in offered and c.name in form.getlist("channels")]
-    results, downloads = [], []
+    ticked = [c for c in QUICK_SEND_CHANNELS if c.name in offered and c.name in form.getlist("channels")]
+    results = []
     if action == "send":
         for channel in ticked:
-            results.append(await _run_compose_channel(request, db, background_tasks, announcement, channel, downloads))
+            results.append(await _run_compose_channel(request, db, background_tasks, announcement, channel))
     html = _render_fragment("announcements/_compose_result.html", {
         "request": request, "user": user, "announcement": announcement, "results": results,
         "draft_only": action == "draft" or not ticked,
     })
-    return JSONResponse({"state": "done", "html": html, "downloads": downloads,
-                         "edit_url": f"/announcements/{announcement.id}/edit"})
+    return JSONResponse({"state": "done", "html": html, "edit_url": f"/announcements/{announcement.id}/edit"})
 
 
 # ---------------------------------------------------------------------------

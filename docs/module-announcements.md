@@ -506,11 +506,11 @@ board/admin with the module on).
 - `GET /announcements/compose` returns the form as an HTML fragment
   (JSON `{state, html}`), for the same audience parameters as `/new`.
 - `POST /announcements/compose` with `action`:
-  - `send` saves the message and runs the ticked channels through the
-    send page's own helpers (`start_email_channel`,
-    `push_website_draft`, `generate_print_channel`,
-    `generate_letter_channel`), so ADR 0087's rules hold. Generated PDFs
-    come back base64-encoded in `downloads` and the browser saves them.
+  - `send` ("Quick send") saves the message and runs the ticked channels
+    through the send page's own helpers (`start_email_channel`,
+    `push_website_draft`), so ADR 0087's rules hold. Email and website
+    only: with print or letters ticked the button is hidden and the
+    server answers 400 before saving anything (issue #533).
   - `draft` only saves.
   - `test` saves a draft and sends a test email; the popup keeps working
     on that draft (`announcement_id`) until something is delivered (a 409
@@ -519,6 +519,13 @@ board/admin with the module on).
   set up) and print; members: email and letters; applicants: email.
   Email is ticked by default whenever anyone gets one, letters instead
   when nobody has an email address.
+- **Start from a note** (issue #533, notes module on): searches all notes
+  with a text through the notes list's own `NoteFilter`
+  (`/announcements/note-texts`), then copies the picked note's title and
+  Markdown into the form. It's a copy: later changes to the note don't
+  reach the message. kermie's call: every note is offered, not one
+  category, because the text shows up in the editor before it's sent.
+  Only in the popup, not on the no-JavaScript page.
 - The message's page (`/announcements/{id}/edit`) stays for everything
   later: retries, "update website draft", printing again, the print text
   and QR switch, deleting. `/announcements/new` is the no-JavaScript

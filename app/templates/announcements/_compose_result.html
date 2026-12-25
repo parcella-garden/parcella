@@ -13,20 +13,14 @@
             <div>
                 <div class="fw-semibold">
                     {% if r.channel == 'EMAIL' %}{{ t('announcements.form.channel_email') }}
-                    {% elif r.channel == 'BLOG' %}{{ t('announcements.form.channel_blog') }}
-                    {% elif r.channel == 'PRINT' %}{{ t('announcements.form.channel_print') }}
-                    {% else %}{{ t('announcements.audience.channel_letter') }}{% endif %}
+                    {% else %}{{ t('announcements.form.channel_blog') }}{% endif %}
                 </div>
                 <div class="small">
                     {% if r.skipped %}{{ t('announcements.compose.result_skipped') }}
                     {% elif r.channel == 'EMAIL' and r.ok %}{{ t('announcements.compose.result_email', count=r.count) }}
                     {% elif r.channel == 'BLOG' and r.ok %}{{ t('announcements.compose.result_blog') }}
-                    {% elif r.channel == 'PRINT' and r.ok %}{{ t('announcements.compose.result_print') }}
-                    {% elif r.channel == 'LETTER' and r.ok %}{{ t('announcements.compose.result_letters', count=r.count) }}
                     {% else %}{{ t('announcements.compose.result_failed') }}{% endif %}
-                    {% if r.link and r.link.startswith('/') %}
-                    <a href="{{ r.link }}" class="ms-1"><i class="bi bi-download"></i> {{ t('announcements.form.print_download_link') }}</a>
-                    {% elif r.link %}
+                    {% if r.link %}
                     <a href="{{ r.link }}" target="_blank" rel="noopener noreferrer" class="ms-1">{{ t('announcements.form.blog_edit_draft_link') }}</a>
                     {% endif %}
                 </div>
@@ -37,9 +31,9 @@
     </ul>
     {% endif %}
     <div class="d-flex gap-2 justify-content-end flex-wrap">
-        <a href="/announcements/{{ announcement.id }}/edit" class="btn btn-outline-secondary">
+        <a href="/announcements/{{ announcement.id }}/edit" class="btn btn-{{ 'primary' if draft_only else 'outline-secondary' }}">
             <i class="bi bi-box-arrow-up-right me-1"></i>{{ t('announcements.compose.open_message') }}
         </a>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{ t('announcements.compose.close') }}</button>
+        <button type="button" class="btn btn-{{ 'outline-secondary' if draft_only else 'primary' }}" data-bs-dismiss="modal">{{ t('announcements.compose.close') }}</button>
     </div>
 </div>

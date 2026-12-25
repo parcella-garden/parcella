@@ -89,6 +89,37 @@ existantes.
 Si le titre ou le texte manque, le formulaire affiche **Veuillez
 indiquer un titre et un texte.** et conserve ce que vous avez saisi.
 
+### Partir d'une note {#starting-from-a-note}
+
+Si le module [notes](notes.md) est activé, la fenêtre d'une nouvelle
+annonce propose en haut **Partir d'une note**. Cliquez dedans pour voir
+les dernières notes modifiées, ou tapez pour chercher dans toutes les
+notes par titre, texte ou étiquette, puis cliquez sur une note :
+
+- Son titre et son texte sont repris dans les champs du titre et du texte.
+  Relisez-les et modifiez-les avant l'envoi. La note elle-même ne change
+  pas.
+- Si vous choisissez une autre note sans avoir rien modifié, elle remplace
+  la première. Si vous avez déjà écrit quelque chose, le texte de la note
+  est ajouté à l'endroit du curseur et votre titre reste.
+
+Toutes les notes sont proposées, y compris les comptes rendus et les notes
+internes ; seules celles sans aucun texte manquent.
+
+### Brouillon ou envoi rapide {#draft-or-quick-send}
+
+La fenêtre propose deux façons de terminer :
+
+- **Enregistrer comme brouillon** n'envoie rien. **Ouvrir le message** mène
+  ensuite à [sa page](#the-edit-page), où vous pouvez tout vérifier, adapter
+  le [texte de l'avis imprimé](#the-printed-notice) et lancer chaque canal
+  séparément. C'est la voie sûre.
+- **Envoi rapide** lance aussitôt tous les canaux cochés. Auparavant, une
+  question indique les canaux avec le nombre de destinataires. Un e-mail ne
+  peut pas être rappelé. Il n'existe que pour l'e-mail et le site web : dès
+  que **PDF imprimable** ou **Courriers** est coché, le bouton disparaît, car
+  mieux vaut vérifier avant d'imprimer. Passez alors par le brouillon.
+
 ### L'éditeur de texte {#the-text-editor}
 
 La zone **Texte** est un éditeur Markdown avec une barre d'outils :

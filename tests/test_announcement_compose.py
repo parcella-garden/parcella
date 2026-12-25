@@ -4,7 +4,6 @@ in one step from wherever it starts (/members/, a member's page,
 /applicants/, /announcements/), using the same channel code as the send
 page, so ADR 0087's rules still hold.
 """
-import base64
 import re
 
 from sqlalchemy import select
@@ -90,7 +89,7 @@ async def test_save_and_send_email_in_one_step(client, admin_user, monkeypatch):
     })
     assert response.status_code == 200
     result = response.json()
-    assert result["state"] == "done" and result["downloads"] == []
+    assert result["state"] == "done"
     assert "Being sent to 1 recipient(s)." in result["html"]
     assert [to for to, _ in sent_to] == ["udo@example.org"]  # Olga opted out of email (#403)
 
@@ -100,42 +99,39 @@ async def test_save_and_send_email_in_one_step(client, admin_user, monkeypatch):
     assert result["edit_url"] == f"/announcements/{announcement.id}/edit"
 
 
-async def test_letters_come_back_as_a_download_and_are_ticked_without_email(client, admin_user):
+async def test_letters_are_ticked_without_email(client, admin_user):
     _, ids = await _setup(client)
     form = (await client.get("/announcements/compose", params=_picked(ids["Papier"]))).json()["html"]
     assert "checked" in _channel_input(form, "LETTER")
     email = _channel_input(form, "EMAIL")
     assert "disabled" in email and "checked" not in email  # Paul has no email address
 
-    response = await client.post("/announcements/compose", data={
-        **_picked(ids["Papier"]), "action": "send", "channels": ["LETTER"],
-        "title": "Brief", "body_markdown": "Hallo Paul.",
-    })
-    result = response.json()
-    assert result["state"] == "done" and "1 letter(s) generated and downloaded." in result["html"]
-    [download] = result["downloads"]
-    assert download["filename"] == "Brief_letters.pdf"
-    assert base64.b64decode(download["data"]).startswith(b"%PDF")
-    [announcement] = await _announcements()
-    assert announcement.delivery_for(AnnouncementChannel.LETTER).status == AnnouncementDeliveryStatus.SENT
+
+async def test_paper_is_never_quick_sent(client, admin_user, monkeypatch):
+    """Issue #533: print and letters go through the draft, even together with email."""
+    _, ids = await _setup(client)
+    sent_to = _fake_mail(monkeypatch)
+    data = {**_picked(ids["Unbeteiligt"]), "title": "Aushang", "body_markdown": "Kurz."}
+    for channels in (["PRINT"], ["LETTER"], ["EMAIL", "PRINT"]):
+        refused = await client.post("/announcements/compose", data={**data, "action": "send", "channels": channels})
+        assert refused.status_code == 400, channels
+    assert await _announcements() == [] and sent_to == []
+
+    draft = await client.post("/announcements/compose", data={**data, "action": "draft", "channels": ["PRINT"]})
+    assert "Saved as a draft. Nothing was sent." in draft.json()["html"]
 
 
-async def test_club_news_print_pdf_without_website(client, admin_user):
+async def test_a_channel_that_was_not_offered_is_ignored(client, admin_user):
     await _enable_module(client, auth_header(await login(client, "admin@example.com")))
     await web_login(client, "admin@example.com")
     form = (await client.get("/announcements/compose")).json()["html"]
     assert "compose-channel-PRINT" in form and "compose-channel-BLOG" not in form  # no website set up
-
     response = await client.post("/announcements/compose", data={
-        "action": "send", "channels": ["PRINT", "BLOG"], "title": "Aushang", "body_markdown": "Kurz.",
+        "action": "send", "channels": ["BLOG"], "title": "Aushang", "body_markdown": "Kurz.",
     })
-    result = response.json()
-    assert "PDF generated and downloaded." in result["html"]
-    assert [d["filename"] for d in result["downloads"]] == ["Aushang.pdf"]
+    assert response.status_code == 200
     [announcement] = await _announcements()
-    # Channels the popup didn't offer are ignored, not run.
-    assert [d.channel for d in announcement.deliveries] == [AnnouncementChannel.PRINT]
-    assert f'/announcements/{announcement.id}/print/download' in result["html"]
+    assert announcement.deliveries == []
 
 
 async def test_test_email_saves_a_draft_the_popup_keeps_editing_until_sent(client, admin_user, monkeypatch):
@@ -248,3 +244,66 @@ async def test_popup_resets_the_table_button_against_bootstrap(client, admin_use
     _, ids = await _setup(client)
     page = await client.get("/members/")
     assert 'id="compose-modal"' in page.text and ".editor-toolbar button.table" in page.text
+
+
+async def _notes():
+    from datetime import date
+    from app.models import Note
+    async with AsyncSessionLocal() as db:
+        db.add_all([
+            Note(title="Water off", note_date=date(2026, 10, 1), body_markdown="We turn the **water** off."),
+            Note(title="Board minutes", note_date=date(2026, 9, 1), body_markdown="Secret <b>vote</b>"),
+            Note(title="Only a bookmark", note_date=date(2026, 9, 2), body_markdown="", source_url="https://example.org"),
+        ])
+        await db.commit()
+
+
+async def test_club_news_has_no_audience_box_but_a_picked_audience_does(client, admin_user):
+    """Issue #533: the numbers stand next to the channels."""
+    _, ids = await _setup(client)
+    box = 'class="border rounded p-2 mb-3 small"'
+    assert box not in (await client.get("/announcements/compose")).json()["html"]
+    assert box in (await client.get("/announcements/compose", params=_picked(ids["Unbeteiligt"]))).json()["html"]
+
+
+async def test_draft_is_the_main_button_and_quick_send_asks_first(client, admin_user):
+    await _setup(client)
+    page = (await client.get("/announcements/compose")).json()["html"]
+    draft = re.search(r'<button[^>]*value="draft"[^>]*>', page).group(0)
+    send = re.search(r'<button[^>]*value="send"[^>]*>', page).group(0)
+    assert "btn-primary" in draft and "btn-outline-danger" in send
+    assert "__CHANNELS__" in send  # the popup's script puts the ticked channels here
+
+
+async def test_start_from_a_note(client, admin_user):
+    await _setup(client)
+    token = await login(client, "admin@example.com")
+    await _notes()
+    assert 'id="compose-note-search"' in (await client.get("/announcements/compose")).json()["html"]
+
+    everything = (await client.get("/announcements/note-texts")).json()
+    assert {n["title"] for n in everything} == {"Water off", "Board minutes"}  # nothing without a text
+    found = (await client.get("/announcements/note-texts", params={"q": "TURN the"})).json()
+    assert [(n["title"], n["date"]) for n in found] == [("Water off", "01.10.2026")]
+    text = (await client.get(f"/announcements/note-texts/{found[0]['id']}")).json()
+    assert text == {"title": "Water off", "body_markdown": "We turn the **water** off."}
+    assert (await client.get("/announcements/note-texts/unknown")).status_code == 404
+
+    off = await client.put("/api/v1/club-settings/modul_notes", json={"value": "false"}, headers=auth_header(token))
+    assert off.status_code == 200, off.text
+    assert 'id="compose-note-search"' not in (await client.get("/announcements/compose")).json()["html"]
+    assert (await client.get("/announcements/note-texts")).status_code == 404
+    assert (await client.get(f"/announcements/note-texts/{found[0]['id']}")).status_code == 404
+
+
+async def test_note_texts_need_full_access(client, admin_user):
+    await _setup(client)
+    await _notes()
+    note_id = (await client.get("/announcements/note-texts")).json()[0]["id"]
+    async with AsyncSessionLocal() as db:
+        db.add(User(email="reader@example.com", name="Reader", password_hash=hash_password("testpasswort123"),
+                    role=UserRole.READONLY))
+        await db.commit()
+    await web_login(client, "reader@example.com")
+    assert (await client.get("/announcements/note-texts")).status_code == 403
+    assert (await client.get(f"/announcements/note-texts/{note_id}")).status_code == 403

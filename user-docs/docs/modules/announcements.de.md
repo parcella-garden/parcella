@@ -84,6 +84,37 @@ Das Formular ist für neue und bestehende Mitteilungen gleich.
 Fehlt Titel oder Text, zeigt das Formular **Bitte Titel und Text angeben.**
 und behält, was du eingetippt hast.
 
+### Mit einer Notiz beginnen {#starting-from-a-note}
+
+Ist das Modul [Notizen](notes.md) eingeschaltet, steht im Fenster für eine
+neue Mitteilung oben **Mit einer Notiz beginnen**. Klick hinein, um die
+zuletzt geänderten Notizen zu sehen, oder tippe, um alle Notizen nach
+Titel, Text oder Schlagwort zu durchsuchen. Dann klick eine an:
+
+- Ihr Titel und ihr Text stehen danach in den Feldern **Titel** und
+  **Text**. Lies und ändere sie dort, bevor du sendest. Die Notiz selbst
+  ändert sich nicht.
+- Wählst du eine andere Notiz, ohne etwas geändert zu haben, ersetzt sie die
+  erste. Hast du schon etwas geschrieben, wird der Text der Notiz an der
+  Schreibmarke eingefügt, und dein Titel bleibt.
+
+Angeboten werden alle Notizen, auch Protokolle und interne; nur Notizen
+ganz ohne Text fehlen.
+
+### Entwurf oder Schnellversand {#draft-or-quick-send}
+
+Im Fenster gibt es zwei Wege zum Abschluss:
+
+- **Als Entwurf speichern** versendet nichts. **Nachricht öffnen** führt
+  danach auf [ihre Seite](#the-edit-page). Dort kannst du alles prüfen, den
+  [Text des Aushangs](#the-printed-notice) anpassen und jeden Kanal einzeln
+  auslösen. Das ist der sichere Weg.
+- **Schnellversand** löst sofort alle angehakten Kanäle aus. Vorher zeigt
+  eine Rückfrage die Kanäle mit der Zahl der Empfänger. Eine E-Mail lässt
+  sich nicht zurückholen. Es gibt ihn nur für E-Mail und Website: Sobald
+  **Druckbares PDF** oder **Briefe** angehakt ist, verschwindet der Knopf,
+  denn Gedrucktes solltest du vorher prüfen. Nimm dann den Entwurf.
+
 ### Der Texteditor {#the-text-editor}
 
 Das Feld **Text** ist ein Markdown-Editor mit Werkzeugleiste: fett, kursiv,
