@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Vlastní pole",
-      "intro": "Vlastní pole pro členy a parcely, např. povolání člena nebo zahradní chatka na parcele s plochou a rokem stavby. Zobrazují se ve formuláři úprav a na stránce detailu. Zakládat je mohou jen správci systému; hodnoty zadává každý, kdo smí upravovat členy a parcely.",
+      "intro": "Vlastní pole, např. povolání člena, zahradní chatka na parcele s plochou a rokem stavby nebo zákaznické číslo u firmy. Zobrazují se ve formuláři úprav a na stránce detailu. Zakládat je mohou jen správci systému; hodnoty zadává každý, kdo smí upravovat samotný záznam.",
       "list_header": "Pole",
       "col_label": "Název",
       "col_kind": "Typ",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Semafor (červená/žlutá/zelená)",
     "rating_red": "Červená",
     "rating_yellow": "Žlutá",
-    "rating_green": "Zelená"
+    "rating_green": "Zelená",
+    "target_external_contact": "Externí kontakty"
   },
   "signatures": {
     "card": {

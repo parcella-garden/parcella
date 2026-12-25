@@ -146,6 +146,9 @@ Messages: see "Messages to external contacts" in
     phones, emails and tags the contact doesn't have yet. Nothing is
     ever removed.
   - No match creates a new contact.
+- Custom fields (issue #522, `docs/module-custom-fields.md`) follow as
+  one column each. A value that doesn't fit is reported; the rest of the
+  row is kept.
 
 ## Documents (cloud storage)
 

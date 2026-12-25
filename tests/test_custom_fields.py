@@ -4,6 +4,7 @@ system admin. A group is a yes/no whose sub-fields only count while it
 is ticked; fields are archived, never deleted; a field's type is locked
 once values exist.
 """
+import base64
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -433,3 +434,81 @@ async def test_cards_follow_the_club_language(client, admin_user):
     assert "Weitere Angaben" in detail and "Further details" not in detail and ">Ja</dd>" in detail
     assert "Weitere Angaben" in (await client.get(f"/parcels/{parcel_id}/edit")).text
     assert "– eigenes Feld –" in (await client.get("/parcels/")).text
+
+
+async def test_external_contacts_have_custom_fields(client, admin_user):
+    """Issue #522: form, page, list filter, picking, CSV both ways, API and merging."""
+    from app.models import ExternalContact
+    from tests.conftest import auth_header, login
+    await web_login(client, "admin@example.com")
+    assert "target=EXTERNAL_CONTACT" in (await client.get("/admin/custom-fields")).text
+    number = await _add(client, "EXTERNAL_CONTACT", "Customer number", "TEXT")
+    contract = await _add(client, "EXTERNAL_CONTACT", "Framework contract", "GROUP")
+    year = await _add(client, "EXTERNAL_CONTACT", "Since", "YEAR", parent_id=contract.id)
+
+    def form(name, **custom):
+        return {"kind": "COMPANY", "company_name": name, "custom_fields_present": "1", **custom}
+
+    # A value that doesn't fit: nothing is created, everything typed stays.
+    refused = await client.post("/contacts/new", data=form(
+        "Hedge Ltd", **{f"cf_{number.id}": "K-17", f"cf_{contract.id}": "1", f"cf_{year.id}": "soon"}))
+    assert refused.status_code == 400 and "four digits" in refused.text
+    assert 'value="Hedge Ltd"' in refused.text and 'value="K-17"' in refused.text and 'value="soon"' in refused.text
+    async with AsyncSessionLocal() as db:
+        assert (await db.scalars(select(ExternalContact))).all() == []
+
+    r = await client.post("/contacts/new", data=form(
+        "Hedge Ltd", **{f"cf_{number.id}": "K-17", f"cf_{contract.id}": "1", f"cf_{year.id}": "2019"}))
+    assert r.status_code == 302
+    hedge = r.headers["location"].split("/")[-1]
+    page = (await client.get(f"/contacts/{hedge}")).text
+    assert "Customer number" in page and "K-17" in page and "2019" in page
+    other = (await client.post("/contacts/new", data=form("Pump Ltd"))).headers["location"].split("/")[-1]
+    refused = await client.post(f"/contacts/{hedge}/edit", data={**form("Renamed"), f"cf_{contract.id}": "1", f"cf_{year.id}": "x"})
+    assert refused.status_code == 400 and "Hedge Ltd" in (await client.get("/contacts/")).text
+
+    # The filter: list, export of what it matches, page links.
+    query = {"cf_field": number.id, "cf_value": "K-1"}
+    listed = (await client.get("/contacts/", params=query)).text
+    assert "Hedge Ltd" in listed and "Pump Ltd" not in listed and f'name="cf_field" value="{number.id}"' in listed
+    assert "Pump Ltd" in (await client.get("/contacts/", params={"cf_field": number.id})).text  # no value yet: no filter
+    export = (await client.get("/contacts/export/csv", params={**query, "all_matching": "1"})).text
+    assert "Customer number;Framework contract;Framework contract: Since" in export
+    assert "K-17;Ja;2019" in export and "Pump Ltd" not in export
+
+    # The import fills in the other company; a bad value is reported.
+    csv_file = "Firma;Customer number;Framework contract: Since\nPump Ltd;P-3;2021\nBad Ltd;;never\n"
+    preview = (await client.post("/contacts/import/preview", files={"file": ("c.csv", csv_file.encode(), "text/csv")})).text
+    assert "Framework contract: Since" in preview and f'<option value="cf:{year.id}" selected>' in preview
+    done = await client.post("/contacts/import/finalize", data={
+        "csv_content_b64": base64.b64encode(csv_file.encode()).decode(), "delimiter": ";",
+        "map_0": "company_name", "map_1": f"cf:{number.id}", "map_2": f"cf:{year.id}",
+    })
+    assert "Row%203" in done.headers["location"]
+
+    headers = auth_header(await login(client, "admin@example.com"))
+    url = f"/api/v1/external-contacts/{other}/custom-fields"
+    assert (await client.get(url, headers=headers)).json() == {
+        "customer-number": "P-3", "framework-contract": True, "since": 2021}
+    assert (await client.put(url, headers=headers, json={"framework-contract": False})).json()["since"] is None
+    assert (await client.put(url, headers=headers, json={"nope": 1})).status_code == 422
+    keys = (await client.get("/api/v1/custom-fields?target=EXTERNAL_CONTACT", headers=headers)).json()
+    assert [f["key"] for f in keys] == ["customer-number", "framework-contract", "since"]
+
+    # Merging keeps the target's value and takes over what it doesn't have.
+    await client.post(f"/contacts/{hedge}/merge", data={"target_id": other})
+    assert (await client.get(url, headers=headers)).json() == {
+        "customer-number": "P-3", "framework-contract": True, "since": 2019}
+
+
+async def test_contact_fields_need_the_contacts_permission(client):
+    from app.auth import hash_password
+    from app.models import User, UserRole
+    from tests.conftest import auth_header, login
+    async with AsyncSessionLocal() as db:
+        db.add(User(email="plain@example.com", name="Plain", role=UserRole.READONLY, is_active=True,
+                    password_hash=hash_password("testpasswort123")))
+        await db.commit()
+    headers = auth_header(await login(client, "plain@example.com"))
+    assert (await client.get("/api/v1/custom-fields?target=EXTERNAL_CONTACT", headers=headers)).status_code == 403
+    assert (await client.get("/api/v1/custom-fields?target=MEMBER", headers=headers)).status_code == 200

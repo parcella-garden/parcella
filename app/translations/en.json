@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Custom fields",
-      "intro": "Fields of your own for members and parcels, e.g. a member's occupation or a parcel's summer house with its area and build date. They appear on the edit form and the detail page. Only system administrators can set them up; entering values is open to everyone who may edit members and parcels.",
+      "intro": "Fields of your own, e.g. a member's occupation, a parcel's summer house with its area and build date, or a company's customer number. They appear on the edit form and the detail page. Only system administrators can set them up; entering values is open to everyone who may edit the record itself.",
       "list_header": "Fields",
       "col_label": "Label",
       "col_kind": "Type",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Traffic light (red/yellow/green)",
     "rating_red": "Red",
     "rating_yellow": "Yellow",
-    "rating_green": "Green"
+    "rating_green": "Green",
+    "target_external_contact": "External contacts"
   },
   "signatures": {
     "card": {

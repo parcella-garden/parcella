@@ -2,20 +2,22 @@
 
 Custom fields let you record things Parcella has no field for: a
 member's occupation, or for a parcel whether it has a summer house --
-and if so, its area and the year it was built. You set the fields up
-once; after that they appear on the member and parcel forms like any
-other field.
+and if so, its area and the year it was built; or your customer number
+with a company. You set the fields up
+once; after that they appear on the forms like any other field.
 
 !!! info "Who can use this"
     Setting fields up: administrators only. Open
     **Administration → Custom fields**. Filling them in: everyone who
-    may edit members and parcels.
+    may edit the member, parcel or contact.
 
 ## The page
 
 At the top you choose the area: **Members**, **Parcels** or, while the
 [inspections](../modules/inspections.md) module is on, **Inspection
-checklist**. Each has its own fields.
+checklist**, and with the [external
+contacts](../modules/external-contacts.md) module **External contacts**
+(companies and people together). Each has its own fields.
 
 The card **Fields** lists them in the order they appear on the forms.
 Fields inside a group are indented under it (↳).
@@ -102,13 +104,14 @@ archive it instead.
 
 ## Where custom fields show up
 
-- **Edit form** of a member or parcel: the card **Further details**.
-  See [Members](../modules/members.md) and
-  [Parcels](../modules/parcels.md).
+- **Edit form** of a member, parcel or external contact: the card
+  **Further details**. See [Members](../modules/members.md),
+  [Parcels](../modules/parcels.md) and
+  [External contacts](../modules/external-contacts.md#custom-fields).
 - **Detail page**: the card **Further details**, with the fields that
   have a value. A group only appears when it's ticked.
-- **List filter**: the dropdown **– custom field –** on the member and
-  parcel lists.
+- **List filter**: the dropdown **– custom field –** on the member,
+  parcel and contact lists.
 - **CSV export and import**: one column per field.
 - **REST API**: for developers, see the [REST API reference](../api/index.md).
 - **Inspection checklist**: the items appear in the card **Checklist**
@@ -119,12 +122,13 @@ pool measurements.
 
 Every change to a parcel's custom field is recorded in the parcel's
 [change history](../modules/parcels.md), with who made it. Changes to
-members' custom fields are recorded too, but the member page has no
-history view yet.
+the custom fields of members and external contacts are recorded too, but
+their pages have no history view yet.
 
 ## Related
 
 - [Members](../modules/members.md)
 - [Parcels](../modules/parcels.md)
 - [Inspections](../modules/inspections.md)
+- [External contacts](../modules/external-contacts.md)
 - [Roles, groups and permissions](../getting-started/roles-and-permissions.md)

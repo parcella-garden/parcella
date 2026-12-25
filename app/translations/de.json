@@ -4163,7 +4163,7 @@
     },
     "admin": {
       "title": "Eigene Felder",
-      "intro": "Eigene Felder für Mitglieder und Parzellen, z. B. der Beruf eines Mitglieds oder die Gartenlaube einer Parzelle mit Fläche und Baujahr. Sie erscheinen im Bearbeitungsformular und auf der Detailseite. Einrichten können sie nur Systemadministratoren; Werte eintragen kann jeder, der Mitglieder und Parzellen bearbeiten darf.",
+      "intro": "Eigene Felder, z. B. der Beruf eines Mitglieds, die Gartenlaube einer Parzelle mit Fläche und Baujahr oder die Kundennummer bei einer Firma. Sie erscheinen im Bearbeitungsformular und auf der Detailseite. Einrichten können sie nur Systemadministratoren; Werte eintragen kann jeder, der den Eintrag selbst bearbeiten darf.",
       "list_header": "Felder",
       "col_label": "Bezeichnung",
       "col_kind": "Typ",
@@ -4239,7 +4239,8 @@
     "kind_rating": "Ampel (rot/gelb/grün)",
     "rating_red": "Rot",
     "rating_yellow": "Gelb",
-    "rating_green": "Grün"
+    "rating_green": "Grün",
+    "target_external_contact": "Externe Kontakte"
   },
   "signatures": {
     "card": {

@@ -21,6 +21,8 @@ class CustomFieldTarget(str, enum.Enum):
     PARCEL = "PARCEL"
     # The checklist of a parcel inspection (issue #469, ADR 0154).
     INSPECTION = "INSPECTION"
+    # Companies and people alike (issue #522).
+    EXTERNAL_CONTACT = "EXTERNAL_CONTACT"
 
 
 class CustomFieldKind(str, enum.Enum):
@@ -72,16 +74,18 @@ class CustomField(Base):
 
 
 class CustomFieldValue(Base):
-    """A member's, parcel's or inspection's value for one field -- exactly
-    one of member_id / parcel_id / inspection_id is set, one typed column per kind (as in
+    """A member's, parcel's, inspection's or external contact's value for one
+    field -- exactly one of the owner columns is set, one typed column per kind (as in
     ProcessField). A GROUP's yes/no is a value_bool row like a CHECKBOX."""
     __tablename__ = "custom_field_values"
     __table_args__ = (
         UniqueConstraint("field_id", "member_id", name="uq_custom_field_values_member"),
         UniqueConstraint("field_id", "parcel_id", name="uq_custom_field_values_parcel"),
         UniqueConstraint("field_id", "inspection_id", name="uq_custom_field_values_inspection"),
+        UniqueConstraint("field_id", "external_contact_id", name="uq_custom_field_values_external_contact"),
         CheckConstraint(
-            "num_nonnulls(member_id, parcel_id, inspection_id) = 1", name="ck_custom_field_values_one_owner",
+            "num_nonnulls(member_id, parcel_id, inspection_id, external_contact_id) = 1",
+            name="ck_custom_field_values_one_owner",
         ),
     )
 
@@ -97,6 +101,9 @@ class CustomFieldValue(Base):
     )
     inspection_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("inspections.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    external_contact_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("external_contacts.id", ondelete="CASCADE"), nullable=True, index=True
     )
     value_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     value_number: Mapped[Optional[float]] = mapped_column(Numeric(14, 2), nullable=True)

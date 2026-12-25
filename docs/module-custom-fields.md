@@ -1,4 +1,4 @@
-# Custom fields (members, parcels, inspection checklist)
+# Custom fields (members, parcels, inspection checklist, external contacts)
 
 Issue #443, [ADR 0147](./ADR/0147-custom-fields.md). Fields of the club's
 own on members and parcels, set up by a system admin; not a toggleable
@@ -7,10 +7,10 @@ module (no fields defined = nothing shows).
 ## Data model
 
 ```
-custom_fields          target MEMBER|PARCEL, parent_id (-> group), key (fixed slug), label,
+custom_fields          target MEMBER|PARCEL|INSPECTION|EXTERNAL_CONTACT, parent_id (-> group), key (fixed slug), label,
                        kind TEXT|LONG_TEXT|NUMBER|DATE|YEAR|CHECKBOX|CHOICE|GROUP, unit, options (JSON),
                        required, position, archived_at
-custom_field_values    field_id, exactly one of member_id / parcel_id,
+custom_field_values    field_id, exactly one of member_id / parcel_id / inspection_id / external_contact_id,
                        value_text | value_number | value_date | value_bool
 ```
 
@@ -40,7 +40,8 @@ custom_field_values    field_id, exactly one of member_id / parcel_id,
   templates.
 - `app/routers/api_custom_fields.py` -- `GET /api/v1/custom-fields?target=`,
   `GET|PUT /api/v1/members/{id}/custom-fields`,
-  `GET|PUT /api/v1/parcels/{id}/custom-fields`.
+  `GET|PUT /api/v1/parcels/{id}/custom-fields`,
+  `GET|PUT /api/v1/external-contacts/{id}/custom-fields`.
 
 ## Hooks in the member and parcel modules
 
@@ -64,12 +65,28 @@ and the kind `RATING` (red/yellow/green in `value_text`). See
 `OWNER_COLUMNS`; the admin page shows the third tab only while the
 inspections module is on.
 
+## Fourth target: external contacts
+
+Issue #522 added `EXTERNAL_CONTACT` (values in `external_contact_id`,
+migration 0146). One set of fields for companies and people.
+
+- The filter is part of `ContactListFilter`, so export and "Write to"
+  follow it.
+- A refused form comes back with everything typed: the route calls
+  `check_form_values()` before it writes anything, and `form_context()`
+  takes the submitted form.
+- `merge_companies()` moves the values the target doesn't have.
+- The definitions endpoint asks for `external_contacts` read for this
+  target, `members_parcels` read for the others.
+- `TARGET_MODULES`: which module's flag shows the admin tab.
+
 ## Known gaps
 
 - Groups aren't repeatable (one pool per parcel).
 - Every value change is written to `ChangeHistory` in `_write` (field
   name `cf:<key>`, entity `Parcel`/`Member`, the acting user) -- form,
   CSV import and API alike. The parcel page shows it with the field's
-  label; **the member page has no history view yet**.
+  label; **the member and contact pages have no history view
+  yet**.
 - Labels have no translations.
-- Only members and parcels.
+- No inventory, metering points or applicants yet.

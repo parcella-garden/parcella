@@ -1,7 +1,7 @@
-"""Custom fields for members and parcels: definition, order, archive (issue #443, ADR 0147).
+"""Custom fields for members, parcels, ...: definition, order, archive (issue #443, ADR 0147).
 
 System admins only, like the whole admin panel (ADR 0039). Entering the
-values happens on the member and parcel forms.
+values happens on the forms of the member, parcel, ...
 """
 import urllib.parse
 
@@ -40,9 +40,9 @@ def _target_or_404(request: Request, value: str) -> CustomFieldTarget:
 
 
 def _targets(request: Request) -> list:
-    """The tabs: the inspection checklist only while that module is on."""
-    inspections_on = getattr(request.state, "module_flags", {}).get("inspections")
-    return [tg for tg in CustomFieldTarget if tg != CustomFieldTarget.INSPECTION or inspections_on]
+    """The tabs: a module's own fields only while that module is on."""
+    flags = getattr(request.state, "module_flags", {})
+    return [tg for tg in CustomFieldTarget if tg not in cf.TARGET_MODULES or flags.get(cf.TARGET_MODULES[tg])]
 
 
 @router.get("/custom-fields", response_class=HTMLResponse)

@@ -26,6 +26,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
+    CustomFieldValue,
     ExternalContact, ExternalContactEmail, ExternalContactKind, ExternalContactPhone, ExternalContactTag,
     IncomingInvoice, PurchaseRequest, external_contact_tag_links,
 )
@@ -295,8 +296,8 @@ async def soft_delete_contact(db: AsyncSession, contact: ExternalContact) -> Non
 async def merge_companies(db: AsyncSession, source: ExternalContact, target: ExternalContact) -> None:
     """Folds `source` into `target` (two spellings of one firm): people,
     phones, emails, tags and the links from incoming invoices and
-    purchase requests move over; address, IBAN, website, documents folder and
-    notes fill in where the target has none. `source` is soft-deleted."""
+    purchase requests move over; address, IBAN, website, documents folder,
+    custom fields and notes fill in where the target has none. `source` is soft-deleted."""
     if not (source.is_company and target.is_company) or source.id == target.id or target.deleted_at:
         raise ServiceError("external_contacts.errors.merge_invalid", http_status=422)
     for model, column in (
@@ -313,6 +314,12 @@ async def merge_companies(db: AsyncSession, source: ExternalContact, target: Ext
     for tag_id in tag_ids:
         await tag_contact(db, target.id, tag_id=tag_id)
     await db.execute(delete(external_contact_tag_links).where(external_contact_tag_links.c.contact_id == source.id))
+    filled_in = select(CustomFieldValue.field_id).where(CustomFieldValue.external_contact_id == target.id)
+    await db.execute(
+        update(CustomFieldValue)
+        .where(CustomFieldValue.external_contact_id == source.id, CustomFieldValue.field_id.not_in(filled_in))
+        .values(external_contact_id=target.id).execution_options(synchronize_session=False)
+    )
     if not any(getattr(target, f) for f in ADDRESS_FIELDS):
         for f in ADDRESS_FIELDS:
             setattr(target, f, getattr(source, f))

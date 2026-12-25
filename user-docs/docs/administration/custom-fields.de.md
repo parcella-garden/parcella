@@ -2,20 +2,22 @@
 
 Mit eigenen Feldern hältst du fest, wofür Parcella kein Feld hat: den
 Beruf eines Mitglieds, oder bei einer Parzelle, ob es eine Gartenlaube
-gibt -- und wenn ja, ihre Fläche und ihr Baujahr. Du richtest die Felder
-einmal ein; danach erscheinen sie in den Formularen für Mitglieder und
-Parzellen wie jedes andere Feld.
+gibt -- und wenn ja, ihre Fläche und ihr Baujahr; oder eure Kundennummer
+bei einer Firma. Du richtest die Felder einmal ein; danach erscheinen sie
+in den Formularen wie jedes andere Feld.
 
 !!! info "Wer das nutzen kann"
     Einrichten: nur Administratoren. Öffne
     **Administration → Eigene Felder**. Ausfüllen: jeder, der
-    Mitglieder und Parzellen bearbeiten darf.
+    das Mitglied, die Parzelle oder den Kontakt bearbeiten darf.
 
 ## Die Seite {#the-page}
 
 Oben wählst du den Bereich: **Mitglieder**, **Parzellen** oder, solange
 das Modul [Begehungen](../modules/inspections.md) an ist, **Checkliste
-Begehung**. Jeder hat seine eigenen Felder.
+Begehung**, und mit dem Modul
+[Externe Kontakte](../modules/external-contacts.md) **Externe Kontakte**
+(Firmen und Personen zusammen). Jeder hat seine eigenen Felder.
 
 Die Karte **Felder** zeigt sie in der Reihenfolge, in der sie in den
 Formularen erscheinen. Felder in einer Gruppe stehen eingerückt darunter (↳).
@@ -104,13 +106,15 @@ archiviere es lieber.
 
 ## Wo eigene Felder erscheinen {#where-custom-fields-show-up}
 
-- **Bearbeitungsformular** eines Mitglieds oder einer Parzelle: die Karte
-  **Weitere Angaben**. Siehe [Mitglieder](../modules/members.md#further-details_1)
-  und [Parzellen](../modules/parcels.md#further-details_1).
+- **Bearbeitungsformular** eines Mitglieds, einer Parzelle oder eines
+  externen Kontakts: die Karte **Weitere Angaben**. Siehe
+  [Mitglieder](../modules/members.md#further-details_1),
+  [Parzellen](../modules/parcels.md#further-details_1) und
+  [Externe Kontakte](../modules/external-contacts.md#custom-fields).
 - **Detailseite**: die Karte **Weitere Angaben** mit den Feldern, die
   einen Wert haben. Eine Gruppe erscheint nur, wenn sie angehakt ist.
-- **Listenfilter**: die Auswahl **– eigenes Feld –** in der Mitglieder-
-  und der Parzellenliste.
+- **Listenfilter**: die Auswahl **– eigenes Feld –** in der Mitglieder-,
+  der Parzellen- und der Kontaktliste.
 - **CSV-Export und -Import**: eine Spalte pro Feld.
 - **REST-API**: für Entwickler, siehe die [REST-API-Referenz](../api/index.md).
 
@@ -120,11 +124,12 @@ darin geleert: kein Pool, keine Poolmaße.
 Jede Änderung an einem eigenen Feld einer Parzelle steht in der
 [Änderungshistorie](../modules/parcels.md#change-history) der Parzelle,
 mit der Person, die sie gemacht hat. Änderungen an eigenen Feldern von Mitgliedern
-werden auch festgehalten, die Mitgliederseite zeigt aber noch keine
-Historie.
+und externen Kontakten werden auch festgehalten, ihre Seiten zeigen aber
+noch keine Historie.
 
 ## Siehe auch {#related}
 
 - [Mitglieder](../modules/members.md)
 - [Parzellen](../modules/parcels.md)
+- [Externe Kontakte](../modules/external-contacts.md)
 - [Rollen, Gruppen und Rechte](../getting-started/roles-and-permissions.md)

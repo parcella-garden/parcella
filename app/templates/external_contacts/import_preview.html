@@ -29,7 +29,7 @@
                                     <option value="ignore" {% if col_index not in default_mapping %}selected{% endif %}>{{ t('external_contacts.import.map_ignore') }}</option>
                                     {% for target in target_fields %}
                                     <option value="{{ target }}" {% if default_mapping.get(col_index) == target %}selected{% endif %}>
-                                        {{ t('external_contacts.import.map_field_' ~ target) }}
+                                        {{ custom_labels.get(target) or t('external_contacts.import.map_field_' ~ target) }}
                                     </option>
                                     {% endfor %}
                                 </select>
