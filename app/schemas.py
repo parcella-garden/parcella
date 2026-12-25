@@ -201,6 +201,9 @@ class ExternalContactBase(BaseModel):
     postal_code: Optional[str] = Field(None, max_length=10)
     city: Optional[str] = Field(None, max_length=100)
     iban: Optional[str] = Field(None, max_length=34)
+    # A company's; on a person it only fills in a company without one.
+    # "example.org" is stored as "https://example.org".
+    website: Optional[str] = Field(None, max_length=2048)
     notes: Optional[str] = None
 
 

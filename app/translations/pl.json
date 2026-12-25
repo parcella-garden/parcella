@@ -3267,6 +3267,7 @@
       "col_contact_person": "Osoba kontaktowa",
       "col_phone": "Telefon",
       "col_email": "E-mail",
+      "col_website": "Strona internetowa",
       "empty_search": "Nie znaleziono kontaktów dla „{query}”.",
       "empty_none": "Brak kontaktów zewnętrznych.",
       "create_first": "Dodaj pierwszy kontakt",
@@ -3291,6 +3292,7 @@
       "label_postal_code": "Kod pocztowy",
       "label_city": "Miasto",
       "label_iban": "IBAN",
+      "label_website": "Strona internetowa",
       "person_header": "Osoba kontaktowa",
       "label_first_name": "Imię",
       "label_last_name": "Nazwisko",
@@ -3319,6 +3321,7 @@
       "label_contact_person": "Osoba kontaktowa",
       "label_address": "Adres",
       "label_iban": "IBAN",
+      "label_website": "Strona internetowa",
       "phones_header": "Numery telefonów",
       "no_phones": "Brak numerów telefonów.",
       "emails_header": "Adresy e-mail",
@@ -3341,6 +3344,7 @@
       "label_position": "Stanowisko",
       "company_address_hint": "Adres firmy",
       "company_iban_hint": "IBAN firmy",
+      "company_website_hint": "Strona internetowa firmy",
       "people_header": "Osoby",
       "add_person": "Dodaj osobę",
       "no_people": "Brak osób w tej firmie."
@@ -3383,7 +3387,8 @@
       "company_not_found": "Nie znaleziono firmy.",
       "company_has_people": "Ta firma ma jeszcze osoby. Najpierw je przenieś lub usuń.",
       "merge_invalid": "Można połączyć tylko firmę z inną, istniejącą firmą.",
-      "kind_fixed": "Kontakt nie może zmienić się z firmy w osobę ani odwrotnie."
+      "kind_fixed": "Kontakt nie może zmienić się z firmy w osobę ani odwrotnie.",
+      "website_invalid": "Strona internetowa musi być adresem internetowym, np. www.example.org."
     },
     "import": {
       "empty_error": "Plik CSV jest pusty.",
@@ -3404,6 +3409,7 @@
       "map_field_postal_code": "Kod pocztowy",
       "map_field_city": "Miasto",
       "map_field_iban": "IBAN",
+      "map_field_website": "Strona internetowa",
       "map_field_email_addresses": "Adresy e-mail",
       "map_field_phone_numbers": "Numery telefonów",
       "map_field_tags": "Tagi",

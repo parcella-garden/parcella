@@ -3267,6 +3267,7 @@
       "col_contact_person": "Contactpersoon",
       "col_phone": "Telefoon",
       "col_email": "E-mail",
+      "col_website": "Website",
       "empty_search": "Geen contacten gevonden voor \"{query}\".",
       "empty_none": "Nog geen externe contacten.",
       "create_first": "Eerste contact toevoegen",
@@ -3291,6 +3292,7 @@
       "label_postal_code": "Postcode",
       "label_city": "Plaats",
       "label_iban": "IBAN",
+      "label_website": "Website",
       "person_header": "Contactpersoon",
       "label_first_name": "Voornaam",
       "label_last_name": "Achternaam",
@@ -3319,6 +3321,7 @@
       "label_contact_person": "Contactpersoon",
       "label_address": "Adres",
       "label_iban": "IBAN",
+      "label_website": "Website",
       "phones_header": "Telefoonnummers",
       "no_phones": "Geen telefoonnummers.",
       "emails_header": "E-mailadressen",
@@ -3341,6 +3344,7 @@
       "label_position": "Functie",
       "company_address_hint": "Adres van het bedrijf",
       "company_iban_hint": "IBAN van het bedrijf",
+      "company_website_hint": "Website van het bedrijf",
       "people_header": "Personen",
       "add_person": "Persoon toevoegen",
       "no_people": "Nog geen personen bij dit bedrijf."
@@ -3383,7 +3387,8 @@
       "company_not_found": "Bedrijf niet gevonden.",
       "company_has_people": "Dit bedrijf heeft nog personen. Verplaats of verwijder die eerst.",
       "merge_invalid": "Alleen een bedrijf kan met een ander, bestaand bedrijf worden samengevoegd.",
-      "kind_fixed": "Een contact kan niet wisselen tussen bedrijf en persoon."
+      "kind_fixed": "Een contact kan niet wisselen tussen bedrijf en persoon.",
+      "website_invalid": "De website moet een internetadres zijn, bijv. www.example.org."
     },
     "import": {
       "empty_error": "Het CSV-bestand is leeg.",
@@ -3404,6 +3409,7 @@
       "map_field_postal_code": "Postcode",
       "map_field_city": "Plaats",
       "map_field_iban": "IBAN",
+      "map_field_website": "Website",
       "map_field_email_addresses": "E-mailadressen",
       "map_field_phone_numbers": "Telefoonnummers",
       "map_field_tags": "Labels",

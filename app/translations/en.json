@@ -3267,6 +3267,7 @@
       "col_contact_person": "Contact person",
       "col_phone": "Phone",
       "col_email": "Email",
+      "col_website": "Website",
       "empty_search": "No contacts found for \"{query}\".",
       "empty_none": "No external contacts yet.",
       "create_first": "Add the first contact",
@@ -3291,6 +3292,7 @@
       "label_postal_code": "Postal code",
       "label_city": "City",
       "label_iban": "IBAN",
+      "label_website": "Website",
       "person_header": "Contact person",
       "label_first_name": "First name",
       "label_last_name": "Last name",
@@ -3319,6 +3321,7 @@
       "label_contact_person": "Contact person",
       "label_address": "Address",
       "label_iban": "IBAN",
+      "label_website": "Website",
       "phones_header": "Phone numbers",
       "no_phones": "No phone numbers.",
       "emails_header": "Email addresses",
@@ -3341,6 +3344,7 @@
       "label_position": "Position",
       "company_address_hint": "Company address",
       "company_iban_hint": "Company IBAN",
+      "company_website_hint": "Company website",
       "people_header": "People",
       "add_person": "Add person",
       "no_people": "No people at this company yet."
@@ -3383,7 +3387,8 @@
       "company_not_found": "Company not found.",
       "company_has_people": "This company still has people. Move or delete them first.",
       "merge_invalid": "Only one company can be merged into another, existing company.",
-      "kind_fixed": "A contact can't switch between company and person."
+      "kind_fixed": "A contact can't switch between company and person.",
+      "website_invalid": "The website must be a web address such as www.example.org."
     },
     "import": {
       "empty_error": "The CSV file is empty.",
@@ -3404,6 +3409,7 @@
       "map_field_postal_code": "Postal code",
       "map_field_city": "City",
       "map_field_iban": "IBAN",
+      "map_field_website": "Website",
       "map_field_email_addresses": "Email addresses",
       "map_field_phone_numbers": "Phone numbers",
       "map_field_tags": "Tags",

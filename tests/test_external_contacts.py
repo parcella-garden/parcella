@@ -9,6 +9,7 @@ purchase requests.
 """
 import base64
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -18,6 +19,8 @@ from app.models import (
     IncomingInvoice, MemberTag, PurchaseRequest, User, UserRole,
 )
 from app.auth import hash_password
+from app.services.errors import ServiceError
+from app.services.external_contacts import clean_website
 from tests.conftest import auth_header, login
 from tests.test_detail_page_navigation import web_login
 
@@ -135,7 +138,7 @@ async def test_csv_export_imports_back_unchanged_and_updates_by_person(client, a
     # Re-import the export plus one changed row and one new contact.
     assert "Firma;Gartenbau Müller GmbH;;;;;;Gartenstadt" in export.text  # the company's row...
     assert "Person;Gartenbau Müller GmbH;Max;Müller;" in export.text  # ...followed by its people
-    csv_text = export.text + "Person;Neue Firma;Erika;Muster;;;;Hafenstadt;;e@example.org; 0170 1;Behörde;\n"
+    csv_text = export.text + "Person;Neue Firma;Erika;Muster;;;;Hafenstadt;;;e@example.org; 0170 1;Behörde;\n"
     csv_text = csv_text.replace("Gartenstadt", "Neustadt")
     preview = await client.post(
         "/contacts/import/preview", files={"file": ("contacts.csv", csv_text.encode("utf-8"), "text/csv")},
@@ -145,7 +148,7 @@ async def test_csv_export_imports_back_unchanged_and_updates_by_person(client, a
 
     mapping = {f"map_{i}": field for i, field in enumerate([
         "kind", "company_name", "first_name", "last_name", "position", "street", "postal_code", "city",
-        "iban", "email_addresses", "phone_numbers", "tags", "notes",
+        "iban", "website", "email_addresses", "phone_numbers", "tags", "notes",
     ])}
     response = await client.post("/contacts/import/finalize", data={
         "csv_content_b64": base64.b64encode(csv_text.encode("utf-8")).decode("ascii"), "delimiter": ";", **mapping,
@@ -659,3 +662,89 @@ async def test_rest_api_companies_and_people(client, admin_user):
     assert merged.status_code == 200 and merged.json()["id"] == other["id"]
     moved = (await client.get(f"/api/v1/external-contacts/{body['id']}", headers=headers)).json()
     assert moved["company_id"] == other["id"] and moved["company_name"] == "Bauhof GmbH"
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("", None),
+    ("  www.example.org ", "https://www.example.org"),
+    ("example.org:8080/a?u=http://b.org", "https://example.org:8080/a?u=http://b.org"),
+    ("http://example.org/shop", "http://example.org/shop"),
+    ("https://gärtnerei-müller.de", "https://gärtnerei-müller.de"),
+])
+def test_clean_website(value, expected):
+    assert clean_website(value) == expected
+
+
+@pytest.mark.parametrize("value", [
+    "javascript:alert(1)", "javascript://example.org/%0aalert(1)", "data:text/html,x", "ftp://example.org",
+    "mailto:info@example.org", "//example.org", "https://", "none", "example.org and more", "https://[x",
+])
+def test_clean_website_rejects_everything_but_web_addresses(value):
+    with pytest.raises(ServiceError):
+        clean_website(value)
+
+
+async def test_company_website_form_detail_search_and_merge(client, admin_user):
+    await web_login(client, "admin@example.com")
+    company_id = await _create(client, company_name="Bauhof", first_name="", last_name="", website="bauhof.example.org")
+    link = '<a href="https://bauhof.example.org" target="_blank" rel="noopener noreferrer"'
+    assert link in (await client.get(f"/contacts/{company_id}")).text
+    listed = (await client.get("/contacts/?search=bauhof.example")).text
+    assert link in listed and ">bauhof.example.org</a>" in listed
+
+    # A person shows the company's; a value left over in the hidden field is ignored.
+    person_id = await _create(client, kind="PERSON", company_name="Bauhof", website="javascript:alert(1)")
+    page = (await client.get(f"/contacts/{person_id}")).text
+    assert link in page and "Company website" in page
+
+    # Rejected: the form comes back with the input, nothing is saved.
+    response = await client.post(f"/contacts/{company_id}/edit", data={"company_name": "Neu", "website": "javascript:alert(1)"})
+    assert response.status_code == 422 and 'value="javascript:alert(1)"' in response.text
+    [company] = await _contacts(COMPANY)
+    assert (company.company_name, company.website) == ("Bauhof", "https://bauhof.example.org")
+
+    # Merging fills it in where the target has none.
+    target_id = await _create(client, company_name="Bauhof GmbH", first_name="", last_name="")
+    await client.post(f"/contacts/{company_id}/merge", data={"target_id": target_id})
+    target = next(c for c in await _contacts(COMPANY) if c.id == target_id)
+    assert target.website == "https://bauhof.example.org"
+
+    # Emptying the field removes it.
+    await client.post(f"/contacts/{target_id}/edit", data={"company_name": "Bauhof GmbH", "website": ""})
+    assert next(c for c in await _contacts(COMPANY) if c.id == target_id).website is None
+
+
+async def test_csv_website_round_trip_and_bad_address_skips_the_row(client, admin_user):
+    await web_login(client, "admin@example.com")
+    csv_text = (
+        "Firma;Vorname;Nachname;Webseite\n"
+        "Bauhof;Bea;Bagger;bauhof.example.org\n"
+        "Bauhof;Ben;Bagger;other.example.org\n"
+        "Kaputt;Karl;Kaputt;javascript:alert(1)\n"
+    )
+    mapping = {"map_0": "company_name", "map_1": "first_name", "map_2": "last_name", "map_3": "website"}
+    response = await client.post("/contacts/import/finalize", data={
+        "csv_content_b64": base64.b64encode(csv_text.encode()).decode(), "delimiter": ";", **mapping,
+    })
+    assert response.status_code == 302
+    # The company takes the first one, its people none; the bad row leaves nothing behind.
+    [company] = await _contacts(COMPANY)
+    assert (company.company_name, company.website) == ("Bauhof", "https://bauhof.example.org")
+    people = await _contacts(PERSON)
+    assert {p.first_name for p in people} == {"Bea", "Ben"} and not any(p.website for p in people)
+
+    export = (await client.get("/contacts/export/csv")).text
+    assert ";IBAN;Webseite;" in export.splitlines()[0] and "https://bauhof.example.org" in export
+    preview = await client.post("/contacts/import/preview", files={"file": ("c.csv", export.encode(), "text/csv")})
+    assert 'value="website" selected' in preview.text
+
+
+async def test_rest_api_website(client, admin_user):
+    headers = auth_header(await login(client, "admin@example.com"))
+    url = "/api/v1/external-contacts"
+    created = await client.post(url, json={"company_name": "Bauhof", "website": "bauhof.example.org"}, headers=headers)
+    assert created.status_code == 201 and created.json()["website"] == "https://bauhof.example.org"
+    contact_url = f"{url}/{created.json()['id']}"
+    assert (await client.put(contact_url, json={"website": "javascript:alert(1)"}, headers=headers)).status_code == 422
+    assert (await client.put(contact_url, json={"city": "Ulm"}, headers=headers)).json()["website"] == "https://bauhof.example.org"
+    assert (await client.put(contact_url, json={"website": None}, headers=headers)).json()["website"] is None

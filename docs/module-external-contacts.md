@@ -19,7 +19,7 @@ grant read, write or delete, e.g. to a treasurer.
 
 ```
 external_contacts            – company or person (kind), a person's company_id + position,
-                               address, IBAN, notes, cloud folder, soft delete
+                               address, IBAN, website, notes, cloud folder, soft delete
 external_contact_phones      – n per contact (number, label, is_primary)
 external_contact_emails      – n per contact (address, label, is_primary)
 external_contact_tags        – own tag pool, names unique ignoring case
@@ -49,6 +49,12 @@ purchase_requests.external_contact_id   – optional link (SET NULL), company or
   together with the company, the values fill in what the company lacks,
   and equal ones are dropped (`place_address_on_company()`). The
   person's page shows the company's address and IBAN when it has none.
+- `website` (migration 0144) -- companies only; a person's page shows
+  the company's. A website given with a person (CSV row, API create)
+  fills in the company's if it has none and is ignored otherwise.
+  `clean_website()` adds a missing `https://` and rejects everything
+  that isn't http(s), because the value is rendered as a link. Web form
+  and API answer 422; a CSV row with a bad address is skipped.
 - `deleted_at` -- soft delete (ADR 0005). A deleted contact's name can
   be used again. A company with non-deleted people can't be deleted:
   move or delete them first.
@@ -95,14 +101,14 @@ purchase_requests.external_contact_id   – optional link (SET NULL), company or
   before.
 - **Merge** (company page, delete permission): for two spellings of one
   firm. People, phones, emails, tags and the invoice and
-  purchase-request links move to the chosen company. Address, IBAN and
-  documents folder fill in where it has none, notes are appended, and
+  purchase-request links move to the chosen company. Address, IBAN,
+  website and documents folder fill in where it has none, notes are appended, and
   the merged company is soft-deleted.
 
 ## CSV import / export
 
 - Export columns: Typ; Firma; Vorname; Nachname; Position; Strasse;
-  PLZ; Ort; IBAN; E-Mail-Adressen; Telefonnummern; Tags; Notizen.
+  PLZ; Ort; IBAN; Webseite; E-Mail-Adressen; Telefonnummern; Tags; Notizen.
   "Typ" is "Firma" or "Person". Each company comes first, followed by
   its people (their "Firma" filled in), so a file imports back with the
   company existing before its people. Multiple values sit in one cell,

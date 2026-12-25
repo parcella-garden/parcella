@@ -38,7 +38,7 @@ from app.permissions import has_permission, require_permission
 from app.services.errors import ServiceError
 from app.services.applicants import load_red_flag_tag, save_red_flag_tag
 from app.services.external_contacts import (
-    add_email, add_phone, count_tag_contacts, create_contact, delete_tag, find_duplicate, get_contact,
+    add_email, add_phone, clean_website, count_tag_contacts, create_contact, delete_tag, find_duplicate, get_contact,
     list_active_contacts, list_tags, merge_companies, merge_phones_and_emails, picker_groups,
     place_address_on_company, remove_email, remove_phone, rename_tag, resolve_company, set_contact_tags,
     set_tag_translations, soft_delete_contact, tag_contact, untag_contact, update_contact,
@@ -173,6 +173,7 @@ async def contact_create(
     postal_code: str = Form(""),
     city: str = Form(""),
     iban: str = Form(""),
+    website: str = Form(""),
     email: str = Form(""),
     phone: str = Form(""),
     notes: str = Form(""),
@@ -184,6 +185,8 @@ async def contact_create(
     fields = dict(
         kind=kind or None, company_name=company_name, first_name=first_name, last_name=last_name, position=position,
         street=street, postal_code=postal_code, city=city, iban=iban, notes=notes,
+        # Hidden for a person: something typed before switching mustn't count.
+        website="" if kind == ExternalContactKind.PERSON.value else website,
     )
     try:
         contact = await create_contact(db, **fields)
@@ -283,11 +286,11 @@ async def tag_delete(tag_id: str, request: Request, db: AsyncSession = Depends(g
 CSV_IMPORT_PREVIEW_ROWS = 5
 CONTACTS_IMPORT_TARGET_FIELDS = [
     "kind", "company_name", "first_name", "last_name", "position", "street", "postal_code", "city",
-    "iban", "email_addresses", "phone_numbers", "tags", "notes",
+    "iban", "website", "email_addresses", "phone_numbers", "tags", "notes",
 ]
 CONTACTS_EXPORT_HEADERS = [
     "Typ", "Firma", "Vorname", "Nachname", "Position", "Strasse", "PLZ", "Ort",
-    "IBAN", "E-Mail-Adressen", "Telefonnummern", "Tags", "Notizen",
+    "IBAN", "Webseite", "E-Mail-Adressen", "Telefonnummern", "Tags", "Notizen",
 ]
 # The "Typ" column's values; anything else (or no such column) means:
 # a person if the row has a name, a company otherwise.
@@ -305,6 +308,7 @@ CONTACTS_IMPORT_FIELD_ALIASES = {
     "postal_code": {"plz", "postal code", "zip", "zip code", "postcode"},
     "city": {"ort", "city", "town", "stadt"},
     "iban": {"iban"},
+    "website": {"webseite", "website", "homepage", "internet", "url"},
     "email_addresses": {"e-mail-adressen", "email addresses", "emails", "e-mail", "email"},
     "phone_numbers": {"telefonnummern", "phone numbers", "phones", "telefon", "phone"},
     "tags": {"tags", "schlagworte", "labels"},
@@ -351,6 +355,7 @@ async def contacts_export_csv(
             csv_safe(c.organisation_name or ""), csv_safe(c.first_name), csv_safe(c.last_name), csv_safe(c.position),
             csv_safe(c.street or ""), csv_safe(c.postal_code or ""), csv_safe(c.city or ""),
             csv_safe(c.iban or ""),
+            csv_safe(c.website or ""),
             csv_safe("; ".join(e.address for e in c.email_addresses)),
             csv_safe("; ".join(p.number for p in c.phone_numbers)),
             csv_safe("; ".join(tag.name for tag in c.tags)),
@@ -396,7 +401,7 @@ async def contacts_import_finalize(
     existing contact the same way duplicates are defined (ignoring
     case): a person by name, a company by company name -- both unique,
     so the match is unambiguous. A person's "Firma" links the company of
-    that name, created if needed; the row's address and IBAN fill in
+    that name, created if needed; the row's address, IBAN and website fill in
     what that company doesn't have yet and stay on the person only if
     they differ. A match gets its fields updated from the non-empty
     cells, and phones, emails and tags it doesn't have yet added;
@@ -412,7 +417,7 @@ async def contacts_import_finalize(
 
     created = updated = 0
     errors: list[str] = []
-    scalar_fields = ("first_name", "last_name", "position", "street", "postal_code", "city", "iban", "notes")
+    scalar_fields = ("first_name", "last_name", "position", "street", "postal_code", "city", "iban", "website", "notes")
 
     for row_number, values in enumerate(rows, start=2):
         values = {k: _uncsv_safe(v) for k, v in values.items()}
@@ -420,6 +425,8 @@ async def contacts_import_finalize(
             continue  # blank line
 
         try:
+            # First: a bad address must skip the row before its company is created.
+            values["website"] = clean_website(values.get("website"))
             kind = CSV_KIND_VALUES.get((values.pop("kind", "") or "").lower())
             if kind is None:
                 kind = ExternalContactKind.PERSON if values.get("first_name") or values.get("last_name") \
@@ -700,6 +707,7 @@ async def contact_update(
     postal_code: str = Form(""),
     city: str = Form(""),
     iban: str = Form(""),
+    website: str = Form(""),
     notes: str = Form(""),
     db: AsyncSession = Depends(get_db),
 ):
@@ -707,7 +715,7 @@ async def contact_update(
     contact = await _get_contact_or_404(request, db, contact_id)
     fields = dict(
         company_name=company_name, first_name=first_name, last_name=last_name, position=position,
-        street=street, postal_code=postal_code, city=city, iban=iban, notes=notes,
+        street=street, postal_code=postal_code, city=city, iban=iban, website=website, notes=notes,
     )
     try:
         await update_contact(db, contact, **fields)

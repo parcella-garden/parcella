@@ -30,11 +30,12 @@ vereniging bewaren.
 
 ## Bedrijven en personen {#companies-and-people}
 
-- Een **bedrijf** heeft een bedrijfsnaam, een adres, een IBAN en eigen
+- Een **bedrijf** heeft een bedrijfsnaam, een adres, een IBAN, een website en eigen
   telefoonnummers en e-mailadressen.
 - Een **persoon** heeft een voor- en achternaam, een functie (bijv.
   „Medewerker“, „Eigenaar“) en optioneel een bedrijf. Heeft de persoon
   geen eigen adres of IBAN, dan toont zijn pagina die van het bedrijf.
+  De website hoort altijd bij het bedrijf.
 - Of een contact een bedrijf of een persoon is, wordt bij het aanmaken
   bepaald en kan later niet worden gewijzigd.
 - Een bedrijfsnaam mag maar één keer bestaan, en een persoonsnaam ook
@@ -58,7 +59,7 @@ achternaam bij personen zonder bedrijf.
 | **CSV-export** | Downloadt de lijst als CSV-bestand (zie [CSV-export](#csv-export)). Gebruikt de huidige zoekopdracht en het labelfilter. |
 | **Labels beheren** | Opent de [labelpagina](#contact-tags). |
 | **Nieuw contact** | Opent het [contactformulier](#contact-form). Vraagt schrijfrecht. |
-| Zoekveld | Doorzoekt bedrijfsnaam, voor- en achternaam, functie, straat, postcode, plaats, IBAN, notities, telefoonnummers en e-mailadressen. Klik op **Zoeken** om toe te passen. |
+| Zoekveld | Doorzoekt bedrijfsnaam, voor- en achternaam, functie, straat, postcode, plaats, IBAN, website, notities, telefoonnummers en e-mailadressen. Klik op **Zoeken** om toe te passen. |
 | **Alle labels** / een label | Toont alleen contacten met dat label. Alleen zichtbaar als er labels bestaan. |
 | **Wissen** | Wist zoekopdracht en labelfilter. Alleen zichtbaar zolang er een filter actief is. |
 
@@ -68,6 +69,7 @@ achternaam bij personen zonder bedrijf.
 | **Tags** | De labels van het contact. Klik op een label om de lijst erop te filteren. |
 | **Telefoon** | Het eerste telefoonnummer. |
 | **E-mail** | Het eerste e-mailadres, als maillink. |
+| **Website** | De website van het bedrijf, als link die in een nieuw tabblad opent. |
 | Oogknop | Opent het contact. |
 
 Komt een zoekopdracht of label overeen met een persoon, dan wordt ook
@@ -93,6 +95,7 @@ soort.
 |---|---|---|
 | **Voornaam**, **Achternaam** | Persoon | De naam van de persoon. Een van beide is genoeg. |
 | **Bedrijfsnaam** | Bedrijf | De naam van het bedrijf. |
+| **Website** | Bedrijf | Het internetadres van het bedrijf, bijv. www.example.org. Zonder http:// of https:// ervoor wordt https:// toegevoegd. |
 | **Bedrijf (optioneel)** | Persoon | Het bedrijf waar de persoon werkt. Stelt bestaande bedrijven voor terwijl u typt. Een bestaand bedrijf wordt gekoppeld; een nieuwe naam maakt dat bedrijf aan. Laat leeg voor een persoon op zichzelf. Bij **Bewerken** haalt leegmaken de persoon uit het bedrijf. |
 | **Functie** | Persoon | Bijv. „medewerker, eigenaar“. |
 | **E-mail**, **Telefoon** | Nieuwe contacten | Het eerste e-mailadres en telefoonnummer. Meer voegt u later toe op de contactpagina. |
@@ -148,6 +151,7 @@ bestaat al een bedrijf …“ en houdt het vast wat u hebt getypt.
 | **Naam**, **Functie**, **Bedrijf** (persoon) | Naam en functie van de persoon en een link naar zijn bedrijf. Een verwijderd bedrijf is gemarkeerd met „(verwijderd)“. |
 | **Adres** | Het adres van het contact. Bij een persoon zonder eigen adres dat van het bedrijf, gemarkeerd als **Adres van het bedrijf**. |
 | **IBAN** | De IBAN van het contact. Bij een persoon zonder eigen IBAN die van het bedrijf, gemarkeerd als **IBAN van het bedrijf**. |
+| **Website** | De website van het bedrijf; opent in een nieuw tabblad. Bij een persoon die van zijn bedrijf, gemarkeerd als **Website van het bedrijf**. |
 
 ### Personen {#people}
 
@@ -225,7 +229,7 @@ Getoond met verwijderrecht.
 
 | Veld / knop | Wat het doet |
 |---|---|
-| **Samenvoegen met** + **Samenvoegen** | Alleen op de pagina van een bedrijf. Voor twee vermeldingen van hetzelfde bedrijf (bijv. „Müller GmbH“ en „Mueller GmbH“): kies het bedrijf dat blijft en klik op **Samenvoegen**, bevestig dan. Personen, telefoonnummers, e-mailadressen, labels en gekoppelde facturen en aankoopaanvragen gaan naar het gekozen bedrijf. Adres, IBAN en documentenmap worden aangevuld vanuit dit bedrijf waar het gekozen bedrijf er geen heeft; notities worden aan de notities toegevoegd. Dit bedrijf wordt daarna verwijderd, en het bewaarde bedrijf opent. |
+| **Samenvoegen met** + **Samenvoegen** | Alleen op de pagina van een bedrijf. Voor twee vermeldingen van hetzelfde bedrijf (bijv. „Müller GmbH“ en „Mueller GmbH“): kies het bedrijf dat blijft en klik op **Samenvoegen**, bevestig dan. Personen, telefoonnummers, e-mailadressen, labels en gekoppelde facturen en aankoopaanvragen gaan naar het gekozen bedrijf. Adres, IBAN, website en documentenmap worden aangevuld vanuit dit bedrijf waar het gekozen bedrijf er geen heeft; notities worden aan de notities toegevoegd. Dit bedrijf wordt daarna verwijderd, en het bewaarde bedrijf opent. |
 | **Contact verwijderen** | Verwijdert het contact na bevestiging. Het verdwijnt uit de lijst en de keuzevelden, maar gekoppelde facturen en aankoopaanvragen tonen het nog steeds (gemarkeerd als „verwijderd“ waar ze het tonen). De naam komt weer vrij. Een bedrijf dat nog personen heeft, kan niet worden verwijderd: „Dit bedrijf heeft nog personen. Verplaats of verwijder die eerst.“ |
 
 ## Contactlabels {#contact-tags}
@@ -250,9 +254,9 @@ aangemaakt, niet op deze pagina.
 
 **CSV-export** downloadt `external-contacts.csv`: gescheiden door
 puntkomma's, één rij per bedrijf of persoon, met de kolommen Typ, Firma,
-Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen,
+Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen,
 Telefonnummern, Tags, Notizen (type, bedrijf, voornaam, achternaam,
-functie, straat, postcode, plaats, IBAN, e-mailadressen,
+functie, straat, postcode, plaats, IBAN, website, e-mailadressen,
 telefoonnummers, labels, notities). „Typ“ is „Firma“ of „Person“. Elk
 bedrijf komt eerst, gevolgd door zijn personen. Meerdere e-mailadressen,
 nummers of labels delen één cel, gescheiden door puntkomma's.
@@ -279,7 +283,7 @@ hoort, of **— negeren —**:
 
 **Type (bedrijf/persoon)**, **Bedrijfsnaam**, **Voornaam**,
 **Achternaam**, **Functie**, **Straat**, **Postcode**, **Plaats**,
-**IBAN**, **E-mailadressen**, **Telefoonnummers**, **Labels**,
+**IBAN**, **Website**, **E-mailadressen**, **Telefoonnummers**, **Labels**,
 **Notities**.
 
 Parcella kiest alvast het veld bij gangbare Duitse en Engelse koppen, en
@@ -302,7 +306,10 @@ Zo wordt elke rij behandeld:
 - **Het bedrijf van een persoon:** de bedrijfskolom koppelt de persoon
   aan het bedrijf met die naam, dat zo nodig wordt aangemaakt. Adres en
   IBAN van de rij vullen aan wat dat bedrijf mist, en blijven alleen bij
-  de persoon waar ze afwijken.
+  de persoon waar ze afwijken. Een website gaat naar het bedrijf als dat er
+  nog geen heeft.
+- Een rij waarvan de website geen internetadres is, wordt overgeslagen en
+  gemeld.
 - Volledig lege rijen worden overgeslagen.
 
 Daarna toont de lijst een samenvatting, bijv. „3 contact(en) aangemaakt,

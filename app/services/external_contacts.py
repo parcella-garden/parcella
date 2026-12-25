@@ -16,8 +16,10 @@ API), resolve_company() links the company of that name, or creates it.
 
 Tags work exactly like member tags (ADR 0093) but in their own pool.
 """
+import re
 from datetime import datetime, timezone
 from typing import Iterable, Optional
+from urllib.parse import urlsplit
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -27,11 +29,13 @@ from app.models import (
     ExternalContact, ExternalContactEmail, ExternalContactKind, ExternalContactPhone, ExternalContactTag,
     IncomingInvoice, PurchaseRequest, external_contact_tag_links,
 )
+from app.note_files import clean_source_url
 from app.services.errors import ServiceError
 from app.tag_translations import clean_translations, find_tag_by_name
 
 STRING_FIELDS = (
-    "company_name", "first_name", "last_name", "position", "street", "postal_code", "city", "iban", "notes",
+    "company_name", "first_name", "last_name", "position", "street", "postal_code", "city", "iban", "website",
+    "notes",
 )
 ADDRESS_FIELDS = ("street", "postal_code", "city")
 
@@ -46,6 +50,27 @@ def _clean(value: Optional[str]) -> Optional[str]:
 def _lower(value: Optional[str]) -> Optional[str]:
     value = _clean(value)
     return value.lower() if value else None
+
+
+def clean_website(value: Optional[str]) -> Optional[str]:
+    """None if empty; "example.org" becomes "https://example.org".
+    Raises for anything that isn't an http(s) address -- it ends up in
+    an href."""
+    value = _clean(value)
+    if value is None:
+        return None
+    if not re.match(r"[a-z][a-z0-9+.-]*://", value, re.IGNORECASE):
+        value = f"https://{value}"
+    url = clean_source_url(value)
+    try:
+        parts = urlsplit(url or "")
+        parts.port  # raises for "javascript:alert(1)", read as host:port
+    except ValueError:
+        url = None
+    # No "@": "mailto:info@example.org" would be read as a login.
+    if url is None or "." not in parts.hostname or "@" in parts.netloc:
+        raise ServiceError("external_contacts.errors.website_invalid", http_status=422)
+    return url
 
 
 def _kind_for(kind, first_name: Optional[str], last_name: Optional[str]) -> ExternalContactKind:
@@ -118,7 +143,8 @@ def place_address_on_company(company: ExternalContact, values: dict) -> dict:
     """A new person's address and IBAN, entered together with the
     company (form, CSV row, API): they fill in what the company doesn't
     have yet; whatever equals the company's is dropped. Returns what's
-    left for the person -- only a value that really differs."""
+    left for the person -- only a value that really differs. A website
+    (already cleaned) fills in the company's too, but never stays."""
     values = dict(values)
     address = {f: _clean(values.get(f)) for f in ADDRESS_FIELDS}
     if any(address.values()):
@@ -134,6 +160,9 @@ def place_address_on_company(company: ExternalContact, values: dict) -> dict:
             company.iban = iban
         if company.iban == iban:
             values["iban"] = None
+    if not company.website:
+        company.website = values.get("website")
+    values["website"] = None
     return values
 
 
@@ -186,12 +215,13 @@ async def create_contact(
     postal_code: Optional[str] = None,
     city: Optional[str] = None,
     iban: Optional[str] = None,
+    website: Optional[str] = None,
     notes: Optional[str] = None,
 ) -> ExternalContact:
     """For a person, company_name names its company (linked, or created
     by resolve_company()); company_id picks one directly and wins."""
     kind = _kind_for(kind, first_name, last_name)
-    values = dict(street=street, postal_code=postal_code, city=city, iban=iban)
+    values = dict(street=street, postal_code=postal_code, city=city, iban=iban, website=clean_website(website))
     if kind == ExternalContactKind.COMPANY:
         await check_duplicate_free(db, first_name=None, last_name=None, company_name=company_name)
         contact = ExternalContact(kind=kind, company_name=_clean(company_name))
@@ -200,6 +230,7 @@ async def create_contact(
         company = await _company_or_error(db, company_id) if company_id else await resolve_company(db, company_name)
         if company is not None:
             values = place_address_on_company(company, values)
+        values["website"] = None  # companies only
         contact = ExternalContact(
             kind=kind, first_name=_clean(first_name), last_name=_clean(last_name), position=_clean(position),
             company=company,
@@ -216,7 +247,7 @@ async def update_contact(db: AsyncSession, contact: ExternalContact, **fields) -
     """Partial update: only keys present in `fields` are changed. The
     kind can't change. On a person, company_name re-links the company by
     name ("" unlinks), company_id by id; person names on a company and
-    company_name on a person are ignored otherwise."""
+    company_name and website on a person are ignored otherwise."""
     fields = {k: (_clean(v) if k in STRING_FIELDS and v is not None else v) for k, v in fields.items()}
     if fields.get("kind") and ExternalContactKind(fields["kind"]) != contact.kind:
         raise ServiceError("external_contacts.errors.kind_fixed", http_status=422)
@@ -224,6 +255,8 @@ async def update_contact(db: AsyncSession, contact: ExternalContact, **fields) -
     if contact.is_company:
         for key in ("first_name", "last_name", "position", "company_id"):
             fields.pop(key, None)
+        if "website" in fields:
+            fields["website"] = clean_website(fields["website"])
         await check_duplicate_free(
             db, first_name=None, last_name=None,
             company_name=fields.get("company_name", contact.company_name), exclude_id=contact.id,
@@ -239,6 +272,7 @@ async def update_contact(db: AsyncSession, contact: ExternalContact, **fields) -
             contact.company = await resolve_company(db, fields.get("company_name"))
         fields.pop("company_id", None)
         fields.pop("company_name", None)
+        fields.pop("website", None)
     for key, value in fields.items():
         setattr(contact, key, value)
     await db.flush()
@@ -261,7 +295,7 @@ async def soft_delete_contact(db: AsyncSession, contact: ExternalContact) -> Non
 async def merge_companies(db: AsyncSession, source: ExternalContact, target: ExternalContact) -> None:
     """Folds `source` into `target` (two spellings of one firm): people,
     phones, emails, tags and the links from incoming invoices and
-    purchase requests move over; address, IBAN, documents folder and
+    purchase requests move over; address, IBAN, website, documents folder and
     notes fill in where the target has none. `source` is soft-deleted."""
     if not (source.is_company and target.is_company) or source.id == target.id or target.deleted_at:
         raise ServiceError("external_contacts.errors.merge_invalid", http_status=422)
@@ -282,7 +316,7 @@ async def merge_companies(db: AsyncSession, source: ExternalContact, target: Ext
     if not any(getattr(target, f) for f in ADDRESS_FIELDS):
         for f in ADDRESS_FIELDS:
             setattr(target, f, getattr(source, f))
-    for f in ("iban", "cloud_folder"):
+    for f in ("iban", "website", "cloud_folder"):
         if not getattr(target, f):
             setattr(target, f, getattr(source, f))
     if source.notes:

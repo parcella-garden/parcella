@@ -27,11 +27,12 @@ Cloud des Vereins ablegen.
 
 ## Firmen und Personen {#companies-and-people}
 
-- Eine **Firma** hat einen Firmennamen, eine Adresse, eine IBAN und eigene
+- Eine **Firma** hat einen Firmennamen, eine Adresse, eine IBAN, eine Webseite und eigene
   Telefonnummern und E-Mail-Adressen.
 - Eine **Person** hat Vor- und Nachnamen, eine Position (z. B.
   „Sachbearbeiter“, „Inhaber“) und optional eine Firma. Hat die Person
   keine eigene Adresse oder IBAN, zeigt ihre Seite die der Firma.
+  Die Webseite gehört immer zur Firma.
 - Ob ein Kontakt eine Firma oder eine Person ist, entscheidest du beim
   Anlegen; später lässt es sich nicht ändern.
 - Ein Firmenname darf nur einmal vorkommen, ebenso der Name einer Person
@@ -55,7 +56,7 @@ nach Nachname.
 | **CSV-Export** | Lädt die Liste als CSV-Datei herunter (siehe [CSV-Export](#csv-export)). Nutzt die aktuelle Suche und den Tag-Filter. |
 | **Tags verwalten** | Öffnet die [Tag-Seite](#contact-tags). |
 | **Neuer Kontakt** | Öffnet das [Kontaktformular](#contact-form). Braucht Schreibrecht. |
-| Suchfeld | Durchsucht Firmenname, Vor- und Nachname, Position, Straße, PLZ, Ort, IBAN, Notizen, Telefonnummern und E-Mail-Adressen. **Suchen** wendet die Suche an. |
+| Suchfeld | Durchsucht Firmenname, Vor- und Nachname, Position, Straße, PLZ, Ort, IBAN, Webseite, Notizen, Telefonnummern und E-Mail-Adressen. **Suchen** wendet die Suche an. |
 | **Alle Tags** / ein Tag | Zeigt nur Kontakte mit diesem Tag. Erscheint erst, wenn es Tags gibt. |
 | **Zurücksetzen** | Hebt Suche und Tag-Filter auf. Erscheint nur, solange ein Filter aktiv ist. |
 
@@ -65,6 +66,7 @@ nach Nachname.
 | **Tags** | Die Tags des Kontakts. Ein Klick auf einen Tag filtert die Liste danach. |
 | **Telefon** | Die erste Telefonnummer. |
 | **E-Mail** | Die erste E-Mail-Adresse, als E-Mail-Link. |
+| **Webseite** | Die Webseite der Firma, als Link, der sich in einem neuen Tab öffnet. |
 | Augen-Schaltfläche | Öffnet den Kontakt. |
 
 Passt eine Suche oder ein Tag auf eine Person, wird ihre Firma mit
@@ -88,6 +90,7 @@ Formular zeigt dann nur die Felder für diese Art.
 |---|---|---|
 | **Vorname**, **Nachname** | Person | Der Name der Person. Ein Teil genügt. |
 | **Firmenname** | Firma | Der Name der Firma. |
+| **Webseite** | Firma | Die Internetadresse der Firma, z. B. www.example.org. Fehlt http:// oder https:// am Anfang, wird https:// ergänzt. |
 | **Firma (optional)** | Person | Die Firma, bei der die Person arbeitet. Schlägt beim Tippen bestehende Firmen vor. Eine vorhandene Firma wird verknüpft; ein neuer Name legt diese Firma an. Leer lassen für eine Person ohne Firma. Beim **Bearbeiten** löst das Leeren die Person von der Firma. |
 | **Position** | Person | Z. B. „Sachbearbeiter, Inhaber“. |
 | **E-Mail**, **Telefon** | Neue Kontakte | Die erste E-Mail-Adresse und Telefonnummer. Weitere ergänzt du später auf der Kontaktseite. |
@@ -141,6 +144,7 @@ gibt es schon.“ zurück und behält, was du eingetippt hast.
 | **Name**, **Position**, **Firma** (Person) | Name und Position der Person und ein Link zu ihrer Firma. Eine gelöschte Firma ist mit „(gelöscht)“ markiert. |
 | **Adresse** | Die Adresse des Kontakts. Bei einer Person ohne eigene die der Firma, markiert mit **Adresse der Firma**. |
 | **IBAN** | Die IBAN des Kontakts. Bei einer Person ohne eigene die der Firma, markiert mit **IBAN der Firma**. |
+| **Webseite** | Die Webseite der Firma; öffnet sich in einem neuen Tab. Bei einer Person steht hier die ihrer Firma, markiert mit **Webseite der Firma**. |
 
 ### Personen {#people}
 
@@ -216,7 +220,7 @@ Erscheint mit Löschrecht.
 
 | Feld / Schaltfläche | Was es bewirkt |
 |---|---|
-| **Zusammenführen mit** + **Zusammenführen** | Nur auf der Seite einer Firma. Für zwei Einträge derselben Firma (z. B. „Müller GmbH“ und „Mueller GmbH“): die zu behaltende Firma wählen, auf **Zusammenführen** klicken und bestätigen. Personen, Telefonnummern, E-Mail-Adressen, Tags und verknüpfte Rechnungen und Einkaufswünsche wandern zur gewählten Firma. Deren Adresse, IBAN und Dokumentenordner werden aus dieser ergänzt, wo sie keine hat; Notizen werden an ihre Notizen angehängt. Diese Firma wird dann gelöscht, und die behaltene öffnet sich. |
+| **Zusammenführen mit** + **Zusammenführen** | Nur auf der Seite einer Firma. Für zwei Einträge derselben Firma (z. B. „Müller GmbH“ und „Mueller GmbH“): die zu behaltende Firma wählen, auf **Zusammenführen** klicken und bestätigen. Personen, Telefonnummern, E-Mail-Adressen, Tags und verknüpfte Rechnungen und Einkaufswünsche wandern zur gewählten Firma. Deren Adresse, IBAN, Webseite und Dokumentenordner werden aus dieser ergänzt, wo sie keine hat; Notizen werden an ihre Notizen angehängt. Diese Firma wird dann gelöscht, und die behaltene öffnet sich. |
 | **Kontakt löschen** | Löscht den Kontakt nach einer Bestätigung. Er verschwindet aus der Liste und den Auswahlfeldern, verknüpfte Rechnungen und Einkaufswünsche zeigen ihn aber weiter (dort, wo sie ihn zeigen, als „gelöscht“ markiert). Sein Name wird wieder frei. Eine Firma, die noch Personen hat, lässt sich nicht löschen: „Diese Firma hat noch Personen. Bitte erst verschieben oder löschen.“ |
 
 ## Kontakt-Tags {#contact-tags}
@@ -241,7 +245,7 @@ dieser Seite.
 
 **CSV-Export** lädt `external-contacts.csv` herunter: durch Semikolons
 getrennt, eine Zeile je Firma oder Person, mit den Spalten Typ, Firma,
-Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen,
+Vorname, Nachname, Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen,
 Telefonnummern, Tags, Notizen. „Typ“ ist „Firma“ oder „Person“. Jede Firma
 kommt zuerst, gefolgt von ihren Personen. Mehrere E-Mail-Adressen, Nummern
 oder Tags teilen sich eine Zelle, getrennt durch Semikolons.
@@ -265,7 +269,7 @@ Die Karte **Spalten zuordnen** zeigt jede Spalte deiner Datei mit
 das sie gehört, oder **— ignorieren —**:
 
 **Typ (Firma/Person)**, **Firmenname**, **Vorname**, **Nachname**,
-**Position**, **Straße**, **PLZ**, **Ort**, **IBAN**, **E-Mail-Adressen**,
+**Position**, **Straße**, **PLZ**, **Ort**, **IBAN**, **Webseite**, **E-Mail-Adressen**,
 **Telefonnummern**, **Tags**, **Notizen**.
 
 Parcella wählt das Feld bei gängigen deutschen und englischen Überschriften
@@ -286,7 +290,10 @@ So wird jede Zeile behandelt:
 - **Die Firma einer Person:** Die Firmenspalte verknüpft die Person mit der
   Firma dieses Namens, die bei Bedarf angelegt wird. Adresse und IBAN der
   Zeile ergänzen, was dieser Firma fehlt, und bleiben nur dort bei der
-  Person, wo sie abweichen.
+  Person, wo sie abweichen. Eine Webseite bekommt die Firma, wenn sie noch
+  keine hat.
+- Eine Zeile, deren Webseite keine Internetadresse ist, wird übersprungen und
+  gemeldet.
 - Komplett leere Zeilen werden übersprungen.
 
 Danach zeigt die Liste eine Zusammenfassung, z. B. „3 Kontakt(e) angelegt,

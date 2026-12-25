@@ -28,11 +28,11 @@ jejich dokumenty v cloudu spolku.
 
 ## Firmy a osoby {#companies-and-people}
 
-- **Firma** má název firmy, adresu, IBAN a vlastní telefonní čísla a
+- **Firma** má název firmy, adresu, IBAN, webovou stránku a vlastní telefonní čísla a
   e-mailové adresy.
 - **Osoba** má jméno a příjmení, pozici (např. „Referent“, „Majitel“) a
   volitelně firmu. Pokud osoba nemá vlastní adresu nebo IBAN, její
-  stránka ukazuje údaje firmy.
+  stránka ukazuje údaje firmy. Webová stránka patří vždy k firmě.
 - Zda je kontakt firma, nebo osoba, se rozhoduje při vytvoření a později
   to nelze změnit.
 - Název firmy smí existovat jen jednou, stejně jako jméno osoby (na
@@ -55,7 +55,7 @@ seřazený abecedně podle názvu firmy, u osob bez firmy podle příjmení.
 | **Export CSV** | Stáhne seznam jako soubor CSV (viz [Export CSV](#csv-export)). Použije aktuální hledání a filtr štítku. |
 | **Spravovat štítky** | Otevře [stránku štítků](#contact-tags). |
 | **Nový kontakt** | Otevře [formulář kontaktu](#contact-form). Vyžaduje oprávnění k zápisu. |
-| Pole hledání | Hledá v názvu firmy, jménu a příjmení, pozici, ulici, PSČ, městě, IBAN, poznámkách, telefonních číslech a e-mailových adresách. Použijete kliknutím na **Hledat**. |
+| Pole hledání | Hledá v názvu firmy, jménu a příjmení, pozici, ulici, PSČ, městě, IBAN, webové stránce, poznámkách, telefonních číslech a e-mailových adresách. Použijete kliknutím na **Hledat**. |
 | **Všechny štítky** / štítek | Ukáže jen kontakty s tímto štítkem. Zobrazí se, až štítky existují. |
 | **Zrušit filtr** | Zruší hledání a filtr štítku. Zobrazí se, jen dokud je filtr aktivní. |
 
@@ -65,6 +65,7 @@ seřazený abecedně podle názvu firmy, u osob bez firmy podle příjmení.
 | **Štítky** | Štítky kontaktu. Kliknutím na štítek podle něj seznam vyfiltrujete. |
 | **Telefon** | První telefonní číslo. |
 | **E-mail** | První e-mailová adresa jako odkaz pro e-mail. |
+| **Webová stránka** | Webová stránka firmy jako odkaz, který se otevře na nové kartě. |
 | Tlačítko s okem | Otevře kontakt. |
 
 Když hledání nebo štítek odpovídá osobě, je uvedena i její firma a
@@ -88,6 +89,7 @@ Formulář pak ukáže jen pole pro daný druh.
 |---|---|---|
 | **Jméno**, **Příjmení** | Osoba | Jméno osoby. Stačí kterákoli část. |
 | **Název firmy** | Firma | Název firmy. |
+| **Webová stránka** | Firma | Internetová adresa firmy, např. www.example.org. Pokud na začátku chybí http:// nebo https://, doplní se https://. |
 | **Firma (nepovinné)** | Osoba | Firma, ve které osoba pracuje. Při psaní navrhuje existující firmy. Existující firma se propojí; nový název tuto firmu vytvoří. Pro samostatnou osobu nechte prázdné. Při **Upravit** vymazáním osobu z firmy odeberete. |
 | **Pozice** | Osoba | Např. „Referent, Majitel“. |
 | **E-mail**, **Telefon** | Nové kontakty | První e-mailová adresa a telefonní číslo. Další přidáte později na stránce kontaktu. |
@@ -141,6 +143,7 @@ jste napsali.
 | **Jméno**, **Pozice**, **Firma** (osoba) | Jméno a pozice osoby a odkaz na její firmu. Smazaná firma je označena „(smazána)“. |
 | **Adresa** | Adresa kontaktu. U osoby bez adresy adresa firmy, označená **Adresa firmy**. |
 | **IBAN** | IBAN kontaktu. U osoby bez IBAN IBAN firmy, označený **IBAN firmy**. |
+| **Webová stránka** | Webová stránka firmy; otevře se na nové kartě. U osoby stránka její firmy, označená **Webová stránka firmy**. |
 
 ### Osoby {#people}
 
@@ -215,7 +218,7 @@ Zobrazí se s oprávněním k mazání.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
-| **Sloučit do** + **Sloučit** | Jen na stránce firmy. Pro dva záznamy téže firmy (např. „Müller s.r.o.“ a „Mueller s.r.o.“): vyberte firmu, která má zůstat, klikněte na **Sloučit** a potvrďte. Osoby, telefonní čísla, e-mailové adresy, štítky a propojené faktury a žádosti o nákup se přesunou k vybrané firmě. Její adresa, IBAN a složka dokumentů se doplní z této, kde je nemá; poznámky se připojí k jejím poznámkám. Tato firma se pak smaže a otevře se ponechaná. |
+| **Sloučit do** + **Sloučit** | Jen na stránce firmy. Pro dva záznamy téže firmy (např. „Müller s.r.o.“ a „Mueller s.r.o.“): vyberte firmu, která má zůstat, klikněte na **Sloučit** a potvrďte. Osoby, telefonní čísla, e-mailové adresy, štítky a propojené faktury a žádosti o nákup se přesunou k vybrané firmě. Její adresa, IBAN, webová stránka a složka dokumentů se doplní z této, kde je nemá; poznámky se připojí k jejím poznámkám. Tato firma se pak smaže a otevře se ponechaná. |
 | **Smazat kontakt** | Po potvrzení smaže kontakt. Zmizí ze seznamu a z výběrů, ale propojené faktury a žádosti o nákup ho stále ukazují (tam, kde ho ukazují, s označením „smazán“). Jeho jméno se opět uvolní. Firmu, která ještě má osoby, smazat nelze: „Tato firma má ještě osoby. Nejprve je přesuňte nebo smažte.“ |
 
 ## Štítky kontaktů {#contact-tags}
@@ -240,9 +243,9 @@ této stránce.
 
 **Export CSV** stáhne `external-contacts.csv`: oddělený středníky, jeden
 řádek na firmu nebo osobu, se sloupci Typ, Firma, Vorname, Nachname,
-Position, Strasse, PLZ, Ort, IBAN, E-Mail-Adressen, Telefonnummern,
+Position, Strasse, PLZ, Ort, IBAN, Webseite, E-Mail-Adressen, Telefonnummern,
 Tags, Notizen (typ, firma, jméno, příjmení, pozice, ulice, PSČ, město,
-IBAN, e-mailové adresy, telefonní čísla, štítky, poznámky). „Typ“ je
+IBAN, webová stránka, e-mailové adresy, telefonní čísla, štítky, poznámky). „Typ“ je
 „Firma“ nebo „Person“. Každá firma je první, za ní následují její osoby.
 Více e-mailových adres, čísel nebo štítků sdílí jednu buňku, oddělené
 středníky.
@@ -268,7 +271,7 @@ záhlavím a prvními pěti řádky. U každého sloupce vyberte pole, do
 kterého patří, nebo **— ignorovat —**:
 
 **Typ (firma/osoba)**, **Název firmy**, **Jméno**, **Příjmení**,
-**Pozice**, **Ulice**, **PSČ**, **Město**, **IBAN**, **E-mailové
+**Pozice**, **Ulice**, **PSČ**, **Město**, **IBAN**, **Webová stránka**, **E-mailové
 adresy**, **Telefonní čísla**, **Štítky**, **Poznámky**.
 
 Parcella předvybere pole pro běžná německá a anglická záhlaví a vlastní
@@ -288,7 +291,9 @@ Jak se zpracuje každý řádek:
 - **Nové kontakty** se vytvoří pro řádky bez shody.
 - **Firma osoby:** sloupec firmy propojí osobu s firmou tohoto názvu,
   která se v případě potřeby vytvoří. Adresa a IBAN z řádku doplní, co
-  firmě chybí, a u osoby zůstanou jen tam, kde se liší.
+  firmě chybí, a u osoby zůstanou jen tam, kde se liší. Webová
+  stránka se doplní firmě, pokud ještě žádnou nemá.
+- Řádek, jehož webová stránka není internetová adresa, se přeskočí a nahlásí.
 - Zcela prázdné řádky se přeskočí.
 
 Poté seznam ukáže souhrn, např. „Vytvořeno kontaktů: 3, aktualizováno:

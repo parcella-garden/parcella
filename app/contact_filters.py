@@ -78,6 +78,7 @@ class ContactListFilter:
                 ExternalContact.postal_code.ilike(pattern),
                 ExternalContact.city.ilike(pattern),
                 ExternalContact.iban.ilike(pattern),
+                ExternalContact.website.ilike(pattern),
                 ExternalContact.notes.ilike(pattern),
                 ExternalContact.id.in_(email_matches),
                 ExternalContact.id.in_(phone_matches),

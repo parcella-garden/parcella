@@ -3267,6 +3267,7 @@
       "col_contact_person": "Kontaktná osoba",
       "col_phone": "Telefón",
       "col_email": "E-mail",
+      "col_website": "Webová stránka",
       "empty_search": "Pre „{query}“ sa nenašli žiadne kontakty.",
       "empty_none": "Zatiaľ žiadne externé kontakty.",
       "create_first": "Pridať prvý kontakt",
@@ -3291,6 +3292,7 @@
       "label_postal_code": "PSČ",
       "label_city": "Mesto",
       "label_iban": "IBAN",
+      "label_website": "Webová stránka",
       "person_header": "Kontaktná osoba",
       "label_first_name": "Meno",
       "label_last_name": "Priezvisko",
@@ -3319,6 +3321,7 @@
       "label_contact_person": "Kontaktná osoba",
       "label_address": "Adresa",
       "label_iban": "IBAN",
+      "label_website": "Webová stránka",
       "phones_header": "Telefónne čísla",
       "no_phones": "Žiadne telefónne čísla.",
       "emails_header": "E-mailové adresy",
@@ -3341,6 +3344,7 @@
       "label_position": "Pozícia",
       "company_address_hint": "Adresa firmy",
       "company_iban_hint": "IBAN firmy",
+      "company_website_hint": "Webová stránka firmy",
       "people_header": "Osoby",
       "add_person": "Pridať osobu",
       "no_people": "Pri tejto firme zatiaľ nie sú žiadne osoby."
@@ -3383,7 +3387,8 @@
       "company_not_found": "Firma sa nenašla.",
       "company_has_people": "Táto firma má ešte osoby. Najprv ich presuňte alebo zmažte.",
       "merge_invalid": "Zlúčiť možno len firmu do inej, existujúcej firmy.",
-      "kind_fixed": "Kontakt nemôže prejsť medzi firmou a osobou."
+      "kind_fixed": "Kontakt nemôže prejsť medzi firmou a osobou.",
+      "website_invalid": "Webová stránka musí byť internetová adresa, napr. www.example.org."
     },
     "import": {
       "empty_error": "Súbor CSV je prázdny.",
@@ -3404,6 +3409,7 @@
       "map_field_postal_code": "PSČ",
       "map_field_city": "Mesto",
       "map_field_iban": "IBAN",
+      "map_field_website": "Webová stránka",
       "map_field_email_addresses": "E-mailové adresy",
       "map_field_phone_numbers": "Telefónne čísla",
       "map_field_tags": "Štítky",

@@ -3267,6 +3267,7 @@
       "col_contact_person": "Interlocuteur",
       "col_phone": "Téléphone",
       "col_email": "E-mail",
+      "col_website": "Site web",
       "empty_search": "Aucun contact trouvé pour « {query} ».",
       "empty_none": "Aucun contact externe pour l'instant.",
       "create_first": "Ajouter le premier contact",
@@ -3291,6 +3292,7 @@
       "label_postal_code": "Code postal",
       "label_city": "Ville",
       "label_iban": "IBAN",
+      "label_website": "Site web",
       "person_header": "Interlocuteur",
       "label_first_name": "Prénom",
       "label_last_name": "Nom",
@@ -3319,6 +3321,7 @@
       "label_contact_person": "Interlocuteur",
       "label_address": "Adresse",
       "label_iban": "IBAN",
+      "label_website": "Site web",
       "phones_header": "Numéros de téléphone",
       "no_phones": "Aucun numéro de téléphone.",
       "emails_header": "Adresses e-mail",
@@ -3341,6 +3344,7 @@
       "label_position": "Fonction",
       "company_address_hint": "Adresse de l'entreprise",
       "company_iban_hint": "IBAN de l'entreprise",
+      "company_website_hint": "Site web de l'entreprise",
       "people_header": "Personnes",
       "add_person": "Ajouter une personne",
       "no_people": "Aucune personne dans cette entreprise pour l'instant."
@@ -3383,7 +3387,8 @@
       "company_not_found": "Entreprise introuvable.",
       "company_has_people": "Cette entreprise a encore des personnes. Déplacez-les ou supprimez-les d'abord.",
       "merge_invalid": "Seule une entreprise peut être fusionnée avec une autre entreprise existante.",
-      "kind_fixed": "Un contact ne peut pas passer d'entreprise à personne ou inversement."
+      "kind_fixed": "Un contact ne peut pas passer d'entreprise à personne ou inversement.",
+      "website_invalid": "Le site web doit être une adresse Internet, par ex. www.example.org."
     },
     "import": {
       "empty_error": "Le fichier CSV est vide.",
@@ -3404,6 +3409,7 @@
       "map_field_postal_code": "Code postal",
       "map_field_city": "Ville",
       "map_field_iban": "IBAN",
+      "map_field_website": "Site web",
       "map_field_email_addresses": "Adresses e-mail",
       "map_field_phone_numbers": "Numéros de téléphone",
       "map_field_tags": "Étiquettes",
