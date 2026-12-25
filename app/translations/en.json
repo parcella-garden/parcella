@@ -2150,7 +2150,10 @@
       "letter_hint": "One PDF with a letter per postal address, for windowed envelopes. Generated when you click, never stored.",
       "letter_button": "Generate {count} letter(s)",
       "list_badge": "Filtered members",
-      "filter_picked": "{count} picked by hand"
+      "filter_picked": "{count} picked by hand",
+      "letter_all_button": "Letters to everyone ({count})",
+      "letter_all_hint": "Normally only those who don't get the email get a letter; “Letters to everyone” includes the others too.",
+      "letter_no_address": "None of the recipients has a postal address."
     },
     "applicants": {
       "header": "Message to {count} applicant address(es)",

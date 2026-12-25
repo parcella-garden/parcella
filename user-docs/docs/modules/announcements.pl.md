@@ -320,6 +320,9 @@ potwierdzeniu **Wysłać teraz tę wiadomość e-mailem do członków:
   pocztowy, ułożony do kopert z okienkiem (DIN 5008 formularz B, ze
   znacznikami zgięcia), z tytułem i treścią jak w e-mailu. Nie jest
   dodawane powitanie ani obraz.
+- **Listy do wszystkich ({count})** obejmuje także osoby, które dostają
+  e-mail. Przycisk pojawia się, gdy to kogoś dodaje, więc możesz wydrukować
+  listy nawet wtedy, gdy wszyscy mają adres e-mail.
 - Listy są generowane po kliknięciu i nigdy nie są przechowywane, bo
   zawierają nazwiska i adresy. Możesz je wygenerować ponownie w
   dowolnym momencie.

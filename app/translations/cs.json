@@ -2150,7 +2150,10 @@
       "letter_hint": "Jedno PDF s dopisem na každou poštovní adresu, pro obálky s okénkem. Vytvoří se po kliknutí, nikdy se neukládá.",
       "letter_button": "Vytvořit dopisy ({count})",
       "list_badge": "Vybraní členové",
-      "filter_picked": "Ručně vybráno: {count}"
+      "filter_picked": "Ručně vybráno: {count}",
+      "letter_all_button": "Dopisy všem ({count})",
+      "letter_all_hint": "Dopis obvykle dostane jen ten, kdo nedostává e-mail; „Dopisy všem“ zahrnuje i ostatní.",
+      "letter_no_address": "Nikdo z příjemců nemá poštovní adresu."
     },
     "applicants": {
       "header": "Zpráva na {count} adres(y) uchazečů",

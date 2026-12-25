@@ -43,7 +43,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, Request, Depends, HTTPException, Query, UploadFile, BackgroundTasks, Response
+from fastapi import APIRouter, Request, Depends, Form, HTTPException, Query, UploadFile, BackgroundTasks, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import or_, select
@@ -235,6 +235,8 @@ async def _form_context(db: AsyncSession, announcement: Optional[Announcement]) 
         }
     return {
         "channels": channels,
+        # Issue #536: who letters could go to, whether or not they get the email.
+        "letters_to_all": await resolve_audience(db, announcement, letters_to_all=True),
         "website_connector_type": await get_active_type(db),
         "fits_one_page": likely_fits_one_print_page(
             announcement.print_text_override or announcement.body_markdown
@@ -1308,19 +1310,20 @@ async def announcement_download_print_pdf(
 # Channel: letter (messages to filtered members only, issue #242)
 # ---------------------------------------------------------------------------
 
-async def generate_letter_channel(db: AsyncSession, announcement: Announcement) -> Optional[bytes]:
+async def generate_letter_channel(
+    db: AsyncSession, announcement: Announcement, to_all: bool = False,
+) -> Optional[bytes]:
     """One PDF with an addressed letter per member who gets one (no
-    email address, or everyone with letters_for_all). Not stored (see
-    the module docstring); the LETTER delivery row only records when,
+    email address, or everyone with letters_for_all or `to_all`). Not stored
+    (see the module docstring); the LETTER delivery row only records when,
     for how many, and which content. Returns None (delivery FAILED) when
-    nobody gets a letter. Commits. Shared by the send page and the
-    compose popup (issue #345)."""
+    nobody gets a letter. Commits."""
     delivery = announcement.delivery_for(AnnouncementChannel.LETTER)
     if delivery is None:
         delivery = AnnouncementDelivery(announcement_id=announcement.id, channel=AnnouncementChannel.LETTER)
         db.add(delivery)
 
-    audience = await resolve_audience(db, announcement)
+    audience = await resolve_audience(db, announcement, letters_to_all=to_all)
     recipients = audience.letter_groups
     delivery.sent_at = datetime.now(timezone.utc)
     if not recipients:
@@ -1347,12 +1350,12 @@ async def generate_letter_channel(db: AsyncSession, announcement: Announcement) 
 
 @router.post("/{announcement_id}/letters")
 async def announcement_generate_letters(
-    announcement_id: str, request: Request, db: AsyncSession = Depends(get_db),
+    announcement_id: str, request: Request, to_all: bool = Form(False), db: AsyncSession = Depends(get_db),
 ):
     await require_admin(request, db)
     announcement = await _get_announcement_or_404(db, announcement_id)
     _require_channel_action_available(announcement, AnnouncementChannel.LETTER)
-    pdf_bytes = await generate_letter_channel(db, announcement)
+    pdf_bytes = await generate_letter_channel(db, announcement, to_all)
     if pdf_bytes is None:
         return RedirectResponse(url=f"/announcements/{announcement.id}/edit", status_code=303)
     return Response(

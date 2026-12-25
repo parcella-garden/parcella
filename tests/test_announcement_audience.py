@@ -291,3 +291,43 @@ async def test_member_messages_email_only_with_consent_and_one_letter_per_addres
     household = next(p for p in pages if "Bernd Haus" in p)
     assert "Berta Haus" in household and "Anna Haus" not in household
     assert any("Carl Haus" in p and "Am Hang 7" in p for p in pages)
+
+
+async def test_letters_can_be_created_when_everyone_gets_the_email(client, admin_user):
+    """Issue #536: there was no button at all, and no explanation."""
+    _, ids = await _setup(client)
+    create = await client.post("/announcements/new", data={
+        "title": "Post", "body_markdown": "Hallo", "audience": "1", "audience_query": f"ids={ids['Unbeteiligt']}",
+    })
+    announcement_id = create.headers["location"].split("/")[2]
+    page = (await client.get(f"/announcements/{announcement_id}/edit")).text
+    assert "None of the recipients has a postal address." in page and "/letters" not in page  # Udo: email only
+
+    async with AsyncSessionLocal() as db:
+        udo = await db.get(Member, ids["Unbeteiligt"])
+        udo.street, udo.postal_code, udo.city = "Weg 9", "04109", "Leipzig"
+        await db.commit()
+    page = (await client.get(f"/announcements/{announcement_id}/edit")).text
+    assert "Letters to everyone (1)" in page and "Generate 0 letter(s)" not in page
+
+    letters = await client.post(f"/announcements/{announcement_id}/letters", data={"to_all": "true"})
+    assert letters.status_code == 200 and letters.content.startswith(b"%PDF")
+    stored = await _announcement(announcement_id)
+    assert stored.letters_for_all is False  # this click only
+    assert stored.delivery_for(AnnouncementChannel.LETTER).error_message == "1 letter(s) generated."
+
+
+async def test_letters_offer_both_groups(client, admin_user):
+    tag_id, ids = await _setup(client)
+    async with AsyncSessionLocal() as db:
+        udo = await db.get(Member, ids["Unbeteiligt"])
+        udo.street, udo.postal_code, udo.city = "Weg 9", "04109", "Leipzig"
+        await db.commit()
+    create = await client.post("/announcements/new", data={"title": "News", "body_markdown": "Hallo"})
+    url = f"/announcements/{create.headers['location'].split('/')[2]}"
+    page = (await client.get(f"{url}/edit")).text
+    assert "Generate 2 letter(s)" in page and "Letters to everyone (3)" in page
+    for data, count in (({}, 2), ({"to_all": "true"}, 3)):
+        assert (await client.post(f"{url}/letters", data=data)).status_code == 200
+        delivery = (await _announcement(url.split("/")[2])).delivery_for(AnnouncementChannel.LETTER)
+        assert delivery.error_message == f"{count} letter(s) generated."

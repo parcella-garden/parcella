@@ -2150,7 +2150,10 @@
       "letter_hint": "Un PDF avec une lettre par adresse postale, pour enveloppes à fenêtre. Généré au clic, jamais enregistré.",
       "letter_button": "Créer {count} courrier(s)",
       "list_badge": "Membres filtrés",
-      "filter_picked": "{count} choisi(s) à la main"
+      "filter_picked": "{count} choisi(s) à la main",
+      "letter_all_button": "Courriers à tous ({count})",
+      "letter_all_hint": "Normalement, seules les personnes qui ne reçoivent pas l'e-mail reçoivent un courrier ; « Courriers à tous » inclut aussi les autres.",
+      "letter_no_address": "Aucun destinataire n'a d'adresse postale."
     },
     "applicants": {
       "header": "Message à {count} adresse(s) de candidats",

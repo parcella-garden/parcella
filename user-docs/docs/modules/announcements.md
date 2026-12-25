@@ -307,6 +307,9 @@ This can't be undone.**) and **Letters**:
 - **Generate {count} letter(s)** creates one PDF with a letter per
   postal address, laid out for window envelopes (DIN 5008 Form B, with fold marks), with title and body as in
   the e-mail. No salutation is added, and no image.
+- **Letters to everyone ({count})** also includes those who get the e-mail.
+  It's there whenever that adds someone, so you can print letters even if
+  everybody has an e-mail address.
 - The letters are generated when you click and never stored, because
   they contain names and addresses. You can generate them again any time.
 

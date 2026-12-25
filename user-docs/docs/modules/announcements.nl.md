@@ -325,6 +325,9 @@ Dit kan niet ongedaan worden gemaakt.**) en **Brieven**:
   postadres, opgemaakt voor vensterenveloppen (DIN 5008 formulier B, met
   vouwtekens), met titel en tekst zoals in de e-mail. Er wordt geen
   aanhef en geen afbeelding toegevoegd.
+- **Brieven aan iedereen ({aantal})** omvat ook wie de e-mail krijgt. De knop
+  is er zodra dat iemand toevoegt, dus u kunt ook brieven afdrukken als
+  iedereen een e-mailadres heeft.
 - De brieven worden gemaakt als u klikt en nooit opgeslagen, omdat ze
   namen en adressen bevatten. U kunt ze altijd opnieuw maken.
 

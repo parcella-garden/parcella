@@ -171,7 +171,7 @@ class Audience:
         return len(ids)
 
 
-async def resolve_audience(db: AsyncSession, announcement: Announcement) -> Audience:
+async def resolve_audience(db: AsyncSession, announcement: Announcement, letters_to_all: bool = False) -> Audience:
     """Recipients of `announcement`, resolved now (the filter is stored,
     the people behind it can change until the message is sent).
 
@@ -183,17 +183,19 @@ async def resolve_audience(db: AsyncSession, announcement: Announcement) -> Audi
     (email notifications on) and has an address (issue #403); a letter
     to the others (or to everyone with letters_for_all) who have a
     postal address, one per address; whoever gets neither is
-    unreachable."""
+    unreachable. `letters_to_all` counts as letters_for_all without
+    storing it (issue #536)."""
+    letters_for_all = letters_to_all or announcement.letters_for_all
     if not announcement.is_targeted:
-        return await _resolve_club_news_audience(db, announcement.letters_for_all)
+        return await _resolve_club_news_audience(db, letters_for_all)
     if announcement.is_applicant_message:
         return await _resolve_applicant_audience(db, announcement.audience_applicant_ids)
 
     if announcement.is_parcel_message:
-        return await _resolve_parcel_audience(db, announcement.audience_parcel_ids, announcement.letters_for_all)
+        return await _resolve_parcel_audience(db, announcement.audience_parcel_ids, letters_for_all)
 
     if announcement.is_contact_message:
-        return await _resolve_contact_audience(db, announcement.audience_contact_ids, announcement.letters_for_all)
+        return await _resolve_contact_audience(db, announcement.audience_contact_ids, letters_for_all)
 
     members = (await db.scalars(
         MemberListFilter.from_dict(announcement.audience_filter).apply()
@@ -204,7 +206,7 @@ async def resolve_audience(db: AsyncSession, announcement: Announcement) -> Audi
         address = primary_email(member) if member.email_notifications else None
         if address:
             audience.email.append((member, address))
-        if (address is None or announcement.letters_for_all) and has_postal_address(member):
+        if (address is None or letters_for_all) and has_postal_address(member):
             audience.letter.append(member)
         elif address is None:
             audience.unreachable.append(member)

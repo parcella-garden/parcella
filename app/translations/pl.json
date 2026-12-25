@@ -2150,7 +2150,10 @@
       "letter_hint": "Jeden plik PDF z listem na każdy adres pocztowy, do kopert z okienkiem. Tworzony po kliknięciu, nigdy nie zapisywany.",
       "letter_button": "Utwórz listy: {count}",
       "list_badge": "Wybrani członkowie",
-      "filter_picked": "Ręcznie wybrano: {count}"
+      "filter_picked": "Ręcznie wybrano: {count}",
+      "letter_all_button": "Listy do wszystkich ({count})",
+      "letter_all_hint": "Zwykle list dostają tylko osoby, które nie otrzymują e-maila; „Listy do wszystkich” obejmuje także pozostałe.",
+      "letter_no_address": "Żaden z odbiorców nie ma adresu pocztowego."
     },
     "applicants": {
       "header": "Wiadomość na {count} adres(y) kandydatów",
