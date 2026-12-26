@@ -310,6 +310,9 @@ sa to vrátiť späť.**) a **Listy**:
   poštovú adresu, rozložené pre obálky s okienkom (DIN 5008 tvar B, so
   značkami na prehnutie), s názvom a textom ako v e-maile. Nepridáva sa
   žiadne oslovenie ani obrázok.
+- **Listy všetkým ({count})** zahŕňa aj tých, ktorí dostávajú e-mail.
+  Tlačidlo sa zobrazí vždy, keď to niekoho pridá, takže listy môžete
+  vytlačiť, aj keď majú všetci e-mailovú adresu.
 - Listy sa vytvoria po kliknutí a nikdy sa neukladajú, pretože obsahujú
   mená a adresy. Kedykoľvek ich môžete vytvoriť znova.
 

@@ -2150,7 +2150,10 @@
       "letter_hint": "Ein PDF mit einem Brief je Postadresse, für Fensterumschläge. Wird beim Klick erzeugt und nie gespeichert.",
       "letter_button": "{count} Brief(e) erzeugen",
       "list_badge": "Gefilterte Mitglieder",
-      "filter_picked": "{count} von Hand ausgewählt"
+      "filter_picked": "{count} von Hand ausgewählt",
+      "letter_all_button": "Briefe an alle ({count})",
+      "letter_all_hint": "Normalerweise bekommt nur einen Brief, wer die E-Mail nicht erhält; „Briefe an alle“ schließt auch die anderen ein.",
+      "letter_no_address": "Niemand unter den Empfängern hat eine Postadresse."
     },
     "applicants": {
       "header": "Nachricht an {count} Bewerber-Adresse(n)",

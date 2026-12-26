@@ -333,6 +333,9 @@ e-mail à {count} membre(s) ? C'est irréversible.**) et **Courriers** :
   postale, mis en page pour enveloppes à fenêtre (DIN 5008 Form B, avec
   repères de pliage), avec le titre et le texte comme dans l'e-mail.
   Aucune formule d'appel n'est ajoutée, et aucune image.
+- **Courriers à tous ({count})** inclut aussi ceux qui reçoivent l'e-mail.
+  Le bouton est là dès que cela ajoute quelqu'un : vous pouvez donc imprimer
+  des courriers même si tout le monde a une adresse e-mail.
 - Les courriers sont générés au moment du clic et jamais stockés, car ils
   contiennent des noms et des adresses. Vous pouvez les générer à
   nouveau à tout moment.

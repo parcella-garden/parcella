@@ -421,6 +421,10 @@ a filtered `/members/` list -- "everyone tagged *water responsible*",
   `app/static/uploads/` is publicly served. So the LETTER action is
   always available; its delivery row records only when, how many and
   for which content (no names), so the page can say "changed since".
+  Whenever letters_for_all would add someone, the page has a second
+  button, "Letters to everyone" (`to_all`, issue #536): it applies to
+  that click only and doesn't change the stored setting. Before, there
+  was no button at all when everyone got the email.
 - Download file names (print and letters) are ASCII-only slugs of the
   title -- a quote or a non-latin-1 character in a Content-Disposition
   header breaks the response.

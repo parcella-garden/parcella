@@ -309,6 +309,9 @@ vrátit zpět.**) a **Dopisy**:
   poštovní adresu, uspořádané pro obálky s okénkem (DIN 5008 tvar B, se
   značkami pro skládání), s názvem a textem jako v e-mailu. Nepřidává se
   oslovení ani obrázek.
+- **Dopisy všem ({count})** zahrnuje i ty, kdo dostávají e-mail. Tlačítko se
+  zobrazí, kdykoli to někoho přidá, takže dopisy můžete vytisknout, i když
+  mají všichni e-mailovou adresu.
 - Dopisy se vytvářejí při kliknutí a nikdy se neukládají, protože
   obsahují jména a adresy. Můžete je kdykoli vytvořit znovu.
 

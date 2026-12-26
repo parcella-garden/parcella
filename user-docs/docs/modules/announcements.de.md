@@ -322,6 +322,9 @@ lässt sich nicht rückgängig machen.**) und **Briefe**:
 - **… Brief(e) erzeugen** erstellt ein PDF mit einem Brief je Postadresse,
   gesetzt für Fensterumschläge (DIN 5008 Form B, mit Falzmarken), mit Titel und Text wie in der E-Mail. Eine
   Anrede wird nicht hinzugefügt, ein Bild auch nicht.
+- **Briefe an alle (…)** schließt auch alle ein, die die E-Mail bekommen. Der
+  Knopf erscheint immer dann, wenn dadurch jemand dazukommt. So kannst du
+  auch Briefe drucken, wenn alle eine E-Mail-Adresse haben.
 - Die Briefe entstehen beim Klick und werden nie gespeichert, weil sie Namen
   und Adressen enthalten. Du kannst sie jederzeit neu erzeugen.
 

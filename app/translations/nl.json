@@ -2150,7 +2150,10 @@
       "letter_hint": "Eén pdf met een brief per postadres, voor vensterenveloppen. Wordt bij het klikken gemaakt, nooit opgeslagen.",
       "letter_button": "{count} brief/brieven maken",
       "list_badge": "Gefilterde leden",
-      "filter_picked": "{count} met de hand gekozen"
+      "filter_picked": "{count} met de hand gekozen",
+      "letter_all_button": "Brieven aan iedereen ({count})",
+      "letter_all_hint": "Normaal krijgt alleen wie de e-mail niet ontvangt een brief; “Brieven aan iedereen” omvat ook de anderen.",
+      "letter_no_address": "Geen van de ontvangers heeft een postadres."
     },
     "applicants": {
       "header": "Bericht aan {count} adres(sen) van aanvragers",

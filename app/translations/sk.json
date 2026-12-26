@@ -2150,7 +2150,10 @@
       "letter_hint": "Jedno PDF s listom na každú poštovú adresu, pre obálky s okienkom. Vytvorí sa po kliknutí, nikdy sa neukladá.",
       "letter_button": "Vytvoriť listy ({count})",
       "list_badge": "Vybraní členovia",
-      "filter_picked": "Ručne vybraté: {count}"
+      "filter_picked": "Ručne vybraté: {count}",
+      "letter_all_button": "Listy všetkým ({count})",
+      "letter_all_hint": "List zvyčajne dostane iba ten, kto nedostáva e-mail; „Listy všetkým“ zahŕňa aj ostatných.",
+      "letter_no_address": "Nikto z príjemcov nemá poštovú adresu."
     },
     "applicants": {
       "header": "Správa na {count} adries uchádzačov",
