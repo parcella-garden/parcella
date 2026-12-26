@@ -82,8 +82,8 @@ The status badge means:
 
 - **active** -- the membership has started and hasn't ended.
 - **pending** -- no **Member since** date is recorded yet. A pending
-  member still counts as active everywhere else (invoices, meeting
-  sign-in sheet, dashboard counts); the badge only tells you that the
+  member still counts as active elsewhere (invoices, meeting sign-in
+  sheet), but not on the dashboard; the badge only tells you that the
   start date hasn't been confirmed.
 - **inactive** -- the membership has ended, or hasn't started yet. If
   there's a **Member until** date, the badge shows "since" that date.

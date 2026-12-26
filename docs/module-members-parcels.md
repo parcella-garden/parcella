@@ -291,9 +291,11 @@ decimal place (`average_age()` in `app/birthdays.py`; also
 - **Exact ages**, not whole years: days since birth / 365.2425. An
   average of completed years would understate every member by about
   half a year, which shows at one decimal place.
-- **Same population as the card's headline count**
-  (`active_member_filter()`), so pending members with a blank
-  `member_since` count too.
+- **Same population as the card's member count**: active members with a
+  `member_since`. Without that date somebody may only be on file as a
+  contact for a plot (an emergency number, say), so the dashboard's
+  count, average age and "Recent Members" leave them out (issue #538).
+  `active_member_filter()` itself still includes them.
 - Members **without a date of birth are left out**, not guessed at. If
   nobody has one, the line is hidden (API: `null`).
 - Computed on each dashboard load, nothing stored. The planned

@@ -21,7 +21,7 @@ shown; the others appear depending on your club's modules.
 
 | Tile | What it counts | When it appears | Button |
 |---|---|---|---|
-| **Members** | Big number: current members -- not deleted, membership not ended, and either started already or without a **member since** date. Below: **... active** -- the members among them who have a **member since** date. If at least one current member has a date of birth on file: **Average age ... years**, worked out from those members only. | Always | **Show** opens the member list filtered to active members. |
+| **Members** | Current members: the membership has started and not ended. People without a **Member since** date don't count. If at least one of these members has a date of birth on file: **Average age ... years**, worked out from those members only. | Always | **Show** opens the member list filtered to active members. |
 | **Active Parcels** | Parcels with the status *active*. Below, in orange: **... vacant** -- active parcels without a current or upcoming tenant (a parcel whose last tenancy has ended counts as vacant; one whose tenant has given notice, or whose new tenant starts later, does not); or **all occupied** if there are none. | Always | **Show All** opens the parcel list. |
 | **Terminated** | Parcels with the status *terminated*. | Always | **Show** opens the parcel list filtered to terminated parcels. |
 | **Total Area (sqm)** | The sum of the area of all parcels, active and terminated. Deleted parcels and common areas don't count. This is the same figure as **Area A** in the [club settings](../administration/settings.md#areas-sqm). | Always | -- |
@@ -58,8 +58,8 @@ calendar module and permission.
 ## Recent Members
 
 The five current members who were **entered into Parcella** most
-recently, with their **member since** date on the right (– if none is
-set). Click a name to open the member. **No members created yet.**
+recently, with their **member since** date on the right. Click a name
+to open the member. **No members created yet.**
 appears on a fresh installation.
 
 **New Member** opens the form for a new member.

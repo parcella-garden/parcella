@@ -25,7 +25,7 @@ vereniging.
 
 | Tegel | Wat hij telt | Wanneer hij verschijnt | Knop |
 |---|---|---|---|
-| **Leden** | Groot getal: huidige leden -- niet verwijderd, lidmaatschap niet beëindigd, en al begonnen of zonder datum **lid sinds**. Daaronder: **... actief** -- de leden daarvan die een datum **lid sinds** hebben. Als van minstens één huidig lid een geboortedatum bekend is: **Gemiddelde leeftijd ... jaar**, alleen berekend over die leden. | Altijd | **Toon** opent de ledenlijst, gefilterd op actieve leden. |
+| **Leden** | Huidige leden: het lidmaatschap is begonnen en niet beëindigd. Personen zonder datum **lid sinds** tellen niet mee. Als van minstens één van deze leden een geboortedatum bekend is: **Gemiddelde leeftijd ... jaar**, alleen berekend over die leden. | Altijd | **Toon** opent de ledenlijst, gefilterd op actieve leden. |
 | **Actieve percelen** | Percelen met de status *actief*. Daaronder, in oranje: **... onbewoond** -- actieve percelen zonder huidige of komende huurder (een perceel waarvan de laatste huur is geëindigd, telt als onbewoond; een perceel waarvan de huurder heeft opgezegd of waarvan de nieuwe huurder later begint, niet); of **allemaal bewoond** als er geen zijn. | Altijd | **Toon alles** opent de perceellijst. |
 | **Beëindigd** | Percelen met de status *beëindigd*. | Altijd | **Toon** opent de perceellijst, gefilterd op beëindigde percelen. |
 | **Totale oppervlakte (m²)** | De som van de oppervlakte van alle percelen, actief en beëindigd. Verwijderde percelen en gemeenschappelijke delen tellen niet mee. Dit is hetzelfde getal als **Oppervlakte A** in de [verenigingsinstellingen](../administration/settings.md#areas-sqm). | Altijd | -- |
@@ -61,7 +61,7 @@ kalendermodule en het bijbehorende recht nodig zijn.
 ## Recente leden {#recent-members}
 
 De vijf huidige leden die het laatst **in Parcella zijn ingevoerd**, met
-rechts hun datum **lid sinds** (– als die niet is ingesteld). Klik op een
+rechts hun datum **lid sinds**. Klik op een
 naam om het lid te openen. Op een nieuwe installatie verschijnt **Nog
 geen leden aangemaakt.**
 

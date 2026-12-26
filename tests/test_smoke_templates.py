@@ -89,7 +89,7 @@ async def test_smoke_dashboard_renders_without_jinja_errors(client, admin_user):
     token = await login(client, "admin@example.com")
     headers = auth_header(token)
 
-    await client.post("/api/v1/members", json={"first_name": "Dash", "last_name": "Board"}, headers=headers)
+    await client.post("/api/v1/members", json={"first_name": "Dash", "last_name": "Board", "member_since": "2020-01-01"}, headers=headers)
     parcel = (await client.post("/api/v1/parcels", json={"plot_number": "ZZD1"}, headers=headers)).json()
 
     response = await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})

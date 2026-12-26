@@ -25,7 +25,7 @@ association.
 
 | Tuile | Ce qu'elle compte | Quand elle apparaît | Bouton |
 |---|---|---|---|
-| **Membres** | Grand chiffre : les membres actuels -- non supprimés, adhésion non terminée, et soit déjà commencée, soit sans date **Membre depuis**. En dessous : **... actifs** -- ceux d'entre eux qui ont une date **Membre depuis**. Si au moins un membre actuel a une date de naissance enregistrée : **Âge moyen ... ans**, calculé uniquement à partir de ces membres. | Toujours | **Afficher** ouvre la liste des membres filtrée sur les membres actifs. |
+| **Membres** | Les membres actuels : l'adhésion a commencé et n'est pas terminée. Les personnes sans date **Membre depuis** ne comptent pas. Si au moins un de ces membres a une date de naissance enregistrée : **Âge moyen ... ans**, calculé uniquement à partir de ces membres. | Toujours | **Afficher** ouvre la liste des membres filtrée sur les membres actifs. |
 | **Parcelles actives** | Les parcelles au statut *active*. En dessous, en orange : **... vacantes** -- les parcelles actives sans locataire actuel ou à venir (une parcelle dont le dernier bail est terminé compte comme vacante ; une dont le locataire a résilié, ou dont le nouveau locataire arrive plus tard, non) ; ou **toutes occupées** s'il n'y en a aucune. | Toujours | **Afficher tout** ouvre la liste des parcelles. |
 | **Résiliées** | Les parcelles au statut *résiliée*. | Toujours | **Afficher** ouvre la liste des parcelles filtrée sur les parcelles résiliées. |
 | **Superficie totale (m²)** | La somme des superficies de toutes les parcelles, actives et résiliées. Les parcelles supprimées et les espaces communs ne comptent pas. C'est le même chiffre que **Superficie A** dans les [paramètres de l'association](../administration/settings.md#areas-sqm). | Toujours | -- |
@@ -65,7 +65,7 @@ correspondant.
 ## Membres récents {#recent-members}
 
 Les cinq membres actuels **saisis dans Parcella** le plus récemment,
-avec leur date **Membre depuis** à droite (– si aucune n'est définie).
+avec leur date **Membre depuis** à droite.
 Cliquez sur un nom pour ouvrir le membre. **Aucun membre créé.**
 apparaît sur une nouvelle installation.
 
