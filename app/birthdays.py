@@ -198,11 +198,13 @@ def exact_age(birth_date: date, today: date) -> float:
 async def average_age(db: AsyncSession, today: Optional[date] = None) -> Optional[float]:
     """Average exact age of active members (issue #263), or None when no
     active member has a date of birth on file. Same population as the
-    dashboard's headline member count (active_member_filter()); members
+    dashboard's member count (active, with a member_since); members
     without a date of birth are left out rather than guessed at."""
     today = today or date.today()
     birth_dates = (await db.scalars(
-        select(Member.date_of_birth).where(active_member_filter(), Member.date_of_birth.is_not(None))
+        select(Member.date_of_birth).where(
+            active_member_filter(), Member.member_since.is_not(None), Member.date_of_birth.is_not(None)
+        )
     )).all()
     if not birth_dates:
         return None

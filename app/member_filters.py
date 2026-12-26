@@ -153,7 +153,7 @@ class MemberListFilter:
         elif self.active_only:
             # Issue #200: active_member_filter() alone still counts a
             # blank member_since as active (deliberate, issue #167 --
-            # keeps invoices/sign-in/dashboard totals unaffected for
+            # keeps invoices/sign-in sheets unaffected for
             # pre-existing members without the field set). The list's
             # own status badge already treats that same blank case as
             # "pending" for display (issue #170). This filter makes the

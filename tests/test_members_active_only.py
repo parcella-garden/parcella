@@ -14,6 +14,7 @@ badge exactly, used by /members/?active_only=true, the CSV export, and
 the dashboard card's link + active count. Does not change
 active_member_filter()/is_active themselves.
 """
+import re
 from datetime import date, timedelta
 
 from app.database import AsyncSessionLocal
@@ -75,28 +76,19 @@ async def test_dashboard_members_card_links_to_active_only(client, admin_user):
     assert "/members/?active_only=true" in r.text
 
 
-async def test_dashboard_members_active_stat_excludes_blank_member_since(client, admin_user):
+async def test_dashboard_leaves_out_people_without_member_since(client, admin_user):
+    """Issue #538: a plot's emergency contact is no member, so the
+    dashboard must neither count nor list them."""
     await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
 
     async with AsyncSessionLocal() as session:
-        session.add(Member(first_name="Fresh", last_name="Applicant", member_since=None))
+        session.add(Member(first_name="Emergency", last_name="Contact", member_since=None))
         session.add(Member(first_name="Confirmed", last_name="Member", member_since=date.today() - timedelta(days=1)))
         await session.commit()
 
     r = await client.get("/")
     assert r.status_code == 200
-    # admin_user itself already counts as a confirmed member (member_since
-    # unset at fixture creation is irrelevant here -- board/admin accounts
-    # aren't Members), so the only two Members in this test are the ones
-    # created above: one confirmed-active, one blank-since ("pending").
-    # members_active (the confirmed-only count) must be less than
-    # members_total (which still includes the blank-since one), proving
-    # the two stats are no longer the same duplicated value.
-    async with AsyncSessionLocal() as session:
-        from sqlalchemy import select, func
-        from app.database import active_member_filter
-        members_total = await session.scalar(select(func.count()).where(active_member_filter()))
-        members_active = await session.scalar(
-            select(func.count()).where(active_member_filter(), Member.member_since.is_not(None))
-        )
-    assert members_active < members_total
+    members_card = r.text.split("/members/?active_only=true")[0]
+    assert re.search(r"font-weight: 700[^>]*>(\d+)<", members_card)[1] == "1"
+    assert "Confirmed Member" in r.text
+    assert "Emergency Contact" not in r.text

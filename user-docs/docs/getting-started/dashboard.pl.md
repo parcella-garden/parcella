@@ -25,7 +25,7 @@ stowarzyszenia.
 
 | Kafelek | Co liczy | Kiedy się pojawia | Przycisk |
 |---|---|---|---|
-| **Członkowie** | Duża liczba: obecni członkowie -- nieusunięci, z niezakończonym członkostwem i albo już rozpoczętym, albo bez daty **Członek od**. Pod spodem: **... aktywnych** -- ci z nich, którzy mają datę **Członek od**. Jeśli co najmniej jeden obecny członek ma zapisaną datę urodzenia: **Średni wiek ... lat**, liczony tylko z tych członków. | Zawsze | **Pokaż** otwiera listę członków przefiltrowaną do aktywnych. |
+| **Członkowie** | Obecni członkowie: członkostwo już się rozpoczęło i nie zostało zakończone. Osoby bez daty **Członek od** się nie liczą. Jeśli co najmniej jeden z tych członków ma zapisaną datę urodzenia: **Średni wiek ... lat**, liczony tylko z tych członków. | Zawsze | **Pokaż** otwiera listę członków przefiltrowaną do aktywnych. |
 | **Działki aktywne** | Działki ze statusem *aktywna*. Pod spodem, na pomarańczowo: **... wolnych** -- aktywne działki bez obecnego ani przyszłego dzierżawcy (działka, której ostatnia dzierżawa się zakończyła, liczy się jako wolna; działka, której dzierżawca złożył wypowiedzenie lub której nowy dzierżawca zaczyna później, już nie); albo **wszystkie zajęte**, jeśli takich nie ma. | Zawsze | **Pokaż wszystkie** otwiera listę działek. |
 | **Wypowiedziane** | Działki ze statusem *wypowiedziana*. | Zawsze | **Pokaż** otwiera listę działek przefiltrowaną do wypowiedzianych. |
 | **Powierzchnia całkowita (m²)** | Suma powierzchni wszystkich działek, aktywnych i wypowiedzianych. Usunięte działki i tereny wspólne się nie liczą. To ta sama liczba co **Powierzchnia A (działki, m²)** w [ustawieniach stowarzyszenia](../administration/settings.md#areas-sqm). | Zawsze | -- |
@@ -63,7 +63,7 @@ wymaga modułu kalendarza i uprawnienia.
 ## Najnowsi członkowie {#recent-members}
 
 Pięciu obecnych członków, którzy zostali najpóźniej **wpisani do
-Parcelli**, z datą **Członek od** po prawej (– jeśli nie jest ustawiona).
+Parcelli**, z datą **Członek od** po prawej.
 Kliknij nazwisko, aby otworzyć członka. Na świeżej instalacji pojawia
 się **Nie utworzono jeszcze żadnych członków.**
 

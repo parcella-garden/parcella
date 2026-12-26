@@ -85,8 +85,8 @@ Das Status-Badge bedeutet:
 
 - **aktiv** -- die Mitgliedschaft hat begonnen und ist nicht beendet.
 - **ausstehend** -- noch kein Datum **Mitglied seit** erfasst. Ein
-  ausstehendes Mitglied zählt überall sonst als aktiv (Rechnungen,
-  Anwesenheitsliste, Zahlen auf dem Dashboard); das Badge sagt nur, dass
+  ausstehendes Mitglied zählt sonst als aktiv (Rechnungen,
+  Anwesenheitsliste), aber nicht auf dem Dashboard; das Badge sagt nur, dass
   das Beginndatum noch nicht bestätigt ist.
 - **inaktiv** -- die Mitgliedschaft ist beendet oder hat noch nicht
   begonnen. Gibt es ein Datum **Mitglied bis**, zeigt das Badge „seit“

@@ -81,8 +81,8 @@ De statusbadge betekent:
 
 - **actief** -- het lidmaatschap is begonnen en niet geëindigd.
 - **in afwachting** -- er is nog geen datum **Lid sinds** vastgelegd. Een
-  lid in afwachting telt overal elders gewoon als actief (facturen,
-  presentielijst, tellingen op het dashboard); de badge zegt alleen dat
+  lid in afwachting telt elders gewoon als actief (facturen,
+  presentielijst), maar niet op het dashboard; de badge zegt alleen dat
   de begindatum nog niet is bevestigd.
 - **inactief** -- het lidmaatschap is geëindigd of nog niet begonnen. Is
   er een datum **Lid tot**, dan toont de badge „sinds“ die datum.

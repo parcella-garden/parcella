@@ -86,8 +86,8 @@ Le badge de statut signifie :
 - **actif** -- l'adhésion a commencé et n'est pas terminée.
 - **en attente** -- aucune date **Membre depuis** n'est encore
   enregistrée. Un membre en attente compte quand même comme actif
-  partout ailleurs (factures, feuille de présence, chiffres du tableau
-  de bord) ; le badge indique seulement que la date de début n'a pas été
+  ailleurs (factures, feuille de présence), mais pas sur le tableau
+  de bord ; le badge indique seulement que la date de début n'a pas été
   confirmée.
 - **inactif** -- l'adhésion est terminée, ou n'a pas encore commencé.
   S'il y a une date **Membre jusqu'au**, le badge affiche « depuis »

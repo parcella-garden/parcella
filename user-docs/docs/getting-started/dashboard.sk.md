@@ -24,7 +24,7 @@ ostatné sa objavia podľa modulov vášho spolku.
 
 | Dlaždica | Čo počíta | Kedy sa zobrazí | Tlačidlo |
 |---|---|---|---|
-| **Členovia** | Veľké číslo: súčasní členovia -- nezmazaní, členstvo neukončené a buď už začalo, alebo bez dátumu **Členom od**. Pod ním: **... aktívni** -- tí z nich, ktorí majú dátum **Členom od**. Ak má aspoň jeden súčasný člen zadaný dátum narodenia: **Priemerný vek ... rokov**, vypočítaný len z týchto členov. | Vždy | **Zobraziť** otvorí zoznam členov filtrovaný na aktívnych členov. |
+| **Členovia** | Súčasní členovia: členstvo už začalo a neskončilo. Osoby bez dátumu **Členom od** sa nepočítajú. Ak má aspoň jeden z týchto členov zadaný dátum narodenia: **Priemerný vek ... rokov**, vypočítaný len z týchto členov. | Vždy | **Zobraziť** otvorí zoznam členov filtrovaný na aktívnych členov. |
 | **Aktívne parcely** | Parcely so stavom *aktívna*. Pod tým oranžovo: **... voľné** -- aktívne parcely bez súčasného alebo budúceho nájomcu (parcela, ktorej posledný nájom skončil, sa počíta ako voľná; parcela, ktorej nájomca dal výpoveď alebo ktorej nový nájomca nastupuje neskôr, nie); alebo **všetky obsadené**, ak takáto nie je žiadna. | Vždy | **Zobraziť všetko** otvorí zoznam parciel. |
 | **Ukončené** | Parcely so stavom *ukončená*. | Vždy | **Zobraziť** otvorí zoznam parciel filtrovaný na ukončené parcely. |
 | **Celková rozloha (m²)** | Súčet rozlôh všetkých parciel, aktívnych aj ukončených. Zmazané parcely a spoločné plochy sa nepočítajú. Je to to isté číslo ako **Rozloha A (parcely, m²)** v [nastaveniach spolku](../administration/settings.md#areas-sqm). | Vždy | -- |
@@ -59,7 +59,7 @@ ktorý je potrebný modul kalendára a oprávnenie.
 ## Nedávni členovia {#recent-members}
 
 Päť súčasných členov, ktorí boli **zadaní do Parcelly** najnovšie, s
-dátumom **Členom od** vpravo (– ak nie je nastavený). Kliknutím na meno
+dátumom **Členom od** vpravo. Kliknutím na meno
 otvoríte člena. V novej inštalácii sa zobrazí **Zatiaľ neboli vytvorení
 žiadni členovia.**
 

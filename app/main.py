@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import and_, select, func
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
@@ -536,20 +536,12 @@ async def startseite(request: Request):
         if not user:
             return RedirectResponse("/auth/login", status_code=302)
 
-        members_total = await db.scalar(
-            select(func.count()).where(active_member_filter())
-        )
-        # Issue #200: members_total (above) still counts a blank
-        # member_since as active, same as active_member_filter() itself
-        # (deliberate, issue #167). members_active is the stricter set
-        # that also backs the dashboard card's "Show" link -- only
-        # members with a confirmed member_since, i.e. exactly the rows
-        # /members/?active_only=true returns and the "active" (not
-        # "pending") badge shows. Keep this in sync with the
-        # active_only branch of MemberListFilter.apply() (app/member_filters.py).
-        members_active = await db.scalar(
-            select(func.count()).where(active_member_filter(), Member.member_since.is_not(None))
-        )
+        # Only people with a member_since: without one they may be a mere
+        # contact for a plot, not a member (issue #538). Same rows as the
+        # card's "Show" link, /members/?active_only=true -- keep in sync
+        # with that branch of MemberListFilter.apply() (app/member_filters.py).
+        confirmed_member = and_(active_member_filter(), Member.member_since.is_not(None))
+        members_active = await db.scalar(select(func.count()).where(confirmed_member))
         parcels_active = await db.scalar(
             select(func.count()).select_from(Parcel).where(
                 Parcel.status == ParcelStatus.ACTIVE
@@ -580,7 +572,7 @@ async def startseite(request: Request):
         area_total = await compute_area_a_sqm(db)
         neueste_result = await db.execute(
             select(Member)
-            .where(active_member_filter())
+            .where(confirmed_member)
             .order_by(Member.created_at.desc())
             .limit(5)
         )
@@ -598,7 +590,6 @@ async def startseite(request: Request):
         processes_open = await count_open_processes(db)
 
     stats = {
-        "members_total": members_total or 0,
         "members_active": members_active or 0,
         "members_average_age": members_average_age,
         "parcels_active": parcels_active or 0,

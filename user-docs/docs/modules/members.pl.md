@@ -82,8 +82,8 @@ Oznaczenie statusu oznacza:
 
 - **aktywny** -- członkostwo się zaczęło i nie skończyło.
 - **oczekujący** -- nie zapisano jeszcze daty **Członek od**. Członek
-  oczekujący wszędzie indziej liczy się jako aktywny (faktury, lista
-  obecności, liczby na panelu); oznaczenie mówi tylko, że data
+  oczekujący gdzie indziej liczy się jako aktywny (faktury, lista
+  obecności), ale nie na panelu; oznaczenie mówi tylko, że data
   początkowa nie została potwierdzona.
 - **nieaktywny** -- członkostwo się skończyło albo jeszcze się nie
   zaczęło. Jeśli jest data **Członek do**, oznaczenie pokazuje „od” tej

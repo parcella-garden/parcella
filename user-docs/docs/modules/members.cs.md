@@ -80,8 +80,8 @@ Odznak stavu znamená:
 
 - **aktivní** -- členství začalo a neskončilo.
 - **čekající** -- zatím není zaznamenáno datum **Členem od**. Čekající
-  člen se všude jinde počítá jako aktivní (faktury, prezenční listina,
-  počty na dashboardu); odznak vám jen říká, že datum začátku nebylo
+  člen se jinde počítá jako aktivní (faktury, prezenční listina),
+  ale ne na dashboardu; odznak vám jen říká, že datum začátku nebylo
   potvrzeno.
 - **neaktivní** -- členství skončilo, nebo ještě nezačalo. Pokud
   existuje datum **Členem do**, odznak ukazuje „od“ tohoto data.

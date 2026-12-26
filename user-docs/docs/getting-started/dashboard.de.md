@@ -21,7 +21,7 @@ immer, die anderen je nach den Modulen deines Vereins.
 
 | Kachel | Was sie zählt | Wann sie erscheint | Schaltfläche |
 |---|---|---|---|
-| **Mitglieder** | Große Zahl: aktuelle Mitglieder -- nicht gelöscht, Mitgliedschaft nicht beendet und entweder schon begonnen oder ohne Datum **Mitglied seit**. Darunter: **... aktiv** -- die Mitglieder davon mit einem Datum **Mitglied seit**. Ist bei mindestens einem aktuellen Mitglied ein Geburtsdatum hinterlegt: **Durchschnittsalter ... Jahre**, nur aus diesen Mitgliedern berechnet. | Immer | **Anzeigen** öffnet die Mitgliederliste, gefiltert auf aktive Mitglieder. |
+| **Mitglieder** | Aktuelle Mitglieder: Die Mitgliedschaft hat begonnen und ist nicht beendet. Personen ohne Datum **Mitglied seit** zählen nicht. Ist bei mindestens einem dieser Mitglieder ein Geburtsdatum hinterlegt: **Durchschnittsalter ... Jahre**, nur aus diesen Mitgliedern berechnet. | Immer | **Anzeigen** öffnet die Mitgliederliste, gefiltert auf aktive Mitglieder. |
 | **Parzellen aktiv** | Parzellen mit dem Status *aktiv*. Darunter in Orange: **... unbesetzt** -- aktive Parzellen ohne aktuellen oder künftigen Pächter (eine Parzelle, deren letztes Pachtverhältnis beendet ist, zählt als unbesetzt; eine mit gekündigtem Pächter oder einem später beginnenden neuen Pächter nicht); oder **alle besetzt**, wenn es keine gibt. | Immer | **Alle anzeigen** öffnet die Parzellenliste. |
 | **Gekündigt** | Parzellen mit dem Status *gekündigt*. | Immer | **Anzeigen** öffnet die Parzellenliste, gefiltert auf gekündigte Parzellen. |
 | **Gesamtfläche (qm)** | Die Summe der Flächen aller Parzellen, aktiv und gekündigt. Gelöschte Parzellen und Gemeinschaftsflächen zählen nicht. Das ist dieselbe Zahl wie **A-Fläche (Parzellen, qm)** in den [Vereinseinstellungen](../administration/settings.md#areas-sqm). | Immer | -- |
@@ -58,7 +58,7 @@ das Kalendermodul und das Recht dafür braucht.
 ## Neueste Mitglieder {#recent-members}
 
 Die fünf aktuellen Mitglieder, die zuletzt **in Parcella angelegt** wurden,
-rechts mit ihrem Datum **Mitglied seit** (– wenn keines gesetzt ist). Ein
+rechts mit ihrem Datum **Mitglied seit**. Ein
 Klick auf einen Namen öffnet das Mitglied. Bei einer frischen Installation
 erscheint **Noch keine Mitglieder angelegt.**
 

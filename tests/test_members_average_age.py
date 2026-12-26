@@ -31,13 +31,18 @@ async def test_average_age_is_none_without_any_birth_dates(client):
 async def test_average_age_skips_former_members_and_missing_birth_dates(client):
     today = date.today()
     async with AsyncSessionLocal() as session:
-        session.add(Member(first_name="Forty", last_name="Ish", date_of_birth=today - timedelta(days=round(40 * DAYS_PER_YEAR))))
-        session.add(Member(first_name="Sixty", last_name="Ish", date_of_birth=today - timedelta(days=round(60 * DAYS_PER_YEAR))))
+        session.add(Member(first_name="Forty", last_name="Ish", member_since=date(2000, 1, 1), date_of_birth=today - timedelta(days=round(40 * DAYS_PER_YEAR))))
+        session.add(Member(first_name="Sixty", last_name="Ish", member_since=date(2000, 1, 1), date_of_birth=today - timedelta(days=round(60 * DAYS_PER_YEAR))))
         session.add(Member(first_name="No", last_name="Birthday"))
         session.add(Member(
-            first_name="Former", last_name="Member",
+            first_name="Former", last_name="Member", member_since=date(2000, 1, 1),
             date_of_birth=today - timedelta(days=round(90 * DAYS_PER_YEAR)),
             member_until=today - timedelta(days=1),
+        ))
+        # On file as a plot's emergency contact, not a member (issue #538).
+        session.add(Member(
+            first_name="Contact", last_name="Only",
+            date_of_birth=today - timedelta(days=round(20 * DAYS_PER_YEAR)),
         ))
         await session.commit()
         assert await average_age(session) == pytest.approx(50.0, abs=0.01)
@@ -46,8 +51,8 @@ async def test_average_age_skips_former_members_and_missing_birth_dates(client):
 async def test_dashboard_and_api_show_the_average_age(client, admin_user):
     today = date.today()
     async with AsyncSessionLocal() as session:
-        session.add(Member(first_name="A", last_name="Member", date_of_birth=today - timedelta(days=round(42 * DAYS_PER_YEAR))))
-        session.add(Member(first_name="B", last_name="Member", date_of_birth=today - timedelta(days=round(43 * DAYS_PER_YEAR))))
+        session.add(Member(first_name="A", last_name="Member", member_since=date(2000, 1, 1), date_of_birth=today - timedelta(days=round(42 * DAYS_PER_YEAR))))
+        session.add(Member(first_name="B", last_name="Member", member_since=date(2000, 1, 1), date_of_birth=today - timedelta(days=round(43 * DAYS_PER_YEAR))))
         await session.commit()
 
     await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
