@@ -122,6 +122,13 @@ def seed_contacts(cl: Client) -> dict:
     }))
     for cid, tag in [(company, "Gardening"), (person, "Gardening"), (craftsman, "Craftsman"), (craftsman, "Water")]:
         cl.post(f"/contacts/{cid}/tags/add", {"name": tag})
+    helper = location_id(cl.post("/contacts/new", {
+        "kind": "PERSON", "first_name": "Lena", "last_name": "Sommer",
+        "email": "lena.sommer@example.net", "phone": "+49 170 0000300",
+    }))
+    cl.post(f"/contacts/{helper}/tags/add", {"name": "Contact person"})
+    for mid in cl.ids("/members/", "/members/{id}")[:1]:
+        cl.post(f"/members/{mid}/contacts/add", {"contact_id": helper, "remark": "Daughter, has a key"})
     return {"company": company}
 
 

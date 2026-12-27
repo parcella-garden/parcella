@@ -3394,12 +3394,16 @@
         "name_required": "Please enter a tag name.",
         "name_too_long": "A tag name can be at most {max} characters.",
         "not_found": "Tag not found.",
-        "name_taken": "A tag called \"{name}\" already exists."
+        "name_taken": "A tag called \"{name}\" already exists.",
+        "system_tag": "This tag is built in and can't be deleted.",
+        "linked_to_member": "This tag can't be removed: the contact is still a contact person for {members}. Remove that link first."
       },
       "red_flag_label": "Flags applicants:",
       "red_flag_none": "— none —",
       "red_flag_save": "Save",
-      "red_flag_hint": "Applicants whose name, email or phone matches a contact with this tag are marked with a red flag."
+      "red_flag_hint": "Applicants whose name, email or phone matches a contact with this tag are marked with a red flag.",
+      "system_badge": "built in",
+      "system_hint": "Parcella needs this tag. You can rename it, but not delete it."
     },
     "errors": {
       "not_found": "External contact not found.",
@@ -3477,6 +3481,25 @@
       "help": "For two entries of the same firm: people, phone numbers, emails, tags and linked invoices and purchase requests move to the chosen company, and this one is deleted.",
       "confirm": "Really merge {name} into the chosen company? This one is deleted afterwards.",
       "done": "{source} was merged into {target}."
+    },
+    "members": {
+      "persons_header": "Contact persons",
+      "persons_empty": "No contact persons.",
+      "persons_hint": "Relatives, helpers or emergency contacts who aren't members. You can choose external contacts with the tag “{tag}”.",
+      "choose_contact": "Choose contact…",
+      "remark": "Remark",
+      "remark_placeholder": "Remark, e.g. daughter, has a key",
+      "add": "Add",
+      "remove": "Remove",
+      "remove_confirm": "Remove {name} as contact person for {member}?",
+      "members_header": "Contact person for",
+      "members_empty": "Not linked to a member yet.",
+      "choose_member": "Choose member…",
+      "for_member": "for {member}",
+      "errors": {
+        "not_tagged": "Only external contacts with the built-in tag for contact persons can be linked to a member.",
+        "remark_too_long": "The remark can be at most {max} characters."
+      }
     }
   },
   "website": {

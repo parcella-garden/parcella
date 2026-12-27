@@ -315,6 +315,15 @@ Datum stattdessen in [Pachtverhältnis bearbeiten](#edit-tenancy).
     Um eine Pacht festzuhalten, die an einem anderen Tag endete (oder enden
     wird), öffne die Stift-Schaltfläche und trag **Pächter bis** ein.
 
+### Kontaktpersonen {#contact-persons}
+
+Die [Kontaktpersonen](members.md#contact-persons) der aktuellen und
+künftigen Pächter mit Telefonnummern und E-Mail-Adressen, damit du schnell
+jemanden erreichst. Die Karte erscheint nur, wenn es welche gibt, das
+Modul für externe Kontakte eingeschaltet ist und du Kontakte lesen darfst.
+Hinzufügen und entfernen kannst du sie auf der Seite des Mitglieds. Geht
+ein Pächter, verschwinden auch seine Kontaktpersonen von der Parzelle.
+
 ### Frühere Pächter {#former-tenants}
 
 Erscheint nur, wenn die Parzelle früher Pächter hatte. Listet jede beendete

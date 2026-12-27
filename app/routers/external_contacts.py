@@ -26,14 +26,15 @@ from app.csv_utils import (
     parse_mapped_csv_rows,
     sniff_csv_delimiter,
 )
-from app.database import get_db
+from app.database import active_member_filter, get_db
 from app.i18n import AVAILABLE_LANGUAGES, t_for
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
 from app.contact_documents import contact_folder_path, load_base_folder, sanitize_folder_name, upload_filename
 from app.contact_filters import ContactListFilter
 from app.parcel_cloud_folders import InvalidCloudPathError, sanitize_browse_subpath
 from app.models import (
-    CustomFieldTarget, ExternalContact, ExternalContactKind, ExternalContactTag, IncomingInvoice, PurchaseRequest,
+    CONTACT_PERSON_TAG, CustomFieldTarget, ExternalContact, ExternalContactKind, ExternalContactTag, IncomingInvoice,
+    Member, PurchaseRequest,
 )
 from app.module_flags import require_module
 from app.paging import page_of, paginate, with_page
@@ -43,9 +44,9 @@ from app.services.errors import ServiceError
 from app.services.applicants import load_red_flag_tag, save_red_flag_tag
 from app.services.external_contacts import (
     add_email, add_phone, clean_website, count_tag_contacts, create_contact, delete_tag, find_duplicate, get_contact,
-    list_active_contacts, list_tags, merge_companies, merge_phones_and_emails, picker_groups,
+    link_member, list_active_contacts, list_tags, merge_companies, merge_phones_and_emails, contact_person_links, picker_groups,
     place_address_on_company, remove_email, remove_phone, rename_tag, resolve_company, set_contact_tags,
-    set_tag_translations, soft_delete_contact, tag_contact, untag_contact, update_contact,
+    set_tag_translations, soft_delete_contact, tag_contact, unlink_member, untag_contact, update_contact,
 )
 from app.templating import templates
 
@@ -146,19 +147,19 @@ async def _form_context(
     }
 
 
-async def _sync_form_tags(request: Request, db: AsyncSession, contact_id: str) -> bool:
-    """Same contract as the member form's tag section: returns False on
-    an invalid new tag name, the caller saves the rest and sends the
-    user back to the form."""
+async def _sync_form_tags(request: Request, db: AsyncSession, contact_id: str) -> Optional[ServiceError]:
+    """Returns the error on an invalid new tag name or a tag that can't
+    be removed; the rest is saved and the caller sends the user back to
+    the form."""
     form = await request.form()
     if form.get("tags_present") != "1":
-        return True
+        return None
     try:
         await set_contact_tags(db, contact_id, tag_ids=form.getlist("tag_ids"), new_names=form.get("new_tags", ""))
-    except ServiceError:
+    except ServiceError as e:
         await db.commit()
-        return False
-    return True
+        return e
+    return None
 
 
 @router.get("/new", response_class=HTMLResponse)
@@ -220,8 +221,8 @@ async def contact_create(
     if phone.strip():
         await add_phone(db, contact.id, number=phone, is_primary=True)
     await cf.save_form_values(db, CF_TARGET, contact.id, form, user.id)
-    if not await _sync_form_tags(request, db, contact.id):
-        return RedirectResponse(f"/contacts/{contact.id}/edit", status_code=303)
+    if tag_error := await _sync_form_tags(request, db, contact.id):
+        return _redirect_with_error(request, f"/contacts/{contact.id}/edit", tag_error)
     await db.commit()
     return RedirectResponse(f"/contacts/{contact.id}", status_code=302)
 
@@ -291,7 +292,10 @@ async def tag_translations(tag_id: str, request: Request, db: AsyncSession = Dep
 @router.post("/tags/{tag_id}/delete")
 async def tag_delete(tag_id: str, request: Request, db: AsyncSession = Depends(get_db)):
     await require_permission(request, db, MODULE, "delete")
-    await delete_tag(db, await _get_tag_or_404(db, tag_id))
+    try:
+        await delete_tag(db, await _get_tag_or_404(db, tag_id))
+    except ServiceError as e:
+        return _redirect_with_error(request, "/contacts/tags", e)
     await db.commit()
     return RedirectResponse("/contacts/tags", status_code=303)
 
@@ -571,6 +575,16 @@ async def contact_detail(
             picking=docs_pick == "1" and has_permission(permissions, MODULE, "write"),
         )
 
+    # Members this contact is a contact person for (ADR 0161); None hides the card.
+    contact_members = member_choices = None
+    if any(tag.system_key == CONTACT_PERSON_TAG for tag in contact.tags) and has_permission(permissions, "members_parcels", "read"):
+        contact_members = await contact_person_links(db, contact_id=contact_id)
+        linked_member_ids = [link.member_id for link in contact_members]
+        member_choices = (await db.scalars(
+            select(Member).where(active_member_filter(), Member.id.not_in(linked_member_ids))
+            .order_by(Member.last_name, Member.first_name)
+        )).all()
+
     merge_targets = None
     if contact.is_company and has_permission(permissions, MODULE, "delete"):
         merge_targets = [c for c in await list_active_contacts(db) if c.is_company and c.id != contact.id]
@@ -583,6 +597,7 @@ async def contact_detail(
         "back_query_suffix": with_page(list_query_string, list_page),
         "incoming_invoices": incoming_invoices, "purchase_requests": purchase_requests,
         "documents": documents, "merge_targets": merge_targets,
+        "contact_members": contact_members, "member_choices": member_choices,
         "custom_field_rows": await cf.view_rows(db, CF_TARGET, contact.id),
     })
 
@@ -730,7 +745,8 @@ async def contact_edit_page(contact_id: str, request: Request, db: AsyncSession 
     user = await require_permission(request, db, MODULE, "write")
     contact = await _get_contact_or_404(request, db, contact_id)
     return templates.TemplateResponse(
-        request, "external_contacts/form.html", await _form_context(request, db, user, contact),
+        request, "external_contacts/form.html",
+        {**await _form_context(request, db, user, contact), "fehler": request.query_params.get("error", "")},
     )
 
 
@@ -770,8 +786,8 @@ async def contact_update(
             status_code=e.http_status,
         )
     await cf.save_form_values(db, CF_TARGET, contact_id, form, user.id)
-    if not await _sync_form_tags(request, db, contact_id):
-        return RedirectResponse(f"/contacts/{contact_id}/edit", status_code=303)
+    if tag_error := await _sync_form_tags(request, db, contact_id):
+        return _redirect_with_error(request, f"/contacts/{contact_id}/edit", tag_error)
     await db.commit()
     return RedirectResponse(f"/contacts/{contact_id}", status_code=302)
 
@@ -834,7 +850,35 @@ async def contact_tag_add(
 @router.post("/{contact_id}/tags/{tag_id}/remove")
 async def contact_tag_remove(contact_id: str, tag_id: str, request: Request, db: AsyncSession = Depends(get_db)):
     await require_permission(request, db, MODULE, "write")
-    await untag_contact(db, contact_id, tag_id)
+    try:
+        await untag_contact(db, contact_id, tag_id)
+    except ServiceError as e:
+        return _redirect_with_error(request, f"/contacts/{contact_id}", e)
+    await db.commit()
+    return RedirectResponse(f"/contacts/{contact_id}", status_code=303)
+
+
+@router.post("/{contact_id}/members/add")
+async def contact_member_add(
+    contact_id: str, request: Request, member_id: str = Form(""), remark: str = Form(""),
+    db: AsyncSession = Depends(get_db),
+):
+    """Same permissions as on the member page: the link belongs to the member."""
+    await require_permission(request, db, MODULE, "read")
+    await require_permission(request, db, "members_parcels", "write")
+    try:
+        await link_member(db, member_id, contact_id, remark)
+    except ServiceError as e:
+        return _redirect_with_error(request, f"/contacts/{contact_id}", e)
+    await db.commit()
+    return RedirectResponse(f"/contacts/{contact_id}", status_code=303)
+
+
+@router.post("/{contact_id}/members/{member_id}/remove")
+async def contact_member_remove(contact_id: str, member_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    await require_permission(request, db, MODULE, "read")
+    await require_permission(request, db, "members_parcels", "write")
+    await unlink_member(db, member_id, contact_id)
     await db.commit()
     return RedirectResponse(f"/contacts/{contact_id}", status_code=303)
 

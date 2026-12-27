@@ -275,6 +275,23 @@ značky na vyhľadávanie ľudí, nie záznamy spolku.
 Kliknutím na e-mailovú adresu napíšete členovi zo svojho poštového
 programu.
 
+### Kontaktné osoby {#contact-persons}
+
+Príbuzní, pomocníci alebo núdzové kontakty tohto člena, ktorí sami členmi
+nie sú: dcéra, ktorá pomáha, alebo sused s kľúčom. Sú to
+[externé kontakty](external-contacts.md), takže sa nikdy neobjavia v
+zozname členov a nedostávajú pozvánky ani faktúry. Karta sa zobrazí, keď
+je zapnutý modul externých kontaktov a smiete čítať kontakty.
+
+| Pole / tlačidlo | Čo robí |
+|---|---|
+| Meno | Otvorí kontakt. Vedľa je poznámka, pod ním telefónne čísla a e-mailové adresy. |
+| **Vyberte kontakt…**, **Poznámka**, **Pridať** | Priradí kontakt k tomuto členovi. Ponúkajú sa len kontakty so vstavaným štítkom **Kontaktná osoba**. Potrebuje oprávnenie na zápis pre členov a parcely. |
+| **x** | Po potvrdení odoberie priradenie. Samotný kontakt zostane. |
+
+Novú osobu najprv vytvorte v externých kontaktoch ako osobu a zaškrtnite
+pri nej štítok **Kontaktná osoba**.
+
 ### Pridelené parcely {#assigned-parcels}
 
 Uvádza parcely pridelené členovi.

@@ -15,6 +15,8 @@ Wherever a person comes with a company *name* (web form, CSV import,
 API), resolve_company() links the company of that name, or creates it.
 
 Tags work exactly like member tags (ADR 0093) but in their own pool.
+One is built in: only contacts with the CONTACT_PERSON_TAG can be linked
+to a member (ADR 0161).
 """
 import re
 from datetime import datetime, timezone
@@ -24,12 +26,15 @@ from urllib.parse import urlsplit
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models import (
     CustomFieldValue,
     ExternalContact, ExternalContactEmail, ExternalContactKind, ExternalContactPhone, ExternalContactTag,
-    IncomingInvoice, PurchaseRequest, external_contact_tag_links,
+    CONTACT_PERSON_TAG, IncomingInvoice, Member, MemberContact, MemberParcel, PurchaseRequest,
+    external_contact_tag_links,
 )
+from app.models._common import new_uuid
 from app.note_files import clean_source_url
 from app.services.errors import ServiceError
 from app.tag_translations import clean_translations, find_tag_by_name
@@ -282,20 +287,22 @@ async def update_contact(db: AsyncSession, contact: ExternalContact, **fields) -
 
 async def soft_delete_contact(db: AsyncSession, contact: ExternalContact) -> None:
     """Sets deleted_at (ADR 0005) -- linked incoming invoices and
-    purchase requests keep pointing at it. Frees the name for reuse. A
-    company with people left is refused: move or delete them first."""
+    purchase requests keep pointing at it, links to members go. Frees the
+    name for reuse. A company with people left is refused: move or delete
+    them first."""
     if contact.is_company and await db.scalar(
         select(func.count()).select_from(ExternalContact)
         .where(ExternalContact.company_id == contact.id, ExternalContact.deleted_at.is_(None))
     ):
         raise ServiceError("external_contacts.errors.company_has_people", http_status=409)
+    await db.execute(delete(MemberContact).where(MemberContact.contact_id == contact.id))
     contact.deleted_at = datetime.now(timezone.utc)
     await db.flush()
 
 
 async def merge_companies(db: AsyncSession, source: ExternalContact, target: ExternalContact) -> None:
     """Folds `source` into `target` (two spellings of one firm): people,
-    phones, emails, tags and the links from incoming invoices and
+    phones, emails, tags and the links to members, incoming invoices and
     purchase requests move over; address, IBAN, website, documents folder,
     custom fields and notes fill in where the target has none. `source` is soft-deleted."""
     if not (source.is_company and target.is_company) or source.id == target.id or target.deleted_at:
@@ -314,6 +321,9 @@ async def merge_companies(db: AsyncSession, source: ExternalContact, target: Ext
     for tag_id in tag_ids:
         await tag_contact(db, target.id, tag_id=tag_id)
     await db.execute(delete(external_contact_tag_links).where(external_contact_tag_links.c.contact_id == source.id))
+    for link in await contact_person_links(db, contact_id=source.id):
+        await link_member(db, link.member_id, target.id, link.remark, keep_existing=True)
+    await db.execute(delete(MemberContact).where(MemberContact.contact_id == source.id))
     filled_in = select(CustomFieldValue.field_id).where(CustomFieldValue.external_contact_id == target.id)
     await db.execute(
         update(CustomFieldValue)
@@ -466,13 +476,30 @@ async def set_contact_tags(
     existing = set((await db.scalars(
         select(external_contact_tag_links.c.tag_id).where(external_contact_tag_links.c.contact_id == contact_id)
     )).all())
-    for tag_id in existing - wanted:
+    removed = existing - wanted
+    for tag_id in removed:  # all checked before the first one goes
+        await _check_tag_removable(db, contact_id, tag_id)
+    for tag_id in removed:
         await untag_contact(db, contact_id, tag_id)
     for tag_id in wanted - existing:
         await tag_contact(db, contact_id, tag_id=tag_id)
 
 
+async def _check_tag_removable(db: AsyncSession, contact_id: str, tag_id: str) -> None:
+    """The contact-person tag stays while the contact is linked to a member."""
+    tag = await db.get(ExternalContactTag, tag_id)
+    if tag is None or tag.system_key != CONTACT_PERSON_TAG:
+        return
+    links = await contact_person_links(db, contact_id=contact_id)
+    if links:
+        raise ServiceError(
+            "external_contacts.tags.errors.linked_to_member", http_status=409,
+            members=", ".join(link.member.full_name for link in links),
+        )
+
+
 async def untag_contact(db: AsyncSession, contact_id: str, tag_id: str) -> bool:
+    await _check_tag_removable(db, contact_id, tag_id)
     result = await db.execute(
         delete(external_contact_tag_links).where(
             external_contact_tag_links.c.contact_id == contact_id, external_contact_tag_links.c.tag_id == tag_id,
@@ -502,6 +529,8 @@ async def rename_tag(db: AsyncSession, tag: ExternalContactTag, name: str) -> Ex
 
 
 async def delete_tag(db: AsyncSession, tag: ExternalContactTag) -> None:
+    if tag.system_key:
+        raise ServiceError("external_contacts.tags.errors.system_tag", http_status=409)
     await db.delete(tag)
     await db.flush()
 
@@ -515,3 +544,75 @@ async def count_tag_contacts(db: AsyncSession) -> dict[str, int]:
         .group_by(external_contact_tag_links.c.tag_id)
     )
     return dict(rows.all())
+
+
+# ---------------------------------------------------------------------------
+# Contact persons for members (issue #540, ADR 0161)
+# ---------------------------------------------------------------------------
+
+def _tagged_as_contact_person():
+    """WHERE condition: carries the built-in tag, not deleted."""
+    return ExternalContact.deleted_at.is_(None) & ExternalContact.tags.any(
+        ExternalContactTag.system_key == CONTACT_PERSON_TAG
+    )
+
+
+async def contact_person_tag(db: AsyncSession) -> Optional[ExternalContactTag]:
+    return await db.scalar(select(ExternalContactTag).where(ExternalContactTag.system_key == CONTACT_PERSON_TAG))
+
+
+async def contact_person_choices(db: AsyncSession, member_id: str) -> list[ExternalContact]:
+    """Tagged contacts not linked to this member yet."""
+    linked = select(MemberContact.contact_id).where(MemberContact.member_id == member_id)
+    contacts = (await db.scalars(
+        select(ExternalContact).where(_tagged_as_contact_person(), ExternalContact.id.not_in(linked))
+    )).all()
+    return sorted(contacts, key=lambda c: c.display_name.lower())
+
+
+async def contact_person_links(
+    db: AsyncSession, *, member_ids: Optional[Iterable[str]] = None, contact_id: Optional[str] = None,
+) -> list[MemberContact]:
+    """The links of some members or of one contact, with both sides and
+    the members' parcels loaded. Deleted members are left out."""
+    query = select(MemberContact).join(MemberContact.member).where(Member.deleted_at.is_(None)).options(
+        selectinload(MemberContact.member).selectinload(Member.parcel_assignments).selectinload(MemberParcel.parcel),
+        selectinload(MemberContact.contact).options(
+            selectinload(ExternalContact.phone_numbers), selectinload(ExternalContact.email_addresses),
+        ),
+    )
+    if member_ids is not None:
+        query = query.where(MemberContact.member_id.in_(list(member_ids)))
+    if contact_id is not None:
+        query = query.where(MemberContact.contact_id == contact_id)
+    links = (await db.scalars(query)).all()
+    return sorted(links, key=lambda link: (
+        link.member.last_name.lower(), link.member.first_name.lower(), link.contact.display_name.lower(),
+    ))
+
+
+async def link_member(
+    db: AsyncSession, member_id: str, contact_id: str, remark: Optional[str] = None, *, keep_existing: bool = False,
+) -> None:
+    """Makes a tagged contact a contact person for the member. Linking
+    again replaces the remark, or changes nothing with keep_existing."""
+    if await db.scalar(select(ExternalContact.id).where(ExternalContact.id == contact_id, _tagged_as_contact_person())) is None:
+        raise ServiceError("external_contacts.members.errors.not_tagged", http_status=422)
+    if await db.scalar(select(Member.id).where(Member.id == member_id, Member.deleted_at.is_(None))) is None:
+        raise ServiceError("members.errors.member_not_found", http_status=404)
+    remark = _clean(remark)
+    if remark and len(remark) > 200:
+        raise ServiceError("external_contacts.members.errors.remark_too_long", http_status=422, max=200)
+    insert = pg_insert(MemberContact).values(id=new_uuid(), member_id=member_id, contact_id=contact_id, remark=remark)
+    key = ["member_id", "contact_id"]
+    await db.execute(
+        insert.on_conflict_do_nothing(index_elements=key) if keep_existing
+        else insert.on_conflict_do_update(index_elements=key, set_={"remark": remark})
+    )
+
+
+async def unlink_member(db: AsyncSession, member_id: str, contact_id: str) -> bool:
+    result = await db.execute(
+        delete(MemberContact).where(MemberContact.member_id == member_id, MemberContact.contact_id == contact_id)
+    )
+    return result.rowcount > 0

@@ -309,6 +309,16 @@ plutôt la date dans [Modifier la location](#edit-tenancy).
     Pour enregistrer un bail qui s'est terminé (ou se terminera) un autre
     jour, ouvrez le bouton crayon et saisissez **Locataire jusqu'au**.
 
+### Personnes de contact {#contact-persons}
+
+Les [personnes de contact](members.md#contact-persons) des locataires
+actuels et à venir, avec numéros de téléphone et adresses e-mail, pour
+joindre rapidement quelqu'un. La carte n'apparaît que s'il y en a, que le
+module des contacts externes est activé et que vous pouvez lire les
+contacts. Vous les ajoutez et les retirez sur la page du membre. Quand un
+locataire part, ses personnes de contact disparaissent aussi de la
+parcelle.
+
 ### Anciens locataires {#former-tenants}
 
 Affiché seulement si la parcelle a eu des locataires auparavant. Liste

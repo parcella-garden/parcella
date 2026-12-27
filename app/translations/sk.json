@@ -3394,12 +3394,16 @@
         "name_required": "Zadajte názov štítku.",
         "name_too_long": "Názov štítku môže mať najviac {max} znakov.",
         "not_found": "Štítok sa nenašiel.",
-        "name_taken": "Štítok „{name}“ už existuje."
+        "name_taken": "Štítok „{name}“ už existuje.",
+        "system_tag": "Tento štítok je vstavaný a nedá sa zmazať.",
+        "linked_to_member": "Tento štítok sa nedá odobrať: kontakt je stále kontaktnou osobou ({members}). Najprv odoberte toto priradenie."
       },
       "red_flag_label": "Označuje uchádzačov:",
       "red_flag_none": "— žiadny —",
       "red_flag_save": "Uložiť",
-      "red_flag_hint": "Uchádzači, ktorých meno, e-mail alebo telefón sa zhoduje s kontaktom s týmto štítkom, dostanú červenú vlajku."
+      "red_flag_hint": "Uchádzači, ktorých meno, e-mail alebo telefón sa zhoduje s kontaktom s týmto štítkom, dostanú červenú vlajku.",
+      "system_badge": "vstavaný",
+      "system_hint": "Parcella tento štítok potrebuje. Môžete ho premenovať, ale nie zmazať."
     },
     "errors": {
       "not_found": "Externý kontakt sa nenašiel.",
@@ -3477,6 +3481,25 @@
       "help": "Pre dva záznamy tej istej firmy: osoby, telefónne čísla, e-maily, štítky a prepojené faktúry a žiadosti o nákup prejdú do zvolenej firmy a táto sa zmaže.",
       "confirm": "Naozaj zlúčiť {name} do zvolenej firmy? Tento záznam sa potom zmaže.",
       "done": "{source} bola zlúčená do {target}."
+    },
+    "members": {
+      "persons_header": "Kontaktné osoby",
+      "persons_empty": "Žiadne kontaktné osoby.",
+      "persons_hint": "Príbuzní, pomocníci alebo núdzové kontakty, ktorí nie sú členmi. Vybrať môžete externé kontakty so štítkom „{tag}“.",
+      "choose_contact": "Vyberte kontakt…",
+      "remark": "Poznámka",
+      "remark_placeholder": "Poznámka, napr. dcéra, má kľúč",
+      "add": "Pridať",
+      "remove": "Odobrať",
+      "remove_confirm": "Odobrať kontaktnú osobu {name} ({member})?",
+      "members_header": "Kontaktná osoba pre",
+      "members_empty": "Zatiaľ nepriradené k žiadnemu členovi.",
+      "choose_member": "Vyberte člena…",
+      "for_member": "pre: {member}",
+      "errors": {
+        "not_tagged": "K členovi možno priradiť len externé kontakty so vstavaným štítkom pre kontaktné osoby.",
+        "remark_too_long": "Poznámka môže mať najviac {max} znakov."
+      }
     }
   },
   "website": {

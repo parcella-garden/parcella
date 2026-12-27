@@ -3394,12 +3394,16 @@
         "name_required": "Zadejte název štítku.",
         "name_too_long": "Název štítku může mít nejvýše {max} znaků.",
         "not_found": "Štítek nenalezen.",
-        "name_taken": "Štítek „{name}“ už existuje."
+        "name_taken": "Štítek „{name}“ už existuje.",
+        "system_tag": "Tento štítek je vestavěný a nelze ho smazat.",
+        "linked_to_member": "Tento štítek nelze odebrat: kontakt je stále kontaktní osobou ({members}). Nejprve odeberte toto přiřazení."
       },
       "red_flag_label": "Označuje uchazeče:",
       "red_flag_none": "— žádný —",
       "red_flag_save": "Uložit",
-      "red_flag_hint": "Uchazeči, jejichž jméno, e-mail nebo telefon se shoduje s kontaktem s tímto štítkem, dostanou červenou vlajku."
+      "red_flag_hint": "Uchazeči, jejichž jméno, e-mail nebo telefon se shoduje s kontaktem s tímto štítkem, dostanou červenou vlajku.",
+      "system_badge": "vestavěný",
+      "system_hint": "Parcella tento štítek potřebuje. Můžete ho přejmenovat, ale ne smazat."
     },
     "errors": {
       "not_found": "Externí kontakt nenalezen.",
@@ -3477,6 +3481,25 @@
       "help": "Pro dva záznamy téže firmy: osoby, telefonní čísla, e-maily, štítky a propojené faktury a žádosti o nákup přejdou do zvolené firmy a tato bude smazána.",
       "confirm": "Opravdu sloučit {name} do zvolené firmy? Tento záznam bude poté smazán.",
       "done": "{source} byla sloučena do {target}."
+    },
+    "members": {
+      "persons_header": "Kontaktní osoby",
+      "persons_empty": "Žádné kontaktní osoby.",
+      "persons_hint": "Příbuzní, pomocníci nebo nouzové kontakty, kteří nejsou členy. Vybrat můžete externí kontakty se štítkem „{tag}“.",
+      "choose_contact": "Vyberte kontakt…",
+      "remark": "Poznámka",
+      "remark_placeholder": "Poznámka, např. dcera, má klíč",
+      "add": "Přidat",
+      "remove": "Odebrat",
+      "remove_confirm": "Odebrat kontaktní osobu {name} ({member})?",
+      "members_header": "Kontaktní osoba pro",
+      "members_empty": "Zatím nepřiřazeno k žádnému členovi.",
+      "choose_member": "Vyberte člena…",
+      "for_member": "pro: {member}",
+      "errors": {
+        "not_tagged": "Ke členovi lze přiřadit jen externí kontakty s vestavěným štítkem pro kontaktní osoby.",
+        "remark_too_long": "Poznámka může mít nejvýše {max} znaků."
+      }
     }
   },
   "website": {

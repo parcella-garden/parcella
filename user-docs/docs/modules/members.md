@@ -290,6 +290,23 @@ the values in the member form.
 Click an email address to write to the member from your own mail
 program.
 
+### Contact persons
+
+Relatives, helpers or emergency contacts of this member who aren't
+members themselves: a daughter who helps out, or a neighbour with a key.
+They are [external contacts](external-contacts.md), so they never appear
+in the member list and get no invitations or invoices. The card is shown
+when the external contacts module is on and you may read contacts.
+
+| Field / button | What it does |
+|---|---|
+| Name | Opens the contact. The remark is shown next to it, phone numbers and e-mail addresses below. |
+| **Choose contact…**, **Remark**, **Add** | Links a contact to this member. Only contacts with the built-in tag **Contact person** are offered. Needs write permission for **Members & Parcels**. |
+| **x** | Removes the link after a confirmation. The contact itself stays. |
+
+To add somebody new, first create them under **External contacts** as a
+person and tick the tag **Contact person**.
+
 ### Assigned parcels
 
 Lists the parcels assigned to the member.

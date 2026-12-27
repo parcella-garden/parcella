@@ -190,6 +190,15 @@ la retire de ce contact, et le champ **Ajouter une étiquette…** ajoute
 une étiquette existante ou nouvelle (jusqu'à 100 caractères).
 **Gérer les étiquettes** ouvre la [page des étiquettes](#contact-tags).
 
+### Personne de contact pour {#contact-person-for}
+
+Uniquement pour les contacts portant l'étiquette intégrée **Personne de
+contact** : les membres dont ce contact est la personne de contact, avec
+leurs parcelles et la remarque. Avec le droit d'écriture sur les membres
+et parcelles, vous ajoutez un membre avec **Choisir un membre…** et
+**Ajouter**, ou en retirez un avec le **x**. Les mêmes associations
+figurent sur la [page du membre](members.md#contact-persons).
+
 ### Numéros de téléphone et adresses e-mail {#phone-numbers-and-email-addresses}
 
 | Champ / bouton | Ce qu'il fait |
@@ -270,6 +279,7 @@ Affichée avec le droit de suppression.
 | Nom de l'étiquette + bouton de coche | Renomme l'étiquette sur chaque contact. Nécessite le droit d'écriture. Un nom qui existe déjà est refusé. |
 | **{count} contact(s)** | Ouvre la liste filtrée sur cette étiquette. |
 | Bouton corbeille | Supprime l'étiquette de chaque contact, après confirmation. Nécessite le droit de suppression. |
+| **intégrée** | Signale l'étiquette **Personne de contact**. Les contacts qui la portent peuvent être associés à un [membre](members.md#contact-persons). Vous pouvez la renommer, mais pas la supprimer, ni la retirer d'un contact encore associé à un membre. |
 | **Traductions** | Ouvre un champ par langue. Le nom d'une étiquette peut s'afficher différemment selon la langue ; les champs vides affichent le nom propre de l'étiquette. **Enregistrer les traductions** les enregistre (droit d'écriture). |
 
 Les nouvelles étiquettes se créent sur un contact ou dans le formulaire

@@ -3,7 +3,7 @@
 import enum
 from datetime import datetime
 from typing import Optional, List
-from sqlalchemy import String, Boolean, DateTime, Text, ForeignKey, Enum as SAEnum, Index, Column, Table, JSON
+from sqlalchemy import String, Boolean, DateTime, Text, ForeignKey, Enum as SAEnum, Index, Column, Table, JSON, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func, text
 
@@ -24,7 +24,7 @@ class ExternalContact(Base):
     """
     Someone the club deals with who isn't a member (see
     docs/module-external-contacts.md, ADR 0096). Deliberately its own
-    table rather than a Member with a flag -- no parcels, work hours,
+    table rather than a Member with a flag -- no tenancies, work hours,
     invoices or email_info for anything to accidentally pull a contact
     into.
 
@@ -180,6 +180,9 @@ class ExternalContactTag(Base):
     # {language code: name shown in that language}, e.g. {"en": "red flag"}
     # for "Rote Liste" -- see app/tag_translations.py, ADR 0098.
     translations: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    # Set on a tag the app itself relies on (CONTACT_PERSON_TAG): it can be
+    # renamed but not deleted. Created by a migration, never by users.
+    system_key: Mapped[Optional[str]] = mapped_column(String(50), nullable=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -198,6 +201,31 @@ external_contact_tag_links = Table(
     Column("contact_id", String(36), ForeignKey("external_contacts.id", ondelete="CASCADE"), primary_key=True),
     Column("tag_id", String(36), ForeignKey("external_contact_tags.id", ondelete="CASCADE"), primary_key=True, index=True),
 )
+
+
+# system_key of the tag that makes a contact eligible for MemberContact.
+CONTACT_PERSON_TAG = "contact_person"
+
+
+class MemberContact(Base):
+    """A member's contact person (issue #540, ADR 0161): a relative, helper
+    or emergency contact who isn't a member. The member's current parcels
+    show them too."""
+    __tablename__ = "member_contacts"
+    __table_args__ = (UniqueConstraint("member_id", "contact_id", name="uq_member_contacts"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    member_id: Mapped[str] = mapped_column(String(36), ForeignKey("members.id", ondelete="CASCADE"), nullable=False)
+    contact_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("external_contacts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    remark: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    contact: Mapped["ExternalContact"] = relationship("ExternalContact")
+    member: Mapped["Member"] = relationship("Member")
 
 
 class ExternalContactPhone(Base):

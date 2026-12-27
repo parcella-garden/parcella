@@ -298,6 +298,24 @@ Die Werte bearbeitest du im Formular.
 Ein Klick auf eine E-Mail-Adresse öffnet dein eigenes E-Mail-Programm, um dem
 Mitglied zu schreiben.
 
+### Kontaktpersonen {#contact-persons}
+
+Angehörige, Helfer oder Notfallkontakte dieses Mitglieds, die selbst
+keine Mitglieder sind: die Tochter, die mithilft, oder ein Nachbar mit
+Schlüssel. Sie sind [externe Kontakte](external-contacts.md). Deshalb
+stehen sie nie in der Mitgliederliste und bekommen weder Einladungen noch
+Rechnungen. Die Karte erscheint, wenn das Modul für externe Kontakte
+eingeschaltet ist und du Kontakte lesen darfst.
+
+| Feld / Schaltfläche | Was sie bewirkt |
+|---|---|
+| Name | Öffnet den Kontakt. Daneben steht die Bemerkung, darunter Telefonnummern und E-Mail-Adressen. |
+| **Kontakt auswählen…**, **Bemerkung**, **Hinzufügen** | Ordnet dem Mitglied einen Kontakt zu. Zur Auswahl stehen nur Kontakte mit dem fest eingebauten Tag **Kontaktperson**. Braucht Schreibrecht für Mitglieder und Parzellen. |
+| **x** | Entfernt die Zuordnung nach einer Bestätigung. Der Kontakt selbst bleibt. |
+
+Eine neue Person legst du zuerst bei den externen Kontakten als Person an
+und hakst dort den Tag **Kontaktperson** an.
+
 ### Zugeordnete Parzellen {#assigned-parcels}
 
 Listet die dem Mitglied zugeordneten Parzellen.
