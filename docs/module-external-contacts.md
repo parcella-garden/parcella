@@ -24,6 +24,7 @@ external_contact_phones      – n per contact (number, label, is_primary)
 external_contact_emails      – n per contact (address, label, is_primary)
 external_contact_tags        – own tag pool, names unique ignoring case
 external_contact_tag_links   – contact <-> tag
+member_contacts              – contact person of a member: member <-> contact, remark (ADR 0161)
 incoming_invoices.external_contact_id   – optional link (SET NULL), company or person
 purchase_requests.external_contact_id   – optional link (SET NULL), company or person
 ```
@@ -187,6 +188,24 @@ An applicant whose name, email or phone matches a non-deleted contact
 with that tag gets a red badge (a tagged company flags its people too) on `/applicants/` and a warning on their
 detail page. It's computed live in `find_red_flags()`
 (`app/services/applicants.py`); see `docs/module-applicants.md`.
+
+## Contact persons (issue #540, ADR 0161)
+
+Relatives, helpers and emergency contacts who aren't members. A contact
+with the built-in tag (`external_contact_tags.system_key` =
+`contact_person`, migration 0148) can be linked to any number of members,
+each link with an optional remark (200 characters).
+
+- Edited on the member page ("Contact persons") and on the contact page
+  ("Contact person for", only with the tag). The parcel page shows those
+  of its current and upcoming tenants, read-only.
+- API: `GET`/`POST /api/v1/external-contacts/{id}/members`,
+  `DELETE .../members/{member_id}`.
+- Read access to external contacts and members & parcels to see links,
+  write access to members & parcels to change them.
+- The tag can be renamed, not deleted, and not removed from a contact
+  that is linked. Deleting a contact deletes its links; merging companies
+  moves them. Links to deleted members are ignored.
 
 ## Links from other modules
 

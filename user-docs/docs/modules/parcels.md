@@ -310,6 +310,15 @@ who has already given notice for a future date, change the date in
     To record a tenancy that ended (or will end) on another day, open
     the pencil button and enter **Tenant until**.
 
+### Contact persons
+
+The [contact persons](members.md#contact-persons) of the current and
+upcoming tenants, with phone numbers and e-mail addresses, so you can
+reach somebody quickly. The card only appears if there are any, the
+external contacts module is on and you may read contacts. You add and
+remove them on the member's page. When a tenant leaves, their contact
+persons disappear from the parcel too.
+
 ### Former tenants
 
 Only shown if the parcel had tenants before. Lists every tenancy that

@@ -3394,12 +3394,16 @@
         "name_required": "Podaj nazwę tagu.",
         "name_too_long": "Nazwa tagu może mieć maksymalnie {max} znaków.",
         "not_found": "Nie znaleziono tagu.",
-        "name_taken": "Tag „{name}” już istnieje."
+        "name_taken": "Tag „{name}” już istnieje.",
+        "system_tag": "Ten tag jest wbudowany i nie można go usunąć.",
+        "linked_to_member": "Nie można usunąć tego tagu: kontakt jest nadal osobą kontaktową ({members}). Najpierw usuń to przypisanie."
       },
       "red_flag_label": "Oznacza kandydatów:",
       "red_flag_none": "— brak —",
       "red_flag_save": "Zapisz",
-      "red_flag_hint": "Kandydaci, których imię i nazwisko, e-mail lub telefon pasuje do kontaktu z tym tagiem, otrzymują czerwoną flagę."
+      "red_flag_hint": "Kandydaci, których imię i nazwisko, e-mail lub telefon pasuje do kontaktu z tym tagiem, otrzymują czerwoną flagę.",
+      "system_badge": "wbudowany",
+      "system_hint": "Parcella potrzebuje tego tagu. Możesz zmienić jego nazwę, ale nie możesz go usunąć."
     },
     "errors": {
       "not_found": "Nie znaleziono kontaktu zewnętrznego.",
@@ -3477,6 +3481,25 @@
       "help": "Dla dwóch wpisów tej samej firmy: osoby, numery telefonów, e-maile, tagi oraz powiązane faktury i wnioski zakupowe przechodzą do wybranej firmy, a ta zostaje usunięta.",
       "confirm": "Na pewno połączyć {name} z wybraną firmą? Ten wpis zostanie potem usunięty.",
       "done": "{source} połączono z {target}."
+    },
+    "members": {
+      "persons_header": "Osoby kontaktowe",
+      "persons_empty": "Brak osób kontaktowych.",
+      "persons_hint": "Krewni, pomocnicy lub kontakty alarmowe, którzy nie są członkami. Możesz wybrać kontakty zewnętrzne z tagiem „{tag}”.",
+      "choose_contact": "Wybierz kontakt…",
+      "remark": "Uwaga",
+      "remark_placeholder": "Uwaga, np. córka, ma klucz",
+      "add": "Dodaj",
+      "remove": "Usuń",
+      "remove_confirm": "Usunąć przypisanie: {name} jako osoba kontaktowa ({member})?",
+      "members_header": "Osoba kontaktowa dla",
+      "members_empty": "Jeszcze nie przypisano do członka.",
+      "choose_member": "Wybierz członka…",
+      "for_member": "dla: {member}",
+      "errors": {
+        "not_tagged": "Do członka można przypisać tylko kontakty zewnętrzne z wbudowanym tagiem osoby kontaktowej.",
+        "remark_too_long": "Uwaga może mieć maksymalnie {max} znaków."
+      }
     }
   },
   "website": {

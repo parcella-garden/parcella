@@ -3394,12 +3394,16 @@
         "name_required": "Veuillez saisir un nom d'étiquette.",
         "name_too_long": "Un nom d'étiquette peut compter au plus {max} caractères.",
         "not_found": "Étiquette introuvable.",
-        "name_taken": "L'étiquette « {name} » existe déjà."
+        "name_taken": "L'étiquette « {name} » existe déjà.",
+        "system_tag": "Cette étiquette est intégrée et ne peut pas être supprimée.",
+        "linked_to_member": "Cette étiquette ne peut pas être retirée : le contact est encore personne de contact pour {members}. Retirez d'abord cette association."
       },
       "red_flag_label": "Signale les candidats :",
       "red_flag_none": "— aucune —",
       "red_flag_save": "Enregistrer",
-      "red_flag_hint": "Les candidats dont le nom, l'e-mail ou le téléphone correspond à un contact portant cette étiquette sont signalés en rouge."
+      "red_flag_hint": "Les candidats dont le nom, l'e-mail ou le téléphone correspond à un contact portant cette étiquette sont signalés en rouge.",
+      "system_badge": "intégrée",
+      "system_hint": "Parcella a besoin de cette étiquette. Vous pouvez la renommer, mais pas la supprimer."
     },
     "errors": {
       "not_found": "Contact externe introuvable.",
@@ -3477,6 +3481,25 @@
       "help": "Pour deux fiches de la même entreprise : personnes, numéros, e-mails, étiquettes ainsi que factures et demandes d'achat liées passent à l'entreprise choisie, et celle-ci est supprimée.",
       "confirm": "Vraiment fusionner {name} avec l'entreprise choisie ? Cette fiche sera ensuite supprimée.",
       "done": "{source} a été fusionnée avec {target}."
+    },
+    "members": {
+      "persons_header": "Personnes de contact",
+      "persons_empty": "Aucune personne de contact.",
+      "persons_hint": "Proches, aides ou contacts d'urgence qui ne sont pas membres. Vous pouvez choisir les contacts externes portant l'étiquette « {tag} ».",
+      "choose_contact": "Choisir un contact…",
+      "remark": "Remarque",
+      "remark_placeholder": "Remarque, p. ex. fille, a une clé",
+      "add": "Ajouter",
+      "remove": "Retirer",
+      "remove_confirm": "Retirer {name} comme personne de contact de {member} ?",
+      "members_header": "Personne de contact pour",
+      "members_empty": "Pas encore associé à un membre.",
+      "choose_member": "Choisir un membre…",
+      "for_member": "pour {member}",
+      "errors": {
+        "not_tagged": "Seuls les contacts externes portant l'étiquette intégrée pour les personnes de contact peuvent être associés à un membre.",
+        "remark_too_long": "La remarque peut compter au plus {max} caractères."
+      }
     }
   },
   "website": {

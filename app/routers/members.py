@@ -35,11 +35,15 @@ from app.routers.signatures import signature_panel
 from app.services.errors import ServiceError
 from app.services import custom_fields as cf
 from app.models import CustomFieldTarget
-from app.permissions import require_permission
+from app.module_flags import require_module
+from app.permissions import has_permission, require_permission
 from app.i18n import AVAILABLE_LANGUAGES, t_for, load_current_language
 from app.branding import load_branding
 from app.pdf_chrome import load_org_footer_context
 from app.meeting_signin_sheet import render_meeting_signin_sheet_pdf
+from app.services.external_contacts import (
+    contact_person_choices, contact_person_links, contact_person_tag, link_member, unlink_member,
+)
 from app.services.members import (
     create_member, update_member, soft_delete_member,
     add_phone, remove_phone, add_email, remove_email,
@@ -394,9 +398,21 @@ async def member_detail(
     list_query_string = filters.query_string()
     all_tags = await list_tags(db)
 
+    # Contact persons (ADR 0161) are external contacts: their permission applies.
+    contacts_ctx = {"contact_persons": None}
+    if request.state.module_flags.get("external_contacts") and has_permission(
+        request.state.permissions, "external_contacts", "read"
+    ):
+        contacts_ctx = {
+            "contact_persons": await contact_person_links(db, member_ids=[member_id]),
+            "contact_person_choices": await contact_person_choices(db, member_id),
+            "contact_person_tag": await contact_person_tag(db),
+        }
+
     return templates.TemplateResponse(
         request, "members/detail.html",
         {
+            **contacts_ctx,
             "request": request,
             "user": user,
             "member": member,
@@ -418,6 +434,31 @@ async def member_detail(
             ).query_string(),
         },
     )
+
+
+@router.post("/{member_id}/contacts/add", dependencies=[Depends(require_module("external_contacts"))])
+async def contact_person_add(
+    member_id: str, request: Request, contact_id: str = Form(""), remark: str = Form(""),
+    db: AsyncSession = Depends(get_db),
+):
+    await require_permission(request, db, "members_parcels", "write")
+    await require_permission(request, db, "external_contacts", "read")
+    try:
+        await link_member(db, member_id, contact_id, remark)
+    except ServiceError as e:
+        message = urllib.parse.quote(t_for(request, e.key, **e.params))
+        return RedirectResponse(f"/members/{member_id}?error={message}", status_code=303)
+    await db.commit()
+    return RedirectResponse(f"/members/{member_id}#contacts", status_code=303)
+
+
+@router.post("/{member_id}/contacts/{contact_id}/remove", dependencies=[Depends(require_module("external_contacts"))])
+async def contact_person_remove(member_id: str, contact_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    await require_permission(request, db, "members_parcels", "write")
+    await require_permission(request, db, "external_contacts", "read")
+    await unlink_member(db, member_id, contact_id)
+    await db.commit()
+    return RedirectResponse(f"/members/{member_id}#contacts", status_code=303)
 
 
 @router.get("/{member_id}/edit", response_class=HTMLResponse)

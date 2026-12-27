@@ -174,6 +174,50 @@
             {% endif %}
         </div>
 
+        {% if contact_members is not none %}
+        <div class="card mb-3" id="members">
+            <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>{{ t('external_contacts.members.members_header') }}</div>
+            <ul class="list-group list-group-flush">
+                {% for link in contact_members %}
+                <li class="list-group-item d-flex gap-2 align-items-center">
+                    <div>
+                        <a href="/members/{{ link.member_id }}" class="fw-semibold text-decoration-none">{{ link.member.full_name }}</a>
+                        {% for a in link.member.parcel_assignments if not a.is_former %}
+                        <a href="/parcels/{{ a.parcel_id }}" class="badge text-decoration-none" style="background: var(--gv-gruen-blass); color: var(--gv-gruen);">{{ a.parcel.plot_number }}</a>
+                        {% endfor %}
+                        {% if link.remark %}<span class="text-muted small ms-1">· {{ link.remark }}</span>{% endif %}
+                    </div>
+                    {% if has_perm(request, 'members_parcels', 'write') %}
+                    <form method="post" action="/contacts/{{ contact.id }}/members/{{ link.member_id }}/remove" class="ms-auto"
+                          onsubmit="return confirm({{ t('external_contacts.members.remove_confirm', name=(contact.display_name or t('external_contacts.unnamed')), member=link.member.full_name)|tojson|forceescape }})">
+                        {{ csrf_field() }}
+                        <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="{{ t('external_contacts.members.remove') }}" aria-label="{{ t('external_contacts.members.remove') }}">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">{{ t('external_contacts.members.members_empty') }}</li>
+                {% endfor %}
+            </ul>
+            {% if has_perm(request, 'members_parcels', 'write') and member_choices %}
+            <div class="card-footer">
+                <form method="post" action="/contacts/{{ contact.id }}/members/add" class="d-flex gap-2 flex-wrap">
+                    {{ csrf_field() }}
+                    <select name="member_id" class="form-select form-select-sm" style="max-width: 220px;" required aria-label="{{ t('external_contacts.members.choose_member') }}">
+                        <option value="">{{ t('external_contacts.members.choose_member') }}</option>
+                        {% for m in member_choices %}<option value="{{ m.id }}">{{ m.last_name }}, {{ m.first_name }}</option>{% endfor %}
+                    </select>
+                    <input type="text" name="remark" class="form-control form-control-sm" maxlength="200" style="min-width: 180px; flex: 1;"
+                           placeholder="{{ t('external_contacts.members.remark_placeholder') }}" aria-label="{{ t('external_contacts.members.remark') }}">
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('external_contacts.members.add') }}</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
         <div class="card mb-3">
             <div class="card-header"><i class="bi bi-telephone me-2"></i>{{ t('external_contacts.detail.phones_header') }}</div>
             <div class="card-body p-0">

@@ -23,14 +23,15 @@ from app.i18n import t_for
 from app.models import ExternalContact, ExternalContactKind, ExternalContactTag, User
 from app.module_flags import require_module
 from app.schemas import (
-    EmailAddressCreate, EmailAddressOut, ExternalContactCreate, ExternalContactOut,
+    ContactMemberAssign, ContactMemberOut, EmailAddressCreate, EmailAddressOut, ExternalContactCreate, ExternalContactOut,
     ExternalContactTagOut, ExternalContactUpdate, MemberTagAssign, MemberTagRename,
     PhoneCreate, PhoneOut,
 )
 from app.services.errors import ServiceError
 from app.services.external_contacts import (
-    add_email, add_phone, create_contact, delete_tag, get_contact, list_tags, merge_companies, remove_email,
-    remove_phone, rename_tag, soft_delete_contact, tag_contact, untag_contact, update_contact,
+    add_email, add_phone, create_contact, delete_tag, get_contact, link_member, list_tags, merge_companies,
+    contact_person_links, remove_email, remove_phone, rename_tag, soft_delete_contact, tag_contact, unlink_member, untag_contact,
+    update_contact,
 )
 
 MODULE = "external_contacts"
@@ -133,11 +134,14 @@ async def tag_rename(
 
 @router.delete("/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete an external contact tag")
 async def tag_delete(
-    tag_id: str,
+    tag_id: str, request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission(MODULE, "delete")),
 ):
-    await delete_tag(db, await _get_tag_or_404(db, tag_id))
+    try:
+        await delete_tag(db, await _get_tag_or_404(db, tag_id))
+    except ServiceError as e:
+        raise _service_error(request, e)
     await db.commit()
 
 
@@ -229,12 +233,71 @@ async def contact_tag_add(
 
 @router.delete("/{contact_id}/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Remove a tag from an external contact")
 async def contact_tag_remove(
-    contact_id: str, tag_id: str,
+    contact_id: str, tag_id: str, request: Request,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission(MODULE, "write")),
 ):
-    if not await untag_contact(db, contact_id, tag_id):
+    try:
+        removed = await untag_contact(db, contact_id, tag_id)
+    except ServiceError as e:
+        raise _service_error(request, e)
+    if not removed:
         raise HTTPException(status_code=404, detail="Contact doesn't carry this tag")
+    await db.commit()
+
+
+# --- Members this contact is a contact person for (ADR 0161) ----------------
+
+async def _contact_members(db: AsyncSession, contact_id: str) -> List[ContactMemberOut]:
+    return [
+        ContactMemberOut(member_id=link.member_id, member_name=link.member.full_name, remark=link.remark)
+        for link in await contact_person_links(db, contact_id=contact_id)
+    ]
+
+
+@router.get("/{contact_id}/members", response_model=List[ContactMemberOut], summary="Members this contact is a contact person for")
+async def contact_members_list(
+    contact_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission(MODULE, "read")),
+    _members: User = Depends(require_api_permission("members_parcels", "read")),
+):
+    await _get_contact_or_404(db, contact_id)
+    return await _contact_members(db, contact_id)
+
+
+@router.post(
+    "/{contact_id}/members", response_model=List[ContactMemberOut], status_code=status.HTTP_201_CREATED,
+    summary="Make a contact a contact person for a member",
+    description="Only for contacts with the built-in tag (`system_key` `contact_person`). Repeating it replaces the remark.",
+)
+async def contact_member_add(
+    contact_id: str, data: ContactMemberAssign, request: Request,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission(MODULE, "read")),
+    _members: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    await _get_contact_or_404(db, contact_id)
+    try:
+        await link_member(db, data.member_id, contact_id, data.remark)
+    except ServiceError as e:
+        raise _service_error(request, e)
+    await db.commit()
+    return await _contact_members(db, contact_id)
+
+
+@router.delete(
+    "/{contact_id}/members/{member_id}", status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a contact person from a member",
+)
+async def contact_member_remove(
+    contact_id: str, member_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission(MODULE, "read")),
+    _members: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    if not await unlink_member(db, member_id, contact_id):
+        raise HTTPException(status_code=404, detail="Contact isn't linked to this member")
     await db.commit()
 
 

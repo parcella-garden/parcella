@@ -295,6 +295,15 @@ który złożył już wypowiedzenie na przyszłą datę, zmień datę w
     Aby zapisać dzierżawę, która zakończyła się (lub zakończy) innego
     dnia, otwórz przycisk ołówka i wpisz **Dzierżawca do**.
 
+### Osoby kontaktowe {#contact-persons}
+
+[Osoby kontaktowe](members.md#contact-persons) obecnych i przyszłych
+dzierżawców z numerami telefonów i adresami e-mail, żeby szybko się z kimś
+skontaktować. Karta pojawia się tylko wtedy, gdy takie osoby są, moduł
+kontaktów zewnętrznych jest włączony i możesz czytać kontakty. Dodajesz je
+i usuwasz na stronie członka. Gdy dzierżawca odchodzi, z działki znikają
+też jego osoby kontaktowe.
+
 ### Byli dzierżawcy {#former-tenants}
 
 Widoczne tylko, jeśli działka miała wcześniej dzierżawców. Pokazuje

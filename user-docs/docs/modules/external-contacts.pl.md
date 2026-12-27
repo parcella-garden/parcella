@@ -179,6 +179,14 @@ prawem zapisu **x** przy tagu usuwa go z tego kontaktu, a pole **Dodaj
 tag…** dodaje istniejący lub nowy tag (do 100 znaków). **Zarządzaj
 tagami** otwiera [stronę tagów](#contact-tags).
 
+### Osoba kontaktowa dla {#contact-person-for}
+
+Tylko przy kontaktach z wbudowanym tagiem **Osoba kontaktowa**:
+członkowie, dla których ten kontakt jest osobą kontaktową, z ich działkami
+i uwagą. Mając prawo zapisu dla członków i działek, dodasz członka za
+pomocą **Wybierz członka…** i **Dodaj** albo usuniesz go przyciskiem
+**x**. Te same przypisania są na [stronie członka](members.md#contact-persons).
+
 ### Numery telefonów i adresy e-mail {#phone-numbers-and-email-addresses}
 
 | Pole / przycisk | Do czego służy |
@@ -255,6 +263,7 @@ oddzielone od tagów członków. **Wróć do kontaktów** wraca do listy.
 | Nazwa tagu + przycisk haczyka | Zmienia nazwę tagu we wszystkich kontaktach. Wymaga prawa zapisu. Istniejąca już nazwa jest odrzucana. |
 | **Kontakty: {count}** | Otwiera listę przefiltrowaną po tym tagu. |
 | Przycisk kosza | Po potwierdzeniu usuwa tag ze wszystkich kontaktów. Wymaga prawa usuwania. |
+| **wbudowany** | Oznacza tag **Osoba kontaktowa**. Kontakty z nim można przypisać do [członka](members.md#contact-persons). Możesz zmienić nazwę tagu, ale nie możesz go usunąć ani zdjąć z kontaktu, który jest jeszcze przypisany do członka. |
 | **Tłumaczenia** | Otwiera jedno pole na każdy język. Nazwa tagu może być pokazywana w każdym języku inaczej; puste pola pokazują własną nazwę tagu. **Zapisz tłumaczenia** je zapisuje (prawo zapisu). |
 
 Nowe tagi tworzy się przy kontakcie lub w formularzu kontaktu, nie na

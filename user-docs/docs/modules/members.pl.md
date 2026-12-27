@@ -278,6 +278,24 @@ etykiety do znajdowania osób, a nie dokumentacja stowarzyszenia.
 Kliknij adres e-mail, aby napisać do członka z własnego programu
 pocztowego.
 
+### Osoby kontaktowe {#contact-persons}
+
+Krewni, pomocnicy lub kontakty alarmowe tego członka, którzy sami nie są
+członkami: córka, która pomaga, albo sąsiad z kluczem. To
+[kontakty zewnętrzne](external-contacts.md), więc nigdy nie pojawiają się
+na liście członków i nie dostają zaproszeń ani faktur. Karta jest
+widoczna, gdy moduł kontaktów zewnętrznych jest włączony i możesz czytać
+kontakty.
+
+| Pole / przycisk | Co robi |
+|---|---|
+| Nazwisko | Otwiera kontakt. Obok widać uwagę, a poniżej numery telefonów i adresy e-mail. |
+| **Wybierz kontakt…**, **Uwaga**, **Dodaj** | Przypisuje kontakt do tego członka. Do wyboru są tylko kontakty z wbudowanym tagiem **Osoba kontaktowa**. Wymaga prawa zapisu dla członków i działek. |
+| **x** | Po potwierdzeniu usuwa przypisanie. Sam kontakt pozostaje. |
+
+Nową osobę utwórz najpierw w kontaktach zewnętrznych jako osobę i zaznacz
+przy niej tag **Osoba kontaktowa**.
+
 ### Przypisane działki {#assigned-parcels}
 
 Pokazuje działki przypisane członkowi.

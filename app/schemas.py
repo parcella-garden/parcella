@@ -222,6 +222,19 @@ class ExternalContactTagOut(BaseModel):
     name: str
     # {language code: name}, ADR 0098; None without translations.
     translations: Optional[Dict[str, str]] = None
+    # Set on a built-in tag, e.g. "contact_person" (ADR 0161): can't be deleted.
+    system_key: Optional[str] = None
+
+
+class ContactMemberAssign(BaseModel):
+    member_id: str
+    remark: Optional[str] = Field(None, max_length=200)
+
+
+class ContactMemberOut(BaseModel):
+    member_id: str
+    member_name: str
+    remark: Optional[str] = None
 
 
 class ExternalContactOut(ExternalContactBase):

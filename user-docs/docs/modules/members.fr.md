@@ -295,6 +295,24 @@ sont pas des archives de l'association.
 Cliquez sur une adresse e-mail pour écrire au membre depuis votre propre
 logiciel de messagerie.
 
+### Personnes de contact {#contact-persons}
+
+Proches, aides ou contacts d'urgence de ce membre qui ne sont pas membres
+eux-mêmes : une fille qui aide, ou un voisin qui a une clé. Ce sont des
+[contacts externes](external-contacts.md) : ils n'apparaissent jamais dans
+la liste des membres et ne reçoivent ni invitations ni factures. La carte
+s'affiche quand le module des contacts externes est activé et que vous
+pouvez lire les contacts.
+
+| Champ / bouton | Effet |
+|---|---|
+| Nom | Ouvre le contact. La remarque figure à côté, les numéros de téléphone et adresses e-mail en dessous. |
+| **Choisir un contact…**, **Remarque**, **Ajouter** | Associe un contact à ce membre. Seuls les contacts portant l'étiquette intégrée **Personne de contact** sont proposés. Nécessite le droit d'écriture sur les membres et parcelles. |
+| **x** | Retire l'association après confirmation. Le contact lui-même reste. |
+
+Pour ajouter une nouvelle personne, créez-la d'abord dans les contacts
+externes comme personne et cochez l'étiquette **Personne de contact**.
+
 ### Parcelles attribuées {#assigned-parcels}
 
 Liste les parcelles attribuées au membre.

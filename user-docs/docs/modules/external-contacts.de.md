@@ -176,6 +176,15 @@ Schreibrecht entfernt das **x** an einem Tag diesen bei diesem Kontakt, und
 das Feld **Tag hinzufügen…** fügt einen bestehenden oder neuen Tag hinzu (bis
 zu 100 Zeichen). **Tags verwalten** öffnet die [Tag-Seite](#contact-tags).
 
+### Kontaktperson für {#contact-person-for}
+
+Nur bei Kontakten mit dem fest eingebauten Tag **Kontaktperson**: die
+Mitglieder, für die dieser Kontakt Kontaktperson ist, mit ihren Parzellen
+und der Bemerkung. Mit Schreibrecht für Mitglieder und Parzellen fügst du
+mit **Mitglied auswählen…** und **Hinzufügen** ein Mitglied hinzu oder
+entfernst eines mit dem **x**. Dieselben Zuordnungen stehen auf der
+[Mitgliederseite](members.md#contact-persons).
+
 ### Telefonnummern und E-Mail-Adressen {#phone-numbers-and-email-addresses}
 
 | Feld / Schaltfläche | Was es bewirkt |
@@ -252,6 +261,7 @@ den Mitglieder-Tags. **Zurück zu den Kontakten** führt zur Liste zurück.
 | Tag-Name + Häkchen-Schaltfläche | Benennt den Tag bei allen Kontakten um. Braucht Schreibrecht. Ein schon vorhandener Name wird abgelehnt. |
 | ***N* Kontakt(e)** | Öffnet die Liste, gefiltert nach diesem Tag. |
 | Papierkorb-Schaltfläche | Löscht den Tag bei allen Kontakten nach einer Bestätigung. Braucht Löschrecht. |
+| **fest eingebaut** | Kennzeichnet den Tag **Kontaktperson**. Kontakte mit ihm lassen sich einem [Mitglied](members.md#contact-persons) zuordnen. Du kannst den Tag umbenennen, aber nicht löschen, und ihn keinem Kontakt nehmen, der noch einem Mitglied zugeordnet ist. |
 | **Übersetzungen** | Öffnet ein Feld je Sprache. Der Name eines Tags kann je Sprache anders angezeigt werden; leere Felder zeigen den eigenen Namen des Tags. **Übersetzungen speichern** speichert sie (Schreibrecht). |
 
 Neue Tags legst du bei einem Kontakt oder im Kontaktformular an, nicht auf

@@ -174,6 +174,14 @@ permission, the **x** on a tag removes it from this contact, and the
 field **Add a tag…** adds an existing or new tag (up to 100
 characters). **Manage tags** opens the [tags page](#contact-tags).
 
+### Contact person for
+
+Only for contacts with the built-in tag **Contact person**: the members
+this contact is a contact person for, with their parcels and the remark.
+With write permission for **Members & Parcels** you can add a member with
+**Choose member…** and **Add**, or remove one with the **x**. The same
+links appear on the [member page](members.md#contact-persons).
+
 ### Phone numbers and Email addresses
 
 | Field / button | What it does |
@@ -249,6 +257,7 @@ member tags. **Back to contacts** returns to the list.
 | Tag name + tick button | Renames the tag on every contact. Needs write permission. A name that already exists is refused. |
 | **{count} contact(s)** | Opens the list filtered by this tag. |
 | Bin button | Deletes the tag from every contact, after a confirmation. Needs delete permission. |
+| **built in** | Marks the tag **Contact person**. Contacts with it can be linked to a [member](members.md#contact-persons). You can rename the tag but not delete it, and you can't remove it from a contact that is still linked to a member. |
 | **Translations** | Opens one field per language. A tag's name can be shown differently per language; empty fields show the tag's own name. **Save translations** stores them (write permission). |
 
 New tags are created on a contact or in the contact form, not on this

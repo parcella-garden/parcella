@@ -43,6 +43,7 @@ from app.services import custom_fields as cf
 from app.services.inspections import latest_for_parcel as latest_inspection
 from app.models import CustomFieldTarget
 from app.paging import page_of, paginate, with_page
+from app.services.external_contacts import contact_person_links
 from app.services.parcels import (
     filtered_parcels_query,
     create_parcel, update_parcel, assign_member, update_assignment,
@@ -241,6 +242,12 @@ async def parcel_detail(
     changes = changes_result.scalars().all()
 
     module_flags = getattr(request.state, "module_flags", {})
+    # The tenants' contact persons (ADR 0161) are external contacts: their permission applies.
+    tenant_contacts = []
+    if module_flags.get("external_contacts") and has_permission(request.state.permissions, "external_contacts", "read"):
+        tenant_contacts = await contact_person_links(
+            db, member_ids=[a.member_id for a in parcel.member_assignments if not a.is_former],
+        )
     cloud_storage_enabled = bool(module_flags.get("cloud_storage")) and getattr(request.state, "is_full_access", False)
     cloud_folder = None
     cloud_files = None
@@ -303,6 +310,7 @@ async def parcel_detail(
             "all_members": all_members,
             "all_members_json": all_members_json,
             "changes": changes,
+            "tenant_contacts": tenant_contacts,
             "custom_field_rows": await cf.view_rows(db, CustomFieldTarget.PARCEL, parcel.id),
             "custom_field_names": await cf.history_fields(db, CustomFieldTarget.PARCEL),
             "last_inspection": await latest_inspection(db, parcel.id) if request.state.module_flags.get("inspections")

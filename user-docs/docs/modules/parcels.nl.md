@@ -297,6 +297,15 @@ die al voor een latere datum heeft opgezegd, wijzigt u de datum in
     Om een huur vast te leggen die op een andere dag is geëindigd (of
     zal eindigen), opent u de potloodknop en vult u **Huurder tot** in.
 
+### Contactpersonen {#contact-persons}
+
+De [contactpersonen](members.md#contact-persons) van de huidige en
+komende huurders, met telefoonnummers en e-mailadressen, zodat u snel
+iemand bereikt. De kaart verschijnt alleen als er contactpersonen zijn, de
+module voor externe contacten aanstaat en u contacten mag lezen. U voegt
+ze toe en verwijdert ze op de pagina van het lid. Vertrekt een huurder,
+dan verdwijnen ook diens contactpersonen van het perceel.
+
 ### Voormalige huurders {#former-tenants}
 
 Alleen zichtbaar als het perceel eerder huurders had. Toont elke

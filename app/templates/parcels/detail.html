@@ -207,6 +207,24 @@
             </div>
             {% endif %}
         </div>
+        {% if tenant_contacts %}
+        <div class="card mt-3" id="contacts">
+            <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>{{ t('external_contacts.members.persons_header') }}</div>
+            <ul class="list-group list-group-flush">
+                {% for link in tenant_contacts %}
+                <li class="list-group-item">
+                    <a href="/contacts/{{ link.contact_id }}" class="fw-semibold text-decoration-none">{{ link.contact.display_name or t('external_contacts.unnamed') }}</a>
+                    {% if link.remark %}<span class="text-muted small ms-1">· {{ link.remark }}</span>{% endif %}
+                    <div class="text-muted small">{{ t('external_contacts.members.for_member', member=link.member.full_name) }}</div>
+                    <div class="small">
+                            {% for phone in link.contact.phone_numbers %}<a href="tel:{{ phone.number }}" class="text-decoration-none me-2"><i class="bi bi-telephone me-1"></i>{{ phone.number }}</a>{% endfor %}
+                            {% for e in link.contact.email_addresses %}<a href="mailto:{{ e.address }}" class="text-decoration-none me-2"><i class="bi bi-envelope me-1"></i>{{ e.address }}</a>{% endfor %}
+                        </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
     </div>
 
     <script>

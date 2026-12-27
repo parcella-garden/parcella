@@ -176,6 +176,14 @@ S oprávnením na zápis **x** na štítku ho z tohto kontaktu odstráni a
 pole **Pridať štítok…** pridá existujúci alebo nový štítok (najviac 100
 znakov). **Spravovať štítky** otvorí [stránku štítkov](#contact-tags).
 
+### Kontaktná osoba pre {#contact-person-for}
+
+Len pri kontaktoch so vstavaným štítkom **Kontaktná osoba**: členovia,
+pre ktorých je tento kontakt kontaktnou osobou, s ich parcelami a
+poznámkou. S oprávnením na zápis pre členov a parcely pridáte člena
+pomocou **Vyberte člena…** a **Pridať**, alebo ho odoberiete pomocou
+**x**. Rovnaké priradenia nájdete na [stránke člena](members.md#contact-persons).
+
 ### Telefónne čísla a e-mailové adresy {#phone-numbers-and-email-addresses}
 
 | Pole / tlačidlo | Čo robí |
@@ -251,6 +259,7 @@ oddelené od štítkov členov. **Späť na kontakty** vás vráti do zoznamu.
 | Názov štítku + tlačidlo s fajkou | Premenuje štítok pri každom kontakte. Potrebuje oprávnenie na zápis. Názov, ktorý už existuje, sa odmietne. |
 | **Kontakty: {count}** | Otvorí zoznam filtrovaný podľa tohto štítku. |
 | Tlačidlo koša | Po potvrdení zmaže štítok pri každom kontakte. Potrebuje oprávnenie na mazanie. |
+| **vstavaný** | Označuje štítok **Kontaktná osoba**. Kontakty s ním možno priradiť k [členovi](members.md#contact-persons). Štítok môžete premenovať, ale nie zmazať, ani ho odobrať kontaktu, ktorý je ešte priradený k členovi. |
 | **Preklady** | Otvorí jedno pole na každý jazyk. Názov štítku sa môže v každom jazyku zobrazovať inak; prázdne polia ukazujú vlastný názov štítku. **Uložiť preklady** ich uloží (oprávnenie na zápis). |
 
 Nové štítky sa vytvárajú pri kontakte alebo vo formulári kontaktu, nie

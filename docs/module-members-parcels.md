@@ -13,6 +13,7 @@ parcels                – garden parcels
 member_parcels          – m:n member <-> parcel assignment
 member_tags             – free-form labels (issue #241, see below)
 member_tag_links        – m:n member <-> tag
+member_contacts         – contact persons who aren't members (see module-external-contacts.md)
 change_history          – generic audit log (see below)
 ```
 

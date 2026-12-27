@@ -42,6 +42,8 @@ from app.models.contacts import (  # noqa: F401
     ExternalContact,
     ExternalContactTag,
     external_contact_tag_links,
+    CONTACT_PERSON_TAG,
+    MemberContact,
     ExternalContactPhone,
     ExternalContactEmail,
 )

@@ -288,6 +288,15 @@ ktorý už dal výpoveď k budúcemu dátumu, zmeňte namiesto toho dátum v
     Ak chcete zaznamenať nájom, ktorý skončil (alebo skončí) v iný deň,
     otvorte tlačidlo ceruzky a zadajte **Nájomca do**.
 
+### Kontaktné osoby {#contact-persons}
+
+[Kontaktné osoby](members.md#contact-persons) súčasných a budúcich
+nájomcov s telefónnymi číslami a e-mailovými adresami, aby ste niekoho
+rýchlo zastihli. Karta sa zobrazí, len ak nejaké sú, je zapnutý modul
+externých kontaktov a smiete čítať kontakty. Pridávate a odoberáte ich na
+stránke člena. Keď nájomca odíde, zmiznú z parcely aj jeho kontaktné
+osoby.
+
 ### Bývalí nájomcovia {#former-tenants}
 
 Zobrazí sa len vtedy, ak parcela mala predtým nájomcov. Uvádza každý

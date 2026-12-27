@@ -184,6 +184,14 @@ weg, en het veld **Label toevoegen…** voegt een bestaand of nieuw label
 toe (maximaal 100 tekens). **Labels beheren** opent de
 [labelpagina](#contact-tags).
 
+### Contactpersoon voor {#contact-person-for}
+
+Alleen bij contacten met het ingebouwde label **Contactpersoon**: de leden
+voor wie dit contact contactpersoon is, met hun percelen en de opmerking.
+Met schrijfrecht voor leden en percelen voegt u een lid toe met **Kies
+lid…** en **Toevoegen**, of verwijdert u er een met de **x**. Dezelfde
+koppelingen staan op de [ledenpagina](members.md#contact-persons).
+
 ### Telefoonnummers en e-mailadressen {#phone-numbers-and-email-addresses}
 
 | Veld / knop | Wat het doet |
@@ -261,6 +269,7 @@ de ledentags. **Terug naar contacten** brengt u naar de lijst.
 | Labelnaam + vinkknop | Hernoemt het label bij elk contact. Vraagt schrijfrecht. Een naam die al bestaat, wordt geweigerd. |
 | **{aantal} contact(en)** | Opent de lijst gefilterd op dit label. |
 | Prullenbakknop | Verwijdert het label bij elk contact, na bevestiging. Vraagt verwijderrecht. |
+| **ingebouwd** | Geeft het label **Contactpersoon** aan. Contacten met dit label kunnen aan een [lid](members.md#contact-persons) worden gekoppeld. U kunt het label hernoemen, maar niet verwijderen, en het niet weghalen bij een contact dat nog aan een lid is gekoppeld. |
 | **Vertalingen** | Opent één veld per taal. De naam van een label kan per taal anders worden getoond; lege velden tonen de eigen naam van het label. **Vertalingen opslaan** slaat ze op (schrijfrecht). |
 
 Nieuwe labels worden bij een contact of in het contactformulier

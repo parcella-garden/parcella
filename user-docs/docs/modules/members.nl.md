@@ -277,6 +277,23 @@ om mensen terug te vinden, geen verenigingsadministratie.
 Klik op een e-mailadres om het lid vanuit uw eigen mailprogramma te
 schrijven.
 
+### Contactpersonen {#contact-persons}
+
+Familieleden, helpers of noodcontacten van dit lid die zelf geen lid
+zijn: een dochter die meehelpt, of een buurman met een sleutel. Het zijn
+[externe contacten](external-contacts.md), dus ze staan nooit in de
+ledenlijst en krijgen geen uitnodigingen of facturen. De kaart verschijnt
+als de module voor externe contacten aanstaat en u contacten mag lezen.
+
+| Veld / knop | Wat het doet |
+|---|---|
+| Naam | Opent het contact. De opmerking staat ernaast, telefoonnummers en e-mailadressen eronder. |
+| **Kies contact…**, **Opmerking**, **Toevoegen** | Koppelt een contact aan dit lid. Alleen contacten met het ingebouwde label **Contactpersoon** worden aangeboden. Vraagt schrijfrecht voor leden en percelen. |
+| **x** | Verwijdert de koppeling na bevestiging. Het contact zelf blijft. |
+
+Maak een nieuwe persoon eerst aan bij de externe contacten, als persoon,
+en vink daar het label **Contactpersoon** aan.
+
 ### Toegewezen percelen {#assigned-parcels}
 
 Toont de percelen die aan het lid zijn toegewezen.

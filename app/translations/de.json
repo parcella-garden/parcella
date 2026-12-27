@@ -3394,12 +3394,16 @@
         "name_required": "Bitte einen Tag-Namen eingeben.",
         "name_too_long": "Ein Tag-Name darf höchstens {max} Zeichen lang sein.",
         "not_found": "Tag nicht gefunden.",
-        "name_taken": "Ein Tag „{name}“ gibt es schon."
+        "name_taken": "Ein Tag „{name}“ gibt es schon.",
+        "system_tag": "Dieser Tag ist fest eingebaut und kann nicht gelöscht werden.",
+        "linked_to_member": "Dieser Tag kann nicht entfernt werden: Der Kontakt ist noch Kontaktperson für {members}. Entferne zuerst diese Zuordnung."
       },
       "red_flag_label": "Markiert Bewerbungen:",
       "red_flag_none": "— keiner —",
       "red_flag_save": "Speichern",
-      "red_flag_hint": "Bewerbungen, deren Name, E-Mail oder Telefon zu einem Kontakt mit diesem Tag passt, werden rot markiert."
+      "red_flag_hint": "Bewerbungen, deren Name, E-Mail oder Telefon zu einem Kontakt mit diesem Tag passt, werden rot markiert.",
+      "system_badge": "fest eingebaut",
+      "system_hint": "Parcella braucht diesen Tag. Du kannst ihn umbenennen, aber nicht löschen."
     },
     "errors": {
       "not_found": "Externer Kontakt nicht gefunden.",
@@ -3477,6 +3481,25 @@
       "help": "Für zwei Einträge derselben Firma: Personen, Telefonnummern, E-Mails, Tags sowie verknüpfte Rechnungen und Beschaffungsanträge wandern zur gewählten Firma, diese hier wird gelöscht.",
       "confirm": "{name} wirklich mit der gewählten Firma zusammenführen? Dieser Eintrag wird danach gelöscht.",
       "done": "{source} wurde mit {target} zusammengeführt."
+    },
+    "members": {
+      "persons_header": "Kontaktpersonen",
+      "persons_empty": "Keine Kontaktpersonen.",
+      "persons_hint": "Angehörige, Helfer oder Notfallkontakte, die keine Mitglieder sind. Zur Auswahl stehen externe Kontakte mit dem Tag „{tag}“.",
+      "choose_contact": "Kontakt auswählen…",
+      "remark": "Bemerkung",
+      "remark_placeholder": "Bemerkung, z. B. Tochter, hat einen Schlüssel",
+      "add": "Hinzufügen",
+      "remove": "Entfernen",
+      "remove_confirm": "{name} als Kontaktperson für {member} entfernen?",
+      "members_header": "Kontaktperson für",
+      "members_empty": "Noch keinem Mitglied zugeordnet.",
+      "choose_member": "Mitglied auswählen…",
+      "for_member": "für {member}",
+      "errors": {
+        "not_tagged": "Nur externe Kontakte mit dem fest eingebauten Tag für Kontaktpersonen können einem Mitglied zugeordnet werden.",
+        "remark_too_long": "Die Bemerkung darf höchstens {max} Zeichen lang sein."
+      }
     }
   },
   "website": {
