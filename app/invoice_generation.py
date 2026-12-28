@@ -24,12 +24,12 @@ from sqlalchemy.orm import selectinload
 from app.models import (
     InvoiceRun, InvoiceRunStatus, InvoicePricingMode, Invoice, InvoiceLineItem,
     Parcel, ParcelStatus, MemberParcel, Member, MeteringPoint, MeteringMedium, MeteringPointType, Meter,
-    ParcelInsurance, InsuranceConfiguration, ClubSetting, WorkHoursMode, MeteringPriceConfiguration,
+    ClubSetting, WorkHoursMode, MeteringPriceConfiguration,
 )
 from app.database import active_member_filter
 from app.i18n import load_current_language
-from app.insurance_utils import insurance_cost_line_items, _normalized_address
-from app.services.insurance import PARCEL_INSURANCE_LOAD_OPTIONS
+from app.insurance_utils import contract_lines, _normalized_address
+from app.services.insurance import billed_years, get_contracts
 from app.meter_utils import point_year_consumption
 from app.l10n import load_current_region, format_address
 from app.area_utils import compute_area_b_sqm
@@ -76,6 +76,8 @@ class ComputedLineItem:
     unit_price: Decimal
     line_total: Decimal
     category_id: Optional[str] = None
+    insurance_id: Optional[str] = None
+    insurance_year: Optional[int] = None
 
 
 @dataclass
@@ -131,13 +133,24 @@ async def _load_metering_points_by_parcel(db: AsyncSession, medium: MeteringMedi
     return {p.parcel_id: p for p in result.scalars().all() if p.parcel_id}
 
 
-async def _load_parcel_insurance_by_parcel(db: AsyncSession, year: int) -> Dict[str, ParcelInsurance]:
-    result = await db.execute(
-        select(ParcelInsurance)
-        .options(*PARCEL_INSURANCE_LOAD_OPTIONS)
-        .where(ParcelInsurance.year == year)
-    )
-    return {pi.parcel_id: pi for pi in result.scalars().all()}
+async def _insurance_due_by_parcel(db: AsyncSession, run_year: int) -> Dict[str, list]:
+    """The (contract, year) pairs to bill per parcel. Insurance is paid in
+    advance: a run bills the year AFTER its own, unlike usage and work
+    hours (ADR 0162).
+
+    A contract that started during the run's own year was missed by the
+    run before, so that year is added at the full price. Only if anything
+    was billed in advance for that year at all: otherwise it's the club's
+    first run with insurance, and the year was paid some other way."""
+    billed = await billed_years(db)
+    catch_up = any(year == run_year for _, _, year in billed)
+    due: Dict[str, list] = {}
+    for contract in await get_contracts(db):
+        years = [run_year] if catch_up and contract.valid_from.year == run_year else []
+        for year in years + [run_year + 1]:
+            if contract.covers_year(year) and (contract.parcel_id, contract.insurance_id, year) not in billed:
+                due.setdefault(contract.parcel_id, []).append((contract, year))
+    return due
 
 
 async def _compute_member_invoices(
@@ -276,14 +289,13 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
 
     water_points = await _load_metering_points_by_parcel(db, MeteringMedium.WATER)
     electricity_points = await _load_metering_points_by_parcel(db, MeteringMedium.ELECTRICITY)
-    parcel_insurance = await _load_parcel_insurance_by_parcel(db, run.year)
+    insurance_due = await _insurance_due_by_parcel(db, run.year)
 
     # Price per unit for water_usage/electricity_usage (same
     # "computed automatically" pattern as work-hours-shortfall/
     # insurance) comes from MeteringPriceConfiguration, not a manually-
     # entered unit_price -- same "nothing configured for this year ->
-    # nothing billed" behavior as insurance_configuration/work_hours_mode
-    # below.
+    # nothing billed" behavior as work_hours_mode below.
     metering_prices: Dict[MeteringMedium, Optional[Decimal]] = {}
     metering_pricing_modes = (InvoicePricingMode.WATER_USAGE, InvoicePricingMode.ELECTRICITY_USAGE)
     if any(d.pricing_mode in metering_pricing_modes for d in run.item_definitions):
@@ -292,11 +304,6 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
         )
         for cfg in price_result.scalars().all():
             metering_prices[cfg.medium] = Decimal(str(cfg.price_per_unit))
-
-    insurance_config_result = await db.execute(
-        select(InsuranceConfiguration).where(InsuranceConfiguration.year == run.year)
-    )
-    insurance_configuration = insurance_config_result.scalar_one_or_none()
 
     # "Share of the lease for the communal area" (issue #82): Area B is
     # split evenly across however many parcels actually get billed for
@@ -448,20 +455,17 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
 
         line_items = []
         for definition in sorted(applicable_defs, key=lambda d: d.order_number):
-            # Issue #93: insurance cost is broken into one line item per
-            # component (property / accident household / accident
-            # +N additional persons) instead of one combined lump sum,
-            # so the parcel member sees the type and fee for each part.
+            # One line per insurance, year and part (issue #93). pop(), so a
+            # second insurance item in the same run doesn't bill it again.
             if definition.pricing_mode == InvoicePricingMode.INSURANCE_COST:
-                pi = parcel_insurance.get(parcel.id)
-                if pi is None:
-                    continue
-                for label, amount in insurance_cost_line_items(pi, insurance_configuration, language):
-                    line_items.append(ComputedLineItem(
-                        order_number=definition.order_number, name=label, description=None,
-                        quantity=Decimal("1"), unit_price=amount, line_total=amount.quantize(Decimal("0.01")),
-                        category_id=definition.category_id,
-                    ))
+                for contract, year in insurance_due.pop(parcel.id, []):
+                    for label, amount in contract_lines(contract, year, language):
+                        line_items.append(ComputedLineItem(
+                            order_number=definition.order_number, name=label, description=None,
+                            quantity=Decimal("1"), unit_price=amount, line_total=amount.quantize(Decimal("0.01")),
+                            category_id=definition.category_id,
+                            insurance_id=contract.insurance_id, insurance_year=year,
+                        ))
                 continue
 
             quantity, unit_price = item_quantity_and_price(definition, parcel)
@@ -584,6 +588,7 @@ async def finalize_run(db: AsyncSession, run: InvoiceRun) -> List[Invoice]:
                 invoice_id=invoice.id, order_number=li.order_number, name=li.name, description=li.description,
                 quantity=li.quantity, unit_price=li.unit_price, line_total=li.line_total,
                 category_id=li.category_id,
+                insurance_id=li.insurance_id, insurance_year=li.insurance_year,
             ))
         invoices.append(invoice)
         next_seq += 1

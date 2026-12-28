@@ -180,7 +180,7 @@ shared `create_metering_router()` factory, so both media get the CRUD
 routes/templates for free). If no price is configured for a run's
 year, that run's water/electricity items simply bill nothing for that
 year -- same "nothing configured -> nothing billed" behavior as
-`InsuranceConfiguration`/`WorkHoursConfiguration`.
+`WorkHoursConfiguration`.
 
 ## Overview page: parcels without a metering point
 
@@ -252,7 +252,7 @@ already uses (e.g. its Terminated-parcels card linking to
   access triggers a synchronous lazy load, which raises `MissingGreenlet`
   with the async database driver. Fix: explicitly reload the row with
   `selectinload(...)` after creating it (see
-  `get_or_create_parcel_insurance()` in `app/services/insurance.py` for
+  `get_contracts()` in `app/services/insurance.py` for
   an example of this pattern).
 
 ## CSV import/export (issue #225)

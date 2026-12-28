@@ -79,11 +79,11 @@ from app.models.metering import (  # noqa: F401
     MeteringPriceConfiguration,
 )
 from app.models.insurance import (  # noqa: F401
-    PropertyInsurancePackage,
-    InsuranceConfiguration,
-    ParcelInsurance,
-    AccidentInsuranceHouseholdMember,
-    AccidentInsuranceAdditionalPerson,
+    Insurance,
+    InsuranceContract,
+    InsuranceContractPerson,
+    InsurancePackage,
+    InsurancePackagePrice,
 )
 from app.models.helpdesk import (  # noqa: F401
     HelpdeskConversationLink,

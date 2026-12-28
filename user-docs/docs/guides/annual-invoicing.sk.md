@@ -61,7 +61,7 @@ ich nemuseli pre každé vyúčtovanie definovať znova.
 | **Všeobecná dávka (rozdelená rovnomerne medzi všetky parcely)** | Jednotková cena je *celková* suma, ktorá sa rovnomerne rozdelí medzi všetky fakturované parcely. |
 | **Spotreba vody (z modúlu)** | Spotreba vody parcely × cena vody za rok. |
 | **Spotreba elektriny (z modúlu)** | Spotreba elektriny parcely × cena elektriny za rok. |
-| **Náklady na poistenie (z modúlu)** | Poistenie parcely, jeden riadok na druh poistenia. |
+| **Náklady na poistenie (z modúlu)** | Poistenie parcely na nadchádzajúci rok, jeden riadok na každé poistenie. |
 | **Nedoplatok pracovných hodín (z modulu)** | Chýbajúce [povinné hodiny](../glossary.md#mandatory-hours) × hodinová sadzba. |
 
 **Koho sa položka týka.** Položky podľa parciel majú **Platí pre každú
@@ -102,8 +102,11 @@ za fakturovaný rok **pred** dokončením.
 
 **Poistenie**
 
-1. Otvorte **Poistenie → Konfigurácia** a **Poistenie → Parcely** a
-   skontrolujte ceny roka a poistenie každej parcely.
+1. Otvorte **Poistenie → Konfigurácia** a skontrolujte ceny na
+   **nadchádzajúci** rok: poistenie sa platí vopred. Bez novej ceny platí
+   posledná.
+2. Otvorte **Poistenie → Parcely** a prejdite parcely s označením
+   **Skontrolovať** -- majú nových nájomcov.
 
 !!! tip "Kto dostane faktúru"
     Faktúra parcely ide súčasným nájomcom parcely označeným **Použiť ako

@@ -165,3 +165,4 @@ in chronological order.
 159. [Task board: e-mail on assignment and @mentions](./0159-task-board-email-on-assignment-and-mentions.md)
 160. [Custom calendars: in the sidebar, managed by administrators, deletable](./0160-custom-calendars-managed-by-admins-and-deletable.md)
 161. [Contact persons are external contacts linked to a member](./0161-contact-persons-are-external-contacts-linked-to-members.md)
+162. [Configurable insurances with continuing contracts, paid in advance](./0162-configurable-insurances-paid-in-advance.md)

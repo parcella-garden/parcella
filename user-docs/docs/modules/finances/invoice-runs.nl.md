@@ -70,7 +70,7 @@ Klik op **Nieuwe factuurronde** in de bovenbalk. Er opent een venster:
 
 | Veld | Wat het doet |
 |---|---|
-| **Jaar** | Verplicht. Vooraf ingevuld met het huidige jaar. Dit jaar bepaalt welke meterstanden, verzekeringsgegevens en werkurenevaluatie de verbruiksposten gebruiken, en in welk jaar de factuurnummers tellen. |
+| **Jaar** | Verplicht. Vooraf ingevuld met het huidige jaar. Dit jaar bepaalt welke meterstanden en welke werkurenevaluatie de verbruiksposten gebruiken, en in welk jaar de factuurnummers tellen. Verzekeringen worden voor het volgende jaar gefactureerd. |
 | **Onderwerp** | Verplicht. De kop van elke factuur, bijv. „Jaarfactuur 2026“. |
 | **Factuurdatum** | Verplicht. Vooraf ingevuld met vandaag. Op de facturen afgedrukt als factuurdatum. |
 | **Vervaldatum** | Verplicht. Op de facturen afgedrukt. Bepaalt ook wanneer een onbetaalde factuur als achterstallig telt en onder [Herinneringen](invoices.md#reminders) verschijnt. |
@@ -183,7 +183,7 @@ factuurtotaal is de som van de regels.
 | **Algemene omslag (gelijk verdeeld over alle percelen)** | Elk perceel in het bereik | 1 × (totaal ÷ aantal gefactureerde percelen) | U vult als stukprijs het **totaal** in dat de vereniging moet innen; elk perceel betaalt een gelijk deel, afgerond op de cent. |
 | **Waterverbruik (uit module)** | Elk perceel met een watermeter | verbruik van het jaar × prijs per eenheid | Verbruik en prijs komen uit [Water en elektriciteit](../metering.md). |
 | **Stroomverbruik (uit module)** | Elk perceel met een elektriciteitsmeter | verbruik van het jaar × prijs per eenheid | Als bij water. |
-| **Verzekeringskosten (uit module)** | Elk perceel met een verzekering voor het jaar | één regel per verzekeringsonderdeel | Uit [Verzekering](../insurance.md). |
+| **Verzekeringskosten (uit module)** | Elk perceel met een contract voor het volgende jaar | één regel per verzekering en onderdeel | Uit [Verzekering](../insurance.md), vooruit. |
 | **Tekort werkuren (uit module)** | Elk perceel of lid dat geld verschuldigd is voor ontbrekende werkuren | 1 × verschuldigd bedrag | Uit de [werkurenevaluatie](../work-hours.md) van het jaar van de ronde. |
 
 Details per berekeningswijze:
@@ -241,15 +241,15 @@ dat jaar is ingesteld. U vult hier geen stukprijs in.
     Controleer zulke percelen in het voorbeeld.
 
 
-**Verzekeringskosten.** Gefactureerd voor elk perceel met een
-verzekeringsrecord voor het jaar van de ronde. In plaats van één bedrag
-toont de factuur één regel per onderdeel dat het perceel echt heeft:
-„Opstalverzekering (*pakket*)“, „Ongevallenverzekering (huishouden)“ en,
-indien van toepassing, „Ongevallenverzekering (+*n* extra
-perso(o)n(en))“. Deze regelteksten liggen vast, in de taal van de
-vereniging -- de eigen naam van de regel wordt er niet voor gebruikt.
-Bedragen komen uit de verzekeringsprijzen die voor dat jaar zijn
-ingericht.
+**Verzekeringskosten.** Worden vooruit betaald: een ronde voor 2026
+factureert de verzekering voor **2027**. Elk perceel met een contract voor
+dat jaar krijgt één regel per verzekering, bijv. „Ongevallenverzekering
+2027 – Gezin“, en nog een voor extra personen. Is een contract pas in het
+jaar van de ronde begonnen, dan komt dat jaar er tegen de volle prijs bij.
+Een jaar dat al op een definitieve factuur staat, wordt niet opnieuw
+gefactureerd. De regelteksten liggen vast, in de taal van de vereniging --
+de eigen naam van de regel wordt er niet voor gebruikt. De prijzen komen uit
+de [verzekeringsconfiguratie](../insurance.md#configuration).
 
 **Tekort werkuren.** Factureert wat de werkurenevaluatie voor het jaar
 van de ronde als verschuldigd opgeeft, precies dat bedrag. Vrijgestelde

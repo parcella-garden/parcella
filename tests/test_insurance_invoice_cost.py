@@ -1,228 +1,137 @@
 """
-Issues #87/#89/#93: the "insurance cost" invoice pricing mode bills
-whichever parcels have a nonzero cost per
-app/insurance_utils.py's calculate_insurance_cost()/insurance_cost_line_items()
--- property + accident, including the "+1" per-additional-person
-accident surcharge -- with no manual parcel scoping, exactly mirroring
-how WORK_HOURS_SHORTFALL (issue #83) is fully automatic. A
-parcel_scopes/applies_to_all_parcels selection is still stored on the
-item (the form doesn't special-case what it submits) but must be
-ignored for eligibility: an insured parcel left OUT of the scope must
-still be billed, and an uninsured parcel must never be billed
-regardless of being IN scope.
-
-Issue #93 additionally splits the cost into one labeled line item per
-component (property / accident household / accident +N additional)
-instead of one combined lump sum, so the invoice recipient sees the
-insurance type and fee for each part.
+The "insurance cost" invoice item (ADR 0162): paid in advance, so a run
+bills the year after its own, plus the run's own year for contracts that
+started during it. Without manual parcel scoping (issues #87/#89): an
+insured parcel left out of the scope is billed anyway, an uninsured one
+never. One line per insurance and part (issue #93).
 """
+from datetime import date
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.database import AsyncSessionLocal
-from app.models import (
-    Member, MemberParcel, Parcel, Invoice, ClubSetting,
-    PropertyInsurancePackage, InsuranceConfiguration, ParcelInsurance,
-    AccidentInsuranceAdditionalPerson, AccidentInsuranceHouseholdMember,
-)
+from app.models import ClubSetting, Invoice, MeteringMedium, MeteringPriceConfiguration
+from app.services import insurance as service
+from tests.test_insurance import contracts, make_contract, make_package, make_parcel, web_login
 
 
-async def _enable_modules():
+async def _setup(client):
+    await web_login(client, "admin@example.com")
     async with AsyncSessionLocal() as session:
         session.add(ClubSetting(key="modul_finances", value="true", description="test"))
         session.add(ClubSetting(key="modul_insurance", value="true", description="test"))
         await session.commit()
 
 
-async def _make_run(client, year="2026"):
-    r_create = await client.post("/finances/runs", data={
-        "year": year, "subject": "Insurance cost test", "issued_date": f"{year}-08-01",
-        "due_date": f"{year}-09-01", "footer_text": "",
+async def bill(client, year: int, **item) -> dict:
+    """Finalizes a run for `year`: {plot number: {line name: total}}."""
+    r = await client.post("/finances/runs", data={
+        "year": year, "subject": "Insurance", "issued_date": f"{year + 1}-01-15",
+        "due_date": f"{year + 1}-02-15", "footer_text": "",
     })
-    assert r_create.status_code in (302, 303)
-    return r_create.headers["location"].rstrip("/").split("/")[-1]
-
-
-async def _occupied_parcel(session, plot_number: str) -> tuple:
-    parcel = Parcel(plot_number=plot_number, area_sqm=200)
-    tenant = Member(
-        first_name="Tenant", last_name=plot_number,
-        street=f"{plot_number} Street", postal_code="12345", city="Testort",
-    )
-    extra = Member(
-        first_name="Extra", last_name=plot_number,
-        street="Elsewhere 1", postal_code="54321", city="Otherville",
-    )
-    session.add_all([parcel, tenant, extra])
-    await session.flush()
-    session.add(MemberParcel(member_id=tenant.id, parcel_id=parcel.id, is_invoice_address=True))
-    return parcel, tenant, extra
-
-
-async def test_insurance_cost_ignores_parcel_scope_and_skips_uninsured_parcels(client, admin_user):
-    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
-    await _enable_modules()
-
-    year = 2026
-    async with AsyncSessionLocal() as session:
-        package = PropertyInsurancePackage(year=year, name="Package 1", amount_eur=60)
-        config = InsuranceConfiguration(year=year, accident_base_amount_eur=20, accident_additional_amount_eur=10)
-        session.add_all([package, config])
-        await session.flush()
-
-        insured_parcel, insured_tenant, additional_person = await _occupied_parcel(session, "INSCOST-INSURED")
-        uninsured_parcel, _, _ = await _occupied_parcel(session, "INSCOST-BARE")
-        await session.flush()
-
-        pi = ParcelInsurance(
-            parcel_id=insured_parcel.id, year=year,
-            has_property_insurance=True, property_package_id=package.id,
-            has_accident_insurance=True,
-        )
-        session.add(pi)
-        await session.flush()
-        session.add(AccidentInsuranceHouseholdMember(parcel_insurance_id=pi.id, member_id=insured_tenant.id))
-        session.add(AccidentInsuranceAdditionalPerson(parcel_insurance_id=pi.id, member_id=additional_person.id))
-        await session.commit()
-
-        insured_id, bare_id = insured_parcel.id, uninsured_parcel.id
-
-    run_id = await _make_run(client, str(year))
-    # Deliberately scope the item to ONLY the uninsured parcel -- if
-    # scoping were honored, the insured parcel would never be billed;
-    # if it's correctly ignored, the insured parcel is billed anyway
-    # and the (scoped-in) uninsured parcel still isn't, since it has
-    # no insurance cost to charge.
-    r_item = await client.post(f"/finances/runs/{run_id}/items", data={
-        "order_number": "10", "name": "Insurance cost", "description": "",
-        "pricing_mode": "insurance_cost", "parcel_ids": [bare_id],
+    run_id = r.headers["location"].rstrip("/").split("/")[-1]
+    r = await client.post(f"/finances/runs/{run_id}/items", data={
+        "order_number": "10", "name": "Insurance cost", "description": "", "pricing_mode": "insurance_cost", **item,
     })
-    assert r_item.status_code in (302, 303)
-
-    r_finalize = await client.post(f"/finances/runs/{run_id}/finalize")
-    assert r_finalize.status_code in (302, 303), r_finalize.headers.get("location")
-
+    assert r.status_code in (302, 303)
+    assert f"paid in advance for {year + 1}" in (await client.get(f"/finances/runs/{run_id}")).text
+    r = await client.post(f"/finances/runs/{run_id}/finalize")
+    assert r.status_code in (302, 303), r.text
     async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Invoice)
-            .options(selectinload(Invoice.parcel), selectinload(Invoice.line_items))
+        invoices = (await session.scalars(
+            select(Invoice).options(selectinload(Invoice.parcel), selectinload(Invoice.line_items))
             .where(Invoice.invoice_run_id == run_id)
-        )
-        invoices = list(result.scalars().unique().all())
+        )).all()
+    return {i.parcel.plot_number: {li.name: float(li.line_total) for li in i.line_items} for i in invoices}
 
-    billed_plot_numbers = {inv.parcel.plot_number for inv in invoices}
-    assert billed_plot_numbers == {"INSCOST-INSURED"}, (
-        "the insured parcel must be billed even though it was left OUT of parcel_scopes, "
-        "and the uninsured parcel must not be billed even though it was left IN parcel_scopes"
-    )
-    # property (60) + accident base (20) + one additional person (10) = 90,
-    # split across 3 separate line items (issue #93), not one lump sum.
-    assert float(invoices[0].subtotal) == 90.0
-    totals_by_name = {li.name: float(li.line_total) for li in invoices[0].line_items}
-    assert totals_by_name == {
-        "Property insurance (Package 1)": 60.0,
-        "Accident insurance (household)": 20.0,
-        "Accident insurance (+1 additional person(s))": 10.0,
+
+async def test_run_bills_the_following_year_with_one_line_per_part(client, admin_user):
+    await _setup(client)
+    prop = await make_package("Property", "Basic", 2026, 60)
+    accident = await make_package("Accident", "Family", 2026, 20, additional=10)
+    insured, leaser_id, mate_id = await make_parcel("INSURED")
+    declined, _, declined_mate = await make_parcel("DECLINED")
+    bare, *_ = await make_parcel("BARE")
+    await make_contract(insured, prop)
+    await make_contract(insured, accident, additional=[mate_id])
+    await make_contract(declined, accident, household=[], additional=[declined_mate])  # issue #204
+
+    # Scoped to the uninsured parcel only, which must make no difference.
+    assert await bill(client, 2026, parcel_ids=[bare]) == {
+        "INSURED": {
+            "Property 2027 – Basic": 60.0, "Accident 2027 – Family": 20.0,
+            "Accident 2027 – +1 additional person(s)": 10.0,
+        },
+        "DECLINED": {"Accident 2027 – +1 additional person(s)": 10.0},
     }
 
 
-async def test_insurance_cost_household_declined_bills_only_additional_person(client, admin_user):
-    """Issue #204: household members are individually uncheckable from
-    accident-insurance coverage while a named additional person stays
-    insured -- with no household_members row at all (nobody in the
-    household checked), only the additional-person line should be
-    billed, the household base fee must be entirely absent."""
-    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
-    await _enable_modules()
+async def test_contracts_carry_on_and_years_are_billed_once(client, admin_user):
+    await _setup(client)
+    package_id = await make_package("Property", "Basic", 2026, 60)
+    parcel_id, *_ = await make_parcel("P1")
+    # Started in 2026, but 2026 isn't charged: this is the first run with insurance.
+    await make_contract(parcel_id, package_id, date(2026, 3, 1))
+    assert await bill(client, 2026) == {"P1": {"Property 2027 – Basic": 60.0}}
 
-    year = 2026
-    async with AsyncSessionLocal() as session:
-        config = InsuranceConfiguration(year=year, accident_base_amount_eur=20, accident_additional_amount_eur=10)
-        session.add(config)
-        await session.flush()
+    # A second run for the same year only picks up what's missing.
+    late, *_ = await make_parcel("LATE")
+    await make_contract(late, package_id, date(2027, 1, 1))
+    assert await bill(client, 2026) == {"LATE": {"Property 2027 – Basic": 60.0}}
 
-        parcel, tenant, additional_person = await _occupied_parcel(session, "INSCOST-HHDECLINED")
-        await session.flush()
-
-        pi = ParcelInsurance(parcel_id=parcel.id, year=year, has_accident_insurance=True)
-        session.add(pi)
-        await session.flush()
-        session.add(AccidentInsuranceAdditionalPerson(parcel_insurance_id=pi.id, member_id=additional_person.id))
-        await session.commit()
-
-    run_id = await _make_run(client, str(year))
-    r_item = await client.post(f"/finances/runs/{run_id}/items", data={
-        "order_number": "10", "name": "Insurance cost", "description": "",
-        "pricing_mode": "insurance_cost",
-    })
-    assert r_item.status_code in (302, 303)
-
-    r_finalize = await client.post(f"/finances/runs/{run_id}/finalize")
-    assert r_finalize.status_code in (302, 303), r_finalize.headers.get("location")
-
-    async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Invoice)
-            .options(selectinload(Invoice.line_items))
-            .where(Invoice.invoice_run_id == run_id)
-        )
-        invoice = result.scalars().unique().one()
-
-    assert len(invoice.line_items) == 1, "household declined -> only the additional-person line, no household line"
-    line = invoice.line_items[0]
-    assert line.name == "Accident insurance (+1 additional person(s))"
-    assert float(line.line_total) == 10.0
-    assert float(invoice.subtotal) == 10.0
+    # Nobody touched anything: the next year is billed by itself. LATE
+    # started in 2027, but that year is already paid.
+    assert await bill(client, 2027) == {
+        "P1": {"Property 2028 – Basic": 60.0}, "LATE": {"Property 2028 – Basic": 60.0},
+    }
 
 
-async def test_insurance_cost_splits_into_labeled_line_items_per_component(client, admin_user):
-    """Issue #93: the invoice recipient sees the insurance type and fee
-    for each component (property, accident household, accident +N
-    additional persons) as its own line, not one opaque combined total.
-    Also covers a parcel with only accident insurance and NO additional
-    persons -- exactly two lines (property must be entirely absent, and
-    the "+N additional" line must not appear when there are none)."""
-    await client.post("/auth/login", data={"email": "admin@example.com", "password": "testpasswort123"})
-    await _enable_modules()
+async def test_contract_started_during_the_year_is_billed_for_it_in_full(client, admin_user):
+    await _setup(client)
+    package_id = await make_package("Property", "Basic", 2026, 60)
+    first, *_ = await make_parcel("P1")
+    await make_contract(first, package_id, date(2027, 1, 1))
+    await bill(client, 2026)
 
-    year = 2026
-    async with AsyncSessionLocal() as session:
-        config = InsuranceConfiguration(year=year, accident_base_amount_eur=25, accident_additional_amount_eur=5)
-        session.add(config)
-        await session.flush()
+    newcomer, *_ = await make_parcel("P2")
+    await make_contract(newcomer, package_id, date(2027, 5, 1))
+    assert (await bill(client, 2027))["P2"] == {"Property 2027 – Basic": 60.0, "Property 2028 – Basic": 60.0}
 
-        parcel, tenant, _ = await _occupied_parcel(session, "INSCOST-ACCIDENTONLY")
-        await session.flush()
 
-        pi = ParcelInsurance(
-            parcel_id=parcel.id, year=year,
-            has_property_insurance=False, has_accident_insurance=True,
-        )
-        session.add(pi)
-        await session.flush()
-        session.add(AccidentInsuranceHouseholdMember(parcel_insurance_id=pi.id, member_id=tenant.id))
-        await session.commit()
+async def test_changed_package_is_billed_from_its_year_and_billed_years_are_fixed(client, admin_user):
+    await _setup(client)
+    basic = await make_package("Property", "Basic", 2026, 60)
+    extended = await make_package("Property", "Extended", 2026, 90)
+    parcel_id, leaser_id, _ = await make_parcel("P1")
+    contract_id = await make_contract(parcel_id, basic, date(2026, 1, 1))
+    await bill(client, 2026)
 
-    run_id = await _make_run(client, str(year))
-    r_item = await client.post(f"/finances/runs/{run_id}/items", data={
-        "order_number": "10", "name": "Insurance cost", "description": "",
-        "pricing_mode": "insurance_cost",
-    })
-    assert r_item.status_code in (302, 303)
+    def url(action):
+        return f"/insurance/contracts/{contract_id}/{action}"
 
-    r_finalize = await client.post(f"/finances/runs/{run_id}/finalize")
-    assert r_finalize.status_code in (302, 303), r_finalize.headers.get("location")
+    # 2027 is paid: no switch to another package for it, by whichever way.
+    for action, data in (
+        ("change", {"from_year": 2027, "package_id": extended}),
+        ("save", {"package_id": extended, "valid_from": "2026-01-01"}),
+        ("delete", {}),
+    ):
+        r = await client.post(url(action), data={"year": 2027, **data})
+        assert "error=" in r.headers["location"], action
+    # The covered persons can still be corrected.
+    r = await client.post(url("save"), data={
+        "year": 2027, "package_id": basic, "valid_from": "2026-01-01", "household_members": [leaser_id]})
+    assert "error=" not in r.headers["location"]
 
-    async with AsyncSessionLocal() as session:
-        result = await session.execute(
-            select(Invoice)
-            .options(selectinload(Invoice.line_items))
-            .where(Invoice.invoice_run_id == run_id)
-        )
-        invoice = result.scalars().unique().one()
+    await client.post(url("change"), data={"year": 2027, "from_year": 2028, "package_id": extended})
+    assert [c.package_id for c in await contracts(parcel_id)] == [basic, extended]
+    assert await bill(client, 2027) == {"P1": {"Property 2028 – Extended": 90.0}}
 
-    assert len(invoice.line_items) == 1, "no property insurance and no additional persons -> exactly one line item"
-    line = invoice.line_items[0]
-    assert line.name == "Accident insurance (household)"
-    assert float(line.line_total) == 25.0
-    assert float(invoice.subtotal) == 25.0
+
+async def test_package_without_a_price_is_not_billed(client, admin_user):
+    await _setup(client)
+    package_id = await make_package("Property", "Basic", 2028, 60)
+    parcel_id, *_ = await make_parcel("P1")
+    await make_contract(parcel_id, package_id)
+    assert await bill(client, 2026) == {}
+    assert "no price for 2027" in (await client.get("/insurance/?year=2027")).text

@@ -39,7 +39,7 @@ Na karte sú v tomto poradí.
 | **Správa pracovných hodín** | Pracovné zmeny, sponzorstvá, roly v spolku a ročný prehľad pracovných hodín. Pozri [Pracovné hodiny](../modules/work-hours.md). | Áno |
 | **Správa vody** | Vodomery, odpočty a prehľady spotreby. Pozri [Voda a elektrina](../modules/metering.md). | Áno |
 | **Správa elektriny** | Elektromery, odpočty a prehľady spotreby. | Áno |
-| **Správa poistení** | Poistenie majetku a úrazové poistenie pre parcely, s ročným prehľadom. Pozri [Poistenie](../modules/insurance.md). | Áno |
+| **Správa poistení** | Voľne nastaviteľné poistenia pre každú parcelu, účtované vopred, s ročným prehľadom. Pozri [Poistenie](../modules/insurance.md). | Áno |
 | **Podpora (helpdesk)** | Prepája konverzácie vášho helpdesku s členmi a nástenkou úloh. Najprv vyberte helpdesk v časti [Integrácie](integrations.md#support-helpdesk). Pozri [Podpora](../modules/support.md). | Nie |
 | **Žiadosti o nákup** | Výdavky spolku so schválením dvoma osobami. Pozri [Žiadosti o nákup](../modules/purchase-requests.md). | Áno |
 | **Kalendár** | Kalendár spolku, narodeniny, termíny a neprítomnosť výboru, každý s kalendárovým kanálom. Pozri [Kalendár](../modules/calendar.md). | Áno |

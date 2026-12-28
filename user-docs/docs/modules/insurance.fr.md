@@ -1,5 +1,9 @@
 # Assurances {#insurance}
 
+!!! warning "Pas encore mise à jour"
+    Cette page décrit une version antérieure. La version anglaise est à
+    jour (changez de langue en haut de la page).
+
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 

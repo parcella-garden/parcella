@@ -62,7 +62,7 @@ musisz ich definiować od nowa dla każdej serii.
 | **Ogólna składka (podzielona równo na wszystkie działki)** | Cena jednostkowa to kwota *łączna*, dzielona równo na wszystkie fakturowane działki. |
 | **Zużycie wody (z modułu)** | Zużycie wody na działce × cena wody na dany rok. |
 | **Zużycie energii (z modułu)** | Zużycie prądu na działce × cena prądu na dany rok. |
-| **Koszt ubezpieczenia (z modułu)** | Ubezpieczenie działki, jeden wiersz na rodzaj ubezpieczenia. |
+| **Koszt ubezpieczenia (z modułu)** | Ubezpieczenie działki na nadchodzący rok, jeden wiersz na ubezpieczenie. |
 | **Niedobór godzin pracy (z modułu)** | Brakujące [obowiązkowe godziny](../glossary.md#mandatory-hours) × stawka godzinowa. |
 
 **Kogo dotyczy pozycja.** Pozycje oparte na działkach mają **Dotyczy
@@ -104,8 +104,11 @@ fakturowanego roku **przed** zatwierdzeniem.
 
 **Ubezpieczenia**
 
-1. Otwórz **Ubezpieczenia → Konfiguracja** i **Ubezpieczenia → Działki**
-   i sprawdź ceny na dany rok oraz ubezpieczenie każdej działki.
+1. Otwórz **Ubezpieczenia → Konfiguracja** i sprawdź ceny na
+   **nadchodzący** rok: ubezpieczenia są płatne z góry. Bez nowej ceny
+   obowiązuje ostatnia.
+2. Otwórz **Ubezpieczenia → Działki** i przejrzyj działki oznaczone **Do
+   sprawdzenia** -- mają nowych dzierżawców.
 
 !!! tip "Kto dostaje fakturę"
     Faktura za działkę trafia do obecnych dzierżawców działki

@@ -49,7 +49,7 @@ async def test_csv_exports_have_no_hard_coded_german(client, admin_user):
         assert response.status_code == 200, url
         header = response.text.splitlines()[0]
         assert not GERMAN.search(header), (url, header)
-    assert "Parcel;Property insurance;Package;" in (await client.get("/insurance/evaluation/csv")).text
+    assert "Parcel;Insurance;Package;" in (await client.get("/insurance/evaluation/csv")).text
     assert (await client.get("/water/evaluation/csv")).text.startswith("Type;Metering point;Meter no.;")
 
 

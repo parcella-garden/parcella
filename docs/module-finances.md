@@ -86,7 +86,7 @@ for the full history of why it ended up this shape:
   `_parcel_in_scope()` entirely for these four modes, billing exactly
   whichever parcels the underlying module computes a nonzero amount
   for. There is deliberately no manual narrowing here: for insurance
-  cost, the `ParcelInsurance` record already *is* the scope (a parcel
+  cost, the `InsuranceContract` already *is* the scope (a parcel
   with no insurance, or a zero total, is skipped by
   `item_quantity_and_price` regardless); for water/electricity usage,
   having (or not having) an active metering point of that medium
@@ -149,19 +149,15 @@ from other modules rather than storing its own numbers:
 `MeteringPriceConfiguration` (per medium/year -- see
 [module-metering.md](./module-metering.md)), ignoring `unit_price`
 entirely, same as the two modes below. `INSURANCE_COST` ignores
-`unit_price` entirely and is handled outside
-`item_quantity_and_price` altogether: instead of one combined amount,
-`app/insurance_utils.py`'s `insurance_cost_line_items()` (issue #93)
-returns one `(label, amount)` pair per component actually owed --
-property insurance, accident insurance for the household, and a
-separate "+N additional persons" line when applicable -- and
-`compute_invoices_for_run` turns each pair into its own
-`ComputedLineItem`, all sharing the definition's `order_number`. This
-is deliberately not routed through the single-line-per-definition path
-every other pricing mode uses, since the invoice recipient is meant to
-see the insurance type and fee for each part, not one opaque total
-(a member with only property insurance gets one line, one with both
-gets two, +N additional persons adds a third). The labels come from
+`unit_price` entirely and is handled outside `item_quantity_and_price`
+altogether: `_insurance_due_by_parcel()` picks the contracts and years
+to bill -- the year *after* the run's, since insurance is paid in advance
+([ADR 0162](./ADR/0162-configurable-insurances-paid-in-advance.md)) -- and
+`contract_lines()` (`app/insurance_utils.py`, issue #93) returns one
+`(label, amount)` pair per part: the package, and "+N additional persons"
+when applicable. Each becomes its own `ComputedLineItem`, all sharing the
+definition's `order_number`, because the recipient is meant to see the
+insurance, year and fee of each part, not one opaque total. The labels come from
 `translate()` using the club's configured language (`ClubSetting
 "language"`), not the item definition's own name/description, since
 they're generated per parcel rather than typed once by an admin.

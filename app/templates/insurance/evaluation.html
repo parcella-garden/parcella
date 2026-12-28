@@ -4,10 +4,10 @@
 
 {% block topbar_actions %}
 <div class="d-flex gap-2 align-items-center">
-    <a href="/insurance/evaluation/csv?year={{ year }}{% if insurance_type %}&insurance_type={{ insurance_type|urlencode }}{% endif %}{% if property_package_id %}&property_package_id={{ property_package_id|urlencode }}{% endif %}{% if accident_additional_persons %}&accident_additional_persons={{ accident_additional_persons|urlencode }}{% endif %}" class="btn btn-sm btn-outline-secondary">
+    <a href="/insurance/evaluation/csv?year={{ year }}&insurance_id={{ insurance_id|urlencode }}&package_id={{ package_id|urlencode }}&additional_persons={{ additional_persons|urlencode }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-download me-1"></i>{{ t('insurance.evaluation.csv_export') }}
     </a>
-    <a href="/insurance/" class="btn btn-sm btn-outline-secondary">
+    <a href="/insurance/?year={{ year }}" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i>{{ t('insurance.evaluation.back') }}
     </a>
 </div>
@@ -18,26 +18,34 @@
 <div class="card mb-3">
     <div class="card-body py-2">
         <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
-            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
-                {% for j in available_years %}
-                <option value="{{ j }}" {% if j == year %}selected{% endif %}>{{ j }}</option>
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;" aria-label="{{ t('insurance.label_year') }}">
+            {% for j in available_years %}
+            <option value="{{ j }}" {% if j == year %}selected{% endif %}>{{ j }}</option>
+            {% endfor %}
+        </select>
+            <select name="insurance_id" class="form-select form-select-sm" onchange="this.form.package_id.value = ''; this.form.submit()" style="width: auto;"
+                    aria-label="{{ t('insurance.evaluation.col_insurance') }}">
+                <option value="">{{ t('insurance.evaluation.filter_all_insurances') }}</option>
+                {% for i in insurances %}
+                <option value="{{ i.id }}" {% if insurance_id == i.id %}selected{% endif %}>{{ i.name }}</option>
                 {% endfor %}
             </select>
-            <select name="insurance_type" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
-                <option value="" {% if not insurance_type %}selected{% endif %}>{{ t('insurance.evaluation.filter_all_types') }}</option>
-                <option value="property" {% if insurance_type == 'property' %}selected{% endif %}>{{ t('insurance.evaluation.col_property') }}</option>
-                <option value="accident" {% if insurance_type == 'accident' %}selected{% endif %}>{{ t('insurance.evaluation.col_accident') }}</option>
-            </select>
-            <select name="property_package_id" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
+            <select name="package_id" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;"
+                    aria-label="{{ t('insurance.evaluation.col_package') }}">
                 <option value="">{{ t('insurance.evaluation.filter_all_packages') }}</option>
-                {% for pkg in packages %}
-                <option value="{{ pkg.id }}" {% if property_package_id == pkg.id %}selected{% endif %}>{{ pkg.name }}</option>
+                {% for i in insurances if not insurance_id or i.id == insurance_id %}
+                <optgroup label="{{ i.name }}">
+                    {% for p in i.packages %}
+                    <option value="{{ p.id }}" {% if package_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </optgroup>
                 {% endfor %}
             </select>
-            <select name="accident_additional_persons" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
-                <option value="" {% if not accident_additional_persons %}selected{% endif %}>{{ t('insurance.evaluation.filter_any') }}</option>
-                <option value="with" {% if accident_additional_persons == 'with' %}selected{% endif %}>{{ t('insurance.evaluation.filter_with_additional_persons') }}</option>
-                <option value="without" {% if accident_additional_persons == 'without' %}selected{% endif %}>{{ t('insurance.evaluation.filter_without_additional_persons') }}</option>
+            <select name="additional_persons" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;"
+                    aria-label="{{ t('insurance.evaluation.col_additional_persons') }}">
+                <option value="">{{ t('insurance.evaluation.filter_any') }}</option>
+                <option value="with" {% if additional_persons == 'with' %}selected{% endif %}>{{ t('insurance.evaluation.filter_with_additional_persons') }}</option>
+                <option value="without" {% if additional_persons == 'without' %}selected{% endif %}>{{ t('insurance.evaluation.filter_without_additional_persons') }}</option>
             </select>
         </form>
     </div>
@@ -47,7 +55,7 @@
     <div class="col-sm-4">
         <div class="card text-center p-3">
             <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ t('insurance.evaluation.stat_insured_parcels') }}</div>
-            <div style="font-size: 1.8rem; font-weight: 700; color: var(--gv-gruen);">{{ rows | length }}</div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--gv-gruen);">{{ insured_parcels }}</div>
         </div>
     </div>
     <div class="col-sm-4">
@@ -61,40 +69,33 @@
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-<table class="table table-hover mb-0">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th>{{ t('insurance.evaluation.col_parcel') }}</th>
-                        <th>{{ t('insurance.evaluation.col_property') }}</th>
-                        <th>{{ t('insurance.evaluation.col_property_cost') }}</th>
-                        <th>{{ t('insurance.evaluation.col_accident') }}</th>
+                        <th>{{ t('insurance.evaluation.col_insurance') }}</th>
+                        <th>{{ t('insurance.evaluation.col_package') }}</th>
+                        <th>{{ t('insurance.evaluation.col_since') }}</th>
                         <th>{{ t('insurance.evaluation.col_additional_persons') }}</th>
-                        <th>{{ t('insurance.evaluation.col_accident_cost') }}</th>
-                        <th>{{ t('insurance.evaluation.col_total') }}</th>
+                        <th>{{ t('insurance.evaluation.col_cost') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for r in rows %}
                     <tr>
                         <td class="fw-semibold">
-                            <a href="/insurance/parcels/{{ r.pi.parcel.id }}?year={{ year }}"
-                               class="text-decoration-none" style="color: var(--gv-gruen);">
-                                {{ r.pi.parcel.plot_number }}
+                            <a href="/insurance/parcels/{{ r.contract.parcel_id }}?year={{ year }}" class="text-decoration-none" style="color: var(--gv-gruen);">
+                                {{ r.contract.parcel.plot_number }}
                             </a>
                         </td>
-                        <td>{{ r.pi.property_package.name if r.pi.property_package else '–' }}</td>
-                        <td>{{ r.cost.property_cost|money }}</td>
-                        <td>{% if r.pi.has_accident_insurance %}{{ t('insurance.evaluation.yes') }}{% else %}–{% endif %}</td>
-                        <td>{{ r.pi.additional_persons | length }}</td>
-                        <td>{{ r.cost.accident_cost|money }}</td>
-                        <td class="fw-semibold">{{ r.cost.total|money }}</td>
+                        <td>{{ r.contract.insurance.name }}</td>
+                        <td>{{ r.contract.package.name }}</td>
+                        <td>{{ r.contract.valid_from.strftime('%d.%m.%Y') }}</td>
+                        <td>{{ '–' if r.flat else r.additional }}</td>
+                        <td class="fw-semibold">{{ r.total|money }}</td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
-                            {{ t('insurance.evaluation.empty', year=year) }}
-                        </td>
-                    </tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">{{ t('insurance.evaluation.empty', year=year) }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

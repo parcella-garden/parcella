@@ -68,7 +68,7 @@ Klikněte na **Nové vyúčtování** v horní liště. Otevře se dialog:
 
 | Pole | Co dělá |
 |---|---|
-| **Rok** | Povinné. Předvyplněno aktuálním rokem. Tento rok určuje, které odečty měřidel, záznamy pojištění a vyhodnocení pracovních hodin použijí položky podle spotřeby a ve kterém roce se počítají čísla faktur. |
+| **Rok** | Povinné. Předvyplněno aktuálním rokem. Tento rok určuje, které odečty měřidel a vyhodnocení pracovních hodin použijí položky podle spotřeby a ve kterém roce se počítají čísla faktur. Pojištění se účtuje na následující rok. |
 | **Předmět** | Povinné. Nadpis každé faktury, např. „Roční faktura 2026“. |
 | **Datum vystavení** | Povinné. Předvyplněno dneškem. Tiskne se na faktury jako datum faktury. |
 | **Datum splatnosti** | Povinné. Tiskne se na faktury. Určuje také, kdy se nezaplacená faktura počítá jako po splatnosti a objeví se v [Upomínky](invoices.md#reminders). |
@@ -179,7 +179,7 @@ součet faktury je součet jejích řádků.
 | **Obecná dávka (rozdělena rovnoměrně mezi všechny parcely)** | Každé parcele v rozsahu | 1 × (celkem ÷ počet fakturovaných parcel) | Jako jednotkovou cenu zadáte **celkovou** částku, kterou spolek potřebuje vybrat; každá parcela platí stejný podíl, zaokrouhlený na haléře/centy. |
 | **Spotřeba vody (z modulu)** | Každé parcele s vodoměrem | roční spotřeba × cena za jednotku | Spotřeba a cena pocházejí z modulu [Voda a elektřina](../metering.md). |
 | **Spotřeba elektřiny (z modulu)** | Každé parcele s elektroměrem | roční spotřeba × cena za jednotku | Jako u vody. |
-| **Náklady na pojištění (z modulu)** | Každé parcele s pojištěním na daný rok | jeden řádek za každou složku pojištění | Z modulu [Pojištění](../insurance.md). |
+| **Náklady na pojištění (z modulu)** | Každé parcele se smlouvou na následující rok | jeden řádek za každé pojištění a složku | Z modulu [Pojištění](../insurance.md), předem. |
 | **Nedoplatek pracovních hodin (z modulu)** | Každé parcele nebo členovi, který dluží peníze za chybějící pracovní hodiny | 1 × dlužná částka | Z [vyhodnocení pracovních hodin](../work-hours.md) za rok vyúčtování. |
 
 Podrobnosti k jednotlivým způsobům:
@@ -229,13 +229,14 @@ cenu zde nezadáváte.
     odečtů. Takové parcely zkontrolujte v náhledu.
 
 
-**Náklady na pojištění.** Účtují se každé parcele, která má záznam
-pojištění pro rok vyúčtování. Místo jedné paušální částky ukazuje
-faktura jeden řádek za každou složku, kterou parcela skutečně má:
-„Pojištění majetku (*balíček*)“, „Úrazové pojištění (domácnost)“ a
-případně „Úrazové pojištění (+*n* další osoby)“. Tyto texty řádků jsou
-pevné, v jazyce spolku -- vlastní název položky se pro ně nepoužívá.
-Částky pocházejí z cen pojištění nastavených pro daný rok.
+**Náklady na pojištění.** Platí se předem: vyúčtování za rok 2026 účtuje
+pojištění na rok **2027**. Každá parcela se smlouvou na tento rok dostane
+jeden řádek za každé pojištění, např. „Úrazové pojištění 2027 – Rodina“, a
+další řádek za další osoby. Pokud smlouva začala až v roce vyúčtování,
+přidá se tento rok v plné ceně. Rok, který už je na uzavřené faktuře, se
+znovu neúčtuje. Texty řádků jsou pevné, v jazyce spolku -- vlastní název
+položky se pro ně nepoužívá. Ceny pocházejí z
+[konfigurace pojištění](../insurance.md#configuration).
 
 **Nedoplatek pracovních hodin.** Účtuje přesně tu částku, kterou
 vyhodnocení pracovních hodin za rok vyúčtování uvádí jako dlužnou.

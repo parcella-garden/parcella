@@ -28,13 +28,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.insurance_utils import household_grouping
 from app.models import (
-    AccidentInsuranceAdditionalPerson,
     CalendarEvent,
     CalendarEventType,
     FinanceCategory,
     FinanceCategoryGroup,
     HelpdeskConversationLink,
-    InsuranceConfiguration,
+    Insurance,
+    InsuranceContract,
+    InsuranceContractPerson,
+    InsurancePackage,
+    InsurancePackagePrice,
     InventoryCategory,
     InventoryLocation,
     InventoryItem,
@@ -49,9 +52,7 @@ from app.models import (
     MeteringPointType,
     MeterReading,
     Parcel,
-    ParcelInsurance,
     ParcelStatus,
-    PropertyInsurancePackage,
     PurchaseRequest,
     PurchaseRequestApproval,
     PurchaseRequestStatus,
@@ -108,10 +109,11 @@ _MODEL_BY_ENTITY_TYPE = {
     "MeterReading": MeterReading,
     "Meter": Meter,
     "MeteringPoint": MeteringPoint,
-    "AccidentInsuranceAdditionalPerson": AccidentInsuranceAdditionalPerson,
-    "ParcelInsurance": ParcelInsurance,
-    "PropertyInsurancePackage": PropertyInsurancePackage,
-    "InsuranceConfiguration": InsuranceConfiguration,
+    "InsuranceContractPerson": InsuranceContractPerson,
+    "InsuranceContract": InsuranceContract,
+    "InsurancePackagePrice": InsurancePackagePrice,
+    "InsurancePackage": InsurancePackage,
+    "Insurance": Insurance,
     "MemberParcel": MemberParcel,
     "MemberEmail": MemberEmail,
     "Parcel": Parcel,
@@ -390,42 +392,42 @@ async def _seed_metering(db: AsyncSession, parcels: list) -> None:
 
 
 async def _seed_insurance(db: AsyncSession, parcels: list, assignments: list) -> None:
-    demo01, demo03 = parcels[0], parcels[2]
     year = date.today().year
 
-    config = InsuranceConfiguration(id=new_uuid(), year=year,
-                                    accident_base_amount_eur=25.00, accident_additional_amount_eur=8.00)
-    db.add(config)
-    _track(db, "insurance", config)
+    async def add(obj):
+        db.add(obj)
+        _track(db, "insurance", obj)
+        await db.flush()
+        return obj
 
-    basic_pkg = PropertyInsurancePackage(id=new_uuid(), year=year, name="Basic cover", amount_eur=40.00, sort_order=0)
-    extended_pkg = PropertyInsurancePackage(id=new_uuid(), year=year, name="Extended cover", amount_eur=65.00, sort_order=1)
-    db.add(basic_pkg)
-    db.add(extended_pkg)
-    _track(db, "insurance", basic_pkg)
-    _track(db, "insurance", extended_pkg)
+    prop = await add(Insurance(id=new_uuid(), name="Property insurance", sort_order=0))
+    accident = await add(Insurance(id=new_uuid(), name="Accident insurance", sort_order=1))
+    packages = {}
+    for insurance, name, amount, additional in (
+        (prop, "Basic cover", 40, None), (prop, "Extended cover", 65, None), (accident, "Family", 25, 8),
+    ):
+        package = await add(InsurancePackage(
+            id=new_uuid(), insurance_id=insurance.id, name=name, sort_order=len(packages),
+        ))
+        packages[name] = package
+        await add(InsurancePackagePrice(
+            id=new_uuid(), package_id=package.id, year=year, amount_eur=amount, additional_person_amount_eur=additional,
+        ))
 
-    pi1 = ParcelInsurance(id=new_uuid(), parcel_id=demo01.id, year=year,
-                          has_property_insurance=True, property_package_id=basic_pkg.id,
-                          has_accident_insurance=True)
-    pi2 = ParcelInsurance(id=new_uuid(), parcel_id=demo03.id, year=year,
-                          has_property_insurance=True, property_package_id=extended_pkg.id,
-                          has_accident_insurance=True)
-    db.add(pi1)
-    db.add(pi2)
-    _track(db, "insurance", pi1)
-    _track(db, "insurance", pi2)
-
-    # demo03 = Peter + Sofia at different addresses -- whichever
-    # household_grouping() calls "external" needs an explicit additional-
-    # person row for the accident insurance to actually cover them (see
-    # app/insurance_utils.py; deliberately not assumed here, computed).
-    demo03_assignments = [a for a in assignments if a.parcel_id == demo03.id]
-    grouping = household_grouping(demo03_assignments)
-    for member in grouping["external"]:
-        additional = AccidentInsuranceAdditionalPerson(id=new_uuid(), parcel_insurance_id=pi2.id, member_id=member.id)
-        db.add(additional)
-        _track(db, "insurance", additional)
+    # parcels[2] (DEMO-03) = Peter + Sofia at different addresses, so one of
+    # them is an additional person.
+    for parcel, property_package in ((parcels[0], "Basic cover"), (parcels[2], "Extended cover")):
+        grouping = household_grouping([a for a in assignments if a.parcel_id == parcel.id])
+        for package in (packages[property_package], packages["Family"]):
+            contract = await add(InsuranceContract(
+                id=new_uuid(), parcel_id=parcel.id, package_id=package.id, insurance_id=package.insurance_id,
+                valid_from=date(year, 1, 1),
+            ))
+            for group, is_additional in (("household", False), ("external", True)):
+                for member in grouping[group]:
+                    await add(InsuranceContractPerson(
+                        id=new_uuid(), contract_id=contract.id, member_id=member.id, is_additional=is_additional,
+                    ))
 
 
 async def _seed_freescout_bridge(db: AsyncSession, members: list) -> None:

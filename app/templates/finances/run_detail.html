@@ -343,7 +343,7 @@
                                         {{ t('finances.run_detail.scope_automatic') }}
                                     </div>
                                     <div class="text-muted" id="scope-auto-insurance-{{ item.id }}" style="display: none; font-size: 0.8rem;">
-                                        {{ t('finances.run_detail.scope_automatic_insurance') }}
+                                        {{ t('finances.run_detail.scope_automatic_insurance_year', year=run.year + 1) }}
                                     </div>
                                     <div class="text-muted" id="scope-auto-water-{{ item.id }}" style="display: none; font-size: 0.8rem;">
                                         {{ t('finances.run_detail.scope_automatic_water') }}
@@ -385,7 +385,7 @@
                                     {% if item.pricing_mode.value == 'work_hours_shortfall' %}
                                     {{ t('finances.run_detail.scope_automatic') }}
                                     {% elif item.pricing_mode.value == 'insurance_cost' %}
-                                    {{ t('finances.run_detail.scope_automatic_insurance') }}
+                                    {{ t('finances.run_detail.scope_automatic_insurance_year', year=run.year + 1) }}
                                     {% elif item.pricing_mode.value == 'water_usage' %}
                                     {{ t('finances.run_detail.scope_automatic_water') }}
                                     {% elif item.pricing_mode.value == 'electricity_usage' %}
@@ -453,7 +453,7 @@
                                         {% if template.pricing_mode.value == 'work_hours_shortfall' %}
                                         · {{ t('finances.run_detail.scope_automatic') }}
                                         {% elif template.pricing_mode.value == 'insurance_cost' %}
-                                        · {{ t('finances.run_detail.scope_automatic_insurance') }}
+                                        · {{ t('finances.run_detail.scope_automatic_insurance_year', year=run.year + 1) }}
                                         {% elif template.pricing_mode.value == 'water_usage' %}
                                         · {{ t('finances.run_detail.scope_automatic_water') }}
                                         {% elif template.pricing_mode.value == 'electricity_usage' %}
@@ -558,7 +558,7 @@
                     </div>
 
                     <div class="col-12 text-muted" id="new-item-scope-auto-insurance" style="display: none; font-size: 0.85rem;">
-                        {{ t('finances.run_detail.scope_automatic_insurance') }}
+                        {{ t('finances.run_detail.scope_automatic_insurance_year', year=run.year + 1) }}
                     </div>
 
                     <div class="col-12 text-muted" id="new-item-scope-auto-water" style="display: none; font-size: 0.85rem;">

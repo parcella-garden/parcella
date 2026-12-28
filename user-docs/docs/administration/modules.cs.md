@@ -39,7 +39,7 @@ Na kartě jsou v tomto pořadí.
 | **Správa pracovních hodin** | Pracovní směny, sponzoringy, role ve spolku a roční přehled pracovních hodin. Viz [Pracovní hodiny](../modules/work-hours.md). | Ano |
 | **Správa vody** | Vodoměry, odečty a přehledy spotřeby. Viz [Voda a elektřina](../modules/metering.md). | Ano |
 | **Správa elektřiny** | Elektroměry, odečty a přehledy spotřeby. | Ano |
-| **Správa pojištění** | Pojištění majetku a úrazové pojištění pro každou parcelu, s ročním přehledem. Viz [Pojištění](../modules/insurance.md). | Ano |
+| **Správa pojištění** | Volně nastavitelná pojištění pro každou parcelu, účtovaná předem, s ročním přehledem. Viz [Pojištění](../modules/insurance.md). | Ano |
 | **Podpora (helpdesk)** | Propojuje konverzace vašeho helpdesku se členy a nástěnkou úkolů. Helpdesk nejprve vyberte v [Integrace](integrations.md#support-helpdesk). Viz [Podpora](../modules/support.md). | Ne |
 | **Žádosti o nákup** | Výdaje spolku se schválením dvěma osobami. Viz [Žádosti o nákup](../modules/purchase-requests.md). | Ano |
 | **Kalendář** | Kalendář spolku, narozeniny, termíny a nepřítomnost výboru, každý s kalendářovým kanálem. Viz [Kalendář](../modules/calendar.md). | Ano |

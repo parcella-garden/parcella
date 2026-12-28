@@ -38,7 +38,7 @@ Sie stehen in dieser Reihenfolge auf der Karte.
 | **Pflichtstunden-Verwaltung** | Arbeitseinsätze, Patenschaften, Vereinsrollen und die jährliche Pflichtstunden-Auswertung. Siehe [Arbeitsstunden](../modules/work-hours.md). | Ja |
 | **Wasserverwaltung** | Wasserzähler, Zählerstände und Verbrauchsauswertungen. Siehe [Wasser und Strom](../modules/metering.md). | Ja |
 | **Stromverwaltung** | Stromzähler, Zählerstände und Verbrauchsauswertungen. | Ja |
-| **Versicherungsverwaltung** | Sach- und Unfallversicherung je Parzelle, mit Jahresauswertung. Siehe [Versicherungen](../modules/insurance.md). | Ja |
+| **Versicherungsverwaltung** | Frei anlegbare Versicherungen je Parzelle, im Voraus berechnet, mit Jahresauswertung. Siehe [Versicherungen](../modules/insurance.md). | Ja |
 | **Support (Helpdesk)** | Verknüpft die Konversationen deines Helpdesks mit Mitgliedern und dem Aufgabenboard. Wähl das Helpdesk vorher unter [Integrationen](integrations.md#support-helpdesk). Siehe [Support](../modules/support.md). | Nein |
 | **Einkaufswünsche** | Vereinsausgaben mit Vier-Augen-Freigabe. Siehe [Einkaufswünsche](../modules/purchase-requests.md). | Ja |
 | **Kalender** | Vereinskalender, Geburtstage, Vorstandstermine und -abwesenheiten, jeweils mit Kalender-Feed. Siehe [Kalender](../modules/calendar.md). | Ja |

@@ -20,8 +20,8 @@ The left card lists what is created:
   session with participants, and a few tasks.
 - **Metering:** a water and an electricity meter with two years of
   readings.
-- **Insurance:** yearly configuration, property packages and coverage
-  for two plots.
+- **Insurance:** two insurances with packages, and contracts for two
+  plots.
 - **Support:** a handful of sample helpdesk conversations in different
   states.
 - **Purchase requests:** an open, an approved and a rejected request.

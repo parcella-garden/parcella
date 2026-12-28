@@ -1,5 +1,9 @@
 # Accident insurance: per-household-member opt-out, not an atomic household toggle
 
+**Update (ADR 0162):** the tables described here were replaced by
+`insurance_contract_persons` (`is_additional`). The rule itself stands:
+household opt-out, others opt-in.
+
 **Context:** issue #204 -- a household explicitly does not want accident
 insurance for themselves, but wants a named additional person outside
 the household (a relative at a different address) to stay insured.

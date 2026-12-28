@@ -3,7 +3,7 @@
 {% block page_title %}{{ t('insurance.parcels_list.heading', year=year) }}{% endblock %}
 
 {% block topbar_actions %}
-<a href="/insurance/" class="btn btn-sm btn-outline-secondary">
+<a href="/insurance/?year={{ year }}" class="btn btn-sm btn-outline-secondary">
     <i class="bi bi-arrow-left me-1"></i>{{ t('insurance.parcels_list.back') }}
 </a>
 {% endblock %}
@@ -12,7 +12,7 @@
 
 {% macro sort_link(col, label) %}
 {% set next_sort = '-' ~ col if sort == col else col %}
-<a href="?year={{ year }}&property_filter={{ property_filter }}&accident_filter={{ accident_filter }}&sort={{ next_sort }}"
+<a href="?year={{ year }}&cover={{ cover|urlencode }}{% if check %}&check=true{% endif %}&sort={{ next_sort }}"
    class="text-decoration-none text-reset d-inline-flex align-items-center gap-1">
     {{ label }}
     {% if sort == col %}<i class="bi bi-caret-up-fill" style="font-size: 0.7rem;"></i>
@@ -24,24 +24,32 @@
 <div class="card mb-3">
     <div class="card-body py-2">
         <form method="get" class="d-flex gap-2 align-items-center flex-wrap">
-            <input type="hidden" name="year" value="{{ year }}">
             <input type="hidden" name="sort" value="{{ sort }}">
-            <label class="text-muted" style="font-size: 0.82rem;">{{ t('insurance.parcels_list.col_property') }}</label>
-            <select name="property_filter" class="form-select form-select-sm" style="max-width: 200px;" onchange="this.form.submit()">
-                <option value="">{{ t('insurance.parcels_list.filter_any') }}</option>
-                <option value="none" {% if property_filter == 'none' %}selected{% endif %}>{{ t('insurance.parcels_list.filter_none') }}</option>
-                {% for pkg in packages %}
-                <option value="{{ pkg.id }}" {% if property_filter == pkg.id %}selected{% endif %}>{{ pkg.name }}</option>
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;" aria-label="{{ t('insurance.label_year') }}">
+            {% for j in available_years %}
+            <option value="{{ j }}" {% if j == year %}selected{% endif %}>{{ j }}</option>
+            {% endfor %}
+        </select>
+            <select name="cover" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()"
+                    aria-label="{{ t('insurance.parcels_list.filter_label') }}">
+                <option value="">{{ t('insurance.parcels_list.filter_all') }}</option>
+                {% for i in insurances %}
+                <optgroup label="{{ i.name }}">
+                    <option value="any:{{ i.id }}" {% if cover == 'any:' ~ i.id %}selected{% endif %}>{{ t('insurance.parcels_list.filter_with', insurance=i.name) }}</option>
+                    <option value="none:{{ i.id }}" {% if cover == 'none:' ~ i.id %}selected{% endif %}>{{ t('insurance.parcels_list.filter_without', insurance=i.name) }}</option>
+                    {% for p in i.packages %}
+                    <option value="package:{{ p.id }}" {% if cover == 'package:' ~ p.id %}selected{% endif %}>{{ i.name }}: {{ p.name }}</option>
+                    {% endfor %}
+                </optgroup>
                 {% endfor %}
             </select>
-            <label class="text-muted" style="font-size: 0.82rem;">{{ t('insurance.parcels_list.col_accident') }}</label>
-            <select name="accident_filter" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
-                <option value="">{{ t('insurance.parcels_list.filter_any') }}</option>
-                <option value="yes" {% if accident_filter == 'yes' %}selected{% endif %}>{{ t('insurance.parcels_list.yes') }}</option>
-                <option value="no" {% if accident_filter == 'no' %}selected{% endif %}>{{ t('insurance.parcels_list.filter_none') }}</option>
-            </select>
-            {% if property_filter or accident_filter %}
-            <a href="?year={{ year }}&sort={{ sort }}" class="btn btn-sm btn-outline-secondary">{{ t('insurance.parcels_list.filter_reset') }}</a>
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="check" value="true" id="filter-check"
+                       {% if check %}checked{% endif %} onchange="this.form.submit()">
+                <label class="form-check-label" for="filter-check" style="font-size: 0.88rem;">{{ t('insurance.parcels_list.filter_check') }}</label>
+            </div>
+            {% if cover or check %}
+            <a href="?year={{ year }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-outline-secondary">{{ t('insurance.parcels_list.filter_reset') }}</a>
             {% endif %}
         </form>
     </div>
@@ -50,12 +58,11 @@
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-<table class="table table-hover mb-0">
+            <table class="table table-hover mb-0">
                 <thead>
                     <tr>
                         <th>{{ sort_link('parcel', t('insurance.parcels_list.col_parcel')) }}</th>
-                        <th>{{ t('insurance.parcels_list.col_property') }}</th>
-                        <th>{{ t('insurance.parcels_list.col_accident') }}</th>
+                        {% for i in insurances %}<th>{{ i.name }}</th>{% endfor %}
                         <th>{{ sort_link('total_cost', t('insurance.parcels_list.col_total_cost')) }}</th>
                         <th></th>
                     </tr>
@@ -70,34 +77,32 @@
                             {% if r.parcel.status.value == 'TERMINATED' %}
                             <span class="badge badge-gekuendigt ms-1">{{ t('parcels.status.terminated') }}</span>
                             {% endif %}
+                            {% if r.needs_check %}
+                            <span class="badge text-bg-warning ms-1" title="{{ t('insurance.needs_check_help') }}"><i class="bi bi-person-exclamation me-1"></i>{{ t('insurance.needs_check') }}</span>
+                            {% endif %}
                         </td>
+                        {% for i in insurances %}
+                        {% set cell = r.cells.get(i.id) %}
                         <td>
-                            {% if r.pi and r.pi.has_property_insurance %}
-                            <span class="badge badge-aktiv">{{ r.pi.property_package.name if r.pi.property_package else t('insurance.parcels_list.yes') }}</span>
+                            {% if cell %}
+                            <span class="badge badge-aktiv">{{ cell.contract.package.name }}{% if cell.additional %} (+{{ cell.additional }}){% endif %}</span>
+                            {% if not cell.price %}<span class="text-warning" title="{{ t('insurance.no_price', year=year) }}"><i class="bi bi-exclamation-triangle-fill"></i></span>{% endif %}
                             {% else %}
                             <span class="text-muted">–</span>
                             {% endif %}
                         </td>
-                        <td>
-                            {% if r.pi and r.pi.has_accident_insurance %}
-                            <span class="badge badge-aktiv">
-                                {{ t('insurance.parcels_list.yes') }}{% if r.pi.additional_persons %} (+{{ r.pi.additional_persons | length }}){% endif %}
-                            </span>
-                            {% else %}
-                            <span class="text-muted">–</span>
-                            {% endif %}
-                        </td>
-                        <td class="fw-semibold">{{ r.cost.total|money }}</td>
+                        {% endfor %}
+                        <td class="fw-semibold">{{ r.total|money }}</td>
                         <td class="text-end">
-                            <a href="/insurance/parcels/{{ r.parcel.id }}?year={{ year }}"
-                               class="btn btn-sm btn-outline-secondary">
+                            <a href="/insurance/parcels/{{ r.parcel.id }}?year={{ year }}" class="btn btn-sm btn-outline-secondary"
+                               aria-label="{{ t('insurance.detail.heading', plot_number=r.parcel.plot_number) }}">
                                 <i class="bi bi-pencil"></i>
                             </a>
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">{{ t('insurance.parcels_list.empty') }}</td>
+                        <td colspan="{{ insurances|length + 3 }}" class="text-center text-muted py-4">{{ t('insurance.parcels_list.empty') }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -105,9 +110,8 @@
                 <tfoot>
                     <tr class="fw-semibold" style="border-top: 2px solid var(--bs-border-color);">
                         <td>{{ t('insurance.parcels_list.sum_label') }}</td>
-                        <td>{{ totals.count_property }}</td>
-                        <td>{{ totals.count_accident }}</td>
-                        <td>{{ totals.total_cost|money }}</td>
+                        {% for i in insurances %}<td>{{ counts[i.id] }}</td>{% endfor %}
+                        <td>{{ total_cost|money }}</td>
                         <td></td>
                     </tr>
                 </tfoot>

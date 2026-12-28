@@ -1,23 +1,21 @@
 # Versicherungen {#insurance}
 
-Das Versicherungsmodul hält fest, welche Parzellen in einem Jahr die
-Gruppenversicherung des Vereins abgeschlossen haben -- ein Paket
-**Sachversicherung** und/oder eine **Unfallversicherung** --, und berechnet,
-was jede Parzelle dafür schuldet. Alles wird je Jahr geführt; die Zahlen
-des Vorjahres bleiben also so, wie sie waren, wenn du das neue Jahr
-einrichtest.
+Das Versicherungsmodul hält fest, welche Versicherungen eine Parzelle über
+den Verein hat -- Unfallversicherung, Sachversicherung oder was dein Verein
+sonst anbietet -- und berechnet sie **im Voraus** mit der Jahresrechnung.
+Die Versicherungen und ihre Pakete legst du selbst an. Der Vertrag einer
+Parzelle läuft jedes Jahr weiter, bis du ihn änderst oder beendest.
 
 !!! info "Wer das nutzen kann"
     Vorstandsmitglieder und Administratoren haben immer vollen Zugriff.
     Andere Benutzer brauchen eine Gruppe, die Rechte für **Versicherungen**
     gewährt (siehe [Gruppen](../administration/groups.md)):
 
-    - **Lesen** -- die Übersicht, die Parzellenliste, die
-      Versicherungsseite jeder Parzelle, die Konfiguration und die
-      Jahresauswertung sehen und den CSV-Export herunterladen.
-    - **Schreiben** -- die Versicherung einer Parzelle, die Beträge der
-      Unfallversicherung und die Pakete ändern.
-    - **Löschen** -- ein Sachversicherungs-Paket löschen.
+    - **Lesen** -- alle Seiten des Moduls sehen und den CSV-Export
+      herunterladen.
+    - **Schreiben** -- Versicherungen, Pakete, Preise und Verträge ändern.
+    - **Löschen** -- Versicherungen, Pakete, Preise und falsch eingegebene
+      Verträge löschen.
 
     Eingeschaltet wird das Modul mit **Versicherungsverwaltung** unter
     [Module ein- und ausschalten](../administration/modules.md). Es ist
@@ -27,30 +25,44 @@ Du findest das Modul in der Navigation unter **Versicherungen**, mit den
 Einträgen **Übersicht**, **Parzellen**, **Konfiguration** und
 **Auswertung**.
 
-## Wie die Kosten berechnet werden {#how-the-cost-is-calculated}
+## So funktioniert es {#how-it-works}
 
-Die Kosten einer Parzelle für ein Jahr sind die Summe aus zwei Teilen.
+1. Unter [Konfiguration](#configuration) legst du deine Versicherungen mit
+   ihren Paketen und Preisen an.
+2. Auf der [Versicherungsseite einer Parzelle](#parcel-insurance-page)
+   legst du einen Vertrag an: ein Paket und einen Beginn.
+3. Der jährliche [Rechnungslauf](finances/invoice-runs.md) berechnet die
+   Versicherung für das **Folgejahr**.
 
-**Sachversicherung:** Hat die Parzelle eine Sachversicherung und ist ein
-Paket gewählt, zahlt sie den Betrag dieses Pakets. Eingeschaltete
-Sachversicherung ohne gewähltes Paket kostet nichts.
+**Im Voraus bezahlt.** Der Rechnungslauf für 2026 berechnet Wasser, Strom
+und Arbeitsstunden von 2026, aber die Versicherung für **2027**. Beginnt der
+erste Vertrag einer Parzelle mitten im Jahr, z.B. im Mai 2027, kommt dieses
+Jahr zum vollen Preis auf die nächste Jahresrechnung.
 
-**Unfallversicherung:** Hat die Parzelle eine Unfallversicherung und gibt es
-für das Jahr eine Konfiguration der Unfallversicherung, zahlt sie:
+**Änderungen nur zum 1. Januar.** Ein begonnenes Jahr ist bezahlt. Ein
+anderes Paket oder gar keine Versicherung gilt deshalb immer ab dem
+1. Januar.
 
-- den **Grundbetrag pro Parzelle** einmal, wenn mindestens eine Person aus
-  dem Haushalt der Parzelle als versichert angehakt ist, plus
-- den **Zusatzbetrag pro weiterer Person** für jede angehakte Person, die
-  *nicht* zum Haushalt gehört.
+**Neue Pächter.** Ein Vertrag gehört zur Parzelle und läuft bei einem
+Pächterwechsel weiter; der bisherige Pächter hat das ganze Jahr bezahlt. Die
+Parzelle ist dann mit **Bitte prüfen** markiert, bis du den Vertrag
+korrigierst oder bestätigst.
 
-Ist niemand aus dem Haushalt angehakt, wird der Grundbetrag nicht
-berechnet, auch wenn weitere Personen versichert sind. Ohne Konfiguration
-für das Jahr kostet die Unfallversicherung nichts.
+### Wie die Kosten berechnet werden {#how-the-cost-is-calculated}
 
-**Beispiel:** Grundbetrag 3,00, Zusatzbetrag 3,00. Eine Parzelle mit dem
-Paket „Paket 2“ (60,00), Unfallversicherung für das Paar unter derselben
-Adresse und einen Mitpächter, der woanders wohnt, zahlt
-60,00 + 3,00 + 1 × 3,00 = **66,00**.
+Es kommt darauf an, ob das Paket einen **Preis je Zusatzperson** hat:
+
+- **Ohne** zahlt jede Parzelle mit diesem Paket den Preis.
+- **Mit** deckt der Preis den Haushalt ab und wird einmal berechnet, wenn
+  mindestens eine Person aus dem Haushalt als versichert angehakt ist. Jede
+  angehakte Person außerhalb des Haushalts kostet den Preis je Zusatzperson.
+
+**Beispiel:** Das Paket „Familie“ kostet 20,00 und 8,00 je Zusatzperson. Ein
+Paar unter derselben Adresse und ein Mitpächter, der woanders wohnt, zahlen
+20,00 + 1 × 8,00 = **28,00**.
+
+Wer die Parzelle oder den Verein verlassen hat, zählt ab dem Folgejahr nicht
+mehr mit.
 
 ### Wer als Haushalt zählt {#who-counts-as-the-household}
 
@@ -62,8 +74,8 @@ Kleinschreibung und zusätzliche Leerzeichen spielen keine Rolle).
 - Die größte Gruppe von Pächtern mit derselben Adresse ist der
   **Haushalt**. Sind zwei Gruppen gleich groß, gewinnt die zuerst
   gefundene.
-- Alle anderen stehen als **weitere Parzellenmitglieder** da, die gegen den
-  Zusatzbetrag mitversichert werden können.
+- Alle anderen stehen als **weitere Parzellenmitglieder** da, die zum
+  Preis je Zusatzperson mitversichert werden können.
 - Ein Pächter ohne hinterlegte Adresse bildet nie einen Haushalt mit
   jemandem, auch nicht mit einem anderen Pächter ohne Adresse.
 - Eine Parzelle mit nur einem Pächter: Diese Person ist der Haushalt, mit
@@ -75,201 +87,96 @@ Kleinschreibung und zusätzliche Leerzeichen spielen keine Rolle).
     Parzellenmitglied“ auf, prüf die Schreibweise in beiden
     Mitgliedseinträgen.
 
-Wird die Versicherung einer Parzelle für ein Jahr zum ersten Mal geöffnet,
-ist jedes Haushaltsmitglied als versichert angehakt. Ab dann zählen die
-Häkchen: Ein Mitglied, das später umzieht, ändert die Rechnung für ein schon
-eingerichtetes Jahr nicht, und ein neues Haushaltsmitglied, das später
-dazukommt, erscheint ohne Häkchen, bis du es anhakst.
-
-Das Rechnungsmodul nutzt dieselbe Berechnung, wenn es die Versicherung zur
-Jahresrechnung einer Parzelle hinzufügt, mit einer Zeile je Teil
-(Sachversicherungs-Paket, Grundbetrag des Haushalts, weitere Personen).
-Siehe [Rechnungsläufe](finances/invoice-runs.md).
+Bei einem neuen Vertrag ist der Haushalt als versichert angehakt. Ab dann
+zählen die Häkchen, nicht die Adressen: Wer später dazukommt, ist erst
+versichert, wenn du die Person anhakst.
 
 ## Übersicht {#overview}
 
 ![Übersicht](../assets/screenshots/insurance/overview.png)
 
-Die Startseite des Moduls (**Versicherungen → Übersicht**). Sie zeigt die
-Zahlen eines Jahres auf einen Blick.
-
-| Feld / Schaltfläche | Was es bewirkt |
+| Feld / Schaltfläche | Was es macht |
 |---|---|
-| Jahresauswahl (oben rechts) | Schaltet alle Zahlen auf ein anderes Jahr. Listet jedes Jahr mit einer Konfiguration der Unfallversicherung und das aktuelle Jahr. |
-| **Parzellen verwalten** | Öffnet die [Parzellenliste](#parcels) für das gewählte Jahr. |
-| Warnung „Keine Versicherungs-Konfiguration für … vorhanden.“ | Erscheint, wenn das Jahr noch keine Beträge für die Unfallversicherung hat. **Jetzt anlegen →** öffnet die [Konfiguration](#configuration) für dieses Jahr. |
-| **Sachversicherung** | Zahl der Parzellen mit Sachversicherung in diesem Jahr. |
-| **Unfallversicherung** | Zahl der Parzellen mit Unfallversicherung, bei denen mindestens ein Haushaltsmitglied versichert ist. Eine Parzelle, bei der nur eine weitere Person versichert ist, zählt nicht. |
-| **Einnahmen Sach** | Summe der Sachversicherungskosten aller Parzellen im Jahr. |
-| **Einnahmen Unfall** | Summe der Unfallversicherungskosten aller Parzellen im Jahr. |
-| **Sachversicherungs-Pakete …** | Die Pakete des Jahres mit ihren Beträgen. Erscheint nur, wenn es Pakete gibt. |
-| **Konfiguration** | Öffnet die [Konfiguration](#configuration). |
-| **Parzellen verwalten** | Öffnet die [Parzellenliste](#parcels). |
-| **Jahresauswertung** | Öffnet die [Jahresauswertung](#annual-report). |
+| Jahresauswahl (oben rechts) | Stellt alle Zahlen auf ein anderes Jahr um. Zuerst siehst du das neueste Jahr mit Preisen, aber nie ein vergangenes. |
+| Hinweis auf neue Pächter | Wie viele Parzellen mit **Bitte prüfen** markiert sind. **Anzeigen** öffnet die [Parzellenliste](#parcels) mit genau diesen. |
+| Hinweis auf Preise | Wie viele Verträge keinen Preis für das Jahr oder ein früheres haben. Sie werden nicht berechnet. |
+| Eine Kachel je Versicherung | Zahl der versicherten Parzellen und die Summe ihrer Kosten. Eine Parzelle, bei der nur Zusatzpersonen versichert sind, zählt nicht als versichert. |
+| **Konfiguration**, **Parzellen verwalten**, **Jahresauswertung** | Öffnen die unten beschriebenen Seiten. |
 
 ## Parzellen {#parcels}
 
 ![Parzellen](../assets/screenshots/insurance/parcels-list.png)
 
-**Versicherungen → Parzellen** listet die Parzellen mit ihrem
-Versicherungsstand und ihren Kosten für ein Jahr. Öffnest du sie von der
-Übersicht aus, bleibt das dort gewählte Jahr; aus der Navigation zeigt sie
-das aktuelle Jahr.
+**Versicherungen → Parzellen** listet alle aktiven Parzellen mit ihren
+Verträgen und Kosten in einem Jahr. Gekündigte Parzellen stehen auch da, mit
+**gekündigt** markiert, denn mit dem Pachtvertrag endet der
+Versicherungsvertrag nicht von selbst.
 
-Die Liste enthält jede aktive Parzelle. Gekündigte Parzellen stehen auch
-drin, markiert als **gekündigt**, weil das Ende einer Pacht den
-Versicherungsvertrag nicht von selbst beendet. Eine gekündigte Parzelle
-bleibt in der Liste, bis du ihre Versicherungsseite öffnest, beide
-Versicherungsarten ausschaltest und auf **Speichern** klickst -- das hält
-„geprüft, nichts mehr zu versichern“ fest, und die Parzelle verschwindet aus
-der Liste dieses Jahres.
-
-**Filter** (über der Tabelle; sie wirken, sobald du einen Wert wählst):
-
-| Filter | Was er bewirkt |
+| Feld / Spalte | Was es macht |
 |---|---|
-| **Sachversicherung** | **Alle**, **Keine** (Parzellen ohne Sachversicherung) oder ein Paket des Jahres (Parzellen, die genau mit diesem Paket versichert sind). |
-| **Unfallversicherung** | **Alle**, **Ja** (Unfallversicherung eingeschaltet) oder **Keine** (ausgeschaltet oder nie eingerichtet). |
-| **Zurücksetzen** | Setzt beide Filter zurück. Erscheint nur, solange ein Filter aktiv ist. |
-
-**Spalten:**
-
-| Spalte | Was sie zeigt |
-|---|---|
-| **Parzelle** | Parzellennummer, verlinkt auf die Versicherungsseite der Parzelle. Ein Klick auf die Spaltenüberschrift sortiert nach Parzellennummer, ein zweiter dreht die Reihenfolge um. |
-| **Sachversicherung** | Der Paketname, **Ja**, wenn die Sachversicherung an ist, aber kein Paket gewählt ist, oder „–“. |
-| **Unfallversicherung** | **Ja**, wenn die Unfallversicherung an ist, mit der Zahl weiterer Personen in Klammern, z. B. **Ja (+1)**; sonst „–“. |
-| **Kosten gesamt** | Die gesamten Versicherungskosten der Parzelle im Jahr. Ein Klick auf die Überschrift sortiert nach Kosten. |
-| Stift-Schaltfläche | Öffnet die Versicherungsseite der Parzelle. |
-
-Die Zeile **Summe** unten zählt die Parzellen mit Sachversicherung und mit
-Unfallversicherung (wieder nur die mit mindestens einem versicherten
-Haushaltsmitglied) und addiert die Gesamtkosten der gelisteten Parzellen.
-Unter der Tabelle siehst du, wie viele Parzellen gelistet sind.
+| Jahr | Das angezeigte Jahr. |
+| Versicherungsfilter | Alle Parzellen, nur die mit oder ohne eine bestimmte Versicherung oder nur die mit einem bestimmten Paket. |
+| **Nur zu prüfende** | Nur Parzellen mit **Bitte prüfen**. |
+| **Parzelle** | Parzellennummer, verlinkt mit der Versicherungsseite. Klick auf die Überschrift sortiert. |
+| Eine Spalte je Versicherung | Das Paket. „(+1)“ ist die Zahl der Zusatzpersonen. Ein Warnzeichen heißt: Das Paket hat noch keinen Preis. |
+| **Kosten gesamt** | Die Gesamtkosten der Parzelle im Jahr. Klick auf die Überschrift sortiert. |
+| **Summe** | Versicherte Parzellen je Versicherung und die Gesamtkosten der gelisteten Parzellen. |
 
 ## Versicherungsseite einer Parzelle {#parcel-insurance-page}
 
 ![Versicherungsseite einer Parzelle](../assets/screenshots/insurance/detail.png)
 
-Geöffnet aus der Parzellenliste oder der Jahresauswertung, mit dem Titel
-**Versicherung Parzelle …**. Hier hältst du fest, was eine Parzelle für das
-Jahr abgeschlossen hat, das im Link steht, über den du gekommen bist.
+Eine Karte je Versicherung mit den Verträgen der Parzelle, der neueste
+zuerst. **Vorherige** und **Nächste** blättern in der Reihenfolge der
+Parzellennummern (++ctrl+left++ und ++ctrl+right++).
 
-| Feld / Schaltfläche | Was es bewirkt |
+**Vertrag anlegen:** Wähl **Paket** und **Beginn**, hak die versicherten
+Personen an, falls das Paket einen Preis je Zusatzperson hat, und klick auf
+**Vertrag anlegen**.
+
+| Feld / Schaltfläche | Was es macht |
 |---|---|
-| **Vorherige** / **Nächste** | Zur vorherigen oder nächsten Parzelle in der Reihenfolge der Parzellenliste (nach Parzellennummer). Tastatur: ++ctrl+left++ und ++ctrl+right++. |
-| **Zurück** | Führt zur Parzellenliste für dieses Jahr zurück. |
-| Warnung „Keine Versicherungs-Konfiguration für … vorhanden.“ | Das Jahr hat noch keine Beträge für die Unfallversicherung; sie kostet also nichts. **Jetzt anlegen →** öffnet die Konfiguration. |
-| **Sachversicherung abgeschlossen** | Schalter. Ist er an, erscheint das Feld **Paket**. |
-| **Paket** | Das Sachversicherungs-Paket für dieses Jahr. Hat das Jahr keine Pakete, erscheint stattdessen eine Warnung mit **Jetzt anlegen →**. |
-| **Unfallversicherung abgeschlossen** | Schalter. Ist er an, erscheinen die Personenlisten. |
-| **Haushalt (teilen sich eine Adresse mit anderen Bewohnern):** | Der erkannte Haushalt (siehe [Wer als Haushalt zählt](#who-counts-as-the-household)). Jede angehakte Person ist versichert; nimm den Haken bei jemandem weg, der ablehnt. Der Grundbetrag wird einmal berechnet, wenn hier mindestens eine Person angehakt ist. |
-| **Weitere Parzellenmitglieder (andere Adresse) …** | Pächter außerhalb des Haushalts. Hak eine Person an, um sie für den Zusatzbetrag zu versichern. Erscheint nur, wenn es solche Pächter gibt. |
-| **Kosten …** | **Sachversicherung**, **Unfallversicherung** und **Gesamt** für diese Parzelle, wie gerade gespeichert. Die Zahlen aktualisieren sich nach dem Speichern. |
-| **Speichern** | Speichert die Versicherung der Parzelle für dieses Jahr und lädt die Seite neu. Erscheint nur mit Schreibrecht; ohne es sind alle Felder schreibgeschützt. |
-
-!!! warning "Unfallversicherung ausschalten entfernt die Häkchen"
-    Speicherst du mit ausgeschalteter **Unfallversicherung abgeschlossen**,
-    werden die angehakten Haushaltsmitglieder und weiteren Personen
-    entfernt. Schaltest du sie später wieder ein, hak die Personen vor dem
-    Speichern erneut an.
-
-!!! note
-    Sachversicherung ausschalten entfernt auch das gewählte Paket.
+| **Korrigieren oder bestätigen** | Ändert Paket, Beginn oder versicherte Personen des laufenden Vertrags und entfernt die Markierung **Bitte prüfen**. Steht der Vertrag schon auf einer festgeschriebenen Rechnung, lassen sich nur noch die Personen ändern. |
+| **Wechseln oder beenden** | Ein anderes Paket oder **Keine Versicherung (Vertrag beenden)** ab dem 1. Januar des Jahres, das du einträgst. Die versicherten Personen werden übernommen. |
+| **Ende zurücknehmen** | Der beendete Vertrag läuft weiter. |
+| **Löschen (Fehleingabe)** | Entfernt einen Vertrag, der nie berechnet wurde. Hat er einen anderen abgelöst, läuft dieser weiter. |
+| **Gesamt {year}** | Die Kosten der Parzelle im Jahr, für alle Versicherungen. |
 
 ## Konfiguration {#configuration}
 
 ![Konfiguration](../assets/screenshots/insurance/configuration.png)
 
-**Versicherungen → Konfiguration** enthält die Preise des Jahres. Wähl das
-Jahr mit der Auswahl oben rechts; **Zurück** führt zur Übersicht. Ohne
-Schreibrecht siehst du nur Beträge und Pakete.
+Leg mit **Versicherung hinzufügen** eine Versicherung an, dann mit **Paket
+hinzufügen** ihre Pakete. Der Haken in einer Zeile speichert deine
+Änderungen daran.
 
-### Unfallversicherung … {#accident-insurance}
-
-| Feld / Schaltfläche | Was es bewirkt |
+| Feld / Schaltfläche | Was es macht |
 |---|---|
-| **Grundbetrag pro Parzelle** | Einmal je Parzelle mit Unfallversicherung berechnet, für ihren Haushalt. Vorbelegt mit 3,00, wenn das Jahr noch keine Konfiguration hat. |
-| **Zusatzbetrag pro weiterer Person** | Für jedes versicherte Parzellenmitglied außerhalb des Haushalts berechnet. Vorbelegt mit 3,00, wenn das Jahr noch keine Konfiguration hat. |
-| **Speichern** | Speichert beide Beträge für das gewählte Jahr. Das Speichern legt die Konfiguration des Jahres an, falls es sie noch nicht gibt; ab dann erscheint das Jahr in den Jahresauswahlen. |
+| Jahresauswahl (oben rechts) | Das Jahr, ab dem die eingetragenen Preise gelten. |
+| **Paket** | Der Name des Pakets. |
+| **Preis ab {year}** | Was das Paket je Parzelle und Jahr kostet. Stammt der Preis aus einem früheren Jahr, steht dieses darunter. |
+| **Preis je Zusatzperson** | Siehe [Wie die Kosten berechnet werden](#how-the-cost-is-calculated). Lass das Feld leer, wenn das Paket für jede Parzelle gleich viel kostet. |
+| **Reihenfolge** | Kleinste Zahl zuerst, dann nach Name. |
+| Pfeil | Entfernt den Preis für dieses Jahr; der frühere gilt wieder. |
+| Papierkorb | Löscht das Paket oder die Versicherung. Das geht nicht, solange Parzellen Verträge dazu haben, auch vergangene. |
 
-Beträge nehmen Komma oder Punkt als Dezimaltrenner (`3,50` oder `3.50`).
-Ein Betrag, den Parcella nicht als Zahl lesen kann, wird als 0 gespeichert
--- prüf die Zahl nach dem Speichern.
-
-### Neues Sachversicherungs-Paket {#new-property-insurance-package}
-
-| Feld / Schaltfläche | Was es bewirkt |
-|---|---|
-| **Bezeichnung** | Der Name des Pakets, z. B. „Paket 1“. Pflicht. |
-| **Betrag** | Was eine Parzelle mit diesem Paket im Jahr zahlt. Pflicht. |
-| **Reihenfolge** | Pakete werden nach dieser Zahl gelistet, die kleinste zuerst, dann nach Betrag. Vorgabe 0. |
-| **+** | Fügt das Paket dem gewählten Jahr hinzu. |
-
-### Pakete … {#packages}
-
-Die Pakete des Jahres. Mit Schreibrecht änderst du **Bezeichnung** und
-**Betrag** direkt in der Zeile und bestätigst mit der Häkchen-Schaltfläche.
-Die Papierkorb-Schaltfläche löscht das Paket nach einer Bestätigung (braucht
-Löschrecht).
-
-!!! warning "Ein Paket löschen, das verwendet wird"
-    Parzellen mit dem gelöschten Paket behalten „Sachversicherung
-    abgeschlossen“, aber ohne Paket -- sie kosten dann nichts für die
-    Sachversicherung und zeigen **Ja** statt eines Paketnamens. Wähl bei
-    jeder dieser Parzellen ein neues Paket.
-
-!!! tip "Ein neues Jahr einrichten"
-    Pakete und Beträge gehören zu einem Jahr und werden nicht automatisch
-    übernommen. Öffne zu Beginn eines neuen Jahres die Konfiguration für
-    dieses Jahr, trag die Beträge der Unfallversicherung ein und leg die
-    Pakete neu an; geh dann die Parzellenliste durch. Jede Parzelle beginnt
-    das neue Jahr ohne erfasste Versicherung.
+!!! tip "Preise für ein neues Jahr"
+    Ändert der Versicherer die Preise, wähl das neue Jahr und trag sie ein,
+    bevor du die Jahresrechnungen erstellst. Ändert sich nichts, musst du
+    nichts tun: Der letzte Preis gilt weiter.
 
 ## Jahresauswertung {#annual-report}
 
 ![Jahresauswertung](../assets/screenshots/insurance/evaluation.png)
 
-**Versicherungen → Auswertung** (oder **Jahresauswertung** auf der
-Übersicht), mit dem Titel **Versicherungsauswertung …**, listet jede
-Parzelle mit Sach- oder Unfallversicherung in einem Jahr, mit ihren Kosten.
-Damit prüfst du die Summen gegen die Rechnung des Versicherers.
+**Versicherungen → Auswertung** listet alle Verträge eines Jahres mit ihren
+Kosten. Damit vergleichst du die Summen mit der Rechnung des Versicherers.
+Filtern kannst du nach Jahr, Versicherung, Paket und danach, ob
+Zusatzpersonen versichert sind. **Versicherte Parzellen** zählt jede
+Parzelle einmal, egal wie viele Verträge sie hat.
 
-**Filter** (wirken, sobald du einen Wert wählst):
-
-| Filter | Was er bewirkt |
-|---|---|
-| Jahr | Das Jahr der Auswertung. |
-| **Alle Typen** / **Sachversicherung** / **Unfallversicherung** | Alle versicherten Parzellen oder nur die mit dieser Versicherungsart. |
-| **Alle Pakete** / ein Paket | Nur Parzellen, die mit diesem Sachversicherungs-Paket versichert sind. |
-| **Alle** / **Mit Zusatzpersonen** / **Ohne Zusatzpersonen** | Parzellen mit mindestens einer versicherten weiteren Person oder unfallversicherte Parzellen ohne. |
-
-| Feld / Spalte | Was es zeigt |
-|---|---|
-| **Versicherte Parzellen** | Zahl der unter den aktuellen Filtern gelisteten Parzellen. |
-| **Gesamteinnahmen** | Summe der Spalte **Gesamt**. |
-| **Parzelle** | Parzellennummer, verlinkt auf die Versicherungsseite der Parzelle. |
-| **Sachversicherung** | Der Paketname oder „–“. |
-| **Sach-Kosten** | Die Sachversicherungskosten der Parzelle. |
-| **Unfallversicherung** | **Ja** oder „–“. |
-| **Zusatzpersonen** | Zahl der versicherten weiteren Personen außerhalb des Haushalts. |
-| **Unfall-Kosten** | Die Unfallversicherungskosten der Parzelle. |
-| **Gesamt** | Die gesamten Versicherungskosten der Parzelle. |
-| **CSV Export** | Lädt die Liste so herunter, wie sie gerade gefiltert ist, als Datei mit Semikolons und Dezimalkommas (öffnet sich direkt in einer deutschsprachigen Tabellenkalkulation). |
-| **Zurück** | Führt zur Übersicht zurück. |
-
-!!! note "Spaltenüberschriften der CSV-Datei"
-    Die CSV-Datei nutzt dieselben Spaltenüberschriften wie diese Seite, in
-    der Sprache des Vereins: Parzelle, Sachversicherung, Paket, Sach-Kosten
-    (EUR), Unfallversicherung, Zusatzpersonen, Unfall-Kosten (EUR), Gesamt
-    (EUR). Ja/Nein-Werte stehen ebenfalls in dieser Sprache als „Ja“/„Nein“
-    da.
-
-!!! note "Zwei Arten zu zählen"
-    **Versicherte Parzellen** zählt hier jede gelistete Parzelle. Die
-    Kachel **Unfallversicherung** der Übersicht zählt nur Parzellen mit
-    mindestens einem versicherten Haushaltsmitglied; die beiden Zahlen
-    können sich also unterscheiden.
+**CSV Export** lädt die Liste so herunter, wie sie gerade gefiltert ist, als
+Datei mit Semikolon als Trennzeichen und Dezimalkomma.
 
 ## Siehe auch {#related}
 

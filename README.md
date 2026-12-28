@@ -77,9 +77,9 @@ postcode-before-city vs. UK-style postcode-last).
 
 - ✅ Water and electricity metering (metering points, meters, readings, consumption reports)
 
-#### Property and accident insurance
+#### Insurance
 
-- ✅ Property and accident insurance tracking per parcel, with annual report
+- ✅ Freely configurable insurances and packages per parcel, billed in advance with the annual invoice, with annual report
 
 #### Calendar module
 
@@ -262,9 +262,11 @@ user's password changes). See ADR 0126.
 | GET/POST/DELETE | `/api/v1/water/metering-points/{id}/readings` | Water readings |
 | GET | `/api/v1/water/evaluation/{year}` | Water consumption report |
 | GET/POST/PUT/DELETE | `/api/v1/electricity/metering-points` | Electricity metering points + meters (same shape as water) |
-| GET/POST/PUT/DELETE | `/api/v1/insurance/packages` | Property insurance packages |
-| GET/PUT | `/api/v1/insurance/configuration/{year}` | Accident insurance amounts |
-| GET/PUT | `/api/v1/insurance/parcels/{id}/{year}` | Insurance status of a parcel |
+| GET/POST/PUT/DELETE | `/api/v1/insurance/insurances` | Insurances with their packages and prices |
+| POST/PUT/DELETE | `/api/v1/insurance/packages/{id}` | Packages (created under `/api/v1/insurance/insurances/{id}/packages`) |
+| PUT/DELETE | `/api/v1/insurance/packages/{id}/prices/{year}` | Price of a package from a year on |
+| GET/POST/PUT/DELETE | `/api/v1/insurance/contracts` | Contracts per parcel |
+| POST | `/api/v1/insurance/contracts/{id}/change` | Change the package or end the contract on 1 January |
 | GET | `/api/v1/insurance/evaluation/{year}` | Annual report |
 | GET | `/api/v1/helpdesk/conversations` | List the active helpdesk's open conversation links |
 | GET | `/api/v1/helpdesk/conversations/{id}` | Conversation link detail |
@@ -484,9 +486,10 @@ sponsorships                  – area responsibilities (flat-rate hour credit)
 change_history                 – generic audit log for field changes
 metering_points, meters,
 meter_readings                 – water/electricity metering
-property_insurance_packages,
-insurance_configuration,
-parcel_insurance                – insurance tracking per parcel/year
+insurances, insurance_packages,
+insurance_package_prices,
+insurance_contracts,
+insurance_contract_persons      – insurances, yearly prices, contracts per parcel
 helpdesk_conversation_links     – helpdesk conversation cross-reference (see docs/module-support.md)
 helpdesk_customer_ids           – member <-> customer id, per helpdesk
 purchase_requests,
