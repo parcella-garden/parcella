@@ -37,7 +37,7 @@ from app.models import (
     InsuranceContract,
     InsuranceContractPerson,
     InsurancePackage,
-    InsurancePackagePrice,
+    InsurancePackagePrice, InsurancePricingMode,
     InventoryCategory,
     InventoryLocation,
     InventoryItem,
@@ -412,6 +412,7 @@ async def _seed_insurance(db: AsyncSession, parcels: list, assignments: list) ->
         packages[name] = package
         await add(InsurancePackagePrice(
             id=new_uuid(), package_id=package.id, year=year, amount_eur=amount, additional_person_amount_eur=additional,
+            pricing_mode=InsurancePricingMode.PER_HOUSEHOLD if additional else InsurancePricingMode.FIXED_PER_PARCEL,
         ))
 
     # parcels[2] (DEMO-03) = Peter + Sofia at different addresses, so one of

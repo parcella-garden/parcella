@@ -12,7 +12,7 @@ from decimal import Decimal
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator
 
 from app.models import (
-    ApplicantSource, ApplicantStatus, ExternalContactKind, ParcelStatus, UserRole, TaskPriority,
+    ApplicantSource, ApplicantStatus, ExternalContactKind, InsurancePricingMode, ParcelStatus, UserRole, TaskPriority,
     TASK_TAG_COLORS, TASK_TAG_DEFAULT_COLOR,
 )
 
@@ -687,7 +687,9 @@ class ConsumptionRowOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 class InsurancePriceIn(BaseModel):
+    pricing_mode: InsurancePricingMode
     amount_eur: Decimal
+    # Required for per_household, ignored otherwise.
     additional_person_amount_eur: Optional[Decimal] = None
 
 

@@ -19,7 +19,9 @@ from app.csv_utils import csv_safe
 from app.database import get_db
 from app.i18n import t_for
 from app.insurance_utils import contract_status, household_grouping
-from app.models import Insurance, InsuranceContract, InsurancePackage, Parcel, ParcelStatus, MemberParcel
+from app.models import (
+    Insurance, InsuranceContract, InsurancePackage, InsurancePricingMode, MemberParcel, Parcel, ParcelStatus,
+)
 from app.module_flags import require_module
 from app.permissions import require_permission
 from app.services import insurance as service
@@ -77,11 +79,15 @@ async def insurance_overview(request: Request, year: YearQuery = None, db: Async
 
     insurances = await service.get_insurances(db)
     rows = await service.get_evaluation(db, year)
+    levies = await service.get_levies(db, year)
+    levy_totals = {i.id: [p.amount_eur for p in levies if p.package.insurance_id == i.id] for i in insurances}
     stats = [{
         "insurance": insurance,
         # A parcel where only outside persons are covered isn't insured (issue #208).
         "count": sum(1 for r in rows if r["contract"].insurance_id == insurance.id and r["insured"]),
-        "total": sum((r["total"] for r in rows if r["contract"].insurance_id == insurance.id), Decimal("0")),
+        "levy": bool(levy_totals[insurance.id]),
+        "total": sum((r["total"] for r in rows if r["contract"].insurance_id == insurance.id), Decimal("0"))
+        + sum(levy_totals[insurance.id]),
     } for insurance in insurances]
 
     return templates.TemplateResponse(request, "insurance/overview.html", {
@@ -106,7 +112,7 @@ async def configuration_page(
     return templates.TemplateResponse(request, "insurance/configuration.html", {
         "request": request, "user": user, "year": year, "error": error,
         "available_years": await service.available_years(db, year),
-        "insurances": await service.get_insurances(db),
+        "insurances": await service.get_insurances(db), "pricing_modes": list(InsurancePricingMode),
     })
 
 
@@ -145,28 +151,33 @@ async def insurance_delete(
 
 
 async def _save_package_with_price(
-    db: AsyncSession, package: Optional[InsurancePackage], year: int, amount: str, additional: str, **fields,
+    db: AsyncSession, package: Optional[InsurancePackage], year: int, mode: InsurancePricingMode,
+    amount: str, additional: str, **fields,
 ) -> None:
-    amount_eur, additional_eur = _parse_decimal(amount), _parse_decimal(additional)
+    amount_eur = _parse_decimal(amount)
+    additional_eur = _parse_decimal(additional) if mode == InsurancePricingMode.PER_HOUSEHOLD else None
     applies = package.price_for(year) if package else None
     package = await service.save_package(db, package, **fields)
     # Saving a name only mustn't pin an inherited price to this year.
-    if applies is None or (applies.amount_eur, applies.additional_person_amount_eur) != (amount_eur, additional_eur):
+    if applies is None or (
+        applies.pricing_mode, applies.amount_eur, applies.additional_person_amount_eur,
+    ) != (mode, amount_eur, additional_eur):
         await service.save_price(
-            db, package.id, year, amount_eur=amount_eur, additional_person_amount_eur=additional_eur,
+            db, package.id, year, pricing_mode=mode, amount_eur=amount_eur, additional_person_amount_eur=additional_eur,
         )
 
 
 @router.post("/configuration/insurances/{insurance_id}/packages/new")
 async def package_create(
     insurance_id: str, request: Request, year: int = Form(...), name: str = Form(...),
-    amount_eur: str = Form(""), additional_person_amount_eur: str = Form(""), sort_order: int = Form(0),
+    pricing_mode: InsurancePricingMode = Form(...), amount_eur: str = Form(""),
+    additional_person_amount_eur: str = Form(""), sort_order: int = Form(0),
     db: AsyncSession = Depends(get_db),
 ):
     await require_permission(request, db, "insurance", "write")
     await _get_or_404(db, Insurance, insurance_id)
     return await _save(request, db, _configuration_url(year), _save_package_with_price(
-        db, None, year, amount_eur, additional_person_amount_eur,
+        db, None, year, pricing_mode, amount_eur, additional_person_amount_eur,
         insurance_id=insurance_id, name=name, sort_order=sort_order,
     ))
 
@@ -174,13 +185,14 @@ async def package_create(
 @router.post("/configuration/packages/{package_id}/edit")
 async def package_update(
     package_id: str, request: Request, year: int = Form(...), name: str = Form(...),
-    amount_eur: str = Form(""), additional_person_amount_eur: str = Form(""), sort_order: int = Form(0),
+    pricing_mode: InsurancePricingMode = Form(...), amount_eur: str = Form(""),
+    additional_person_amount_eur: str = Form(""), sort_order: int = Form(0),
     db: AsyncSession = Depends(get_db),
 ):
     await require_permission(request, db, "insurance", "write")
     package = await _get_or_404(db, InsurancePackage, package_id, selectinload(InsurancePackage.prices))
     return await _save(request, db, _configuration_url(year), _save_package_with_price(
-        db, package, year, amount_eur, additional_person_amount_eur, name=name, sort_order=sort_order,
+        db, package, year, pricing_mode, amount_eur, additional_person_amount_eur, name=name, sort_order=sort_order,
     ))
 
 
@@ -262,7 +274,7 @@ async def insurance_parcels_list(
     return templates.TemplateResponse(request, "insurance/parcels_list.html", {
         "request": request, "user": user, "year": year,
         "available_years": await service.available_years(db, year),
-        "insurances": insurances, "rows": rows, "cover": cover, "check": check, "sort": sort,
+        "insurances": insurances, "levies": await service.get_levies(db, year), "rows": rows, "cover": cover, "check": check, "sort": sort,
         "counts": {
             i.id: sum(1 for r in rows if i.id in r["cells"] and r["cells"][i.id]["insured"]) for i in insurances
         },
@@ -289,12 +301,14 @@ async def insurance_detail(
     grouping = household_grouping(parcel.member_assignments)
     billed = await service.billed_years(db, parcel_id)
     contracts = await service.get_contracts(db, parcel_id=parcel_id)
+    levies = await service.get_levies(db, year)
     cards = []
     for insurance in await service.get_insurances(db):
         own = [c for c in contracts if c.insurance_id == insurance.id]
         billed_until = max((y for _, i, y in billed if i == insurance.id), default=0)
         cards.append({
             "insurance": insurance,
+            "levies": [p for p in levies if p.package.insurance_id == insurance.id],
             "contracts": [{
                 "contract": c,
                 # The year shown, or the nearest one the contract covers.
@@ -398,6 +412,16 @@ async def contract_delete(
 # Evaluation
 # ---------------------------------------------------------------------------
 
+async def _evaluation_levies(
+    db: AsyncSession, year: int, insurance_id: str, package_id: str, additional_persons: str,
+) -> list:
+    """Levies matching the page's filters; they know no persons."""
+    return [] if additional_persons else [
+        p for p in await service.get_levies(db, year)
+        if insurance_id in ("", p.package.insurance_id) and package_id in ("", p.package_id)
+    ]
+
+
 @router.get("/evaluation", response_class=HTMLResponse)
 async def insurance_evaluation(
     request: Request, year: YearQuery = None, insurance_id: str = "", package_id: str = "",
@@ -408,14 +432,15 @@ async def insurance_evaluation(
     rows = await service.get_evaluation(
         db, year, insurance_id=insurance_id, package_id=package_id, additional_persons=additional_persons,
     )
+    levies = await _evaluation_levies(db, year, insurance_id, package_id, additional_persons)
     return templates.TemplateResponse(request, "insurance/evaluation.html", {
         "request": request, "user": user, "year": year,
         "available_years": await service.available_years(db, year),
         "insurances": await service.get_insurances(db),
         "insurance_id": insurance_id, "package_id": package_id, "additional_persons": additional_persons,
-        "rows": rows,
+        "rows": rows, "levies": levies,
         "insured_parcels": len({r["contract"].parcel_id for r in rows if r["insured"]}),
-        "total_overall": sum((r["total"] for r in rows), Decimal("0")),
+        "total_overall": sum((r["total"] for r in rows), Decimal("0")) + sum(p.amount_eur for p in levies),
     })
 
 
@@ -443,6 +468,12 @@ async def insurance_evaluation_csv(
         writer.writerow([
             csv_safe(contract.parcel.plot_number), csv_safe(contract.insurance.name), csv_safe(contract.package.name),
             contract.valid_from.isoformat(), r["additional"], f"{r['total']:.2f}".replace(".", ","),
+        ])
+
+    for p in await _evaluation_levies(db, year, insurance_id, package_id, additional_persons):
+        writer.writerow([
+            t_for(request, "insurance.all_leased_parcels"), csv_safe(p.package.insurance.name), csv_safe(p.package.name),
+            "", "", f"{p.amount_eur:.2f}".replace(".", ","),
         ])
 
     output.seek(0)

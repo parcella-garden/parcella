@@ -27,9 +27,9 @@ from app.models import (
     ClubSetting, WorkHoursMode, MeteringPriceConfiguration,
 )
 from app.database import active_member_filter
-from app.i18n import load_current_language
+from app.i18n import load_current_language, translate
 from app.insurance_utils import contract_lines, _normalized_address
-from app.services.insurance import billed_years, get_contracts
+from app.services.insurance import billed_levies, billed_years, get_contracts, get_levies
 from app.meter_utils import point_year_consumption
 from app.l10n import load_current_region, format_address
 from app.area_utils import compute_area_b_sqm
@@ -78,6 +78,7 @@ class ComputedLineItem:
     category_id: Optional[str] = None
     insurance_id: Optional[str] = None
     insurance_year: Optional[int] = None
+    insurance_levy_package_id: Optional[str] = None
 
 
 @dataclass
@@ -427,6 +428,20 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
             return Decimal("1"), share
         return None, None
 
+    # Insurance as a general levy: the total split across every parcel that
+    # gets billed, whatever the item's scope, like insurance contracts.
+    # Billed once and in full, so a later run for the year skips it.
+    levy_year = run.year + 1
+    billed = await billed_levies(db)
+    levies = [p for p in await get_levies(db, levy_year) if (p.package_id, levy_year) not in billed]
+    levy_parcel_ids = {p.id for p in all_parcels if _parcel_is_billable(p)}
+    levy_shares = [
+        (translate("finances.pdf.insurance_line", language,
+                   insurance=p.package.insurance.name, year=levy_year, package=p.package.name),
+         p.package_id, (Decimal(str(p.amount_eur)) / len(levy_parcel_ids)).quantize(Decimal("0.01")))
+        for p in levies if levy_parcel_ids
+    ]
+
     computed: List[ComputedInvoice] = []
     for parcel in all_parcels:
         applicable_defs = [
@@ -459,12 +474,22 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
             # second insurance item in the same run doesn't bill it again.
             if definition.pricing_mode == InvoicePricingMode.INSURANCE_COST:
                 for contract, year in insurance_due.pop(parcel.id, []):
-                    for label, amount in contract_lines(contract, year, language):
+                    for label, quantity, amount in contract_lines(contract, year, language):
                         line_items.append(ComputedLineItem(
                             order_number=definition.order_number, name=label, description=None,
-                            quantity=Decimal("1"), unit_price=amount, line_total=amount.quantize(Decimal("0.01")),
+                            quantity=Decimal(quantity), unit_price=amount,
+                            line_total=(quantity * amount).quantize(Decimal("0.01")),
                             category_id=definition.category_id,
                             insurance_id=contract.insurance_id, insurance_year=year,
+                        ))
+                if parcel.id in levy_parcel_ids:
+                    levy_parcel_ids.remove(parcel.id)  # like pop() above
+                    for label, package_id, share in levy_shares:
+                        line_items.append(ComputedLineItem(
+                            order_number=definition.order_number, name=label, description=None,
+                            quantity=Decimal("1"), unit_price=share, line_total=share,
+                            category_id=definition.category_id,
+                            insurance_levy_package_id=package_id, insurance_year=levy_year,
                         ))
                 continue
 
@@ -589,6 +614,7 @@ async def finalize_run(db: AsyncSession, run: InvoiceRun) -> List[Invoice]:
                 quantity=li.quantity, unit_price=li.unit_price, line_total=li.line_total,
                 category_id=li.category_id,
                 insurance_id=li.insurance_id, insurance_year=li.insurance_year,
+                insurance_levy_package_id=li.insurance_levy_package_id,
             ))
         invoices.append(invoice)
         next_seq += 1

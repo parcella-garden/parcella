@@ -94,9 +94,20 @@
                         <td>{{ '–' if r.flat else r.additional }}</td>
                         <td class="fw-semibold">{{ r.total|money }}</td>
                     </tr>
-                    {% else %}
-                    <tr><td colspan="6" class="text-center text-muted py-4">{{ t('insurance.evaluation.empty', year=year) }}</td></tr>
                     {% endfor %}
+                    {% for p in levies %}
+                    <tr>
+                        <td>{{ t('insurance.all_leased_parcels') }}</td>
+                        <td>{{ p.package.insurance.name }}</td>
+                        <td>{{ p.package.name }}</td>
+                        <td>–</td>
+                        <td>–</td>
+                        <td class="fw-semibold">{{ p.amount_eur|money }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not rows and not levies %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">{{ t('insurance.evaluation.empty', year=year) }}</td></tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>

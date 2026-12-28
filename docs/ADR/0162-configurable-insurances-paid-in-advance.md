@@ -13,9 +13,17 @@ January all parcels started without insurance.
   the hardcoded types. A package stays the same row across years; only its
   price has a year and applies until a later one exists. So a year without
   a change needs no work.
-- **No insurance "type".** `additional_person_amount_eur` on the price
-  decides: empty = a flat price per parcel, set = priced per person, with
-  the household rules of ADR 0078 (household opt-out, others opt-in).
+- **No insurance "type", but a `pricing_mode` on the price:** per parcel, per
+  person, per household plus additional persons, or general levy. It sits
+  on the price, not the package, so changing it for a new year doesn't
+  change earlier years. Covered persons follow ADR 0078 (household
+  opt-out, others opt-in).
+- **A general levy has no contracts.** `amount_eur` is the total, split
+  evenly across every parcel that gets billed, like
+  `InvoicePricingMode.GENERAL_LEVY` in the finance module. A contract can't
+  cover a year in which its package is a levy
+  (`_check_no_levy_contracts()`). It's billed once per year, by the first
+  finalized run: a later run would collect more than the total.
 - **`InsuranceContract` carries on** from `valid_from` until `valid_until`.
   Changing the package closes the row on 31 December and opens a new one
   on 1 January (ADR 0005). Never within a year: that year is paid for.

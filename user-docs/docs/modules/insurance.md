@@ -29,7 +29,8 @@ entries **Overview**, **Parcels**, **Configuration** and **Evaluation**.
 1. Under [Configuration](#configuration) you add your insurances, their
    packages and prices.
 2. On each [parcel's insurance page](#parcel-insurance-page) you add a
-   contract: a package and a start date.
+   contract: a package and a start date. A general levy needs no
+   contracts.
 3. The annual [invoice run](finances/invoice-runs.md) bills the
    insurance for the **following** year.
 
@@ -47,16 +48,24 @@ is then marked **Please check** until you correct or confirm the contract.
 
 ### How the cost is calculated
 
-It depends on whether the package has a **Price per additional person**:
+You choose the **Price calculation** for each package:
 
-- **Without it**, every parcel with this package pays the price.
-- **With it**, the price covers the household and is charged once if at
-  least one person of the household is ticked as covered. Each ticked
-  person outside the household costs the price per additional person.
+| Price calculation | What a parcel pays |
+|---|---|
+| **Fixed amount per parcel** | The price, once per parcel with this package. |
+| **Fixed amount per person** | The price for each person ticked as covered. |
+| **Per household, plus additional persons** | The price once, if at least one person of the household is ticked as covered, plus the **Price per additional person** for each ticked person outside the household. |
+| **General levy (split evenly across all parcels)** | An equal share of the total you enter. All leased parcels pay it, without contracts. |
 
-**Example:** the package "Family" costs 20.00, and 8.00 per additional
-person. A couple living at the same address and a co-tenant living
-elsewhere pay 20.00 + 1 × 8.00 = **28.00**.
+**Example:** a couple living at the same address and a co-tenant living
+elsewhere are covered. With 20.00 per person they pay 3 × 20.00 =
+**60.00**. With 20.00 per household and 8.00 per additional person they pay
+20.00 + 1 × 8.00 = **28.00**.
+
+**General levy:** use it if the club has one policy for everybody. With a
+total of 500.00 and 100 leased parcels, each pays 5.00. Enter it before you
+run the annual invoices: it is billed once a year, with the first run you
+finalize.
 
 A person who has left the parcel or the club is no longer counted from
 the following year.
@@ -96,7 +105,7 @@ isn't covered until you tick them.
 | Year selector (top right) | Switches all figures to another year. At first it shows the newest year that has prices, but never a past one. |
 | Warning about new tenants | How many parcels are marked **Please check**. **Show** opens the [parcel list](#parcels) with just those. |
 | Warning about prices | How many contracts have no price for the year or an earlier one. They aren't billed. |
-| One tile per insurance | Number of insured parcels and the sum of their costs. A parcel where only additional persons are covered isn't counted as insured. |
+| One tile per insurance | Number of insured parcels and the sum of their costs, including a general levy. A parcel where only additional persons are covered isn't counted as insured. |
 | **Configuration**, **Manage parcels**, **Annual report** | Open the pages described below. |
 
 ## Parcels
@@ -149,11 +158,12 @@ package**. The tick button in a row saves your changes to it.
 |---|---|
 | Year selector (top right) | The year from which the prices you enter apply. |
 | **Package** | The package's name. |
-| **Price from {year}** | What the package costs per parcel and year. If the price is from an earlier year, that year is shown below it. |
-| **Price per additional person** | See [How the cost is calculated](#how-the-cost-is-calculated). Leave it empty if the package costs the same for every parcel. |
+| **Price calculation** | How the price is charged. See [How the cost is calculated](#how-the-cost-is-calculated). |
+| **Price from {year}** | What the package costs per year: per parcel, person or household, or the total for a general levy. If the price is from an earlier year, that year is shown below it. |
+| **Price per additional person** | Only for **Per household, plus additional persons**. |
 | **Sort order** | Lowest first, then by name. |
 | Arrow button | Removes the price for this year, so the earlier one applies again. |
-| Bin button | Deletes the package or the insurance. Not possible while parcels have contracts for it, including past ones. |
+| Bin button | Deletes the package or the insurance. Not possible while parcels have contracts for it, including past ones, or once a general levy has been billed. |
 
 !!! tip "Prices for a new year"
     If the insurer changes the prices, select the new year and enter them
@@ -164,7 +174,8 @@ package**. The tick button in a row saves your changes to it.
 
 ![Annual report](../assets/screenshots/insurance/evaluation.png)
 
-**Insurance → Evaluation** lists every contract of a year with its cost.
+**Insurance → Evaluation** lists every contract of a year with its cost, and
+general levies with their total.
 Use it to check the totals against the insurer's bill. You can filter by
 year, insurance, package, and with or without additional persons.
 **Insured parcels** counts each parcel once, however many contracts it

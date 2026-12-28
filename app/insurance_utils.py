@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import List, Optional, Tuple
 
 from app.i18n import translate
-from app.models import InsuranceContract, Member, MemberParcel
+from app.models import InsuranceContract, InsurancePricingMode, Member, MemberParcel
 
 
 def _normalized_address(member: Member) -> tuple:
@@ -117,39 +117,44 @@ def contract_status(contract: InsuranceContract, year: int) -> dict:
     covered: that isn't an insured parcel (issue #208). `price` is None
     when the package has no price for the year or any earlier one."""
     price = contract.package.price_for(year)
+    mode = price.pricing_mode if price else None
     household, additional = covered_persons(contract, year)
-    base = extra = Decimal("0")
-    flat = price is None or price.additional_person_amount_eur is None
-    if price:
-        if flat or household:
-            base = Decimal(str(price.amount_eur))
-        if not flat:
-            extra = Decimal(str(price.additional_person_amount_eur)) * additional
+    flat = mode not in (InsurancePricingMode.FIXED_PER_PERSON, InsurancePricingMode.PER_HOUSEHOLD)
+    # How many times the base amount is charged.
+    units = {
+        InsurancePricingMode.FIXED_PER_PARCEL: 1,
+        InsurancePricingMode.FIXED_PER_PERSON: household + additional,
+        InsurancePricingMode.PER_HOUSEHOLD: 1 if household else 0,
+    }.get(mode, 0)
+    base = Decimal(str(price.amount_eur)) * units if price else Decimal("0")
+    extra = Decimal("0")
+    if mode == InsurancePricingMode.PER_HOUSEHOLD:
+        extra = Decimal(str(price.additional_person_amount_eur)) * additional
     return {
         "contract": contract, "price": price, "flat": flat,
         "household": household, "additional": 0 if flat else additional,
         "insured": flat or household > 0,
-        "base": base, "extra": extra, "total": base + extra,
+        "units": units, "base": base, "extra": extra, "total": base + extra,
     }
 
 
-def contract_lines(contract: InsuranceContract, year: int, language: str) -> List[Tuple[str, Decimal]]:
-    """A contract's cost in `year` as (label, amount) invoice lines, so the
+def contract_lines(contract: InsuranceContract, year: int, language: str) -> List[Tuple[str, int, Decimal]]:
+    """A contract's cost in `year` as (label, quantity, unit price) lines, so the
     recipient sees insurance, year and package for each part (issue #93)."""
     status = contract_status(contract, year)
     if status["price"] is None:
         return []
     lines = []
-    if status["insured"]:
+    if status["units"]:
         lines.append((
             translate("finances.pdf.insurance_line", language,
                       insurance=contract.insurance.name, year=year, package=contract.package.name),
-            status["base"],
+            status["units"], Decimal(str(status["price"].amount_eur)),
         ))
-    if status["additional"]:
+    if status["additional"] and status["price"].pricing_mode == InsurancePricingMode.PER_HOUSEHOLD:
         lines.append((
             translate("finances.pdf.insurance_line_additional", language,
                       insurance=contract.insurance.name, year=year, n=status["additional"]),
-            status["extra"],
+            1, status["extra"],
         ))
     return lines

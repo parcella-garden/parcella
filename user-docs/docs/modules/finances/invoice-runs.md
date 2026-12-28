@@ -230,7 +230,8 @@ the metering module. You don't enter a unit price here.
 **2027**. Every parcel with a contract for that year gets one line per
 insurance, e.g. "Accident insurance 2027 – Family", and one more for
 additional persons. If a contract started during the run's own year,
-that year is added at the full price. A year that is already on a
+that year is added at the full price. A general levy is
+shared by all leased parcels. A year that is already on a
 finalized invoice isn't billed again. The line texts are fixed, in the
 club's language -- the item's own name isn't used for them. Prices come
 from the [insurance configuration](../insurance.md#configuration).

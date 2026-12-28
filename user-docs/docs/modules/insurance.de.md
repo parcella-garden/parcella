@@ -30,7 +30,8 @@ Einträgen **Übersicht**, **Parzellen**, **Konfiguration** und
 1. Unter [Konfiguration](#configuration) legst du deine Versicherungen mit
    ihren Paketen und Preisen an.
 2. Auf der [Versicherungsseite einer Parzelle](#parcel-insurance-page)
-   legst du einen Vertrag an: ein Paket und einen Beginn.
+   legst du einen Vertrag an: ein Paket und einen Beginn. Eine allgemeine
+   Umlage braucht keine Verträge.
 3. Der jährliche [Rechnungslauf](finances/invoice-runs.md) berechnet die
    Versicherung für das **Folgejahr**.
 
@@ -50,16 +51,24 @@ korrigierst oder bestätigst.
 
 ### Wie die Kosten berechnet werden {#how-the-cost-is-calculated}
 
-Es kommt darauf an, ob das Paket einen **Preis je Zusatzperson** hat:
+Du wählst für jedes Paket die **Preisberechnung**:
 
-- **Ohne** zahlt jede Parzelle mit diesem Paket den Preis.
-- **Mit** deckt der Preis den Haushalt ab und wird einmal berechnet, wenn
-  mindestens eine Person aus dem Haushalt als versichert angehakt ist. Jede
-  angehakte Person außerhalb des Haushalts kostet den Preis je Zusatzperson.
+| Preisberechnung | Was eine Parzelle zahlt |
+|---|---|
+| **Festbetrag je Parzelle** | Den Preis, einmal je Parzelle mit diesem Paket. |
+| **Festbetrag je Person** | Den Preis für jede Person, die als versichert angehakt ist. |
+| **Je Haushalt, plus Zusatzpersonen** | Den Preis einmal, wenn mindestens eine Person aus dem Haushalt als versichert angehakt ist, plus den **Preis je Zusatzperson** für jede angehakte Person außerhalb des Haushalts. |
+| **Allgemeine Umlage (gleichmäßig auf alle Parzellen aufgeteilt)** | Den gleichen Anteil am Gesamtbetrag, den du einträgst. Alle verpachteten Parzellen zahlen ihn, ohne Verträge. |
 
-**Beispiel:** Das Paket „Familie“ kostet 20,00 und 8,00 je Zusatzperson. Ein
-Paar unter derselben Adresse und ein Mitpächter, der woanders wohnt, zahlen
+**Beispiel:** Versichert sind ein Paar unter derselben Adresse und ein
+Mitpächter, der woanders wohnt. Bei 20,00 je Person zahlen sie 3 × 20,00 =
+**60,00**. Bei 20,00 je Haushalt und 8,00 je Zusatzperson zahlen sie
 20,00 + 1 × 8,00 = **28,00**.
+
+**Allgemeine Umlage:** Nimm sie, wenn der Verein eine Police für alle hat.
+Bei einem Gesamtbetrag von 500,00 und 100 verpachteten Parzellen zahlt jede
+5,00. Trag sie ein, bevor du die Jahresrechnungen erstellst: Sie wird einmal
+im Jahr berechnet, mit dem ersten Lauf, den du festschreibst.
 
 Wer die Parzelle oder den Verein verlassen hat, zählt ab dem Folgejahr nicht
 mehr mit.
@@ -100,7 +109,7 @@ versichert, wenn du die Person anhakst.
 | Jahresauswahl (oben rechts) | Stellt alle Zahlen auf ein anderes Jahr um. Zuerst siehst du das neueste Jahr mit Preisen, aber nie ein vergangenes. |
 | Hinweis auf neue Pächter | Wie viele Parzellen mit **Bitte prüfen** markiert sind. **Anzeigen** öffnet die [Parzellenliste](#parcels) mit genau diesen. |
 | Hinweis auf Preise | Wie viele Verträge keinen Preis für das Jahr oder ein früheres haben. Sie werden nicht berechnet. |
-| Eine Kachel je Versicherung | Zahl der versicherten Parzellen und die Summe ihrer Kosten. Eine Parzelle, bei der nur Zusatzpersonen versichert sind, zählt nicht als versichert. |
+| Eine Kachel je Versicherung | Zahl der versicherten Parzellen und die Summe ihrer Kosten, samt einer allgemeinen Umlage. Eine Parzelle, bei der nur Zusatzpersonen versichert sind, zählt nicht als versichert. |
 | **Konfiguration**, **Parzellen verwalten**, **Jahresauswertung** | Öffnen die unten beschriebenen Seiten. |
 
 ## Parzellen {#parcels}
@@ -131,7 +140,7 @@ zuerst. **Vorherige** und **Nächste** blättern in der Reihenfolge der
 Parzellennummern (++ctrl+left++ und ++ctrl+right++).
 
 **Vertrag anlegen:** Wähl **Paket** und **Beginn**, hak die versicherten
-Personen an, falls das Paket einen Preis je Zusatzperson hat, und klick auf
+Personen an, falls der Preis von Personen abhängt, und klick auf
 **Vertrag anlegen**.
 
 | Feld / Schaltfläche | Was es macht |
@@ -154,11 +163,12 @@ hinzufügen** ihre Pakete. Der Haken in einer Zeile speichert deine
 |---|---|
 | Jahresauswahl (oben rechts) | Das Jahr, ab dem die eingetragenen Preise gelten. |
 | **Paket** | Der Name des Pakets. |
-| **Preis ab {year}** | Was das Paket je Parzelle und Jahr kostet. Stammt der Preis aus einem früheren Jahr, steht dieses darunter. |
-| **Preis je Zusatzperson** | Siehe [Wie die Kosten berechnet werden](#how-the-cost-is-calculated). Lass das Feld leer, wenn das Paket für jede Parzelle gleich viel kostet. |
+| **Preisberechnung** | Wie der Preis berechnet wird. Siehe [Wie die Kosten berechnet werden](#how-the-cost-is-calculated). |
+| **Preis ab {year}** | Was das Paket im Jahr kostet: je Parzelle, Person oder Haushalt, oder der Gesamtbetrag einer allgemeinen Umlage. Stammt der Preis aus einem früheren Jahr, steht dieses darunter. |
+| **Preis je Zusatzperson** | Nur bei **Je Haushalt, plus Zusatzpersonen**. |
 | **Reihenfolge** | Kleinste Zahl zuerst, dann nach Name. |
 | Pfeil | Entfernt den Preis für dieses Jahr; der frühere gilt wieder. |
-| Papierkorb | Löscht das Paket oder die Versicherung. Das geht nicht, solange Parzellen Verträge dazu haben, auch vergangene. |
+| Papierkorb | Löscht das Paket oder die Versicherung. Das geht nicht, solange Parzellen Verträge dazu haben, auch vergangene, oder wenn eine allgemeine Umlage schon berechnet wurde. |
 
 !!! tip "Preise für ein neues Jahr"
     Ändert der Versicherer die Preise, wähl das neue Jahr und trag sie ein,
@@ -170,7 +180,7 @@ hinzufügen** ihre Pakete. Der Haken in einer Zeile speichert deine
 ![Jahresauswertung](../assets/screenshots/insurance/evaluation.png)
 
 **Versicherungen → Auswertung** listet alle Verträge eines Jahres mit ihren
-Kosten. Damit vergleichst du die Summen mit der Rechnung des Versicherers.
+Kosten und allgemeine Umlagen mit ihrem Gesamtbetrag. Damit vergleichst du die Summen mit der Rechnung des Versicherers.
 Filtern kannst du nach Jahr, Versicherung, Paket und danach, ob
 Zusatzpersonen versichert sind. **Versicherte Parzellen** zählt jede
 Parzelle einmal, egal wie viele Verträge sie hat.

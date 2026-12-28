@@ -1,13 +1,24 @@
 """Insurance: freely configurable insurances, packages and contracts (ADR 0162)."""
 
+import enum
 from datetime import date, datetime, timezone
 from typing import List, Optional
-from sqlalchemy import String, Integer, Boolean, Date, DateTime, Numeric, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Integer, Boolean, Date, DateTime, Enum as SAEnum, Numeric, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.database import Base
 from app.models._common import new_uuid
+
+
+class InsurancePricingMode(str, enum.Enum):
+    """How a package is charged. The first three need a contract per
+    parcel. GENERAL_LEVY needs none: amount_eur is the total, split evenly
+    across all leased parcels, like InvoicePricingMode.GENERAL_LEVY."""
+    FIXED_PER_PARCEL = "fixed_per_parcel"
+    FIXED_PER_PERSON = "fixed_per_person"
+    PER_HOUSEHOLD = "per_household"
+    GENERAL_LEVY = "general_levy"
 
 
 class Insurance(Base):
@@ -62,9 +73,8 @@ class InsurancePackage(Base):
 class InsurancePackagePrice(Base):
     """A package's price from `year` on, until a later year has its own.
 
-    additional_person_amount_eur decides how the package is charged:
-    empty = a flat price per parcel; set = amount_eur covers the
-    household and this is added per person outside it."""
+    additional_person_amount_eur is only set for PER_HOUSEHOLD: amount_eur
+    covers the household, and this is added per person outside it."""
     __tablename__ = "insurance_package_prices"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
@@ -72,6 +82,9 @@ class InsurancePackagePrice(Base):
         String(36), ForeignKey("insurance_packages.id", ondelete="CASCADE"), nullable=False, index=True
     )
     year: Mapped[int] = mapped_column(Integer, nullable=False)
+    pricing_mode: Mapped[InsurancePricingMode] = mapped_column(
+        SAEnum(InsurancePricingMode), default=InsurancePricingMode.FIXED_PER_PARCEL, nullable=False
+    )
     amount_eur: Mapped[float] = mapped_column(Numeric(8, 2), nullable=False)
     additional_person_amount_eur: Mapped[Optional[float]] = mapped_column(Numeric(8, 2), nullable=True)
 

@@ -29,10 +29,13 @@
     {% if not selected %}<option value="">{{ t('insurance.detail.select_package_placeholder') }}</option>{% endif %}
     {% for p in insurance.packages %}
     {% set price = p.price_for(year) %}
+    {% set mode = price.pricing_mode.value if price else '' %}
+    {% if mode != 'general_levy' %}
     <option value="{{ p.id }}" {% if p.id == selected %}selected{% endif %}
-            data-persons="{{ 1 if price and price.additional_person_amount_eur is not none else 0 }}">
+            data-persons="{{ 1 if mode in ('fixed_per_person', 'per_household') else 0 }}">
         {{ p.name }}{% if price %} ({{ price.amount_eur|money }}){% endif %}
     </option>
+    {% endif %}
     {% endfor %}
 </select>
 {% endmacro %}
@@ -76,7 +79,11 @@
 <div class="card h-100">
     <div class="card-header"><i class="bi bi-shield-check me-2"></i>{{ card.insurance.name }}</div>
     <div class="card-body">
-    {% if not card.contracts %}
+    {% set only_levies = card.levies and card.levies|length == card.insurance.packages|length %}
+    {% for p in card.levies %}
+    <p class="text-muted">{{ p.package.name }}: {{ t('insurance.levy_note', amount=p.amount_eur|money) }}</p>
+    {% endfor %}
+    {% if not card.contracts and not only_levies %}
     <p class="text-muted">{{ t('insurance.detail.no_contract') }}</p>
     {% endif %}
 
@@ -140,7 +147,7 @@
                     </div>
                     <div class="col-sm-7">
                         <select name="package_id" class="form-select form-select-sm" aria-label="{{ t('insurance.detail.label_package') }}">
-                            {% for p in card.insurance.packages if p.id != c.package_id %}
+                            {% for p in card.insurance.packages if p.id != c.package_id and p.id not in card.levies|map(attribute='package_id')|list %}
                             <option value="{{ p.id }}">{{ p.name }}</option>
                             {% endfor %}
                             <option value="">{{ t('insurance.detail.no_insurance') }}</option>
@@ -171,7 +178,7 @@
     </div>
     {% endfor %}
 
-    {% if can_write and card.can_create %}
+    {% if can_write and card.can_create and not only_levies %}
     <div class="{% if card.contracts %}border-top pt-3 mt-3{% endif %}">
         {% if card.insurance.packages %}
         <form method="post" action="/insurance/parcels/{{ parcel.id }}/contracts/new" class="js-contract">

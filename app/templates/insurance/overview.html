@@ -46,8 +46,9 @@
     <div class="col-sm-6 col-lg-3">
         <div class="card h-100 p-3 text-center">
             <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ s.insurance.name }}</div>
-            <div style="font-size: 1.6rem; font-weight: 700; color: var(--gv-gruen);">{{ s.count }}</div>
+            <div style="font-size: 1.6rem; font-weight: 700; color: var(--gv-gruen);">{{ '–' if s.levy and not s.count else s.count }}</div>
             <div class="text-muted" style="font-size: 0.8rem;">{{ t('insurance.overview.stat_parcels_suffix') }}</div>
+            {% if s.levy %}<div class="text-muted" style="font-size: 0.8rem;">{{ t('insurance.overview.plus_levy') }}</div>{% endif %}
             <div class="fw-semibold mt-1">{{ s.total|money }}</div>
         </div>
     </div>

@@ -182,8 +182,8 @@ async def package_delete(
 
 @router.put(
     "/packages/{package_id}/prices/{year}", response_model=InsurancePriceOut, summary="Set the price from a year on",
-    description="Applies until a later year has its own price. Without `additional_person_amount_eur` the "
-                "package is a flat price per parcel.",
+    description="Applies until a later year has its own price. For `general_levy`, `amount_eur` is the total, "
+                "split evenly across all leased parcels without contracts. 409 if the package has contracts then.",
 )
 async def price_set(
     package_id: str,
@@ -212,7 +212,10 @@ async def price_delete(
     user: User = Depends(require_api_permission("insurance", "delete")),
 ):
     package = await _package_out(db, await _get(db, InsurancePackage, package_id, "Package"))
-    await service.delete_price(db, package, year)
+    try:
+        await service.delete_price(db, package, year)
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
 
 
@@ -337,6 +340,7 @@ async def contract_delete(
 @router.get(
     "/evaluation/{year}", response_model=List[InsuranceEvaluationOut],
     summary="Annual report: all contracts of a year with costs",
+    description="General levies have no contracts, so they aren't listed.",
 )
 async def evaluation(
     year: Year,

@@ -236,7 +236,8 @@ Jahr festgelegt ist. Einen Einzelpreis gibst du hier nicht ein.
 berechnet die Versicherung für **2027**. Jede Parzelle mit einem Vertrag in
 diesem Jahr bekommt eine Zeile je Versicherung, z.B. „Unfallversicherung
 2027 – Familie“, und eine weitere für Zusatzpersonen. Hat ein Vertrag erst
-im Jahr des Laufs begonnen, kommt dieses Jahr zum vollen Preis dazu. Ein
+im Jahr des Laufs begonnen, kommt dieses Jahr zum vollen Preis dazu. Eine
+allgemeine Umlage teilen sich alle verpachteten Parzellen. Ein
 Jahr, das schon auf einer festgeschriebenen Rechnung steht, wird nicht noch
 einmal berechnet. Die Zeilentexte sind fest, in der Sprache des Vereins --
 der eigene Name der Position wird dafür nicht genutzt. Die Preise kommen aus

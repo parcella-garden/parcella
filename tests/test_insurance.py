@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import select
 
 from app.database import AsyncSessionLocal
-from app.models import Insurance, InsuranceContract, InsurancePackage, InsurancePackagePrice, Member, MemberParcel, Parcel, ParcelStatus
+from app.models import Insurance, InsuranceContract, InsurancePackage, InsurancePackagePrice, InsurancePricingMode, Member, MemberParcel, Parcel, ParcelStatus
 from app.services import insurance as service
 from tests.conftest import login, auth_header
 
@@ -17,7 +17,7 @@ async def web_login(client, email: str, password: str = "testpasswort123") -> No
     assert response.status_code in (302, 303)
 
 
-async def make_package(insurance="Property insurance", name="Basic", year=2026, amount=40, additional=None) -> str:
+async def make_package(insurance="Property insurance", name="Basic", year=2026, amount=40, additional=None, mode=None) -> str:
     """A package with a price; reuses the insurance if the name exists."""
     async with AsyncSessionLocal() as db:
         row = await db.scalar(select(Insurance).where(Insurance.name == insurance))
@@ -30,6 +30,9 @@ async def make_package(insurance="Property insurance", name="Basic", year=2026, 
         await db.flush()
         db.add(InsurancePackagePrice(
             package_id=package.id, year=year, amount_eur=amount, additional_person_amount_eur=additional,
+            pricing_mode=mode or (
+                InsurancePricingMode.FIXED_PER_PARCEL if additional is None else InsurancePricingMode.PER_HOUSEHOLD
+            ),
         ))
         await db.commit()
         return package.id
@@ -82,7 +85,7 @@ async def test_set_up_and_insure_a_parcel_in_the_browser(client, admin_user):
     async with AsyncSessionLocal() as db:
         insurance_id = await db.scalar(select(Insurance.id))
     await client.post(f"/insurance/configuration/insurances/{insurance_id}/packages/new", data={
-        "year": 2027, "name": "Family", "amount_eur": "20,50", "additional_person_amount_eur": "8",
+        "year": 2027, "name": "Family", "pricing_mode": "per_household", "amount_eur": "20,50", "additional_person_amount_eur": "8",
     })
     async with AsyncSessionLocal() as db:
         package_id = await db.scalar(select(InsurancePackage.id))
@@ -139,10 +142,10 @@ async def test_last_price_applies_until_a_new_one(client, admin_user):
     url = f"/insurance/configuration/packages/{package_id}/edit"
 
     # Renaming in 2028 doesn't pin 2026's price to 2028; a new amount does.
-    await client.post(url, data={"year": 2028, "name": "Renamed", "amount_eur": "40.00"})
+    await client.post(url, data={"year": 2028, "name": "Renamed", "pricing_mode": "fixed_per_parcel", "amount_eur": "40.00"})
     async with AsyncSessionLocal() as db:
         assert (await db.scalars(select(InsurancePackagePrice.year))).all() == [2026]
-    await client.post(url, data={"year": 2028, "name": "Renamed", "amount_eur": "45"})
+    await client.post(url, data={"year": 2028, "name": "Renamed", "pricing_mode": "fixed_per_parcel", "amount_eur": "45"})
     async with AsyncSessionLocal() as db:
         totals = [(await service.get_evaluation(db, year))[0]["total"] for year in (2026, 2027, 2028, 2029)]
     assert totals == [40, 40, 45, 45]
@@ -154,7 +157,7 @@ async def test_unreadable_price_is_refused(client, admin_user, amount):
     package_id = await make_package(amount=40)
     await web_login(client, "admin@example.com")
     r = await client.post(f"/insurance/configuration/packages/{package_id}/edit", data={
-        "year": 2026, "name": "Changed", "amount_eur": amount,
+        "year": 2026, "name": "Changed", "pricing_mode": "fixed_per_parcel", "amount_eur": amount,
     })
     assert "error=" in r.headers["location"]
     async with AsyncSessionLocal() as db:
@@ -422,7 +425,7 @@ async def test_api_round_trip(client, admin_user):
     insurance = (await client.post(f"{api}/insurances", json={"name": "Accident"}, headers=headers)).json()
     package = (await client.post(f"{api}/insurances/{insurance['id']}/packages", json={"name": "A"}, headers=headers)).json()
     r = await client.put(f"{api}/packages/{package['id']}/prices/2027", headers=headers,
-                         json={"amount_eur": "3.00", "additional_person_amount_eur": "4.00"})
+                         json={"pricing_mode": "per_household", "amount_eur": "3.00", "additional_person_amount_eur": "4.00"})
     assert r.status_code == 200, r.text
     parcel_id, leaser_id, mate_id = await make_parcel("API-1")
     body = {"parcel_id": parcel_id, "package_id": package["id"], "valid_from": "2027-01-01",
@@ -444,3 +447,42 @@ async def test_api_round_trip(client, admin_user):
     assert (await client.post(f"{api}/contracts/{contract['id']}/reopen", headers=headers)).status_code == 200
     assert (await client.delete(f"{api}/contracts/{contract['id']}", headers=headers)).status_code == 204
     assert (await client.get(f"{api}/contracts?parcel_id={parcel_id}", headers=headers)).json() == []
+
+
+async def test_levy_and_contracts_exclude_each_other(client, admin_user):
+    """All leased parcels pay a levy, so its package never has contracts,
+    whichever way somebody tries to get there."""
+    await web_login(client, "admin@example.com")
+    levy = await make_package("Club", "Levy", 2027, 100, mode=InsurancePricingMode.GENERAL_LEVY)
+    basic = await make_package("Club", "Basic", 2026, 40)
+    parcel_id, *_ = await make_parcel("LV-1")
+    contract_id = await make_contract(parcel_id, basic, date(2026, 1, 1))
+
+    async def refused(url, **data):
+        r = await client.post(url, data={"year": 2027, **data})
+        assert "general+levy" in r.headers["location"] or "general%20levy" in r.headers["location"], r.headers["location"]
+
+    await refused(f"/insurance/contracts/{contract_id}/change", from_year=2027, package_id=levy)
+    await refused(f"/insurance/contracts/{contract_id}/save", package_id=levy, valid_from="2027-01-01")
+    await refused(f"/insurance/configuration/packages/{basic}/edit", name="Basic", pricing_mode="general_levy", amount_eur="40")
+    assert [(c.package_id, c.valid_until) for c in await contracts(parcel_id)] == [(basic, None)]
+
+    # After the contract has ended, the package may become one.
+    await client.post(f"/insurance/contracts/{contract_id}/change", data={"year": 2027, "from_year": 2028, "package_id": ""})
+    r = await client.post(f"/insurance/configuration/packages/{basic}/edit", data={
+        "year": 2028, "name": "Basic", "pricing_mode": "general_levy", "amount_eur": "40",
+    })
+    assert "error" not in r.headers["location"]
+    await refused(f"/insurance/contracts/{contract_id}/reopen")
+
+
+async def test_levy_shows_on_every_page(client, admin_user):
+    await web_login(client, "admin@example.com")
+    await make_package("Club", "Levy", 2027, 100, mode=InsurancePricingMode.GENERAL_LEVY)
+    parcel_id, *_ = await make_parcel("LV-1")
+    for url in ("/insurance/?", "/insurance/parcels?", f"/insurance/parcels/{parcel_id}?", "/insurance/evaluation?"):
+        body = (await client.get(f"{url}year=2027")).text
+        assert "100,00" in body or "100.00" in body, url
+        assert "Add contract" not in body
+    assert "All leased parcels;Club;Levy;;;100,00" in (await client.get("/insurance/evaluation/csv?year=2027")).text
+    assert "Levy" not in (await client.get("/insurance/evaluation/csv?year=2027&additional_persons=with")).text

@@ -83,7 +83,7 @@ from app.models.insurance import (  # noqa: F401
     InsuranceContract,
     InsuranceContractPerson,
     InsurancePackage,
-    InsurancePackagePrice,
+    InsurancePackagePrice, InsurancePricingMode,
 )
 from app.models.helpdesk import (  # noqa: F401
     HelpdeskConversationLink,

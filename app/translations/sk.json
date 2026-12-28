@@ -1056,7 +1056,7 @@
       "name_placeholder": "napr. Balík 1",
       "label_sort_order": "Poradie zoradenia",
       "delete_confirm": "Naozaj chcete vymazať tento balík?",
-      "intro": "Ceny platia od roku {year}, kým nezadáte novú pre neskorší rok. Cenu za ďalšiu osobu nechajte prázdnu, ak balík stojí pre každú parcelu rovnako. Ak ju vyplníte, cena pokrýva domácnosť a poistené osoby vyberiete pri parcele.",
+      "intro": "Ceny platia od roku {year}, kým nezadáte novú pre neskorší rok. Ak cena závisí od osôb, vyberiete poistené osoby pri parcele. Pri všeobecnej dávke zadajte celkovú sumu: rozdelí sa medzi všetky prenajaté parcely, bez zmlúv.",
       "col_amount": "Cena od {year}",
       "col_additional_amount": "Cena za ďalšiu osobu",
       "price_since": "Cena z roku {year}",
@@ -1069,7 +1069,8 @@
       "add_package": "Pridať balík",
       "new_insurance": "Nové poistenie",
       "add_insurance": "Pridať poistenie",
-      "insurance_placeholder": "napr. Úrazové poistenie"
+      "insurance_placeholder": "napr. Úrazové poistenie",
+      "col_pricing_mode": "Výpočet ceny"
     },
     "parcels_list": {
       "empty": "Žiadne aktívne parcely.",
@@ -1096,7 +1097,8 @@
       "nav_evaluation": "Výročná správa",
       "check_warning": "Počet parciel s novými nájomcami od poslednej kontroly poistenia: {count}.",
       "check_link": "Zobraziť",
-      "unpriced_warning": "Počet zmlúv bez ceny pre rok {year}, ktoré sa neúčtujú: {count}."
+      "unpriced_warning": "Počet zmlúv bez ceny pre rok {year}, ktoré sa neúčtujú: {count}.",
+      "plus_levy": "plus všeobecná dávka"
     },
     "detail": {
       "title": "Poistenie {plot_number}",
@@ -1106,8 +1108,8 @@
       "button_next": "Ďalší",
       "label_package": "Balík",
       "select_package_placeholder": "-- vyberte --",
-      "external_intro": "Ostatní členovia parcely (iná adresa) -- môžu byť voliteľne spolupoistení za príplatok:",
-      "household_intro": "Domácnosť (rovnaká adresa), zahrnuté v cene:",
+      "external_intro": "Ďalší členovia parcely (iná adresa):",
+      "household_intro": "Domácnosť (rovnaká adresa):",
       "no_contract": "Zatiaľ žiadna zmluva.",
       "since": "od {start}",
       "period": "od {start} do {end}",
@@ -1137,13 +1139,23 @@
       "already_billed": "Tento rok je už vyúčtovaný. Zmeňte zmluvu od neskoršieho 1. januára.",
       "wrong_insurance": "Balík patrí k inému poisteniu.",
       "already_ended": "Zmluva už má dátum ukončenia.",
-      "change_too_early": "Zmena je možná až od 1. januára roka po začiatku zmluvy."
+      "change_too_early": "Zmena je možná až od 1. januára roka po začiatku zmluvy.",
+      "levy_has_contracts": "Všeobecnú dávku platia všetky prenajaté parcely, preto jej balík nemôže mať zmluvy. Vytvorte pre dávku samostatný balík.",
+      "levy_billed": "Nemožno vymazať, pretože dávka už bola vyúčtovaná."
     },
     "label_year": "Rok",
     "no_insurances": "Zatiaľ nie je založené žiadne poistenie.",
     "no_price": "Žiadna cena pre rok {year} ani skorší: neúčtuje sa.",
     "needs_check": "Skontrolovať",
-    "needs_check_help": "Od posledného uloženia má parcela nových nájomcov. Opravte alebo potvrďte poistenie uložením."
+    "needs_check_help": "Od posledného uloženia má parcela nových nájomcov. Opravte alebo potvrďte poistenie uložením.",
+    "levy_note": "Všeobecná dávka, spolu {amount}. Všetky prenajaté parcely platia rovnaký podiel s ročnou faktúrou.",
+    "all_leased_parcels": "Všetky prenajaté parcely",
+    "pricing_modes": {
+      "fixed_per_parcel": "Pevná suma za parcelu",
+      "fixed_per_person": "Pevná suma za osobu",
+      "per_household": "Za domácnosť a ďalšie osoby",
+      "general_levy": "Všeobecná dávka (rozdelená rovnomerne medzi všetky parcely)"
+    }
   },
   "purchase_requests": {
     "overview": {

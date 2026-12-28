@@ -554,6 +554,10 @@ class InvoiceLineItem(Base):
         String(36), ForeignKey("insurances.id", ondelete="SET NULL"), nullable=True, index=True
     )
     insurance_year: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # Instead of insurance_id for a parcel's share of a general levy.
+    insurance_levy_package_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("insurance_packages.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     invoice: Mapped["Invoice"] = relationship("Invoice", back_populates="line_items")
     category: Mapped[Optional["FinanceCategory"]] = relationship("FinanceCategory")

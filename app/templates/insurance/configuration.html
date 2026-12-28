@@ -26,6 +26,16 @@
 </div>
 {% endmacro %}
 
+{# The price per additional person only shows for a household price. #}
+{% macro mode_select(selected, form=None) %}
+<select name="pricing_mode" class="form-select form-select-sm js-mode" style="min-width: 170px;"
+        {% if form %}form="{{ form }}"{% endif %} aria-label="{{ t('insurance.configuration.col_pricing_mode') }}">
+    {% for m in pricing_modes %}
+    <option value="{{ m.value }}" {% if m == selected %}selected{% endif %}>{{ t('insurance.pricing_modes.' ~ m.value) }}</option>
+    {% endfor %}
+</select>
+{% endmacro %}
+
 {% block content %}
 {% set can_write = has_perm(request, 'insurance', 'write') %}
 {% set can_delete = has_perm(request, 'insurance', 'delete') %}
@@ -48,9 +58,10 @@
             <input type="hidden" name="year" value="{{ year }}">
             <input type="text" name="name" class="form-control form-control-sm fw-semibold" value="{{ insurance.name }}"
                    maxlength="100" required aria-label="{{ t('insurance.configuration.label_name') }}">
-            <input type="number" name="sort_order" class="form-control form-control-sm" value="{{ insurance.sort_order }}"
-                   style="width: 80px;" title="{{ t('insurance.configuration.label_sort_order') }}"
-                   aria-label="{{ t('insurance.configuration.label_sort_order') }}">
+            <label class="input-group input-group-sm flex-nowrap" style="width: auto;">
+                <span class="input-group-text">{{ t('insurance.configuration.label_sort_order') }}</span>
+                <input type="number" name="sort_order" class="form-control" value="{{ insurance.sort_order }}" style="width: 70px;">
+            </label>
             <button type="submit" class="btn btn-sm btn-outline-primary border-0" title="{{ t('insurance.save_button') }}"
                     aria-label="{{ t('insurance.save_button') }}"><i class="bi bi-check-lg"></i></button>
         </form>
@@ -75,6 +86,7 @@
                 <thead>
                     <tr>
                         <th>{{ t('insurance.configuration.col_package') }}</th>
+                        <th>{{ t('insurance.configuration.col_pricing_mode') }}</th>
                         <th>{{ t('insurance.configuration.col_amount', year=year) }}</th>
                         <th>{{ t('insurance.configuration.col_additional_amount') }}</th>
                         <th>{{ t('insurance.configuration.label_sort_order') }}</th>
@@ -91,19 +103,21 @@
                             <input type="text" name="name" form="{{ form_id }}" class="form-control form-control-sm" value="{{ p.name }}"
                                    maxlength="100" required style="min-width: 140px;" aria-label="{{ t('insurance.configuration.col_package') }}">
                         </td>
+                        <td>{{ mode_select(price.pricing_mode if price else none, form_id) }}</td>
                         <td>
                             {{ amount('amount_eur', price.amount_eur if price else none, t('insurance.configuration.col_amount', year=year), form_id, True) }}
                             {% if price and price.year != year %}
                             <div class="form-text">{{ t('insurance.configuration.price_since', year=price.year) }}</div>
                             {% endif %}
                         </td>
-                        <td>{{ amount('additional_person_amount_eur', price.additional_person_amount_eur if price else none, t('insurance.configuration.col_additional_amount'), form_id) }}</td>
+                        <td><div class="js-additional">{{ amount('additional_person_amount_eur', price.additional_person_amount_eur if price else none, t('insurance.configuration.col_additional_amount'), form_id, True) }}</div></td>
                         <td>
                             <input type="number" name="sort_order" form="{{ form_id }}" class="form-control form-control-sm" value="{{ p.sort_order }}"
                                    style="width: 80px;" aria-label="{{ t('insurance.configuration.label_sort_order') }}">
                         </td>
                         {% else %}
                         <td>{{ p.name }}</td>
+                        <td>{{ t('insurance.pricing_modes.' ~ price.pricing_mode.value) if price else '–' }}</td>
                         <td>
                             {{ price.amount_eur|money if price else '–' }}
                             {% if price and price.year != year %}
@@ -144,7 +158,7 @@
                         </td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="5" class="text-center text-muted py-3">{{ t('insurance.configuration.no_packages') }}</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-3">{{ t('insurance.configuration.no_packages') }}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -152,7 +166,7 @@
     </div>
     {% if can_write %}
     <div class="card-footer">
-        <form method="post" action="/insurance/configuration/insurances/{{ insurance.id }}/packages/new" class="row g-2 align-items-end">
+        <form method="post" action="/insurance/configuration/insurances/{{ insurance.id }}/packages/new" class="row g-2 align-items-end js-new-package">
             {{ csrf_field() }}
             <input type="hidden" name="year" value="{{ year }}">
             <div class="col-sm-4">
@@ -161,12 +175,16 @@
                        placeholder="{{ t('insurance.configuration.name_placeholder') }}" required>
             </div>
             <div class="col-auto">
+                <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_pricing_mode') }}</div>
+                {{ mode_select(none) }}
+            </div>
+            <div class="col-auto">
                 <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_amount', year=year) }}</div>
                 {{ amount('amount_eur', none, t('insurance.configuration.col_amount', year=year), None, True) }}
             </div>
-            <div class="col-auto">
+            <div class="col-auto js-additional">
                 <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_additional_amount') }}</div>
-                {{ amount('additional_person_amount_eur', none, t('insurance.configuration.col_additional_amount')) }}
+                {{ amount('additional_person_amount_eur', none, t('insurance.configuration.col_additional_amount'), None, True) }}
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('insurance.configuration.add_package') }}</button>
@@ -196,4 +214,17 @@
     </div>
 </div>
 {% endif %}
+
+<script>
+document.querySelectorAll('.js-mode').forEach(function (select) {
+    var additional = select.closest('tr, .js-new-package').querySelector('.js-additional');
+    function update() {
+        var show = select.value === 'per_household';
+        additional.style.display = show ? '' : 'none';
+        additional.querySelector('input').disabled = !show;
+    }
+    select.addEventListener('change', update);
+    update();
+});
+</script>
 {% endblock %}

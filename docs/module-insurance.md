@@ -9,10 +9,11 @@ in [ADR 0162](./ADR/0162-configurable-insurances-paid-in-advance.md).
 ```
 insurances                  – what the club offers, e.g. "Accident insurance"
 insurance_packages          – packages of an insurance; the same row across years
-insurance_package_prices    – price from a year on, optionally with a price per additional person
+insurance_package_prices    – price from a year on, with its pricing mode
 insurance_contracts         – parcel + package, valid_from / valid_until (open = carries on)
 insurance_contract_persons  – who is covered: household member or additional person
 invoice_line_items.insurance_id / insurance_year – what has been billed
+invoice_line_items.insurance_levy_package_id     – instead of insurance_id for a levy share
 ```
 
 ## Rules
@@ -20,9 +21,15 @@ invoice_line_items.insurance_id / insurance_year – what has been billed
 - **Price lookup:** `InsurancePackage.price_for(year)` takes the year's
   price, else the latest earlier one. None at all: the contract isn't
   billed, and overview, list and parcel page warn.
-- **Flat or per person:** `additional_person_amount_eur` empty = flat price
-  per parcel. Set = the price covers the household, once, if at least one
-  household member is covered; plus the extra price per additional person.
+- **`InsurancePricingMode`**, set per price:
+  - `FIXED_PER_PARCEL`: the amount, once.
+  - `FIXED_PER_PERSON`: the amount times everybody covered, one invoice line
+    with that quantity.
+  - `PER_HOUSEHOLD`: the amount once if at least one household member is
+    covered, plus `additional_person_amount_eur` per additional person.
+  - `GENERAL_LEVY`: the amount is the club's total. No contracts; every
+    leased parcel pays an equal share, rounded to cents (so the sum can
+    be off by a few cents, as in the finance module).
 - **At most one contract per parcel, insurance and year.**
   `create_contract()` refuses overlaps. `change_contract()` always switches
   on 1 January. A first contract may start on any day.
@@ -60,7 +67,11 @@ count uses `contract_status()["insured"]`.
 
 `_insurance_due_by_parcel()` in `app/invoice_generation.py`: a run bills
 `run.year + 1`, plus `run.year` for contracts that started in it. Years
-already on a finalized invoice are skipped. See
+already on a finalized invoice are skipped. Levies for `run.year + 1` are
+added to every billable parcel, whatever the item's scope, unless a
+finalized run has already billed them (`billed_levies()`). A levy has no
+catch-up: entered after the year's run was finalized, it needs another
+run for the same year. See
 [Module: Finances](./module-finances.md).
 
 ## The parcel list includes terminated parcels
