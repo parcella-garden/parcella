@@ -1,8 +1,5 @@
 # Integraties {#integrations}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -188,7 +185,7 @@ website maakt daar nieuwe vragen aan.
 
 | Helpdesk | Velden | Opmerkingen |
 |---|---|---|
-| **FreeScout** | **FreeScout-adres** *, **API-sleutel** *, **Mailbox-ID** (standaard 1) | Alles werkt. Vraagt de FreeScout-module *API & Webhooks*. |
+| **FreeScout** | **FreeScout-adres** *, **API-sleutel** *, **Mailbox-ID** (standaard 1), **Gebruikers-ID (agent)** | Alles werkt. Vraagt de FreeScout-module *API & Webhooks*. De gebruikers-ID (agent) is alleen nodig om tickets te sluiten of op wachtend te zetten als ze naar het takenbord gaan. |
 | **Zammad** | **Zammad-adres** *, **Toegangstoken** *, **Groep voor nieuwe vragen** * | Alles werkt. |
 | **Znuny / OTRS** | **Adres van de webservice** *, **Agent-login** *, **Wachtwoord** *, **Wachtrij voor nieuwe vragen** *, **Adres van de agentinterface** | Geen hernoemen van klanten. Een Parcella-webservice moet één keer in Znuny worden geïmporteerd. |
 | **osTicket** | **osTicket-adres** *, **API-sleutel** * | Alleen het contactformulier van de website werkt; lezen en antwoorden gebeuren in osTicket. |
@@ -197,6 +194,18 @@ website maakt daar nieuwe vragen aan.
 
 De hint onder elk veld zegt waar u de sleutel of het token in uw
 helpdesk vindt. Schakel ook de module **Support (helpdesk)** in.
+
+### Langlopende tickets naar het takenbord verplaatsen {#move-long-running-tickets}
+
+| Veld / knop | Wat het doet |
+|---|---|
+| **Dagen zonder update** | Na zoveel dagen zonder update wordt een open gesprek een kaart op het takenbord, één keer. 0 of leeg = uit. |
+| **Takenlijst** | De lijst waar de kaarten in komen. |
+| **Daarna in de helpdesk** | **Ticket laten zoals het is**, **Ticket sluiten** of **Ticket op wachtend zetten**. Sluiten en op wachtend zetten werkt alleen met FreeScout, en alleen als **Gebruikers-ID (agent)** is ingevuld (in de verbindingsinstellingen hierboven, die met hun eigen knop **Opslaan** worden opgeslagen); anders blijft het ticket zoals het is. |
+| **Overdrachtsinstellingen opslaan** | Slaat deze drie instellingen op. Onthoudt ook het adres waaronder u Parcella gebruikt, voor de link naar de kaart in helpdesknotities. Sla dus één keer op vanaf het adres dat uw bestuur gebruikt. |
+
+Antwoorden schrijft u nog steeds in de helpdesk: zie
+[Support](../modules/support.md#long-running-requests).
 
 ## Nextcloud Deck {#nextcloud-deck}
 

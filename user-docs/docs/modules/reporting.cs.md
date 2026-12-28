@@ -1,8 +1,5 @@
 # Přehledy {#reporting}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší verzi. Aktuální je anglická verze (jazyk přepnete nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
@@ -47,21 +44,28 @@ Některé grafy se zobrazí, jen když je zapnutý jejich modul: grafy
 uchazečů potřebují **Uchazeči**, grafy pracovních hodin **Správa
 pracovních hodin** a graf elektřiny **Správa elektřiny**.
 
+Graf helpdesku potřebuje modul **Podpora (helpdesk)** a helpdesk, ze kterého
+Parcella umí vypsat konverzace (viz
+[Integrace](../administration/integrations.md#support-helpdesk)).
+
 ## Grafy {#the-charts}
 
 | Graf | Co počítá |
 |---|---|
 | **Členové podle generace** | Koláčový graf dnešních aktivních členů podle roku narození: **Tichá generace (do 1945)**, **Baby boomers (1946–1964)**, **Generace X (1965–1980)**, **Mileniálové (1981–1996)**, **Generace Z (1997–2012)**, **Generace Alfa (od 2013)**. Členové bez data narození jsou vynecháni; poznámka uvádí kolik. |
 | **Členové po letech** | Spojnicový graf počtu **Členové** v každém roce: každý, jehož datum „členem od“ je nejpozději na konci daného roku a kdo do té doby neodešel. Členové bez data vstupu se počítají v každém roce; poznámka uvádí kolik. |
+| **Členové podle souhlasu s e-mailem** | Koláčový graf dnešních aktivních členů podle pole **Může dostávat informace e-mailem**: **Souhlas s e-mailem, adresa uložena**, **Souhlas s e-mailem, bez adresy** (e-mailem je nelze oslovit) a **Bez souhlasu s e-mailem**. |
 | **Vypovězené parcely po letech** | Sloupcový graf **Ukončené nájmy** po letech: každý nájem, jehož datum konce připadá na daný rok, včetně dat konce již nastavených na později v tomto roce. Parcela předaná od jednoho nájemce dalšímu se počítá jako jeden ukončený nájem. |
 | **Žadatelé po čtvrtletích** | Sloupcový graf nových **Uchazeči** podle data přihlášky, pro každé čtvrtletí loňského a letošního roku. |
 | **Žadatelé po letech** | Totéž po letech. |
 | **Pracovní hodiny po letech** | Skládané sloupce pro každý rok s nastavením pracovních hodin. Každá parcela (nebo člen, viz níže) se počítá v právě jedné skupině, kontrolované v tomto pořadí: **Osvobozeno**, **Platí náhradu (chybí hodiny)**, **Splněno díky patronátu**, **Splněno brigádami**. V letech, kdy se pracovní hodiny dlužily po členech místo po parcelách, uvádí poznámka „Počítáno po členech místo po parcelách v ...“. |
 | **Převody hodin po letech** | Dva sloupce za rok: počet **Převody** hodin a celkové **Převedené hodiny**. |
 | **Parcely s elektřinou** | Koláčový graf dnešních aktivních parcel **S elektrickou přípojkou** (alespoň jeden elektroměr na parcele) a **Bez elektrické přípojky**. |
+| **Nové tikety helpdesku za čtvrtletí** | Sloupcový graf **Tikety**: kolik jich přišlo do helpdesku, podle data přijetí, od prvního čtvrtletí s tiketem (nejvýše 10 let zpět) do aktuálního čtvrtletí. Tikety označené jako spam (filtrem helpdesku nebo ručně) nebo smazané se nepočítají. Hned po aktualizaci může starším tiketům datum přijetí ještě chybět; poznámka říká kolika a příští synchronizace helpdesku ho doplní. |
 
 !!! note "Na co pamatovat"
-    - **Členové podle generace** a **Parcely s elektřinou** ukazují jen
+    - **Členové podle generace**, **Členové podle souhlasu s e-mailem** a
+      **Parcely s elektřinou** ukazují jen
       dnešek. Parcella neukládá snímky, takže nemůže říct, jak to
       vypadalo v dřívějším roce.
     - Člen, který byl smazán (místo nastavení data konce), zmizí i ze

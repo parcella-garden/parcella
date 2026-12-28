@@ -1,8 +1,5 @@
 # Integrácie {#integrations}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka opisuje staršiu verziu. Aktuálna je anglická verzia (jazyk prepnete hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
@@ -185,7 +182,7 @@ potom prepája jeho konverzácie s členmi, parcelami a nástenkou úloh
 
 | Helpdesk | Polia | Poznámky |
 |---|---|---|
-| **FreeScout** | **Adresa FreeScout** *, **Kľúč API** *, **ID schránky** (predvolene 1) | Všetko funguje. Potrebuje modul *API & Webhooks* vo FreeScoute. |
+| **FreeScout** | **Adresa FreeScout** *, **Kľúč API** *, **ID schránky** (predvolene 1), **ID používateľa (agenta)** | Všetko funguje. Potrebuje modul *API & Webhooks* vo FreeScoute. ID používateľa (agenta) je potrebné len na uzavretie alebo odloženie tiketov, keď sa presunú na nástenku úloh. |
 | **Zammad** | **Adresa Zammad** *, **Prístupový token** *, **Skupina pre nové žiadosti** * | Všetko funguje. |
 | **Znuny / OTRS** | **Adresa webovej služby** *, **Prihlasovacie meno agenta** *, **Heslo** *, **Front pre nové žiadosti** *, **Adresa rozhrania agenta** | Bez premenovania zákazníkov. Do Znuny treba raz importovať webovú službu Parcella. |
 | **osTicket** | **Adresa osTicket** *, **Kľúč API** * | Funguje len kontaktný formulár na webe; čítanie a odpovedanie prebieha v osTickete. |
@@ -194,6 +191,18 @@ potom prepája jeho konverzácie s členmi, parcelami a nástenkou úloh
 
 Nápoveda pod každým poľom hovorí, kde v helpdesku nájdete kľúč alebo
 token. Zapnite aj modul **Podpora (helpdesk)**.
+
+### Presun dlho otvorených tiketov na nástenku úloh {#move-long-running-tickets}
+
+| Pole / tlačidlo | Čo robí |
+|---|---|
+| **Dni bez aktualizácie** | Po toľkých dňoch bez aktualizácie sa z otvorenej konverzácie stane karta na nástenke úloh, raz. 0 alebo prázdne = vypnuté. |
+| **Zoznam úloh** | Zoznam, do ktorého karty prídu. |
+| **Potom v helpdesku** | **Ponechať tiket bez zmeny**, **Uzavrieť tiket** alebo **Nastaviť tiket na čakajúci**. Uzavretie a odloženie funguje len s FreeScoutom, a len s vyplneným poľom **ID používateľa (agenta)** (v nastaveniach pripojenia vyššie, ktoré sa ukladajú vlastným tlačidlom **Uložiť**); inak tiket zostane bez zmeny. |
+| **Uložiť nastavenia odovzdania** | Uloží tieto tri nastavenia. Zapamätá si aj adresu, pod ktorou Parcellu používate, pre odkaz na kartu v poznámkach helpdesku. Uložte preto raz z adresy, ktorú používa výbor. |
+
+Odpovede sa naďalej píšu v helpdesku: pozri
+[Podpora](../modules/support.md#long-running-requests).
 
 ## Nextcloud Deck {#nextcloud-deck}
 

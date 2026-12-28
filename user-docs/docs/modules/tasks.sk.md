@@ -1,8 +1,5 @@
 # Nástenka úloh {#task-board}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka opisuje starší stav. Anglická verzia je aktuálna (jazyk prepnete hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
@@ -145,7 +142,7 @@ uloženia.
 | **Štítky** | Zaškrtnite ľubovoľné zo [štítkov úloh](#task-tags) spolku. Ak ešte žiadne neexistujú: **Zatiaľ nie sú definované žiadne štítky.** s odkazom na **Spravovať štítky**. Nové štítky tu napísať nemôžete. |
 | **Zoznam** | V ktorom zozname karta je. Nová karta ide do prvého zoznamu, pokiaľ nevyberiete iný; pridá sa na koniec. |
 | **Hotovo** | Označí kartu ako hotovú (s dátumom a časom dokončenia). Hotové úlohy sa nikdy nezobrazujú ako po termíne. Presunutie karty do zoznamu hotových ju automaticky označí ako hotovú. Odškrtnutím ju znova otvoríte. |
-| **Priradené komu** | Zaškrtnite ľubovoľný počet ľudí. Uvedené sú len aktívne používateľské účty. |
+| **Priradené komu** | Zaškrtnite ľubovoľný počet ľudí. Uvedené sú len aktívne používateľské účty. Každá pridaná osoba dostane e-mail s odkazom na kartu, ak nepridávate sami seba. |
 | **Vytvoriť** / **Uložiť zmeny** | Uloží kartu a vráti sa na nástenku. |
 | **Odstrániť úlohu** | Len pri existujúcich kartách. Zmaže kartu s jej komentármi po otázke **Odstrániť túto úlohu? Túto akciu nemožno vrátiť späť.** |
 
@@ -169,6 +166,22 @@ Pod popisom ukazuje riadok **Odkazy** každý odkaz z popisu ako
 klikací štítok. V komentároch sú odkazy klikacie priamo v texte. Odkaz
 na záznam v kalendári otvorí kalendár a skočí na záznam, ak ešte
 nenastal.
+
+### Zmienka o niekom {#mentions}
+
+V popise a v novom komentári môžete označiť iného používateľa: na začiatku
+slova napíšte **@**. Malé menu ponúkne používateľov, ktorí môžu túto kartu
+otvoriť. Ďalším písaním výber zúžite, potom vyberte šípkami a klávesom Enter
+alebo kliknutím. Meno sa vloží do textu ako `@Meno`.
+
+Keď kartu uložíte alebo pridáte komentár, každá novo spomenutá osoba dostane
+e-mail s textom a odkazom na kartu. Opätovné uloženie popisu e-mail druhýkrát
+neposiela a za zmienku o sebe ho nikdy nedostanete. V komentároch sú zmienky
+zvýraznené.
+
+Členov skupiny, ktorí vidia len vlastné karty, možno spomenúť len na kartách,
+ktoré vytvorili alebo ktoré sú im priradené. Ak ich chcete zapojiť, priraďte
+ich.
 
 ### Komentáre {#comments}
 

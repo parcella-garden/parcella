@@ -1,8 +1,5 @@
 # Paramètres de l'association {#club-settings}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -114,6 +111,12 @@ Utile seulement si vous utilisez le module
 | Champ | Ce qu'il fait |
 |---|---|
 | **Conserver les entrées du journal des e-mails (jours)** | Durée pendant laquelle le [Journal des e-mails](email-log.md) conserve ses entrées. Les plus anciennes sont supprimées automatiquement car les adresses des destinataires sont des données personnelles. 90 jours par défaut, de 1 à 3650 possibles. |
+
+## Inventaire {#inventory}
+
+| Champ | Utilisé pour |
+|---|---|
+| **Amortissement : comment compte l'année d'achat** | Pour les [objets ayant une durée d'utilisation](../modules/inventory.md#depreciation). **Mensuel, au prorata à partir du mois d'achat** (par défaut ; p. ex. droit fiscal allemand) compte chaque mois à partir du mois d'achat. **Années complètes depuis la date d'achat** amortit une année à chaque anniversaire. **Une année entière pour l'année d'achat** et **Une demi-année pour l'année d'achat** comptent en années civiles. Un changement recalcule tous les objets ; les valeurs saisies à la main restent. |
 
 ## Données du club {#club-data}
 

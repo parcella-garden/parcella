@@ -1,15 +1,13 @@
 # Inventaire {#inventory}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
 L'inventaire est le registre des biens de l'association : tout ce que
 possède l'association, et les objets que des membres possèdent
 personnellement mais gardent sur le terrain de l'association. Les objets
-sont regroupés dans des catégories que vous définissez vous-même, portent
+sont regroupés dans des catégories que vous définissez vous-même, rangés dans des
+emplacements de stockage que vous définissez aussi, portent
 leur prix d'achat, leur valeur actuelle et leur coût de remplacement, et
 peuvent être prêtés aux membres avec un système simple d'emprunt et de
 retour.
@@ -22,10 +20,9 @@ retour.
 
     - **Lecture** -- voir la liste des objets, les pages des objets et
       les prêts en cours.
-    - **Écriture** -- créer, modifier et retirer des objets, gérer les
-      catégories, prêter des objets et les marquer comme retournés.
-    - **Suppression** -- supprimer définitivement des objets et des
-      catégories.
+    - **Écriture** -- créer, modifier et retirer des objets, gérer les catégories et les emplacements de stockage, prêter des objets et les marquer comme retournés.
+    - **Suppression** -- supprimer définitivement des objets, des
+      catégories et des emplacements de stockage.
 
     Le module s'active avec **Inventaire** sous
     [Activer et désactiver les modules](../administration/modules.md).
@@ -46,17 +43,19 @@ Les cartes sont repliées : un clic sur l'en-tête d'une catégorie l'ouvre, et 
 |---|---|
 | **Prêts en cours** | Ouvre la [liste de tout ce qui est actuellement prêté](#active-loans). |
 | **Gérer les catégories** | Ouvre les [catégories](#inventory-categories). Affiché seulement avec le droit d'écriture. |
+| **Gérer les emplacements** | Ouvre les [emplacements de stockage](#storage-locations). Affiché seulement avec le droit d'écriture. |
 | **Nouvel objet** | Ouvre un [formulaire d'objet](#item-form) vide. Affiché seulement avec le droit d'écriture. |
 | **Toutes les catégories** / une catégorie | N'affiche que les objets d'une catégorie. |
+| **Tous les emplacements** / un emplacement | N'affiche que les objets rangés dans un emplacement. Se combine avec le filtre des catégories. |
 | **Inclure les objets retirés** | Liste aussi les objets [retirés](#retiring-and-deleting), affichés en gris avec un badge **Retiré**. Désactivé par défaut. |
 
 | Colonne | Ce qu'elle affiche |
 |---|---|
 | **Nom** | L'objet, avec un lien vers sa page. Badges : **Retiré**, **Empruntable**. |
 | **Propriétaire** | **Propriété du club** ou **Propriété d'un membre**. |
-| **Emplacement** | L'emplacement de stockage. |
+| **Emplacement** | L'[emplacement de stockage](#storage-locations). |
 | **Quantité** | Pour les objets empruntables, disponible / possédé (par ex. **1 / 2** quand l'un des deux est prêté) ; sinon la quantité possédée. |
-| **Valeur** | La valeur actuelle de toutes les unités ensemble (valeur par pièce × quantité), si elle est saisie. Avec plus d'une unité, le calcul est affiché en dessous. |
+| **Valeur** | La valeur actuelle de toutes les unités ensemble (valeur par pièce × quantité) : la valeur saisie, sinon la valeur calculée. Avec plus d'une unité, le calcul est affiché en dessous. |
 | Bouton œil | Ouvre l'objet. |
 
 ## Page de l'objet {#item-page}
@@ -93,10 +92,16 @@ possédé/en service. » en haut.
 |---|---|
 | **Date d'achat** | Quand il a été acheté. |
 | **Prix d'achat** | Ce qu'il a coûté. |
-| **Valeur actuelle** | L'estimation actuelle du bureau, avec « au » et la date de la dernière vérification, si elle est saisie. |
+| **Valeur actuelle** | Une valeur saisie par le bureau, avec « au » et la date de la dernière vérification ; si aucune n'est saisie, la valeur calculée à partir de l'[amortissement](#depreciation), marquée « (calculée) ». Sous une valeur saisie, la valeur calculée est aussi affichée. |
 | **Coût de remplacement** | Ce que coûterait son remplacement. |
+| **Durée d'utilisation** | Le nombre d'années sur lequel l'objet est amorti. Affiché seulement si elle est saisie. |
+| **Amortissement annuel** | Prix d'achat ÷ durée d'utilisation. |
+| **Amortissement cumulé** | Tout ce qui a été amorti de la date d'achat à aujourd'hui. |
 
-Les trois montants sont par pièce. Avec plus d'une unité, le total pour toutes les unités est affiché à côté de chaque montant.
+Les deux derniers ne s'affichent que si l'objet a une durée d'utilisation, un
+prix d'achat et une date d'achat.
+
+Tous les montants sont par pièce. Avec plus d'une unité, le total pour toutes les unités est affiché à côté de chaque montant.
 
 Les champs vides affichent « - ».
 
@@ -151,7 +156,13 @@ titre **Objet d'inventaire**.
 | **Nom** | Ce qu'est l'objet. Obligatoire. |
 | **Catégorie** | L'une de vos [catégories](#inventory-categories), ou **Aucune catégorie**. |
 | **Description** | Description plus longue facultative. |
-| **Emplacement de stockage** | Où il est conservé, par ex. « Cabane à outils ». |
+| **Emplacement de stockage** | L'un de vos [emplacements de stockage](#storage-locations), ou **Aucun emplacement**. Indépendant de la catégorie. |
+
+Un objet a un seul emplacement de stockage. Si des pièces du même objet sont
+rangées à des endroits différents -- par exemple deux grils dans l'abri à
+outils et un au club-house -- saisissez un objet par endroit : « Gril » avec
+la quantité 2 dans l'abri à outils, et « Gril » avec la quantité 1 au
+club-house. Les deux peuvent être dans la même catégorie.
 
 ### Propriété {#ownership}
 
@@ -163,20 +174,36 @@ titre **Objet d'inventaire**.
 
 ### Finances {#financials_1}
 
-La valeur actuelle est saisie à la main chaque fois que quelqu'un la
-vérifie. Parcella n'amortit rien automatiquement.
+Tous les montants sont par pièce ; les totaux sont calculés à partir de la
+quantité.
 
 | Champ | Ce qu'il fait |
 |---|---|
 | **Date d'achat** | Facultatif. |
 | **Prix d'achat** | Facultatif. |
-| **Valeur actuelle** | Facultatif. Votre meilleure estimation actuelle. |
+| **Valeur actuelle** | Facultatif. Laissez vide pour utiliser la valeur calculée (voir ci-dessous) ; une valeur saisie ici l'emporte jusqu'à ce que vous vidiez le champ. |
 | **Coût de remplacement** | Facultatif. |
-| **Valeur vérifiée pour la dernière fois le** | Date facultative, pour que chacun voie à quel point la valeur actuelle est à jour. |
+| **Valeur vérifiée pour la dernière fois le** | Date facultative, pour que chacun voie à quel point une valeur saisie est à jour. |
+| **Durée d'utilisation (années)** | Facultatif, de 1 à 200. Active l'[amortissement](#depreciation). |
 
 Les montants sont uniquement des nombres : `5`, `2,50` ou `2.50`. Du
 texte, un symbole monétaire ou un montant négatif est refusé avec un
 message.
+
+#### Amortissement {#depreciation}
+
+Avec une durée d'utilisation, un prix d'achat et une date d'achat, Parcella
+amortit le prix d'achat en parts égales sur la durée d'utilisation
+(amortissement linéaire). Exemple : des panneaux de clôture achetés 500
+pièce, avec une durée d'utilisation de 50 ans, perdent 10 par panneau et par
+an. La valeur actuelle est le prix d'achat moins l'amortissement cumulé, et ne
+descend jamais en dessous de 0.
+
+La façon de compter l'année d'achat dépend de votre droit fiscal ou de votre
+comptabilité ; c'est donc un réglage du club : **Amortissement : comment
+compte l'année d'achat** sous
+[Paramètres → Inventaire](../administration/settings.md#inventory). Le mois ou
+l'année en cours compte comme amorti.
 
 ### Prêt {#lending}
 
@@ -228,6 +255,33 @@ Elle nécessite le droit d'écriture. **Retour** revient à la liste.
 Les catégories ne peuvent pas être renommées sur cette page. Pour en
 renommer une, créez la nouvelle catégorie, déplacez-y les objets en les
 modifiant, et supprimez l'ancienne.
+
+## Emplacements de stockage {#storage-locations}
+
+![Emplacements de stockage](../assets/screenshots/inventory/locations.png)
+
+**Gérer les emplacements** dans la liste de l'inventaire ouvre cette page.
+Elle nécessite le droit d'écriture. **Retour** revient à la liste. Les
+emplacements fonctionnent comme les catégories, mais indépendamment d'elles :
+un objet a une catégorie *et* un emplacement.
+
+| Champ / bouton | Ce qu'il fait |
+|---|---|
+| Nom (p. ex. « abri à outils, cave du club-house ») | Le nom du nouvel emplacement. Obligatoire ; il ne doit pas déjà exister (« Un emplacement portant ce nom existe déjà. »). |
+| **Description facultative** | Une courte description, p. ex. où se trouve la clé. |
+| **Ajouter** | Crée l'emplacement. |
+| Colonnes **Nom**, **Description** | Les emplacements existants. |
+| Bouton corbeille | Supprime l'emplacement après confirmation. Ses objets ne sont **pas** supprimés -- ils n'ont simplement plus d'emplacement. Nécessite le droit de suppression. |
+
+Les emplacements ne peuvent pas être renommés sur cette page, tout comme les
+catégories.
+
+!!! note "Si vous venez d'une version antérieure"
+    Avant la version 7.4, l'emplacement était un texte libre sur chaque objet.
+    La mise à jour transforme chaque texte différent en emplacement de
+    stockage sur cette page et y rattache les objets. Des textes à peine
+    différents (« Abri à outils » et « abri à outils ») deviennent deux
+    emplacements : déplacez les objets vers l'un d'eux et supprimez l'autre.
 
 ## Prêts en cours {#active-loans}
 

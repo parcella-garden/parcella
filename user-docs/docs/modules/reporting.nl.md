@@ -1,8 +1,5 @@
 # Rapportages {#reporting}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -50,21 +47,28 @@ grafieken over aanmelders vragen **Aanmelders**, de grafieken over
 werkuren vragen **Werktijdenbeheer**, en de grafiek over elektriciteit
 vraagt **Elektriciteitsbeheer**.
 
+De helpdeskgrafiek vraagt de module **Support (helpdesk)** en een helpdesk
+waaruit Parcella gesprekken kan opvragen (zie
+[Integraties](../administration/integrations.md#support-helpdesk)).
+
 ## De grafieken {#the-charts}
 
 | Grafiek | Wat ze telt |
 |---|---|
 | **Leden per generatie** | Taartdiagram van de actieve leden van vandaag per geboortejaar: **Stille generatie (tot 1945)**, **Babyboomers (1946–1964)**, **Generatie X (1965–1980)**, **Millennials (1981–1996)**, **Generatie Z (1997–2012)**, **Generatie Alfa (vanaf 2013)**. Leden zonder geboortedatum vallen weg; de notitie zegt hoeveel. |
 | **Leden per jaar** | Lijngrafiek van het aantal **Leden** in elk jaar: iedereen van wie de datum „lid sinds“ op of vóór het einde van dat jaar ligt en die toen nog niet was vertrokken. Leden zonder datum van toetreding worden in elk jaar meegeteld; de notitie zegt hoeveel. |
+| **Leden naar e-mailtoestemming** | Taartdiagram van de huidige actieve leden naar het veld **Mag informatie per e-mail ontvangen**: **Mag e-mail ontvangen, adres bekend**, **Mag e-mail ontvangen, geen adres bekend** (ze zijn niet per e-mail te bereiken) en **Geen e-mailtoestemming**. |
 | **Opgezegde tuinen per jaar** | Staafdiagram van **Beëindigde pachten** per jaar: elke huur waarvan de einddatum in dat jaar valt, ook einddatums die al voor later dit jaar zijn ingesteld. Een tuin die van de ene huurder naar de volgende gaat, telt als één beëindigde huur. |
 | **Aanmeldingen per kwartaal** | Staafdiagram van nieuwe **Aanmeldingen** naar aanmeldingsdatum, voor elk kwartaal van vorig jaar en dit jaar. |
 | **Aanmeldingen per jaar** | Hetzelfde per jaar. |
 | **Werkuren per jaar** | Gestapelde staven voor elk jaar met een werkurenconfiguratie. Elke tuin (of elk lid, zie hieronder) wordt in precies één groep geteld, gecontroleerd in deze volgorde: **Vrijgesteld**, **Betaalt de bijdrage (uren tekort)**, **Voldaan met peterschap**, **Voldaan met werkdagen**. In jaren waarin de werkuren per lid in plaats van per tuin verschuldigd waren, zegt de notitie „In ... per lid in plaats van per tuin geteld.“ |
 | **Urenoverdrachten per jaar** | Twee staven per jaar: het aantal **Overdrachten** van uren, en het totaal aan **Overgedragen uren**. |
 | **Tuinen met stroom** | Taartdiagram van de actieve tuinen van vandaag **Met stroomaansluiting** (minstens één elektriciteitsmeter op de tuin) en **Zonder stroomaansluiting**. |
+| **Nieuwe helpdesktickets per kwartaal** | Staafdiagram van **Tickets** die in de helpdesk binnenkwamen, naar de datum van binnenkomst, van het eerste kwartaal met een ticket (hoogstens 10 jaar terug) tot het huidige kwartaal. Tickets die als spam zijn gemarkeerd (door het filter van de helpdesk of met de hand) of verwijderd zijn, tellen niet mee. Direct na een update kan bij oudere tickets de datum van binnenkomst nog ontbreken; de notitie zegt bij hoeveel, en de volgende synchronisatie met de helpdesk vult die in. |
 
 !!! note "Om rekening mee te houden"
-    - **Leden per generatie** en **Tuinen met stroom** tonen alleen
+    - **Leden per generatie**, **Leden naar e-mailtoestemming** en
+      **Tuinen met stroom** tonen alleen
       vandaag. Parcella bewaart geen momentopnamen, dus het kan niet
       zeggen hoe dit er in een eerder jaar uitzag.
     - Een lid dat is verwijderd (in plaats van een einddatum te krijgen),

@@ -1,8 +1,5 @@
 # Integracje {#integrations}
 
-!!! warning "Jeszcze nie zaktualizowano"
-    Ta strona opisuje starszą wersję. Aktualna jest wersja angielska (język zmienisz u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -186,7 +183,7 @@ na stronie tworzy tam nowe zgłoszenia.
 
 | Helpdesk | Pola | Uwagi |
 |---|---|---|
-| **FreeScout** | **Adres FreeScout** *, **Klucz API** *, **ID skrzynki** (domyślnie 1) | Wszystko działa. Wymaga modułu FreeScout *API & Webhooks*. |
+| **FreeScout** | **Adres FreeScout** *, **Klucz API** *, **ID skrzynki** (domyślnie 1), **ID użytkownika (agenta)** | Wszystko działa. Wymaga modułu FreeScout *API & Webhooks*. ID użytkownika (agenta) jest potrzebne tylko do zamykania lub odkładania zgłoszeń, gdy trafiają na tablicę zadań. |
 | **Zammad** | **Adres Zammad** *, **Token dostępu** *, **Grupa dla nowych zgłoszeń** * | Wszystko działa. |
 | **Znuny / OTRS** | **Adres usługi sieciowej** *, **Login agenta** *, **Hasło** *, **Kolejka dla nowych zgłoszeń** *, **Adres interfejsu agenta** | Bez zmiany nazw klientów. Usługę sieciową Parcelli trzeba raz zaimportować do Znuny. |
 | **osTicket** | **Adres osTicket** *, **Klucz API** * | Działa tylko formularz kontaktowy na stronie; czytanie i odpowiadanie odbywa się w osTicket. |
@@ -195,6 +192,18 @@ na stronie tworzy tam nowe zgłoszenia.
 
 Podpowiedź pod każdym polem mówi, gdzie w helpdesku znaleźć klucz lub
 token. Włącz też moduł **Wsparcie (helpdesk)**.
+
+### Przenoszenie długo trwających zgłoszeń na tablicę zadań {#move-long-running-tickets}
+
+| Pole / przycisk | Do czego służy |
+|---|---|
+| **Dni bez aktualizacji** | Po tylu dniach bez aktualizacji otwarta rozmowa staje się kartą na tablicy zadań, jeden raz. 0 lub puste = wyłączone. |
+| **Lista zadań** | Lista, na którą trafiają karty. |
+| **Następnie w helpdesku** | **Pozostaw zgłoszenie bez zmian**, **Zamknij zgłoszenie** lub **Ustaw zgłoszenie jako oczekujące**. Zamykanie i odkładanie działa tylko z FreeScout i tylko z wypełnionym polem **ID użytkownika (agenta)** (w ustawieniach połączenia powyżej, zapisywanych ich własnym przyciskiem **Zapisz**); w innym razie zgłoszenie pozostaje bez zmian. |
+| **Zapisz ustawienia przekazania** | Zapisuje te trzy ustawienia. Zapamiętuje też adres, pod którym używasz Parcelli, na potrzeby linku do karty w notatkach helpdesku, więc zapisz raz spod adresu, którego używa zarząd. |
+
+Odpowiedzi nadal pisze się w helpdesku: zob.
+[Wsparcie](../modules/support.md#long-running-requests).
 
 ## Nextcloud Deck {#nextcloud-deck}
 

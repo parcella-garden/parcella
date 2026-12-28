@@ -1,8 +1,5 @@
 # Percelen {#parcels}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (taal wisselt u bovenaan).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -51,6 +48,11 @@ Open **Percelen** in het hoofdmenu. De lijst toont elk perceel,
 gesorteerd op perceelnummer -- ook verwijderde, tenzij u op status
 filtert.
 
+Een lange lijst is verdeeld in pagina's van 100 percelen, met **Vorige** en
+**Volgende** onder de tabel. De zoekopdracht en het statusfilter blijven staan
+terwijl u bladert, en **Terug** op een perceelpagina brengt u naar de pagina
+van de lijst waar dat perceel staat.
+
 ### Knoppen bovenaan {#buttons-at-the-top}
 
 | Knop | Wat het doet |
@@ -65,8 +67,9 @@ filtert.
 |---|---|
 | **Zoek perceelnummer…** | Vindt percelen waarvan het perceelnummer de tekst bevat. Om een perceel op de naam van de huurder te vinden, zoekt u in de [ledenlijst](members.md#search-and-filters). |
 | **Alle statussen** | Toont alleen percelen met de gekozen status. Werkt zodra u het wijzigt. |
+| **– eigen veld –** | Alleen zichtbaar zodra er een [eigen veld](../administration/custom-fields.md) bestaat. Kies een veld en dan wat u zoekt: **ja**/**nee** voor een ja/nee-veld of groep (bijv. alle percelen met een zwembad), **ingevuld**/**leeg** voor de andere typen, een van de keuzes, of een tekst die in het veld moet staan. Werkt samen met de andere filters, dus ook **Alle … resultaten van het filter selecteren**, de export en **Schrijf naar de pachters** gebruiken het. |
 | **Zoeken** | Past de zoektekst toe. |
-| **Resetten** | Wist zoektekst en statusfilter. Alleen zichtbaar zolang er een actief is. |
+| **Resetten** | Wist zoektekst, statusfilter en het filter op een eigen veld. Alleen zichtbaar zolang er een actief is. |
 
 Net als in de ledenlijst houden **Vorige**, **Volgende** en **Terug** op
 een perceelpagina het filter vast waar u vandaan kwam.
@@ -82,7 +85,7 @@ een perceelpagina het filter vast waar u vandaan kwam.
 | **Huurder** | De huidige huurders. Klik op een naam om het lid te openen. Eerdere en toekomstige huurders staan hier niet. |
 | Oogknop | Opent de perceelpagina. |
 
-Onderaan staat het aantal percelen in de lijst en, als oppervlakten zijn
+Onderaan staat het aantal percelen in de lijst (op alle pagina's) en, als oppervlakten zijn
 vastgelegd, hun totale oppervlakte -- handig om een gefilterde selectie
 te controleren, bijv. de totale oppervlakte van alle actieve percelen.
 
@@ -94,7 +97,8 @@ sturen aan de mensen die ze huren.
 
 | Knop | Wat het doet |
 |---|---|
-| **Alles selecteren** | Vinkt elk perceel in de huidige lijst aan. |
+| **Alles selecteren** | Vinkt elk perceel op de huidige pagina aan. |
+| **Alle *N* resultaten van het filter selecteren** | Alleen zichtbaar als de lijst meer dan één pagina heeft, nadat u op **Alles selecteren** hebt geklikt. Selecteert elk perceel dat de zoekopdracht en de filters vinden, op alle pagina's. De teller toont dan „Alle *N* geselecteerd“. |
 | **Niets selecteren** | Wist alle vinkjes. |
 | ***N* geselecteerd** | Telt de aangevinkte percelen. |
 | **Selectie exporteren** | Downloadt het CSV-bestand (zie hieronder) met alleen de aangevinkte percelen. Uitgeschakeld tot u er een aanvinkt. |
@@ -122,8 +126,9 @@ algemene ledenvergadering) gebruikt u de [ledenlijst](members.md).
 
 **CSV-export** downloadt een bestand `parcels.csv`, gescheiden door
 puntkomma's, met *elk* perceel -- zoektekst en statusfilter tellen niet
-mee. **Selectie exporteren** (hierboven) schrijft hetzelfde bestand met
-alleen de aangevinkte percelen. De kolomkoppen zijn Duits, zodat het
+mee. **Selectie exporteren** (hierboven) schrijft hetzelfde bestand met alleen de aangevinkte percelen of, na **Alle
+*N* resultaten van het filter selecteren**, met elk perceel dat bij het filter
+past. De kolomkoppen zijn Duits, zodat het
 bestand opnieuw kan worden geïmporteerd:
 
 Gartennummer (perceelnummer), Fläche (qm) (oppervlakte), Breitengrad
@@ -136,6 +141,9 @@ Gartennummer (perceelnummer), Fläche (qm) (oppervlakte), Breitengrad
   puntkomma's; wie als factuuradres is gemarkeerd, staat eerst en heeft
   een `*` achter de naam.
   <!-- TODO(verify): the members column includes former tenants as well, not only current ones. -->
+- Daarna volgt één kolom per [eigen veld](../administration/custom-fields.md),
+  met de naam ervan als kop (een veld in een groep als „Groep: Veld“); ja/nee
+  als „Ja“ of „Nein“.
 
 ## Percelen importeren uit een CSV-bestand {#importing-parcels-from-a-csv-file}
 
@@ -175,11 +183,20 @@ de kop en de eerste vijf gegevensrijen.
 | **Importeren** | Importeert de rijen en brengt u terug naar de perceellijst. **Perceelnummer** moet aan een kolom gekoppeld zijn, anders krijgt u „Koppel eerst de kolom met het perceelnummer voordat u importeert.“ |
 | **Terug** | Terug naar de perceellijst zonder te importeren. |
 
+Ook uw [eigen velden](../administration/custom-fields.md) staan in de
+keuzelijsten; een kolom met de naam of sleutel van een veld als kop (bijv.
+„Zwembad: Diameter“) is al gekozen.
+
 ### Wat er bij het importeren gebeurt {#what-happens-on-import}
 
 - Perceelnummers worden in hoofdletters gezet, net als in het formulier.
 - Een rij waarvan het perceelnummer **al bestaat, wordt overgeslagen**
-  -- bestaande percelen worden door een import nooit gewijzigd.
+  -- de eigen gegevens van het perceel worden door een import nooit gewijzigd. De
+  [eigen velden](../administration/custom-fields.md) worden *wel* uit het
+  bestand ingevuld, handig bij een inventarisatie (bijv. van alle zwembaden).
+  Alleen ingevulde cellen wijzigen een waarde; een ingevuld veld van een groep
+  vinkt de groep aan, en „Nein“ in de kolom van een groep wist de velden
+  ervan.
 - Een rij zonder perceelnummer wordt genegeerd.
 - Oppervlakte, breedtegraad en lengtegraad mogen een decimale punt of
   komma gebruiken. Een waarde die geen getal is, blijft leeg.
@@ -188,8 +205,10 @@ de kop en de eerste vijf gegevensrijen.
   **actief**.
 
 De perceellijst toont daarna een samenvatting zoals „40 geïmporteerd, 2
-overgeslagen.“, plus hoeveel rijen zijn genegeerd omdat ze geen
-perceelnummer hadden.
+overgeslagen.“, plus hoeveel rijen zijn genegeerd omdat ze geen perceelnummer hadden, hoeveel
+bestaande percelen waarden in eigen velden kregen, en welke rijen een waarde
+hadden die niet bij een eigen veld paste (bijv. „Regel 4: 'Diameter' moet een
+getal zijn.“).
 
 ## Perceelpagina {#parcel-page}
 
@@ -205,7 +224,7 @@ er is gewijzigd.
 |---|---|
 | **Bewerken** | Opent het [bewerkformulier](#new-parcel-and-edit-parcel). Vraagt schrijfrecht. |
 | **Vorige** / **Volgende** | Springt naar het vorige of volgende perceel in de lijst waar u vandaan kwam. U kunt ook ++ctrl+left++ en ++ctrl+right++ gebruiken (niet terwijl u in een veld typt). |
-| **Terug** | Terug naar de perceellijst, met uw filter. |
+| **Terug** | Terug naar de perceellijst, met uw filter, op de pagina waar dit perceel staat. |
 
 ### Perceeldetails {#parcel-details}
 
@@ -223,6 +242,14 @@ er is gewijzigd.
 Onder de details toont een kaart **Processen** de
 [processen](processes.md) over dit perceel, als die module aan staat en
 u processen mag zien. **Proces starten** start er een nieuw.
+
+### Verdere gegevens {#further-details}
+
+Zichtbaar tussen de perceeldetails en de processen, zodra er
+[eigen velden](../administration/custom-fields.md) bestaan: de eigen velden
+die bij dit perceel een waarde hebben. Een groep (bijv. **Zwembad**) staat er
+alleen als die is aangevinkt, met de velden eronder. De waarden wijzigt u in
+het perceelformulier.
 
 ### Huidige huurders {#current-tenants}
 
@@ -349,14 +376,15 @@ de huidige map wordt afgesloten en welke map op die dag overneemt.
 ### Wijzigingsgeschiedenis {#change-history}
 
 Alleen zichtbaar zodra er iets is gewijzigd. Elke wijziging van het
-perceelnummer, de oppervlakte, de coördinaten, de status, de
-beëindigingsnotitie of de notities wordt vastgelegd:
+perceelnummer, de oppervlakte, de coördinaten, de status, de beëindigingsnotitie of de notities wordt vastgelegd, net als elke wijziging
+van een [eigen veld](../administration/custom-fields.md) -- via het formulier,
+de CSV-import of de API:
 
 | Kolom | Wat ze toont |
 |---|---|
 | **Tijdstempel** | Datum en tijd van de wijziging. |
-| **Veld** | De technische naam van het gewijzigde veld, bijv. *status* of *area_sqm*. |
-| **Oude waarde** / **Nieuwe waarde** | De waarde ervoor en erna. |
+| **Veld** | De technische naam van het gewijzigde veld, bijv. *status* of *area_sqm*. Een eigen veld toont zijn naam (en eenheid), bijv. **Diameter (cm)**. |
+| **Oude waarde** / **Nieuwe waarde** | De waarde ervoor en erna; een aangevinkt ja/nee-veld of een aangevinkte groep als **Ja**, een lege waarde als „–“. |
 | **Gewijzigd door** | De gebruiker die de wijziging maakte, of **Onbekend**. |
 
 Wijzigingen aan huren staan hier niet -- die ziet u in de
@@ -387,6 +415,14 @@ formulier voor een nieuw perceel.
 | **Annuleren** | Verlaat het formulier zonder op te slaan. |
 
 <!-- TODO(verify): an area or coordinate that isn't a number is silently left empty instead of showing an error. -->
+
+### Verdere gegevens {#further-details_1}
+
+Alleen zichtbaar zodra er [eigen velden](../administration/custom-fields.md)
+bestaan. Elk veld staat er met naam, eenheid en hulptekst; velden met een *
+zijn verplicht. Een groep (bijv. **Zwembad**) aanvinken toont de velden ervan;
+uitvinken wist ze bij het opslaan. Past een waarde niet, dan wordt het opslaan
+geweigerd met een melding die het veld noemt, en wordt er niets opgeslagen.
 
 ### Gevarenzone {#danger-zone}
 

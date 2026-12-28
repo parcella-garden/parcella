@@ -1,8 +1,5 @@
 # Membres {#members}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version antérieure. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -39,6 +36,13 @@ Ouvrez **Membres** dans le menu principal. La liste affiche les membres
 actifs, triés par nom puis par prénom. Le pied indique combien de
 membres figurent actuellement dans la liste.
 
+Une longue liste est répartie en pages de 100 membres. Sous le tableau,
+**Précédente** et **Suivante** changent de page, « Page 2 sur 17 » indique où
+vous êtes, et « 101–200 sur 1612 » quels membres vous voyez. La recherche et
+les filtres restent en place d'une page à l'autre. Quand vous revenez de la
+page d'un membre avec **Retour**, vous arrivez sur la page de la liste où se
+trouve ce membre.
+
 ### Boutons en haut {#buttons-at-the-top}
 
 | Bouton | Ce qu'il fait |
@@ -59,6 +63,7 @@ membres figurent actuellement dans la liste.
 | **Actifs confirmés uniquement** | N'affiche que les membres actifs qui ont une date **Membre depuis**. Les membres sans date de début (affichés comme *en attente*) sont laissés de côté. |
 | **Consentement e-mail = oui uniquement** | N'affiche que les membres qui ont coché **Peut recevoir des informations par e-mail**. |
 | Liste déroulante des étiquettes (**Toutes les étiquettes**) | N'affiche que les membres ayant l'étiquette choisie. La liste apparaît dès qu'au moins une étiquette existe. Vous pouvez filtrer sur une seule étiquette à la fois. |
+| **– champ personnalisé –** | Affiché seulement dès qu'un [champ personnalisé](../administration/custom-fields.md) existe. Choisissez un champ, puis à côté ce qu'il faut chercher : **oui**/**non** pour un champ oui/non ou un groupe, **renseigné**/**vide** pour les autres types, l'un des choix, ou un texte que le champ doit contenir. Se combine avec tous les autres filtres ; **Sélectionner les … résultats du filtre**, l'export et **Écrire à la sélection** en tiennent donc aussi compte. |
 | **Rechercher** | Applique le texte de recherche. Les cases à cocher et la liste des étiquettes s'appliquent dès que vous les changez. |
 | **Réinitialiser** | Efface tous les filtres. Affiché seulement tant qu'un filtre est actif. |
 
@@ -101,22 +106,25 @@ acceptent les informations par e-mail, puis en cocher 12.
 
 | Bouton | Ce qu'il fait |
 |---|---|
-| **Tout sélectionner** | Coche chaque membre de la liste actuelle. |
+| **Tout sélectionner** | Coche chaque membre de la page actuelle. |
+| **Sélectionner les *N* résultats du filtre** | Affiché seulement quand la liste a plus d'une page, après un clic sur **Tout sélectionner**. Sélectionne tous les membres trouvés par le filtre, sur toutes les pages. Le compteur affiche alors « Les *N* sont sélectionnés ». |
 | **Tout désélectionner** | Efface toutes les coches. |
 | ***N* sélectionné(s)** | Compte les membres cochés. |
 | **Exporter la sélection** | Télécharge un fichier CSV avec seulement les membres cochés. Désactivé tant que vous n'avez coché personne. |
 | **Écrire à la sélection** | Démarre une nouvelle annonce adressée seulement aux membres cochés. Affiché seulement tant que le module **Annonces** est activé, et seulement aux membres du bureau et aux administrateurs. |
 
-!!! warning "Les coches sont perdues quand vous changez le filtre"
+!!! warning "Les coches sont perdues quand vous changez de filtre ou de page"
     Changer la recherche, une case à cocher ou la liste des étiquettes
-    recharge la page, et vos coches disparaissent. Réglez d'abord le
-    filtre, puis cochez.
+    recharge la page, et vos coches disparaissent. Passer à une autre
+    page a le même effet. Réglez d'abord le filtre, puis cochez. Pour un
+    grand groupe, affinez le filtre (ou donnez une étiquette aux membres et
+    filtrez dessus) et utilisez **Sélectionner les *N* résultats du filtre**
+    au lieu de cocher ligne par ligne.
 
 Quand vous suivez le lien vers la liste des membres depuis une annonce
 envoyée à des membres choisis, la liste n'affiche que ces membres avec
 l'avis « Seuls les *N* membres sélectionnés sont affichés. » Cliquez sur
-**Afficher toute la liste** pour revenir à la liste normale. Vous pouvez
-choisir jusqu'à 2 000 membres à la fois.
+**Afficher toute la liste** pour revenir à la liste normale.
 
 ### Export CSV {#csv-export}
 
@@ -137,6 +145,11 @@ Parzellen, Notizen, Tags.
   une traduction.
 - Le fait qu'un membre refuse les cadeaux d'anniversaire n'est pas
   exporté.
+
+Viennent ensuite une colonne par
+[champ personnalisé](../administration/custom-fields.md), avec son libellé en
+en-tête (un champ d'un groupe sous la forme « Groupe: Champ ») ; oui/non est
+écrit « Ja » ou « Nein ».
 
 !!! tip
     L'export correspond toujours à ce qui est à l'écran. Pour exporter
@@ -197,6 +210,12 @@ colonne se trouve une liste déroulante.
 | Liste déroulante par colonne | Choisissez le champ Parcella auquel appartient cette colonne : **Prénom**, **Nom**, **Rue**, **Code postal**, **Ville**, **Date de naissance**, **IBAN**, **Membre depuis**, **Membre jusqu'au**, **Notifications par e-mail**, **Adresses e-mail**, **Numéros de téléphone**, **Notes** -- ou **— Ignorer —** pour sauter la colonne. Parcella présélectionne un champ quand il reconnaît l'en-tête (en anglais ou en allemand, par ex. « Nachname » ou « Last name »). |
 | **Importer** | Importe les lignes et vous ramène à la liste des membres. **Prénom** et **Nom** doivent chacun être associés à une colonne, sinon vous obtenez « Veuillez associer les colonnes du prénom et du nom avant d'importer. » |
 | **Retour** | Revient à la liste des membres sans rien importer. |
+
+Vos [champs personnalisés](../administration/custom-fields.md) figurent aussi
+dans les listes déroulantes ; une colonne dont l'en-tête est le libellé ou la
+clé d'un champ est présélectionnée. Seules les cellules remplies modifient une
+valeur ; un champ rempli d'un groupe coche le groupe, et « Nein » dans la
+colonne d'un groupe efface ses champs.
 
 ### Ce qui se passe à l'import {#what-happens-on-import}
 
@@ -260,7 +279,7 @@ d'ajouter directement des numéros de téléphone, des adresses e-mail, des
 |---|---|
 | **Modifier** | Ouvre le [formulaire de modification](#new-member-and-edit-member). Nécessite le droit d'écriture. |
 | **Précédent** / **Suivant** | Passe au membre précédent ou suivant *dans la liste d'où vous venez*, avec le même filtre. Vous pouvez aussi appuyer sur ++ctrl+left++ et ++ctrl+right++ (pas pendant la saisie dans un champ). Sur un Mac, ces touches peuvent être prises par le système pour changer de bureau. |
-| **Retour** | Revient à la liste des membres, avec votre filtre. |
+| **Retour** | Revient à la liste des membres, avec votre filtre, sur la page de la liste où se trouve ce membre. |
 
 ### Données principales {#master-data}
 
@@ -283,6 +302,14 @@ tous les membres qui l'ont.
 Retirer une étiquette d'un membre ne laisse pas d'entrée dans
 l'historique : les étiquettes servent à retrouver des personnes, ce ne
 sont pas des archives de l'association.
+
+### Autres informations {#further-details}
+
+Affiché seulement dès que des
+[champs personnalisés](../administration/custom-fields.md) existent : les
+champs personnalisés qui ont une valeur pour ce membre. Un groupe n'apparaît
+que s'il est coché, avec ses champs en dessous. Modifiez les valeurs dans le
+formulaire du membre.
 
 ### Numéros de téléphone et adresses e-mail {#phone-numbers-and-email-addresses}
 
@@ -424,6 +451,16 @@ partent à cette adresse.
 |---|---|
 | Cases d'étiquettes | Une case par étiquette existante. Cochez ou décochez pour l'ajouter ou la retirer. Affiché seulement une fois que des étiquettes existent. |
 | **Nouvelles étiquettes, séparées par des virgules** | Tapez de nouvelles étiquettes, séparées par des virgules, par ex. « responsable de l'eau, équipe haies ». Un nom qui existe déjà est réutilisé. |
+
+### Autres informations {#further-details_1}
+
+Affiché seulement dès que des
+[champs personnalisés](../administration/custom-fields.md) existent. Chaque
+champ apparaît avec son libellé, son unité et son texte d'aide ; les champs
+marqués * sont obligatoires. Cocher un groupe affiche ses champs ; le décocher
+les efface à l'enregistrement. Si une valeur ne convient pas (par ex. du texte
+dans un champ numérique), l'enregistrement est refusé avec un message qui
+nomme le champ, et rien n'est enregistré.
 
 ### Enregistrer {#saving}
 

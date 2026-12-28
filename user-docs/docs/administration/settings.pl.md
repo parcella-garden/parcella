@@ -1,8 +1,5 @@
 # Ustawienia stowarzyszenia {#club-settings}
 
-!!! warning "Jeszcze nie zaktualizowano"
-    Ta strona opisuje starszą wersję. Aktualna jest wersja angielska (zmień język u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -109,6 +106,12 @@ Istotne tylko, gdy korzystasz z modułu [Kandydaci](../modules/applicants.md).
 | Pole | Do czego służy |
 |---|---|
 | **Przechowuj wpisy dziennika e-maili (dni)** | Jak długo [Dziennik e-maili](email-log.md) przechowuje wpisy. Starsze są usuwane automatycznie, bo adresy odbiorców to dane osobowe. Domyślnie 90 dni, możliwe od 1 do 3650. |
+
+## Inwentarz {#inventory}
+
+| Pole | Do czego służy |
+|---|---|
+| **Amortyzacja: jak liczy się rok zakupu** | Dla [przedmiotów z okresem użytkowania](../modules/inventory.md#depreciation). **Miesięcznie, proporcjonalnie od miesiąca zakupu** (domyślnie; np. niemieckie prawo podatkowe) liczy każdy miesiąc od miesiąca zakupu. **Pełne lata od daty zakupu** odpisuje rok w każdą rocznicę. **Pełny rok za rok zakupu** i **Pół roku za rok zakupu** liczą lata kalendarzowe. Zmiana przelicza wszystkie przedmioty; wartości wpisane ręcznie zostają. |
 
 ## Dane stowarzyszenia {#club-data}
 

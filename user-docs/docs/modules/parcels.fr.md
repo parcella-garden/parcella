@@ -1,8 +1,5 @@
 # Parcelles {#parcels}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version antérieure. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -54,6 +51,11 @@ Ouvrez **Parcelles** dans le menu principal. La liste affiche chaque
 parcelle, triée par numéro -- y compris les parcelles supprimées, sauf si
 vous filtrez par statut.
 
+Une longue liste est répartie en pages de 100 parcelles, avec **Précédente**
+et **Suivante** sous le tableau. La recherche et le filtre de statut restent
+en place d'une page à l'autre, et **Retour** sur la page d'une parcelle ramène
+à la page de la liste où elle se trouve.
+
 ### Boutons en haut {#buttons-at-the-top}
 
 | Bouton | Ce qu'il fait |
@@ -68,8 +70,9 @@ vous filtrez par statut.
 |---|---|
 | **Rechercher un numéro de parcelle…** | Trouve les parcelles dont le numéro contient le texte. Pour trouver une parcelle par le nom de son locataire, cherchez plutôt dans la [liste des membres](members.md#search-and-filters). |
 | **Tous les statuts** | N'affiche que les parcelles au statut choisi. S'applique dès que vous le changez. |
+| **– champ personnalisé –** | Affiché seulement dès qu'un [champ personnalisé](../administration/custom-fields.md) existe. Choisissez un champ, puis ce qu'il faut chercher : **oui**/**non** pour un champ oui/non ou un groupe (par ex. toutes les parcelles avec piscine), **renseigné**/**vide** pour les autres types, l'un des choix, ou un texte que le champ doit contenir. Se combine avec les autres filtres ; **Sélectionner les … résultats du filtre**, l'export et **Écrire aux locataires** en tiennent donc aussi compte. |
 | **Rechercher** | Applique le texte de recherche. |
-| **Réinitialiser** | Efface la recherche et le filtre de statut. Affiché seulement tant que l'un d'eux est actif. |
+| **Réinitialiser** | Efface la recherche, le filtre de statut et le filtre de champ personnalisé. Affiché seulement tant que l'un d'eux est actif. |
 
 Comme dans la liste des membres, **Précédent**, **Suivant** et
 **Retour** sur la page d'une parcelle conservent le filtre d'où vous
@@ -86,7 +89,7 @@ venez.
 | **Locataire** | Les locataires actuels. Cliquez sur un nom pour ouvrir le membre. Les anciens locataires et ceux à venir ne sont pas affichés ici. |
 | Bouton œil | Ouvre la page de la parcelle. |
 
-Le pied indique le nombre de parcelles de la liste et, si des superficies
+Le pied indique le nombre de parcelles de la liste (sur toutes les pages) et, si des superficies
 sont enregistrées, leur superficie totale -- pratique pour vérifier une
 sélection filtrée, par ex. la superficie totale de toutes les parcelles
 actives.
@@ -99,7 +102,8 @@ conduite d'eau -- et envoyer un avis aux personnes qui les louent.
 
 | Bouton | Ce qu'il fait |
 |---|---|
-| **Tout sélectionner** | Coche chaque parcelle de la liste actuelle. |
+| **Tout sélectionner** | Coche chaque parcelle de la page actuelle. |
+| **Sélectionner les *N* résultats du filtre** | Affiché seulement quand la liste a plus d'une page, après un clic sur **Tout sélectionner**. Sélectionne toutes les parcelles trouvées par la recherche et les filtres, sur toutes les pages. Le compteur affiche alors « Les *N* sont sélectionnés ». |
 | **Tout désélectionner** | Efface toutes les coches. |
 | ***N* sélectionné(s)** | Compte les parcelles cochées. |
 | **Exporter la sélection** | Télécharge le fichier CSV (voir ci-dessous) avec seulement les parcelles cochées. Désactivé tant que vous n'en avez coché aucune. |
@@ -130,7 +134,9 @@ Pour les messages aux membres (nouvelles de l'association, convocations
 **Export CSV** télécharge un fichier appelé `parcels.csv`, séparé par des
 points-virgules, avec *toutes* les parcelles -- la recherche et le filtre
 de statut ne s'appliquent pas. **Exporter la sélection** (ci-dessus)
-écrit le même fichier avec seulement les parcelles cochées. Les en-têtes
+écrit le même fichier avec seulement les parcelles cochées ou, après
+**Sélectionner les *N* résultats du filtre**, avec toutes celles qui
+correspondent au filtre. Les en-têtes
 de colonnes sont en allemand, pour que le fichier puisse être
 réimporté :
 
@@ -145,6 +151,10 @@ Notizen (notes).
   des points-virgules, ceux marqués comme adresse de facturation en
   premier et avec un `*` après leur nom.
   <!-- TODO(verify): the members column includes former tenants as well, not only current ones. -->
+- Viennent ensuite une colonne par
+  [champ personnalisé](../administration/custom-fields.md), avec son libellé
+  en en-tête (un champ d'un groupe sous la forme « Groupe: Champ ») ; oui/non
+  est écrit « Ja » ou « Nein ».
 
 ## Importer des parcelles depuis un fichier CSV {#importing-parcels-from-a-csv-file}
 
@@ -186,12 +196,20 @@ fichier avec son en-tête et les cinq premières lignes de données.
 | **Importer** | Importe les lignes et revient à la liste des parcelles. **Numéro de parcelle** doit être associé à une colonne, sinon vous obtenez « Veuillez associer la colonne du numéro de parcelle avant d'importer. » |
 | **Retour** | Revient à la liste des parcelles sans importer. |
 
+Vos [champs personnalisés](../administration/custom-fields.md) figurent aussi
+dans les listes déroulantes ; une colonne dont l'en-tête est le libellé ou la
+clé d'un champ (par ex. « Piscine: Diamètre ») est présélectionnée.
+
 ### Ce qui se passe à l'import {#what-happens-on-import}
 
 - Les numéros de parcelle sont mis en majuscules, comme dans le
   formulaire.
-- Une ligne dont le numéro de parcelle **existe déjà est ignorée** -- les
-  parcelles existantes ne sont jamais modifiées par un import.
+- Une ligne dont le numéro de parcelle **existe déjà est ignorée** -- les données propres à la parcelle ne sont jamais modifiées par un import. Ses
+  [champs personnalisés](../administration/custom-fields.md) sont en revanche
+  *complétés* à partir du fichier, ce qui est pratique pour un recensement
+  (par ex. des piscines). Seules les cellules remplies modifient une valeur ;
+  un champ rempli d'un groupe coche le groupe, et « Nein » dans la colonne
+  d'un groupe efface ses champs.
 - Une ligne sans numéro de parcelle est ignorée.
 - La superficie, la latitude et la longitude peuvent utiliser un point
   ou une virgule décimale. Une valeur qui n'est pas un nombre est laissée
@@ -201,8 +219,10 @@ fichier avec son en-tête et les cinq premières lignes de données.
   vide, devient **actif**.
 
 La liste des parcelles affiche ensuite un résumé comme « 40 importé(s),
-2 ignoré(s) », plus le nombre de lignes ignorées faute de numéro de
-parcelle.
+2 ignoré(s) », plus le nombre de lignes ignorées faute de numéro de parcelle, le nombre de
+parcelles existantes ayant reçu des valeurs de champs personnalisés, et les
+lignes dont une valeur ne convenait pas à un champ personnalisé (par ex.
+« Ligne 4 : « Diamètre » doit être un nombre. »).
 
 ## Page de la parcelle {#parcel-page}
 
@@ -218,7 +238,7 @@ l'occupait avant et ce qui a changé.
 |---|---|
 | **Modifier** | Ouvre le [formulaire de modification](#new-parcel-and-edit-parcel). Nécessite le droit d'écriture. |
 | **Précédent** / **Suivant** | Passe à la parcelle précédente ou suivante dans la liste d'où vous venez. Vous pouvez aussi appuyer sur ++ctrl+left++ et ++ctrl+right++ (pas pendant la saisie dans un champ). |
-| **Retour** | Revient à la liste des parcelles, avec votre filtre. |
+| **Retour** | Revient à la liste des parcelles, avec votre filtre, sur la page de la liste où se trouve cette parcelle. |
 
 ### Détails de la parcelle {#parcel-details}
 
@@ -237,6 +257,14 @@ Sous les détails, une carte **Procédures** liste les
 [procédures](processes.md) concernant cette parcelle, si ce module est
 activé et que vous pouvez voir les procédures. **Démarrer une
 procédure** en démarre une nouvelle.
+
+### Autres informations {#further-details}
+
+Affiché entre les détails de la parcelle et les processus, dès que des
+[champs personnalisés](../administration/custom-fields.md) existent : les
+champs personnalisés qui ont une valeur pour cette parcelle. Un groupe (par ex.
+**Piscine**) n'apparaît que s'il est coché, avec ses champs en dessous.
+Modifiez les valeurs dans le formulaire de la parcelle.
 
 ### Locataires actuels {#current-tenants}
 
@@ -365,13 +393,15 @@ prendra le relais ce jour-là.
 
 Affiché seulement une fois que quelque chose a été modifié. Chaque
 changement du numéro de parcelle, de la superficie, des coordonnées, du
-statut, de la note de résiliation ou des notes est enregistré :
+statut, de la note de résiliation ou des notes est enregistré, tout comme chaque
+changement d'un [champ personnalisé](../administration/custom-fields.md) --
+par le formulaire, l'import CSV ou l'API :
 
 | Colonne | Ce qu'elle affiche |
 |---|---|
 | **Horodatage** | Date et heure du changement. |
-| **Champ** | Le nom technique du champ modifié, par ex. *status* ou *area_sqm*. |
-| **Ancienne valeur** / **Nouvelle valeur** | La valeur avant et après. |
+| **Champ** | Le nom technique du champ modifié, par ex. *status* ou *area_sqm*. Un champ personnalisé affiche son libellé (et son unité), par ex. **Diamètre (cm)**. |
+| **Ancienne valeur** / **Nouvelle valeur** | La valeur avant et après ; un oui/non ou un groupe coché s'affiche **Oui**, une valeur vide « – ». |
 | **Modifié par** | L'utilisateur qui a fait le changement, ou **Inconnu**. |
 
 Les changements de baux n'apparaissent pas ici -- ils figurent dans les
@@ -402,6 +432,16 @@ quelques champs de plus que celui de nouvelle parcelle.
 | **Annuler** | Quitte sans enregistrer. |
 
 <!-- TODO(verify): an area or coordinate that isn't a number is silently left empty instead of showing an error. -->
+
+### Autres informations {#further-details_1}
+
+Affiché seulement dès que des
+[champs personnalisés](../administration/custom-fields.md) existent. Chaque
+champ apparaît avec son libellé, son unité et son texte d'aide ; les champs
+marqués * sont obligatoires. Cocher un groupe (par ex. **Piscine**) affiche
+ses champs ; le décocher les efface à l'enregistrement. Si une valeur ne
+convient pas, l'enregistrement est refusé avec un message qui nomme le champ,
+et rien n'est enregistré.
 
 ### Zone de danger {#danger-zone}
 

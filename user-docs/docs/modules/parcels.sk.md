@@ -1,8 +1,5 @@
 # Parcely {#parcels}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka opisuje starší stav. Aktuálna je anglická verzia (jazyk prepnete hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
@@ -49,6 +46,11 @@ Otvorte **Parcely** v hlavnom menu. Zoznam ukazuje každú parcelu,
 zoradenú podľa čísla parcely -- vrátane vymazaných, pokiaľ nefiltrujete
 podľa stavu.
 
+Dlhý zoznam je rozdelený na stránky po 100 parcelách, s tlačidlami
+**Predchádzajúca** a **Ďalšia** pod tabuľkou. Vyhľadávanie a filter stavu
+zostávajú pri listovaní nastavené a **Späť** na stránke parcely vedie na
+stránku zoznamu, na ktorej táto parcela je.
+
 ### Tlačidlá hore {#buttons-at-the-top}
 
 | Tlačidlo | Čo robí |
@@ -63,8 +65,9 @@ podľa stavu.
 |---|---|
 | **Hľadať číslo parcely…** | Nájde parcely, ktorých číslo obsahuje text. Ak chcete nájsť parcelu podľa mena nájomcu, hľadajte namiesto toho v [zozname členov](members.md#search-and-filters). |
 | **Všetky stavy** | Ukáže len parcely s vybraným stavom. Použije sa hneď po zmene. |
+| **– vlastné pole –** | Zobrazí sa, až keď existuje [vlastné pole](../administration/custom-fields.md). Vyberte pole a potom, čo hľadať: **áno**/**nie** pri poli áno/nie alebo skupine (napr. všetky parcely s bazénom), **vyplnené**/**prázdne** pri ostatných typoch, jednu z možností, alebo text, ktorý má pole obsahovať. Funguje spolu s ostatnými filtrami, takže ho používajú aj **Vybrať všetkých … zodpovedajúcich filtru**, export a **Napísať nájomcom**. |
 | **Hľadať** | Použije hľadaný text. |
-| **Resetovať** | Zruší vyhľadávanie a filter stavu. Zobrazí sa len, kým je niektorý aktívny. |
+| **Resetovať** | Zruší vyhľadávanie, filter stavu aj filter vlastného poľa. Zobrazí sa len, kým je niektorý aktívny. |
 
 Rovnako ako v zozname členov si **Predchádzajúci**, **Ďalší** a
 **Späť** na stránke parcely zachovajú filter, z ktorého ste prišli.
@@ -80,7 +83,7 @@ Rovnako ako v zozname členov si **Predchádzajúci**, **Ďalší** a
 | **Nájomca** | Súčasní nájomcovia. Kliknutím na meno otvoríte člena. Bývalí a budúci nájomcovia sa tu nezobrazujú. |
 | Tlačidlo s okom | Otvorí stránku parcely. |
 
-Päta ukazuje počet parciel v zozname a, ak sú rozlohy zadané, ich
+Päta ukazuje počet parciel v zozname (na všetkých stránkach) a, ak sú rozlohy zadané, ich
 celkovú rozlohu -- šikovné na kontrolu vyfiltrovaného výberu, napr.
 celkovej rozlohy všetkých aktívnych parciel.
 
@@ -92,7 +95,8 @@ a poslať oznámenie ľuďom, ktorí ich majú prenajaté.
 
 | Tlačidlo | Čo robí |
 |---|---|
-| **Vybrať všetko** | Zaškrtne každú parcelu v aktuálnom zozname. |
+| **Vybrať všetko** | Zaškrtne každú parcelu na aktuálnej stránke. |
+| **Vybrať všetkých *N* zodpovedajúcich filtru** | Zobrazí sa, len keď má zoznam viac ako jednu stránku, po kliknutí na **Vybrať všetko**. Vyberie každú parcelu, ktorú nájde vyhľadávanie a filtre, na všetkých stránkach. Počítadlo potom ukáže „Vybraných všetkých *N*“. |
 | **Zrušiť výber** | Zruší všetky zaškrtnutia. |
 | **Vybrané: *N*** | Počíta zaškrtnuté parcely. |
 | **Exportovať výber** | Stiahne súbor CSV (pozri nižšie) len so zaškrtnutými parcelami. Kým nezaškrtnete žiadnu, je neaktívne. |
@@ -119,8 +123,9 @@ namiesto toho [zoznam členov](members.md).
 
 **CSV export** stiahne súbor `parcels.csv`, oddelený bodkočiarkami, s
 *každou* parcelou -- vyhľadávanie a filter stavu sa neuplatnia.
-**Exportovať výber** (vyššie) zapíše ten istý súbor len so zaškrtnutými
-parcelami. Nadpisy stĺpcov sú po nemecky, aby sa súbor dal znova
+**Exportovať výber** (vyššie) zapíše ten istý súbor len so zaškrtnutými parcelami, alebo po **Vybrať
+všetkých *N* zodpovedajúcich filtru** so všetkými parcelami zodpovedajúcimi
+filtru. Nadpisy stĺpcov sú po nemecky, aby sa súbor dal znova
 importovať:
 
 Gartennummer (číslo parcely), Fläche (qm) (rozloha), Breitengrad
@@ -132,6 +137,9 @@ Gartennummer (číslo parcely), Fläche (qm) (rozloha), Breitengrad
 - Stĺpec členov uvádza nájomcov parcely oddelených bodkočiarkami, tých
   označených ako fakturačná adresa prvých a s `*` za menom.
   <!-- TODO(verify): the members column includes former tenants as well, not only current ones. -->
+- Potom nasleduje jeden stĺpec za každé
+  [vlastné pole](../administration/custom-fields.md) s jeho názvom v nadpise
+  (pole v skupine ako „Skupina: Pole“); áno/nie ako „Ja“ alebo „Nein“.
 
 ## Import parciel zo súboru CSV {#importing-parcels-from-a-csv-file}
 
@@ -171,11 +179,19 @@ jeho nadpisom a prvými piatimi riadkami dát.
 | **Importovať** | Importuje riadky a vráti sa do zoznamu parciel. **Číslo parcely** musí byť priradené k stĺpcu, inak dostanete „Pred importom prosím priraďte stĺpec s číslom parcely.“ |
 | **Späť** | Vráti sa do zoznamu parciel bez importu. |
 
+V rozbaľovacích zoznamoch sú aj vaše
+[vlastné polia](../administration/custom-fields.md); stĺpec, ktorý má v
+nadpise názov alebo kľúč poľa (napr. „Bazén: Priemer“), je predvybraný.
+
 ### Čo sa pri importe stane {#what-happens-on-import}
 
 - Čísla parciel sa prevedú na veľké písmená, rovnako ako vo formulári.
 - Riadok, ktorého číslo parcely **už existuje, sa preskočí** --
-  existujúce parcely import nikdy nemení.
+  vlastné údaje parcely import nikdy nemení. Jej
+  [vlastné polia](../administration/custom-fields.md) sa však zo súboru
+  *doplnia*, čo sa hodí pri prieskume (napr. bazénov na parcelách). Hodnotu
+  menia len vyplnené bunky; vyplnené pole skupiny skupinu zaškrtne a „Nein“ v
+  stĺpci skupiny jej polia vymaže.
 - Riadok bez čísla parcely sa ignoruje.
 - Rozloha, zemepisná šírka a dĺžka môžu používať desatinnú bodku alebo
   čiarku. Hodnota, ktorá nie je číslo, zostane prázdna.
@@ -184,8 +200,10 @@ jeho nadpisom a prvými piatimi riadkami dát.
   **aktívna**.
 
 Zoznam parciel potom ukáže zhrnutie ako „40 importovaných, 2
-preskočených“ plus koľko riadkov bolo ignorovaných pre chýbajúce číslo
-parcely.
+preskočených“ plus koľko riadkov bolo ignorovaných pre chýbajúce číslo parcely, koľko
+existujúcich parciel dostalo hodnoty vlastných polí a ktoré riadky mali
+hodnotu, ktorá do vlastného poľa nepatrí (napr. „Riadok 4: „Priemer“ musí byť
+číslo.“).
 
 ## Stránka parcely {#parcel-page}
 
@@ -200,7 +218,7 @@ parcely, kto ju má teraz, kto ju mal predtým a čo sa zmenilo.
 |---|---|
 | **Upraviť** | Otvorí [formulár úprav](#new-parcel-and-edit-parcel). Potrebuje oprávnenie na zápis. |
 | **Predchádzajúci** / **Ďalší** | Skočí na predchádzajúcu alebo ďalšiu parcelu v zozname, z ktorého ste prišli. Môžete stlačiť aj ++ctrl+left++ a ++ctrl+right++ (nie počas písania do poľa). |
-| **Späť** | Vráti sa do zoznamu parciel s vaším filtrom. |
+| **Späť** | Vráti sa do zoznamu parciel s vaším filtrom, na stránku zoznamu, na ktorej táto parcela je. |
 
 ### Podrobnosti parcely {#parcel-details}
 
@@ -218,6 +236,13 @@ parcely, kto ju má teraz, kto ju mal predtým a čo sa zmenilo.
 Pod podrobnosťami karta **Procesy** uvádza [procesy](processes.md)
 týkajúce sa tejto parcely, ak je modul zapnutý a smiete vidieť procesy.
 **Začať proces** spustí nový.
+
+### Ďalšie údaje {#further-details}
+
+Zobrazí sa medzi podrobnosťami parcely a procesmi, keď existujú
+[vlastné polia](../administration/custom-fields.md): tie vlastné polia, ktoré
+majú pri tejto parcele hodnotu. Skupina (napr. **Bazén**) sa objaví, len keď
+je zaškrtnutá, a pod ňou jej polia. Hodnoty upravíte vo formulári parcely.
 
 ### Súčasní nájomcovia {#current-tenants}
 
@@ -339,13 +364,15 @@ vyradí a ktorý priečinok ho v ten deň nahradí.
 ### História zmien {#change-history}
 
 Zobrazí sa, až keď sa niečo zmenilo. Zaznamenáva sa každá zmena čísla
-parcely, rozlohy, súradníc, stavu, poznámky k ukončeniu alebo poznámok:
+parcely, rozlohy, súradníc, stavu, poznámky k ukončeniu alebo poznámok a tiež každá zmena
+[vlastného poľa](../administration/custom-fields.md) -- z formulára, importu
+CSV alebo API:
 
 | Stĺpec | Čo ukazuje |
 |---|---|
 | **Časová značka** | Dátum a čas zmeny. |
-| **Pole** | Technický názov zmeneného poľa, napr. *status* alebo *area_sqm*. |
-| **Staršia hodnota** / **Nová hodnota** | Hodnota pred a po. |
+| **Pole** | Technický názov zmeneného poľa, napr. *status* alebo *area_sqm*. Vlastné pole ukazuje svoj názov (a jednotku), napr. **Priemer (cm)**. |
+| **Staršia hodnota** / **Nová hodnota** | Hodnota pred a po; zaškrtnuté áno/nie alebo skupina ako **Áno**, prázdna hodnota ako „–“. |
 | **Zmenil** | Používateľ, ktorý zmenu urobil, alebo **Neznámy**. |
 
 Zmeny nájmov sa tu nezobrazujú -- ukazujú sa v tabuľkách nájomcov
@@ -376,6 +403,15 @@ novej parcely.
 | **Zrušiť** | Odíde bez uloženia. |
 
 <!-- TODO(verify): an area or coordinate that isn't a number is silently left empty instead of showing an error. -->
+
+### Ďalšie údaje {#further-details_1}
+
+Zobrazí sa, až keď existujú
+[vlastné polia](../administration/custom-fields.md). Každé pole má svoj názov,
+jednotku a pomocný text; polia označené * sú povinné. Zaškrtnutím skupiny
+(napr. **Bazén**) sa ukážu jej polia; zrušením zaškrtnutia sa pri uložení
+vymažú. Ak hodnota nevyhovuje, uloženie sa odmietne s hlásením, ktoré pole
+pomenuje, a nič sa neuloží.
 
 ### Nebezpečná zóna {#danger-zone}
 

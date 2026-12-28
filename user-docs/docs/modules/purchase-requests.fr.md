@@ -1,8 +1,5 @@
 # Demandes d'achat {#purchase-requests}
 
-!!! warning "Pas encore mise à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (change de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -19,6 +16,10 @@ demande directement sur sa page.
       [Groupes](../administration/groups.md)).
     - **Créer des demandes et changer le fournisseur :** l'**Écriture**
       sur **Demandes d'achat**.
+    - **Modifier ou retirer une demande :** l'**Écriture**, et vous devez
+      être le demandeur ou la personne qui l'a saisie -- les membres du
+      bureau et les administrateurs peuvent modifier ou retirer toute
+      demande ouverte.
     - **Approuver ou rejeter :** seulement les membres du bureau et les
       administrateurs, ou les utilisateurs d'un groupe à accès complet.
       Un simple droit d'**Écriture** ne suffit pas.
@@ -46,11 +47,15 @@ Ces règles s'appliquent toujours, quel que soit l'utilisateur :
    demandeur et ne peut pas donner lui-même l'une des deux
    approbations.
 4. **Un seul refus suffit.** Tout membre du bureau peut rejeter une
-   demande ouverte, avec un motif. Le demandeur peut aussi rejeter sa
-   propre demande -- par exemple pour la retirer.
-5. Une fois qu'une demande est **Approuvée** ou **Rejetée**, c'est
-   définitif. Plus aucune approbation ni aucun rejet n'est possible, et
-   il n'y a aucun moyen de la rouvrir.
+   demande ouverte, avec un motif.
+5. **Modifier une demande annule ses approbations.** Si une demande ouverte
+   est [modifiée](#edit-or-withdraw-a-request) et que son contenu change
+   réellement, toutes ses approbations sont retirées et il lui en faut de
+   nouveau deux -- une approbation ne vaut que pour ce que le membre du
+   bureau a vu.
+6. Une fois qu'une demande est **Approuvée**, **Rejetée** ou **Retirée**,
+   c'est définitif. Plus aucune approbation, aucun rejet ni aucune
+   modification n'est possible, et il n'y a aucun moyen de la rouvrir.
 
 !!! note
     Les approbations et rejets n'envoient pas d'e-mails. Seuls les
@@ -65,12 +70,12 @@ Ces règles s'appliquent toujours, quel que soit l'utilisateur :
 | Champ / bouton | Ce qu'il fait |
 |---|---|
 | **Nouvelle demande d'achat** | Ouvre le [formulaire](#new-purchase-request). Affiché seulement avec le droit d'écriture. |
-| **Ouverte** / **Approuvée** / **Rejetée** / **Toutes** | N'affiche que les demandes dans ce statut, ou toutes. **Ouverte** est sélectionné quand vous arrivez sur la page. |
+| **Ouvertes** / **Approuvées** / **Rejetées** / **Retirées** / **Toutes** | N'affiche que les demandes dans ce statut, ou toutes. **Ouvertes** est sélectionné quand vous arrivez sur la page. |
 | **Titre** | Ce qui doit être acheté ; renvoie vers la demande. |
 | **Demandeur** | Le nom du demandeur. Pour une demande saisie pour le compte de quelqu'un, le nom saisi (ou son adresse e-mail si aucun nom n'a été donné). |
 | **Coût estimé** | Le coût estimé, ou « – » s'il n'a pas été saisi. |
 | **Approbations** | Pour les demandes ouvertes, combien des deux approbations requises existent, par ex. **1 / 2**. « – » pour les demandes clôturées. |
-| **Statut** | **Ouverte**, **Approuvée** ou **Rejetée**. |
+| **Statut** | **Ouverte**, **Approuvée**, **Rejetée** ou **Retirée**. |
 | Bouton œil | Ouvre la demande. |
 
 ## Nouvelle demande d'achat {#new-purchase-request}
@@ -131,6 +136,17 @@ Sous les détails, une demande clôturée affiche un bandeau :
 
 - **Approuvée** -- avec la date et l'heure de la seconde approbation.
 - **Rejetée** -- avec qui l'a rejetée, quand, et le motif.
+- **Retirée** -- avec qui l'a retirée, et quand.
+
+### Modifier ou retirer une demande {#edit-or-withdraw-a-request}
+
+Tant qu'une demande est **Ouverte**, le demandeur, la personne qui l'a saisie
+et les membres du bureau voient deux boutons en haut de la page :
+
+| Bouton | Ce qu'il fait |
+|---|---|
+| **Modifier** | Ouvre le formulaire **Modifier la demande d'achat** avec le titre, la justification, le lien et le coût estimé. Cliquez sur **Enregistrer** pour conserver vos modifications. Si la demande a déjà des approbations, le formulaire vous avertit : enregistrer une vraie modification les retire, et la demande a de nouveau besoin de deux approbations. Enregistrer sans rien changer les conserve. Le demandeur et le fournisseur ne se changent pas ici (le fournisseur a son propre bouton **Enregistrer** sur la page de la demande). |
+| **Retirer** | Demande une confirmation, puis passe la demande à **Retirée**. Rien n'est supprimé : la demande et sa discussion restent visibles sous **Retirées** et **Toutes**, mais elle ne peut plus être approuvée, modifiée ni rouverte. |
 
 ### Discussion {#discussion}
 

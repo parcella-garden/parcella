@@ -1,8 +1,5 @@
 # Intégrations {#integrations}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -194,7 +191,7 @@ formulaire de contact du site web y crée de nouvelles demandes.
 
 | Helpdesk | Champs | Remarques |
 |---|---|---|
-| **FreeScout** | **Adresse FreeScout** *, **Clé API** *, **ID de la boîte** (1 par défaut) | Tout fonctionne. Nécessite le module *API & Webhooks* de FreeScout. |
+| **FreeScout** | **Adresse FreeScout** *, **Clé API** *, **ID de la boîte** (1 par défaut), **ID de l'utilisateur (agent)** | Tout fonctionne. Nécessite le module *API & Webhooks* de FreeScout. L'ID de l'utilisateur (agent) sert uniquement à fermer ou mettre en attente les tickets qui passent au tableau des tâches. |
 | **Zammad** | **Adresse Zammad** *, **Jeton d'accès** *, **Groupe pour les nouvelles demandes** * | Tout fonctionne. |
 | **Znuny / OTRS** | **Adresse du service web** *, **Identifiant de l'agent** *, **Mot de passe** *, **File pour les nouvelles demandes** *, **Adresse de l'interface agent** | Pas de renommage des clients. Un service web Parcella doit être importé une fois dans Znuny. |
 | **osTicket** | **Adresse osTicket** *, **Clé API** * | Seul le formulaire de contact du site web fonctionne ; la lecture et les réponses se font dans osTicket. |
@@ -203,6 +200,18 @@ formulaire de contact du site web y crée de nouvelles demandes.
 
 L'indication sous chaque champ dit où trouver la clé ou le jeton dans
 votre helpdesk. Activez aussi le module **Assistance (helpdesk)**.
+
+### Transférer les tickets de longue durée au tableau des tâches {#move-long-running-tickets}
+
+| Champ / bouton | Ce qu'il fait |
+|---|---|
+| **Jours sans mise à jour** | Après ce nombre de jours sans mise à jour, une conversation ouverte devient une carte du tableau des tâches, une seule fois. 0 ou vide = désactivé. |
+| **Liste de tâches** | La liste qui reçoit les cartes. |
+| **Ensuite, dans le helpdesk** | **Laisser le ticket tel quel**, **Fermer le ticket** ou **Mettre le ticket en attente**. Fermer et mettre en attente ne fonctionne qu'avec FreeScout, et seulement si son champ **ID de l'utilisateur (agent)** est rempli (dans les réglages de connexion ci-dessus, enregistrés avec leur propre bouton **Enregistrer**) ; sinon, le ticket reste tel quel. |
+| **Enregistrer les réglages de transfert** | Enregistre ces trois réglages. Retient aussi l'adresse sous laquelle vous utilisez Parcella, pour le lien vers la carte dans les notes du helpdesk : enregistrez donc une fois depuis l'adresse qu'utilise votre bureau. |
+
+Les réponses s'écrivent toujours dans le helpdesk : voir
+[Assistance](../modules/support.md#long-running-requests).
 
 ## Nextcloud Deck {#nextcloud-deck}
 

@@ -1,8 +1,5 @@
 # Žiadosti o nákup {#purchase-requests}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka popisuje starší stav. Anglická verzia je aktuálna (jazyk prepneš hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
@@ -17,6 +14,9 @@ stránke.
       **Čítanie** pre **Žiadosti o nákup** (pozri [Skupiny](../administration/groups.md)).
     - **Vytvárať žiadosti a meniť dodávateľa:** **Zápis** pre **Žiadosti
       o nákup**.
+    - **Upraviť alebo stiahnuť žiadosť:** **Zápis**, a navyše musíte byť
+      žiadateľ alebo osoba, ktorá žiadosť zadala -- členovia výboru a
+      administrátori môžu upraviť alebo stiahnuť každú otvorenú žiadosť.
     - **Schvaľovať alebo zamietať:** len členovia výboru a
       administrátori alebo používatelia v skupine s plným prístupom.
       Bežné oprávnenie **Zápis** nestačí.
@@ -43,11 +43,14 @@ Tieto pravidlá platia vždy, bez ohľadu na to, kto aplikáciu používa:
    počíta sa na strane žiadateľa a nemôže sám dať jedno z dvoch
    schválení.
 4. **Stačí jedno zamietnutie.** Ktorýkoľvek člen výboru môže otvorenú
-   žiadosť zamietnuť s uvedením dôvodu. Aj žiadateľ môže vlastnú
-   žiadosť zamietnuť -- napríklad aby ju stiahol.
-5. Keď je žiadosť **Schválená** alebo **Zamietnutá**, je to konečné.
-   Ďalšie schválenia ani zamietnutia nie sú možné a znova ju otvoriť sa
-   nedá.
+   žiadosť zamietnuť s uvedením dôvodu.
+5. **Zmena žiadosti zruší jej schválenia.** Ak sa otvorená žiadosť
+   [upraví](#edit-or-withdraw-a-request) a jej obsah sa naozaj zmení, všetky
+   schválenia sa odstránia a žiadosť znova potrebuje dve -- schválenie platí
+   len pre to, čo člen výboru videl.
+6. Keď je žiadosť **Schválená**, **Zamietnutá** alebo **Stiahnutá**, je to
+   konečné. Ďalšie schválenia, zamietnutia ani úpravy nie sú možné a znova ju
+   otvoriť sa nedá.
 
 !!! note
     Schválenia a zamietnutia neposielajú e-maily. Posielajú ich len
@@ -62,12 +65,12 @@ Tieto pravidlá platia vždy, bez ohľadu na to, kto aplikáciu používa:
 | Pole / tlačidlo | Čo robí |
 |---|---|
 | **Nová žiadosť o nákup** | Otvorí [formulár](#new-purchase-request). Zobrazí sa len s oprávnením na zápis. |
-| **Otvorené** / **Schválené** / **Zamietnuté** / **Všetky** | Ukáže len žiadosti v danom stave alebo všetky. Keď na stránku prídete, je vybrané **Otvorené**. |
+| **Otvorené** / **Schválené** / **Zamietnuté** / **Stiahnuté** / **Všetky** | Ukáže len žiadosti v danom stave alebo všetky. Keď na stránku prídete, je vybrané **Otvorené**. |
 | **Názov** | Čo sa má kúpiť; odkazuje na žiadosť. |
 | **Žiadateľ** | Meno žiadateľa. Pri žiadosti zadanej v mene niekoho iného napísané meno (alebo jeho e-mailová adresa, ak meno nebolo zadané). |
 | **Odhadované náklady** | Odhadované náklady alebo „–“, ak neboli zadané. |
 | **Schválenia** | Pri otvorených žiadostiach koľko z dvoch potrebných schválení existuje, napr. **1 / 2**. „–“ pri uzavretých žiadostiach. |
-| **Stav** | **Otvorená**, **Schválená** alebo **Zamietnutá**. |
+| **Stav** | **Otvorená**, **Schválená**, **Zamietnutá** alebo **Stiahnutá**. |
 | Tlačidlo s okom | Otvorí žiadosť. |
 
 ## Nová žiadosť o nákup {#new-purchase-request}
@@ -126,6 +129,17 @@ Pod údajmi uzavretá žiadosť ukazuje pruh:
 
 - **Schválená** -- s dátumom a časom druhého schválenia.
 - **Zamietnutá** -- s tým, kto ju zamietol, kedy a s dôvodom.
+- **Stiahnutá** -- s tým, kto ju stiahol a kedy.
+
+### Úprava alebo stiahnutie žiadosti {#edit-or-withdraw-a-request}
+
+Kým je žiadosť **Otvorená**, vidia žiadateľ, osoba, ktorá ju zadala, a
+členovia výboru hore na stránke dve tlačidlá:
+
+| Tlačidlo | Čo robí |
+|---|---|
+| **Upraviť** | Otvorí formulár **Upraviť žiadosť o nákup** s názvom, odôvodnením, odkazom a odhadovanými nákladmi. Zmeny uložíte tlačidlom **Uložiť**. Ak už žiadosť má schválenia, formulár vás upozorní: uložením skutočnej zmeny sa odstránia a žiadosť znova potrebuje dve schválenia. Uložením bez zmeny zostanú. Žiadateľ a dodávateľ sa tu nemenia (dodávateľ má na stránke žiadosti vlastné tlačidlo **Uložiť**). |
+| **Stiahnuť** | Požiada o potvrdenie a potom nastaví žiadosť na **Stiahnutá**. Nič sa nezmaže: žiadosť aj jej diskusia zostanú viditeľné pod **Stiahnuté** a **Všetky**, ale nemožno ju schváliť, upraviť ani znova otvoriť. |
 
 ### Diskusia {#discussion}
 

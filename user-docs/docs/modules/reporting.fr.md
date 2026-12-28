@@ -1,8 +1,5 @@
 # Rapports {#reporting}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -52,22 +49,28 @@ graphiques sur les candidats nécessitent **Candidats**, ceux sur les
 heures de travail **Gestion des heures de travail**, et celui sur
 l'électricité **Gestion de l'électricité**.
 
+Le graphique du helpdesk nécessite le module **Assistance (helpdesk)** et un
+helpdesk dont Parcella peut lister les conversations (voir
+[Intégrations](../administration/integrations.md#support-helpdesk)).
+
 ## Les graphiques {#the-charts}
 
 | Graphique | Ce qu'il compte |
 |---|---|
 | **Membres par génération** | Camembert des membres actifs d'aujourd'hui par année de naissance : **Génération silencieuse (jusqu'à 1945)**, **Baby-boomers (1946–1964)**, **Génération X (1965–1980)**, **Milléniaux (1981–1996)**, **Génération Z (1997–2012)**, **Génération Alpha (depuis 2013)**. Les membres sans date de naissance sont laissés de côté ; la note indique combien. |
 | **Membres par année** | Courbe du nombre de **Membres** chaque année : toutes les personnes dont la date « membre depuis » est au plus tard la fin de cette année et qui n'étaient pas parties à ce moment-là. Les membres sans date d'adhésion sont comptés chaque année ; la note indique combien. |
+| **Membres selon le consentement aux e-mails** | Camembert des membres actifs d'aujourd'hui selon le champ **Peut recevoir des informations par e-mail** : **Accepte les e-mails, adresse enregistrée**, **Accepte les e-mails, aucune adresse** (impossible de les joindre par e-mail) et **Pas de consentement aux e-mails**. |
 | **Parcelles résiliées par année** | Histogramme des **Baux terminés** par année : chaque bail dont la date de fin tombe dans cette année, y compris les dates de fin déjà fixées pour plus tard dans l'année. Une parcelle transmise d'un locataire au suivant compte comme un bail terminé. |
 | **Candidats par trimestre** | Histogramme des nouveaux **Candidats** selon leur date de candidature, pour chaque trimestre de l'année dernière et de cette année. |
 | **Candidats par année** | La même chose par année. |
 | **Heures de travail par année** | Barres empilées pour chaque année disposant d'une configuration des heures de travail. Chaque parcelle (ou membre, voir ci-dessous) est comptée dans exactement un groupe, vérifié dans cet ordre : **Exempté**, **Paie la contribution (heures manquantes)**, **Accompli grâce au parrainage**, **Accompli par les journées de travail**. Les années où les heures étaient dues par membre plutôt que par parcelle, la note indique « Compté par membre au lieu de par parcelle en ... ». |
 | **Transferts d'heures par année** | Deux barres par année : le nombre de **Transferts** d'heures, et le total des **Heures transférées**. |
 | **Parcelles avec électricité** | Camembert des parcelles actives d'aujourd'hui **Avec raccordement électrique** (au moins un compteur d'électricité sur la parcelle) et **Sans raccordement électrique**. |
+| **Nouveaux tickets du helpdesk par trimestre** | Histogramme des **Tickets** arrivés dans le helpdesk, selon leur date d'arrivée, du premier trimestre avec un ticket (10 ans en arrière au plus) au trimestre en cours. Les tickets marqués comme spam (par le filtre du helpdesk ou à la main) ou supprimés ne comptent pas. Juste après une mise à jour, la date d'arrivée peut encore manquer à d'anciens tickets ; la note indique combien, et la prochaine synchronisation du helpdesk la complète. |
 
 !!! note "À garder en tête"
-    - **Membres par génération** et **Parcelles avec électricité**
-      montrent seulement la situation actuelle. Parcella ne conserve pas
+    - **Membres par génération**, **Membres selon le consentement aux
+      e-mails** et **Parcelles avec électricité** montrent seulement la situation actuelle. Parcella ne conserve pas
       d'instantanés et ne peut donc pas dire à quoi ils ressemblaient une
       année antérieure.
     - Un membre supprimé (au lieu de recevoir une date de fin) disparaît

@@ -1,8 +1,5 @@
 # Wnioski zakupowe {#purchase-requests}
 
-!!! warning "Jeszcze nie zaktualizowano"
-    Ta strona opisuje starszą wersję. Wersja angielska jest aktualna (zmień język u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -17,6 +14,9 @@ omawiać wniosek bezpośrednio na jego stronie.
       **Odczyt** dla **Wnioski zakupowe** (zob. [Grupy](../administration/groups.md)).
     - **Tworzenie wniosków i zmiana dostawcy:** **Zapis** dla
       **Wnioski zakupowe**.
+    - **Edycja lub wycofanie wniosku:** **Zapis**, a ponadto musisz być
+      wnioskodawcą lub osobą, która wpisała wniosek -- członkowie zarządu
+      i administratorzy mogą edytować lub wycofać każdy otwarty wniosek.
     - **Zatwierdzanie lub odrzucanie:** tylko członkowie zarządu i
       administratorzy albo użytkownicy w grupie z pełnym dostępem.
       Zwykłe prawo **Zapis** nie wystarcza.
@@ -44,11 +44,14 @@ aplikacji:
    czyimś imieniu: liczy się jako strona wnioskodawcy i sam nie może
    dać jednego z dwóch zatwierdzeń.
 4. **Wystarczy jedno odrzucenie.** Każdy członek zarządu może odrzucić
-   otwarty wniosek, z uzasadnieniem. Wnioskodawca też może odrzucić
-   własny wniosek -- np. aby go wycofać.
-5. Gdy wniosek jest **Zatwierdzony** lub **Odrzucony**, jest to
-   ostateczne. Nie są już możliwe żadne zatwierdzenia ani odrzucenia i
-   nie da się go ponownie otworzyć.
+   otwarty wniosek, z uzasadnieniem.
+5. **Zmiana wniosku usuwa jego zatwierdzenia.** Jeśli otwarty wniosek
+   zostanie [edytowany](#edit-or-withdraw-a-request) i jego treść faktycznie
+   się zmieni, wszystkie zatwierdzenia są usuwane i wniosek znów potrzebuje
+   dwóch -- zatwierdzenie dotyczy tylko tego, co członek zarządu widział.
+6. Gdy wniosek jest **Zatwierdzony**, **Odrzucony** lub **Wycofany**, jest to
+   ostateczne. Nie są już możliwe żadne zatwierdzenia, odrzucenia ani zmiany
+   i nie da się go ponownie otworzyć.
 
 !!! note
     Zatwierdzenia i odrzucenia nie wysyłają e-maili. Wysyłają je tylko
@@ -63,12 +66,12 @@ aplikacji:
 | Pole / przycisk | Do czego służy |
 |---|---|
 | **Nowy wniosek zakupowy** | Otwiera [formularz](#new-purchase-request). Widoczny tylko z prawem zapisu. |
-| **Otwarte** / **Zatwierdzone** / **Odrzucone** / **Wszystkie** | Pokazuje tylko wnioski w tym statusie albo wszystkie. Po wejściu na stronę wybrane jest **Otwarte**. |
+| **Otwarte** / **Zatwierdzone** / **Odrzucone** / **Wycofane** / **Wszystkie** | Pokazuje tylko wnioski w tym statusie albo wszystkie. Po wejściu na stronę wybrane jest **Otwarte**. |
 | **Tytuł** | Co ma zostać kupione; link do wniosku. |
 | **Wnioskodawca** | Imię i nazwisko wnioskodawcy. Dla wniosku wpisanego w czyimś imieniu wpisane imię i nazwisko (lub adres e-mail, jeśli nie podano nazwiska). |
 | **Szacowany koszt** | Szacowany koszt albo „–”, jeśli nie wpisano. |
 | **Zatwierdzenia** | Dla otwartych wniosków: ile z dwóch wymaganych zatwierdzeń istnieje, np. **1 / 2**. „–” dla zamkniętych wniosków. |
-| **Status** | **Otwarty**, **Zatwierdzony** lub **Odrzucony**. |
+| **Status** | **Otwarty**, **Zatwierdzony**, **Odrzucony** lub **Wycofany**. |
 | Przycisk oka | Otwiera wniosek. |
 
 ## Nowy wniosek zakupowy {#new-purchase-request}
@@ -128,6 +131,17 @@ Pod szczegółami zamknięty wniosek pokazuje baner:
 
 - **Zatwierdzony** -- z datą i godziną drugiego zatwierdzenia.
 - **Odrzucony** -- z tym, kto go odrzucił, kiedy i z jakim uzasadnieniem.
+- **Wycofany** -- z tym, kto go wycofał i kiedy.
+
+### Edycja lub wycofanie wniosku {#edit-or-withdraw-a-request}
+
+Dopóki wniosek jest **Otwarty**, wnioskodawca, osoba, która go wpisała, i
+członkowie zarządu widzą u góry strony dwa przyciski:
+
+| Przycisk | Do czego służy |
+|---|---|
+| **Edytuj** | Otwiera formularz **Edytuj wniosek zakupowy** z tytułem, uzasadnieniem, linkiem i szacowanym kosztem. Kliknij **Zapisz**, aby zachować zmiany. Jeśli wniosek ma już zatwierdzenia, formularz ostrzega: zapisanie faktycznej zmiany je usuwa i wniosek znów potrzebuje dwóch zatwierdzeń. Zapisanie bez zmian je zachowuje. Wnioskodawcy i dostawcy nie zmienia się tutaj (dostawca ma własny przycisk **Zapisz** na stronie wniosku). |
+| **Wycofaj** | Prosi o potwierdzenie, a potem ustawia wniosek jako **Wycofany**. Nic nie jest usuwane: wniosek i jego dyskusja pozostają widoczne pod **Wycofane** i **Wszystkie**, ale nie można go zatwierdzić, edytować ani ponownie otworzyć. |
 
 ### Dyskusja {#discussion}
 

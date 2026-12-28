@@ -1,8 +1,5 @@
 # Integrace {#integrations}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší verzi. Aktuální je anglická verze (jazyk přepnete nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
@@ -184,7 +181,7 @@ vytváří nové požadavky.
 
 | Helpdesk | Pole | Poznámky |
 |---|---|---|
-| **FreeScout** | **Adresa FreeScout** *, **Klíč API** *, **ID schránky** (výchozí 1) | Funguje vše. Potřebuje modul FreeScoutu *API & Webhooks*. |
+| **FreeScout** | **Adresa FreeScout** *, **Klíč API** *, **ID schránky** (výchozí 1), **ID uživatele (agenta)** | Funguje vše. Potřebuje modul FreeScoutu *API & Webhooks*. ID uživatele (agenta) je potřeba jen k uzavření nebo odložení tiketů, když se přesunou na nástěnku úkolů. |
 | **Zammad** | **Adresa Zammad** *, **Přístupový token** *, **Skupina pro nové žádosti** * | Funguje vše. |
 | **Znuny / OTRS** | **Adresa webové služby** *, **Přihlašovací jméno agenta** *, **Heslo** *, **Fronta pro nové žádosti** *, **Adresa rozhraní agenta** | Nelze přejmenovávat zákazníky. Do Znuny je třeba jednou importovat webovou službu Parcella. |
 | **osTicket** | **Adresa osTicket** *, **Klíč API** * | Funguje jen kontaktní formulář na webu; čtení a odpovídání probíhá v osTicketu. |
@@ -193,6 +190,18 @@ vytváří nové požadavky.
 
 Nápověda pod každým polem říká, kde v helpdesku klíč nebo token
 najdete. Zapněte také modul **Podpora (helpdesk)**.
+
+### Přesun dlouho otevřených tiketů na nástěnku úkolů {#move-long-running-tickets}
+
+| Pole / tlačítko | Co dělá |
+|---|---|
+| **Dny bez aktualizace** | Po tolika dnech bez aktualizace se z otevřené konverzace stane karta na nástěnce úkolů, jednou. 0 nebo prázdné = vypnuto. |
+| **Seznam úkolů** | Seznam, do kterého karty přijdou. |
+| **Poté v helpdesku** | **Ponechat tiket beze změny**, **Uzavřít tiket** nebo **Nastavit tiket na čekající**. Uzavření a odložení funguje jen s FreeScoutem, a jen s vyplněným polem **ID uživatele (agenta)** (v nastavení připojení výše, které se ukládá vlastním tlačítkem **Uložit**); jinak tiket zůstane beze změny. |
+| **Uložit nastavení předání** | Uloží tato tři nastavení. Zapamatuje si také adresu, pod kterou Parcellu používáte, pro odkaz na kartu v poznámkách helpdesku. Uložte proto jednou z adresy, kterou používá výbor. |
+
+Odpovědi se nadále píší v helpdesku: viz
+[Podpora](../modules/support.md#long-running-requests).
 
 ## Nextcloud Deck {#nextcloud-deck}
 
