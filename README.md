@@ -4,7 +4,7 @@
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12-blue)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.162-green)](https://fastapi.tiangolo.com)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)](https://postgresql.org)
 
 Parcella is an open-source web [application for managing allotment garden associations](https://parcella.org) AKA ("Kleingartenverein" / "Schrebergarten" associations): members, parcels,
@@ -16,7 +16,7 @@ Started as a vibe-coding project for we became sick of these ill-architectured p
 
 - ✅ a responsive design so you can use it on your smart phone during your garden inspections, water meter reading etc...
 - ✅ strict separation of association and lease
-- ✅ REST API with JWT authentication and Swagger documentation
+- ✅ REST API with JWT or personal API tokens and a published [API reference](https://docs.parcella.org/api/)
 - ✅ Database migrations via Alembic
 - ✅ a certain testing suite
 - ✅ cloud storage of your choice for file dropping: Nextcloud, WebDAV or S3-compatible
@@ -50,8 +50,9 @@ This project is licensed under the **GNU Affero General Public License v3.0** (s
 - ✅ Parcel management (status: active/terminated/deleted, area, termination)
 - ✅ Many-to-many member ↔ parcel assignment, multiple parcels per member; every resident of a parcel is held jointly responsible, with no hierarchy between them
 - ✅ CSV export and import (members, parcels) with duplicate detection
+- ✅ Custom fields: add your own fields to members, parcels, inspections, external contacts and applicants, without touching the code
 - ✅ Dashboard with live statistics (members, parcels, areas, plus open purchase requests and open helpdesk conversations when those modules are enabled)
-- ✅ Public signup API: lets an external CMS (WordPress, TYPO3, Contao, or anything else) submit work-session signups without a Parcella login, identifying only by parcel number (never a member name - the public site must not expose who lives where). Parcella matches the optional submitted name against the parcel's current residents and registers just that member if it's unambiguous, or every current resident as a precaution if it isn't, creating real participants the board can review and correct like any other signup. Off by default (it opens a public write endpoint) and protected by a regenerable shared token; a reference WordPress connector plugin (`parcella-connector`) is included under `integrations/wordpress/`, consolidating every WordPress <-> Parcella integration (currently signup; more planned) behind one shared settings screen
+- ✅ Public website forms, each switched on separately: work-session signup, contact form (creates a helpdesk request) and plot application. The signup lets an external CMS (WordPress, TYPO3, Contao, or anything else) submit work-session signups without a Parcella login, identifying only by parcel number (never a member name - the public site must not expose who lives where). Parcella matches the optional submitted name against the parcel's current residents and registers just that member if it's unambiguous, or every current resident as a precaution if it isn't, creating real participants the board can review and correct like any other signup. Off by default (it opens a public write endpoint) and protected by a regenerable shared token; a reference WordPress connector plugin (`parcella-connector`) is included under `integrations/wordpress/`, with all three forms and the community calendar behind one shared settings screen
 
 ### Settings
 
@@ -83,7 +84,7 @@ postcode-before-city vs. UK-style postcode-last).
 
 #### Calendar module
 
-- ✅ Calendar module: community calendar (member meetings, parcel inspections, work sessions - all in one simple upcoming-items list,  no full calendar-grid UI), member birthdays (with a dashboard "this week" widget highlighting round-number birthdays), council on-site presence scheduling, and self-service council absence logging (anyone with a login can enter their own). Each with its own ICS export - the community calendar's feed is public (embeddable on your public website), the other three require a private access token since they contain more sensitive information
+- ✅ Calendar module: community calendar (member meetings, parcel inspections, work sessions - all in one simple upcoming-items list,  no full calendar-grid UI), member birthdays (with a dashboard "this week" widget highlighting round-number birthdays), board appointments, and self-service council absence logging (anyone with a login can enter their own). Each with its own ICS export - the community calendar's feed is public (embeddable on your public website), the other three require a private access token since they contain more sensitive information. Admins can add further calendars of their own
 
 #### Support (helpdesk)
 
@@ -91,7 +92,7 @@ postcode-before-city vs. UK-style postcode-last).
 
 #### Purchase requests
 
-- ✅ Purchase requests with a two-person approval principle (two distinct board members must approve before a purchase is made)
+- ✅ Purchase requests with a two-person approval principle (two distinct board members must approve before a purchase is made); open requests can be edited or withdrawn
 
 #### Announcements module
 
@@ -99,7 +100,7 @@ postcode-before-city vs. UK-style postcode-last).
 
 #### Inventory module
 
-- ✅ An asset register for everything the club owns (and personal items members store on club property, tracked with the same financial fields for insurance/liability purposes), grouped into freely-configurable categories, with a quantity-aware lending system for borrowable items (checkout/return, a suggested per-loan fee, a board-wide "who has what out right now" view). Full REST API alongside the web UI. See `docs/module-inventory.md`.
+- ✅ An asset register for everything the club owns (and personal items members store on club property, tracked with the same financial fields for insurance/liability purposes), grouped into freely-configurable categories and storage locations, with optional straight-line depreciation and a quantity-aware lending system for borrowable items (checkout/return, a suggested per-loan fee, a board-wide "who has what out right now" view). Full REST API alongside the web UI. See `docs/module-inventory.md`.
 
 #### Cloud storage module
 
@@ -107,7 +108,43 @@ postcode-before-city vs. UK-style postcode-last).
 
 #### Task board module
 
-- ✅ A general kanban board (To Do / In Progress / Done) for club business that isn't tied to a work session, with drag-and-drop reordering. Admin/board only, separate from the work-hours module's session-scoped task backlog. Full REST API alongside the web UI. See `docs/module-tasks.md`.
+- ✅ A general kanban board (To Do / In Progress / Done) for club business that isn't tied to a work session, with drag-and-drop reordering, comments, @mentions and links to other records. Admin/board see everything; other groups can be given access to the cards they created or are assigned to. Cards can be synced from Nextcloud Deck. Separate from the work-hours module's session-scoped task backlog. Full REST API alongside the web UI. See `docs/module-tasks.md`.
+
+#### Finances
+
+- ✅ Annual invoice runs per parcel or member: define the items once (fixed amounts, leased area, water and electricity usage, insurance, missing work hours, levies), preview every invoice as PDF, finalize, then deliver by email, as a print bundle or into the cloud folder. Plus payments, reminders, incoming invoices, bank accounts, bookkeeping categories, a budget plan and a cash accounting statement. Off by default. See `docs/module-finances.md`.
+
+#### Applicants
+
+- ✅ A waiting list for free plots: applications from the website form or entered by hand, with a status and the board's notes. See `docs/module-applicants.md`.
+
+#### External contacts
+
+- ✅ Suppliers, craftsmen and authorities as companies and people, linked to invoices and purchase requests, and contact persons (relatives, helpers) linked to a member. See `docs/module-external-contacts.md`.
+
+#### Notes
+
+- ✅ Meeting minutes and other notes in Markdown, with categories, tags and search, optionally kept as files in the club's cloud storage. See `docs/module-notes.md`.
+
+#### Processes
+
+- ✅ Your own step-by-step procedures, such as a parcel handover: build a template from stages and fields, then run it for a parcel, member or applicant. See `docs/module-processes.md`.
+
+#### Parcel inspections
+
+- ✅ Inspection rounds with your own checklist and red/yellow/green ratings per parcel. See `docs/module-inspections.md`.
+
+#### Reporting
+
+- ✅ Club figures over the years as charts, read-only. See `docs/module-reporting.md`.
+
+#### Electronic signatures
+
+- ✅ Send documents such as leases or membership applications for signature through DocuSeal, already filled in with Parcella's data; the signed PDF is filed automatically. Off by default. See `docs/module-signatures.md`.
+
+#### MCP connector for AI clients
+
+- ✅ Lets an AI assistant search, read and write club notes, but only notes you explicitly release for it, and nothing else in Parcella. Off by default. See [ADR 0132](docs/ADR/0132-mcp-connector-released-notes-only.md).
 
 ---
 
@@ -220,7 +257,7 @@ curl http://localhost:8000/api/v1/members \
   -H "Authorization: Bearer <access_token>"
 ```
 
-Tokens are valid for 24 hours. The Swagger UI has an "Authorize" button for convenient testing.
+Tokens are valid for 24 hours.
 
 For integrations that run for longer (a script, an AI assistant via MCP),
 create a **personal API token** instead: profile → *API tokens* (admins:
@@ -230,6 +267,8 @@ user's permissions, and works until it expires or is revoked (or the
 user's password changes). See ADR 0126.
 
 ### Key endpoints
+
+A selection; the [API reference](https://docs.parcella.org/api/) lists every endpoint.
 
 | Method | Path | Description |
 |---|---|---|
@@ -241,8 +280,8 @@ user's password changes). See ADR 0126.
 | POST | `/api/v1/members` | Create member |
 | PUT | `/api/v1/members/{id}` | Update member (partial update) |
 | DELETE | `/api/v1/members/{id}` | Delete member (soft delete) |
-| POST | `/api/v1/members/{id}/phones` | Add phone number |
-| POST | `/api/v1/members/{id}/emails` | Add email address |
+| POST | `/api/v1/members/{id}/phone_numbers` | Add phone number |
+| POST | `/api/v1/members/{id}/email-addresses` | Add email address |
 | GET | `/api/v1/parcels` | List parcels (status filter) |
 | GET | `/api/v1/parcels/{id}` | Retrieve parcel incl. members |
 | POST | `/api/v1/parcels` | Create parcel |
@@ -258,12 +297,12 @@ user's password changes). See ADR 0126.
 | GET/POST/PUT/DELETE | `/api/v1/work-hours/sponsorships` | Sponsorships |
 | GET | `/api/v1/work-hours/evaluation/{year}` | Annual report |
 | GET/POST/PUT/DELETE | `/api/v1/water/metering-points` | Water metering points + meters |
-| POST | `/api/v1/water/metering-points/{id}/meter/exchange` | Exchange water meter |
-| GET/POST/DELETE | `/api/v1/water/metering-points/{id}/readings` | Water readings |
+| POST | `/api/v1/water/metering-points/{id}/exchange` | Exchange water meter |
+| GET/POST | `/api/v1/water/metering-points/{id}/readings` | Water readings (deleted under `/api/v1/water/readings/{id}`) |
 | GET | `/api/v1/water/evaluation/{year}` | Water consumption report |
 | GET/POST/PUT/DELETE | `/api/v1/electricity/metering-points` | Electricity metering points + meters (same shape as water) |
 | GET/POST/PUT/DELETE | `/api/v1/insurance/insurances` | Insurances with their packages and prices |
-| POST/PUT/DELETE | `/api/v1/insurance/packages/{id}` | Packages (created under `/api/v1/insurance/insurances/{id}/packages`) |
+| PUT/DELETE | `/api/v1/insurance/packages/{id}` | Packages (created under `/api/v1/insurance/insurances/{id}/packages`) |
 | PUT/DELETE | `/api/v1/insurance/packages/{id}/prices/{year}` | Price of a package from a year on |
 | GET/POST/PUT/DELETE | `/api/v1/insurance/contracts` | Contracts per parcel |
 | POST | `/api/v1/insurance/contracts/{id}/change` | Change the package or end the contract on 1 January |
@@ -276,6 +315,7 @@ user's password changes). See ADR 0126.
 | GET/PUT | `/api/v1/helpdesk`, `/api/v1/website`, `/api/v1/cloud-storage` | Active helpdesk / website / cloud storage and their settings (admin; secrets never returned) |
 | | `/api/v1/freescout/conversations...` | Deprecated alias of the helpdesk endpoints with the old field names |
 | GET/POST | `/api/v1/purchase-requests` | List/create purchase requests |
+| PUT | `/api/v1/purchase-requests/{id}` | Edit an open request (`POST .../withdraw` withdraws it) |
 | POST | `/api/v1/purchase-requests/{id}/approve` | Approve (two distinct approvals needed) |
 | POST | `/api/v1/purchase-requests/{id}/reject` | Reject (single rejection is enough) |
 | GET | `/api/v1/public/work-sessions/upcoming` | Public, unauthenticated: upcoming sessions for external CMS forms |
@@ -467,6 +507,8 @@ server {
 ---
 
 ## Database structure
+
+The core tables. Each module's own tables are described in its `docs/module-*.md`.
 
 ```
 users                         – application users (not club members)
