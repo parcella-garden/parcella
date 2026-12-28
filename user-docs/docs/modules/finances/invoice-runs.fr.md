@@ -250,7 +250,9 @@ pas de prix unitaire ici.
 **Coût d'assurance.** Payé d'avance : une série pour 2026 facture
 l'assurance de **2027**. Chaque parcelle ayant un contrat pour cette année
 reçoit une ligne par assurance, p. ex. « Assurance accident 2027 –
-Famille », et une autre pour les personnes supplémentaires. Si un contrat a
+Famille », et une autre pour les personnes supplémentaires.
+Une cotisation générale est
+répartie entre toutes les parcelles louées. Si un contrat a
 commencé pendant l'année de la série, cette année est ajoutée au prix
 plein. Une année qui figure déjà sur une facture finalisée n'est pas
 facturée à nouveau. Les textes des lignes sont fixes, dans la langue de

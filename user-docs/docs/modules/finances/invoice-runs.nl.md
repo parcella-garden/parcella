@@ -244,7 +244,9 @@ dat jaar is ingesteld. U vult hier geen stukprijs in.
 **Verzekeringskosten.** Worden vooruit betaald: een ronde voor 2026
 factureert de verzekering voor **2027**. Elk perceel met een contract voor
 dat jaar krijgt één regel per verzekering, bijv. „Ongevallenverzekering
-2027 – Gezin“, en nog een voor extra personen. Is een contract pas in het
+2027 – Gezin“, en nog een voor extra personen.
+Een algemene omslag wordt
+door alle verhuurde percelen gedeeld. Is een contract pas in het
 jaar van de ronde begonnen, dan komt dat jaar er tegen de volle prijs bij.
 Een jaar dat al op een definitieve factuur staat, wordt niet opnieuw
 gefactureerd. De regelteksten liggen vast, in de taal van de vereniging --

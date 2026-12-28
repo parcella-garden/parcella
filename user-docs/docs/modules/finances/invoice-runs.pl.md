@@ -237,7 +237,9 @@ Ceny jednostkowej nie wpisujesz tutaj.
 **Koszt ubezpieczenia.** Płatny z góry: seria za rok 2026 nalicza
 ubezpieczenie za rok **2027**. Każda działka z umową na ten rok otrzymuje
 jedną pozycję na ubezpieczenie, np. „Ubezpieczenie NNW 2027 – Rodzina”, i
-kolejną za osoby dodatkowe. Jeśli umowa zaczęła się w roku serii, ten rok
+kolejną za osoby dodatkowe.
+Ogólną składkę płacą po równo
+wszystkie wydzierżawione działki. Jeśli umowa zaczęła się w roku serii, ten rok
 jest doliczany w pełnej cenie. Rok, który jest już na zatwierdzonej
 fakturze, nie jest naliczany ponownie. Teksty pozycji są stałe, w języku
 stowarzyszenia -- własna nazwa pozycji nie jest dla nich używana. Ceny

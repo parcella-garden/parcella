@@ -235,7 +235,9 @@ Jednotkovú cenu tu nezadávate.
 **Náklady na poistenie.** Platia sa vopred: vyúčtovanie za rok 2026 účtuje
 poistenie na rok **2027**. Každá parcela so zmluvou na tento rok dostane
 jeden riadok na každé poistenie, napr. „Úrazové poistenie 2027 – Rodina“, a
-ďalší riadok za ďalšie osoby. Ak sa zmluva začala až v roku vyúčtovania,
+ďalší riadok za ďalšie osoby.
+Všeobecnú dávku platia rovným dielom
+všetky prenajaté parcely. Ak sa zmluva začala až v roku vyúčtovania,
 pridá sa tento rok v plnej cene. Rok, ktorý je už na uzavretej faktúre, sa
 znova neúčtuje. Texty riadkov sú pevné, v jazyku spolku -- vlastný názov
 položky sa pre ne nepoužije. Ceny pochádzajú z
