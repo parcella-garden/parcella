@@ -12,7 +12,7 @@ from decimal import Decimal
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator
 
 from app.models import (
-    ApplicantSource, ApplicantStatus, ExternalContactKind, ParcelStatus, UserRole, TaskPriority,
+    ApplicantSource, ApplicantStatus, ExternalContactKind, InsurancePricingMode, ParcelStatus, UserRole, TaskPriority,
     TASK_TAG_COLORS, TASK_TAG_DEFAULT_COLOR,
 )
 
@@ -686,60 +686,77 @@ class ConsumptionRowOut(BaseModel):
 # Insurance
 # ---------------------------------------------------------------------------
 
-class PropertyInsurancePackageBase(BaseModel):
-    year: int
-    name: str
+class InsurancePriceIn(BaseModel):
+    pricing_mode: InsurancePricingMode
     amount_eur: Decimal
+    # Required for per_household, ignored otherwise.
+    additional_person_amount_eur: Optional[Decimal] = None
+
+
+class InsurancePriceOut(InsurancePriceIn):
+    model_config = ConfigDict(from_attributes=True)
+    year: int
+
+
+class InsuranceIn(BaseModel):
+    name: str
     sort_order: int = 0
 
 
-class PropertyInsurancePackageCreate(PropertyInsurancePackageBase):
-    pass
-
-
-class PropertyInsurancePackageOut(PropertyInsurancePackageBase):
+class InsurancePackageOut(InsuranceIn):
     model_config = ConfigDict(from_attributes=True)
     id: str
+    insurance_id: str
+    prices: List[InsurancePriceOut]
 
 
-class InsuranceConfigurationBase(BaseModel):
-    year: int
-    accident_base_amount_eur: Decimal
-    accident_additional_amount_eur: Decimal
-
-
-class InsuranceConfigurationCreate(InsuranceConfigurationBase):
-    pass
-
-
-class InsuranceConfigurationOut(InsuranceConfigurationBase):
+class InsuranceOut(InsuranceIn):
     model_config = ConfigDict(from_attributes=True)
     id: str
+    packages: List[InsurancePackageOut]
 
 
-class ParcelInsuranceUpdate(BaseModel):
-    has_property_insurance: bool = False
-    property_package_id: Optional[str] = None
-    has_accident_insurance: bool = False
+class InsuranceContractUpdate(BaseModel):
+    package_id: str
+    valid_from: date
     household_member_ids: List[str] = []
     additional_person_member_ids: List[str] = []
 
 
-class ParcelInsuranceOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class InsuranceContractCreate(BaseModel):
+    parcel_id: str
+    package_id: str
+    valid_from: date
+    # Omitted: everyone at the parcel's shared address is covered.
+    household_member_ids: Optional[List[str]] = None
+    additional_person_member_ids: List[str] = []
+
+
+class InsuranceContractChange(BaseModel):
+    from_year: int
+    # Omitted: the contract ends.
+    package_id: Optional[str] = None
+
+
+class InsuranceContractOut(BaseModel):
     id: str
     parcel_id: str
+    insurance_id: str
+    package_id: str
+    valid_from: date
+    valid_until: Optional[date] = None
+    needs_check: bool
+    household_member_ids: List[str]
+    additional_person_member_ids: List[str]
+
+
+class InsuranceEvaluationOut(InsuranceContractOut):
     year: int
-    has_property_insurance: bool
-    property_package_id: Optional[str] = None
-    has_accident_insurance: bool
-
-
-class ParcelInsuranceCostOut(ParcelInsuranceOut):
-    household_member_ids: List[str] = []
-    additional_person_member_ids: List[str] = []
-    property_cost_eur: Decimal
-    accident_cost_eur: Decimal
+    insured: bool
+    household_count: int
+    additional_person_count: int
+    base_cost_eur: Decimal
+    additional_cost_eur: Decimal
     total_cost_eur: Decimal
 
 

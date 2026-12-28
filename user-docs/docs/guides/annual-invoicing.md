@@ -56,7 +56,7 @@ have to define them again for each run.
 | **General levy (split evenly across all parcels)** | The unit price is a *total* amount that is split evenly over all billed parcels. |
 | **Water usage (from module)** | The parcel's water consumption × the water price for the year. |
 | **Electricity usage (from module)** | The parcel's electricity consumption × the electricity price for the year. |
-| **Insurance cost (from module)** | The parcel's insurance, one line per insurance type. |
+| **Insurance cost (from module)** | The parcel's insurance for the coming year, one line per insurance. |
 | **Work-hours shortfall (from module)** | Missing [mandatory hours](../glossary.md#mandatory-hours) × the hourly rate. |
 
 **Who an item applies to.** Parcel-based items have **Applies to every
@@ -98,8 +98,11 @@ them for the year you are billing **before** you finalize.
 
 **Insurance**
 
-1. Open **Insurance → Configuration** and **Insurance → Parcels** and
-   check the year's prices and each parcel's insurance.
+1. Open **Insurance → Configuration** and check the prices for the
+   **coming** year: insurance is paid in advance. Without a new price,
+   the last one applies.
+2. Open **Insurance → Parcels** and look at the parcels marked **Please
+   check** -- they have new tenants.
 
 !!! tip "Who gets the invoice"
     A parcel invoice goes to the parcel's current tenants marked **Use

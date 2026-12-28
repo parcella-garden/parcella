@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import List, Optional, Tuple
 
 from app.i18n import translate
-from app.models import Member, MemberParcel, ParcelInsurance, InsuranceConfiguration
+from app.models import InsuranceContract, InsurancePricingMode, Member, MemberParcel
 
 
 def _normalized_address(member: Member) -> tuple:
@@ -45,9 +45,9 @@ def household_grouping(assignments: List[MemberParcel]) -> dict:
     work-hours evaluation, which counts every tenancy in the evaluated
     year (ADR 0092; don't align the two). This used to only feed an
     informational display list, where a stale soft-deleted/departed
-    member showing up was cosmetic; now get_or_create_parcel_insurance()
+    member showing up was cosmetic; now create_contract()
     (app/services/insurance.py) also uses this to seed real
-    AccidentInsuranceHouseholdMember billing rows, so the same
+    InsuranceContractPerson billing rows, so the same
     "still actually around" check other evaluators already apply here
     matters for real money, not just display.
     """
@@ -92,58 +92,69 @@ def household_grouping(assignments: List[MemberParcel]) -> dict:
     return {"household": household, "external": external}
 
 
-def calculate_insurance_cost(
-    pi: ParcelInsurance, configuration: Optional[InsuranceConfiguration]
-) -> dict:
-    """
-    Calculates a parcel's insurance cost for a year.
-    Returns a dict with property_cost, accident_cost, total.
-    """
-    property_cost = Decimal("0")
-    if pi.has_property_insurance and pi.property_package:
-        property_cost = Decimal(str(pi.property_package.amount_eur))
+def covered_persons(contract: InsuranceContract, year: int) -> Tuple[int, int]:
+    """(household members, additional persons) of a contract who count in
+    `year`. Contracts carry on by themselves, so somebody who has left the
+    parcel or the association since must drop out by themselves too."""
+    first, last = date(year, 1, 1), date(year, 12, 31)
+    on_parcel = {
+        a.member_id for a in contract.parcel.member_assignments
+        if (a.assigned_from is None or a.assigned_from <= last)
+        # assigned_until is the first day without the parcel (MemberParcel.is_current)
+        and (a.assigned_until is None or a.assigned_until > first)
+        and a.member.deleted_at is None
+        and (a.member.member_until is None or a.member.member_until >= first)
+    }
+    counted = [p for p in contract.persons if p.member_id in on_parcel]
+    additional = sum(1 for p in counted if p.is_additional)
+    return len(counted) - additional, additional
 
-    accident_cost = Decimal("0")
-    if pi.has_accident_insurance and configuration:
-        base = Decimal(str(configuration.accident_base_amount_eur)) if pi.household_members else Decimal("0")
-        additional = Decimal(str(configuration.accident_additional_amount_eur))
-        additional_count = len(pi.additional_persons)
-        accident_cost = base + (additional * additional_count)
 
+def contract_status(contract: InsuranceContract, year: int) -> dict:
+    """What a contract costs in `year`, and what that's made of.
+
+    `insured` is False when only persons outside the household are
+    covered: that isn't an insured parcel (issue #208). `price` is None
+    when the package has no price for the year or any earlier one."""
+    price = contract.package.price_for(year)
+    mode = price.pricing_mode if price else None
+    household, additional = covered_persons(contract, year)
+    flat = mode not in (InsurancePricingMode.FIXED_PER_PERSON, InsurancePricingMode.PER_HOUSEHOLD)
+    # How many times the base amount is charged.
+    units = {
+        InsurancePricingMode.FIXED_PER_PARCEL: 1,
+        InsurancePricingMode.FIXED_PER_PERSON: household + additional,
+        InsurancePricingMode.PER_HOUSEHOLD: 1 if household else 0,
+    }.get(mode, 0)
+    base = Decimal(str(price.amount_eur)) * units if price else Decimal("0")
+    extra = Decimal("0")
+    if mode == InsurancePricingMode.PER_HOUSEHOLD:
+        extra = Decimal(str(price.additional_person_amount_eur)) * additional
     return {
-        "property_cost": property_cost,
-        "accident_cost": accident_cost,
-        "total": property_cost + accident_cost,
+        "contract": contract, "price": price, "flat": flat,
+        "household": household, "additional": 0 if flat else additional,
+        "insured": flat or household > 0,
+        "units": units, "base": base, "extra": extra, "total": base + extra,
     }
 
 
-def insurance_cost_line_items(
-    pi: ParcelInsurance, configuration: Optional[InsuranceConfiguration], language: str
-) -> List[Tuple[str, Decimal]]:
-    """
-    Per-component breakdown of a parcel's insurance cost for a year, as
-    (label, amount) pairs -- one invoice line item per pair, so the
-    parcel member receiving the invoice sees the insurance type and fee
-    for each part instead of one opaque combined total (issue #93).
-    Mirrors calculate_insurance_cost's fields and skip-if-not-insured
-    logic exactly, just kept apart instead of summed into `total`.
-    """
-    items: List[Tuple[str, Decimal]] = []
-    if pi.has_property_insurance and pi.property_package:
-        items.append((
-            translate("finances.pdf.insurance_line_property", language, package=pi.property_package.name),
-            Decimal(str(pi.property_package.amount_eur)),
+def contract_lines(contract: InsuranceContract, year: int, language: str) -> List[Tuple[str, int, Decimal]]:
+    """A contract's cost in `year` as (label, quantity, unit price) lines, so the
+    recipient sees insurance, year and package for each part (issue #93)."""
+    status = contract_status(contract, year)
+    if status["price"] is None:
+        return []
+    lines = []
+    if status["units"]:
+        lines.append((
+            translate("finances.pdf.insurance_line", language,
+                      insurance=contract.insurance.name, year=year, package=contract.package.name),
+            status["units"], Decimal(str(status["price"].amount_eur)),
         ))
-    if pi.has_accident_insurance and configuration:
-        if pi.household_members:
-            items.append((
-                translate("finances.pdf.insurance_line_accident_household", language),
-                Decimal(str(configuration.accident_base_amount_eur)),
-            ))
-        additional_count = len(pi.additional_persons)
-        if additional_count:
-            items.append((
-                translate("finances.pdf.insurance_line_accident_additional", language, n=additional_count),
-                Decimal(str(configuration.accident_additional_amount_eur)) * additional_count,
-            ))
-    return items
+    if status["additional"] and status["price"].pricing_mode == InsurancePricingMode.PER_HOUSEHOLD:
+        lines.append((
+            translate("finances.pdf.insurance_line_additional", language,
+                      insurance=contract.insurance.name, year=year, n=status["additional"]),
+            1, status["extra"],
+        ))
+    return lines

@@ -43,7 +43,7 @@ Ils apparaissent sur la carte dans cet ordre.
 | **Gestion des heures de travail** | Sessions de travail, parrainages, fonctions dans l'association et rapport annuel des heures de travail. Voir [Heures de travail](../modules/work-hours.md). | Oui |
 | **Gestion de l'eau** | Compteurs d'eau, relevés et rapports de consommation. Voir [Eau et électricité](../modules/metering.md). | Oui |
 | **Gestion de l'électricité** | Compteurs d'électricité, relevés et rapports de consommation. | Oui |
-| **Gestion des assurances** | Assurance de biens et assurance accidents par parcelle, avec rapport annuel. Voir [Assurances](../modules/insurance.md). | Oui |
+| **Gestion des assurances** | Assurances librement configurables par parcelle, facturées d'avance, avec rapport annuel. Voir [Assurances](../modules/insurance.md). | Oui |
 | **Assistance (helpdesk)** | Relie les conversations de votre helpdesk aux membres et au tableau des tâches. Choisissez d'abord le helpdesk sous [Intégrations](integrations.md#support-helpdesk). Voir [Assistance](../modules/support.md). | Non |
 | **Demandes d'achat** | Dépenses de l'association avec approbation par deux personnes. Voir [Demandes d'achat](../modules/purchase-requests.md). | Oui |
 | **Calendrier** | Calendrier communautaire, anniversaires, rendez-vous et absences du bureau, chacun avec un flux de calendrier. Voir [Calendrier](../modules/calendar.md). | Oui |

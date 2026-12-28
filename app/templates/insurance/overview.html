@@ -5,7 +5,7 @@
 {% block topbar_actions %}
 <div class="d-flex gap-2 align-items-center">
     <form method="get" class="d-flex gap-2">
-        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
+        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;" aria-label="{{ t('insurance.label_year') }}">
             {% for j in available_years %}
             <option value="{{ j }}" {% if j == year %}selected{% endif %}>{{ j }}</option>
             {% endfor %}
@@ -19,59 +19,41 @@
 
 {% block content %}
 
-{% if not configuration %}
+{% if not stats %}
 <div class="alert alert-warning d-flex gap-2 align-items-center mb-3">
     <i class="bi bi-exclamation-triangle-fill"></i>
-    {{ t('insurance.overview.no_configuration_warning', year=year) }}
-    <a href="/insurance/configuration?year={{ year }}" class="alert-link ms-1">{{ t('insurance.overview.create_now_link') }}</a>
+    <div>{{ t('insurance.no_insurances') }}
+    <a href="/insurance/configuration" class="alert-link ms-1">{{ t('insurance.overview.create_now_link') }}</a></div>
+</div>
+{% endif %}
+{% if check_count %}
+<div class="alert alert-warning d-flex gap-2 align-items-center mb-3">
+    <i class="bi bi-person-exclamation"></i>
+    <div>{{ t('insurance.overview.check_warning', count=check_count) }}
+    <a href="/insurance/parcels?year={{ year }}&check=true" class="alert-link ms-1">{{ t('insurance.overview.check_link') }}</a></div>
+</div>
+{% endif %}
+{% if unpriced %}
+<div class="alert alert-warning d-flex gap-2 align-items-center mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>{{ t('insurance.overview.unpriced_warning', count=unpriced|length, year=year) }}
+    <a href="/insurance/configuration?year={{ year }}" class="alert-link ms-1">{{ t('insurance.overview.nav_configuration') }}</a></div>
 </div>
 {% endif %}
 
 <div class="row g-3 mb-4">
+    {% for s in stats %}
     <div class="col-sm-6 col-lg-3">
         <div class="card h-100 p-3 text-center">
-            <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ t('insurance.overview.stat_property') }}</div>
-            <div style="font-size: 1.6rem; font-weight: 700; color: var(--gv-gruen);">{{ count_property }}</div>
+            <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ s.insurance.name }}</div>
+            <div style="font-size: 1.6rem; font-weight: 700; color: var(--gv-gruen);">{{ '–' if s.levy and not s.count else s.count }}</div>
             <div class="text-muted" style="font-size: 0.8rem;">{{ t('insurance.overview.stat_parcels_suffix') }}</div>
+            {% if s.levy %}<div class="text-muted" style="font-size: 0.8rem;">{{ t('insurance.overview.plus_levy') }}</div>{% endif %}
+            <div class="fw-semibold mt-1">{{ s.total|money }}</div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 p-3 text-center">
-            <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ t('insurance.overview.stat_accident') }}</div>
-            <div style="font-size: 1.6rem; font-weight: 700; color: var(--gv-braun);">{{ count_accident }}</div>
-            <div class="text-muted" style="font-size: 0.8rem;">{{ t('insurance.overview.stat_parcels_suffix') }}</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 p-3 text-center">
-            <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ t('insurance.overview.stat_income_property') }}</div>
-            <div style="font-size: 1.6rem; font-weight: 700; color: #1e40af;">{{ total_property|money }}</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 p-3 text-center">
-            <div class="text-muted mb-1" style="font-size: 0.75rem; text-transform: uppercase;">{{ t('insurance.overview.stat_income_accident') }}</div>
-            <div style="font-size: 1.6rem; font-weight: 700; color: #1e40af;">{{ total_accident|money }}</div>
-        </div>
-    </div>
+    {% endfor %}
 </div>
-
-{% if packages %}
-<div class="card mb-3">
-    <div class="card-header"><i class="bi bi-box-seam me-2"></i>{{ t('insurance.overview.packages_header', year=year) }}</div>
-    <div class="card-body">
-        <div class="row g-2">
-            {% for p in packages %}
-            <div class="col-auto">
-                <span class="badge" style="background: var(--gv-gruen-blass); color: var(--gv-gruen); font-size: 0.85rem; padding: 0.5rem 0.8rem;">
-                    {{ p.name }}: {{ p.amount_eur|float|money }}
-                </span>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-{% endif %}
 
 <div class="row g-3">
     <div class="col-md-4">
@@ -81,7 +63,7 @@
                     <i class="bi bi-gear me-2"></i>{{ t('insurance.overview.nav_configuration') }}
                 </a>
                 <a href="/insurance/parcels?year={{ year }}" class="btn btn-outline-primary text-start">
-                    <i class="bi bi-grid-3x3 me-2"></i>{{ t('insurance.overview.nav_manage_parcels') }}
+                    <i class="bi bi-grid-3x3 me-2"></i>{{ t('insurance.overview.manage_parcels') }}
                 </a>
                 <a href="/insurance/evaluation?year={{ year }}" class="btn btn-outline-secondary text-start">
                     <i class="bi bi-bar-chart me-2"></i>{{ t('insurance.overview.nav_evaluation') }}

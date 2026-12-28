@@ -10,7 +10,7 @@ decisions and reasoning are still fresh.
 - [Members & Parcels](./module-members-parcels.md) -- core module, always active
 - [Work Hours](./module-work-hours.md) -- work sessions, sponsorships, club roles
 - [Metering (Water & Electricity)](./module-metering.md) -- shared codebase for both media
-- [Insurance](./module-insurance.md) -- property and accident insurance per parcel
+- [Insurance](./module-insurance.md) -- configurable insurances per parcel, billed in advance
 - [Support (helpdesk)](./module-support.md) -- links helpdesk conversations (FreeScout, Zammad, Znuny, osTicket, Zendesk, Freshdesk) to members, parcels, and the task board
 - [Purchase Requests](./module-purchase-requests.md) -- two-person approval principle for club expenses
 - [Calendar](./module-calendar.md) -- community calendar, birthdays, council presence/absence, ICS export

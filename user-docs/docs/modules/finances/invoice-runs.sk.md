@@ -69,7 +69,7 @@ Kliknite na **Nové vyúčtovanie** v hornom pruhu. Otvorí sa dialóg:
 
 | Pole | Čo robí |
 |---|---|
-| **Rok** | Povinné. Predvyplnené aktuálnym rokom. Tento rok rozhoduje, ktoré odpočty meradiel, záznamy poistenia a vyhodnotenie pracovných hodín položky podľa spotreby použijú a v ktorom roku sa čísla faktúr počítajú. |
+| **Rok** | Povinné. Predvyplnené aktuálnym rokom. Tento rok rozhoduje, ktoré odpočty meradiel a vyhodnotenie pracovných hodín položky podľa spotreby použijú a v ktorom roku sa čísla faktúr počítajú. Poistenie sa účtuje na nasledujúci rok. |
 | **Predmet** | Povinné. Nadpis každej faktúry, napr. „Ročná faktúra 2026“. |
 | **Dátum vystavenia** | Povinné. Predvyplnené dnešným dňom. Tlačí sa na faktúrach ako dátum faktúry. |
 | **Dátum splatnosti** | Povinné. Tlačí sa na faktúrach. Rozhoduje aj o tom, kedy sa nezaplatená faktúra počíta ako faktúra po splatnosti a objaví sa v časti [Upomienky](invoices.md#reminders). |
@@ -181,7 +181,7 @@ faktúry je súčet jej riadkov.
 | **Všeobecná dávka (rozdelená rovnomerne medzi všetky parcely)** | Každej parcele v rozsahu | 1 × (celková suma ÷ počet fakturovaných parciel) | Ako jednotkovú cenu zadáte **celkovú** sumu, ktorú spolok potrebuje vybrať; každá parcela platí rovnaký podiel, zaokrúhlený na centy. |
 | **Spotreba vody (z modúlu)** | Každej parcele s vodomerom | spotreba roka × cena za jednotku | Spotreba aj cena pochádzajú z [Voda a elektrina](../metering.md). |
 | **Spotreba elektriny (z modúlu)** | Každej parcele s elektromerom | spotreba roka × cena za jednotku | Ako pri vode. |
-| **Náklady na poistenie (z modúlu)** | Každej parcele s poistením na daný rok | jeden riadok na každú zložku poistenia | Z [Poistenia](../insurance.md). |
+| **Náklady na poistenie (z modúlu)** | Každej parcele so zmluvou na nasledujúci rok | jeden riadok na každé poistenie a zložku | Z [Poistenia](../insurance.md), vopred. |
 | **Nedoplatok pracovných hodín (z modulu)** | Každej parcele alebo členovi, ktorí dlžia peniaze za chýbajúce pracovné hodiny | 1 × dlžná suma | Z [vyhodnotenia pracovných hodín](../work-hours.md) roka vyúčtovania. |
 
 Podrobnosti ku každému spôsobu:
@@ -232,13 +232,16 @@ Jednotkovú cenu tu nezadávate.
     odpočtov. Takéto parcely skontrolujte v náhľade.
 
 
-**Náklady na poistenie.** Fakturujú sa každej parcele, ktorá má záznam
-poistenia na rok vyúčtovania. Namiesto jednej súhrnnej sumy faktúra
-ukazuje jeden riadok na každú zložku, ktorú parcela naozaj má: „Poistenie
-majetku (*balík*)“, „Úrazové poistenie (domácnosť)“ a prípadne „Úrazové
-poistenie (+*n* ďalších osôb)“. Tieto texty riadkov sú pevné, v jazyku
-spolku -- vlastný názov položky sa pre ne nepoužije. Sumy pochádzajú z
-cien poistenia nastavených pre ten rok.
+**Náklady na poistenie.** Platia sa vopred: vyúčtovanie za rok 2026 účtuje
+poistenie na rok **2027**. Každá parcela so zmluvou na tento rok dostane
+jeden riadok na každé poistenie, napr. „Úrazové poistenie 2027 – Rodina“, a
+ďalší riadok za ďalšie osoby.
+Všeobecnú dávku platia rovným dielom
+všetky prenajaté parcely. Ak sa zmluva začala až v roku vyúčtovania,
+pridá sa tento rok v plnej cene. Rok, ktorý je už na uzavretej faktúre, sa
+znova neúčtuje. Texty riadkov sú pevné, v jazyku spolku -- vlastný názov
+položky sa pre ne nepoužije. Ceny pochádzajú z
+[konfigurácie poistenia](../insurance.md#configuration).
 
 **Nedoplatok pracovných hodín.** Fakturuje presne to, čo podľa
 vyhodnotenia pracovných hodín za rok vyúčtovania zostáva dlžné.

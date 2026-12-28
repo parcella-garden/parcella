@@ -1,6 +1,6 @@
 """
-API router: Insurance -- property insurance packages, configuration,
-parcel insurance status, evaluation.
+API router: Insurance -- insurances, packages and prices, contracts,
+evaluation (ADR 0162).
 
 Business logic shared with app/routers/insurance.py (HTML) lives in
 app/services/insurance.py (ADR 0070) -- this router owns bearer-token
@@ -8,27 +8,21 @@ authentication, the fine-grained permission check (require_api_permission,
 Group-based like the HTML side), Pydantic body parsing, and JSON
 response serialization.
 """
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
-from app.database import get_db
-from app.models import PropertyInsurancePackage, InsuranceConfiguration, ParcelInsurance, Parcel, User
 from app.api_auth import require_api_permission
+from app.database import get_db
+from app.i18n import translate
+from app.models import Insurance, InsuranceContract, InsurancePackage, Parcel, User
 from app.module_flags import require_module
-from app.insurance_utils import calculate_insurance_cost
-from app.services.insurance import (
-    get_configuration, save_configuration, create_package, update_package, delete_package,
-    get_parcel_insurance, get_or_create_parcel_insurance, save_parcel_insurance,
-    get_evaluation_parcel_insurances,
-)
 from app.schemas import (
-    PropertyInsurancePackageOut, PropertyInsurancePackageCreate,
-    InsuranceConfigurationOut, InsuranceConfigurationCreate,
-    ParcelInsuranceOut, ParcelInsuranceUpdate, ParcelInsuranceCostOut,
+    InsuranceContractChange, InsuranceContractCreate, InsuranceContractOut, InsuranceContractUpdate,
+    InsuranceEvaluationOut, InsuranceIn, InsuranceOut, InsurancePackageOut, InsurancePriceIn, InsurancePriceOut,
 )
+from app.services import insurance as service
 
 router = APIRouter(
     prefix="/api/v1/insurance",
@@ -36,190 +30,307 @@ router = APIRouter(
     dependencies=[Depends(require_module("insurance"))],
 )
 
+Year = Annotated[int, Path(ge=service.MIN_YEAR, le=service.MAX_YEAR)]
+
+
+def _conflict(error: service.InsuranceError) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=translate(f"insurance.errors.{error.key}", "en", **error.params),
+    )
+
+
+async def _get(db: AsyncSession, model, object_id: str, name: str):
+    obj = await db.get(model, object_id)
+    if obj is None:
+        raise HTTPException(status_code=404, detail=f"{name} not found")
+    return obj
+
+
+async def _get_contract(db: AsyncSession, contract_id: str) -> InsuranceContract:
+    contract = await service.get_contract(db, contract_id)
+    if contract is None:
+        raise HTTPException(status_code=404, detail="Contract not found")
+    return contract
+
 
 # ---------------------------------------------------------------------------
-# Property insurance packages
+# Insurances
 # ---------------------------------------------------------------------------
 
-@router.get("/packages", response_model=List[PropertyInsurancePackageOut], summary="List packages")
-async def packages_list(
-    year: Optional[int] = Query(None),
+async def _insurance_out(db: AsyncSession, insurance_id: str) -> Insurance:
+    return next(i for i in await service.get_insurances(db) if i.id == insurance_id)
+
+
+@router.get("/insurances", response_model=List[InsuranceOut], summary="List insurances with packages and prices")
+async def insurances_list(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "read")),
 ):
-    query = select(PropertyInsurancePackage).order_by(PropertyInsurancePackage.year.desc(), PropertyInsurancePackage.sort_order)
-    if year:
-        query = query.where(PropertyInsurancePackage.year == year)
-    result = await db.execute(query)
-    return result.scalars().all()
+    return await service.get_insurances(db)
 
 
 @router.post(
-    "/packages", response_model=PropertyInsurancePackageOut, status_code=status.HTTP_201_CREATED,
-    summary="Create package",
+    "/insurances", response_model=InsuranceOut, status_code=status.HTTP_201_CREATED, summary="Create insurance",
+)
+async def insurance_create(
+    payload: InsuranceIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "write")),
+):
+    try:
+        insurance = await service.save_insurance(db, None, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+    return await _insurance_out(db, insurance.id)
+
+
+@router.put("/insurances/{insurance_id}", response_model=InsuranceOut, summary="Update insurance")
+async def insurance_update(
+    insurance_id: str,
+    payload: InsuranceIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "write")),
+):
+    insurance = await _get(db, Insurance, insurance_id, "Insurance")
+    try:
+        await service.save_insurance(db, insurance, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+    return await _insurance_out(db, insurance_id)
+
+
+@router.delete(
+    "/insurances/{insurance_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete insurance",
+    description="409 while it has contracts.",
+)
+async def insurance_delete(
+    insurance_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "delete")),
+):
+    await _get(db, Insurance, insurance_id, "Insurance")
+    try:
+        await service.delete_insurance(db, await _insurance_out(db, insurance_id))
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Packages and prices
+# ---------------------------------------------------------------------------
+
+async def _package_out(db: AsyncSession, package: InsurancePackage) -> InsurancePackage:
+    await db.refresh(package, attribute_names=["prices"])
+    return package
+
+
+@router.post(
+    "/insurances/{insurance_id}/packages", response_model=InsurancePackageOut,
+    status_code=status.HTTP_201_CREATED, summary="Create package",
 )
 async def package_create(
-    payload: PropertyInsurancePackageCreate,
+    insurance_id: str,
+    payload: InsuranceIn,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "write")),
 ):
-    package = await create_package(db, **payload.model_dump())
+    await _get(db, Insurance, insurance_id, "Insurance")
+    try:
+        package = await service.save_package(db, None, insurance_id=insurance_id, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
-    await db.refresh(package)
-    return package
+    return await _package_out(db, package)
 
 
-@router.put("/packages/{package_id}", response_model=PropertyInsurancePackageOut, summary="Update package")
+@router.put("/packages/{package_id}", response_model=InsurancePackageOut, summary="Update package")
 async def package_update(
     package_id: str,
-    payload: PropertyInsurancePackageCreate,
+    payload: InsuranceIn,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "write")),
 ):
-    result = await db.execute(select(PropertyInsurancePackage).where(PropertyInsurancePackage.id == package_id))
-    package = result.scalar_one_or_none()
-    if not package:
-        raise HTTPException(status_code=404, detail="Package not found")
-
-    await update_package(
-        db, package, name=payload.name, amount_eur=payload.amount_eur,
-        sort_order=payload.sort_order, year=payload.year,
-    )
+    package = await _get(db, InsurancePackage, package_id, "Package")
+    try:
+        await service.save_package(db, package, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
-    await db.refresh(package)
-    return package
+    return await _package_out(db, package)
 
 
-@router.delete("/packages/{package_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete package")
+@router.delete(
+    "/packages/{package_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete package",
+    description="409 while it has contracts.",
+)
 async def package_delete(
     package_id: str,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "delete")),
 ):
-    await delete_package(db, package_id)
+    package = await _package_out(db, await _get(db, InsurancePackage, package_id, "Package"))
+    try:
+        await service.delete_package(db, package)
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
-
-
-# ---------------------------------------------------------------------------
-# Configuration (accident insurance amounts)
-# ---------------------------------------------------------------------------
-
-@router.get(
-    "/configuration/{year}", response_model=InsuranceConfigurationOut,
-    summary="Retrieve configuration for a year",
-)
-async def configuration_get(
-    year: int,
-    db: AsyncSession = Depends(get_db),
-    user: User = Depends(require_api_permission("insurance", "read")),
-):
-    config = await get_configuration(db, year)
-    if not config:
-        raise HTTPException(status_code=404, detail=f"No configuration for {year}")
-    return config
 
 
 @router.put(
-    "/configuration/{year}", response_model=InsuranceConfigurationOut,
-    summary="Set configuration (upsert)",
+    "/packages/{package_id}/prices/{year}", response_model=InsurancePriceOut, summary="Set the price from a year on",
+    description="Applies until a later year has its own price. For `general_levy`, `amount_eur` is the total, "
+                "split evenly across all leased parcels without contracts. 409 if the package has contracts then.",
 )
-async def configuration_set(
-    year: int,
-    payload: InsuranceConfigurationCreate,
+async def price_set(
+    package_id: str,
+    year: Year,
+    payload: InsurancePriceIn,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "write")),
 ):
-    config = await save_configuration(
-        db, year,
-        accident_base_amount_eur=payload.accident_base_amount_eur,
-        accident_additional_amount_eur=payload.accident_additional_amount_eur,
-    )
+    await _get(db, InsurancePackage, package_id, "Package")
+    try:
+        price = await service.save_price(db, package_id, year, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
-    await db.refresh(config)
-    return config
+    await db.refresh(price)
+    return price
 
 
-# ---------------------------------------------------------------------------
-# Parcel insurance status
-# ---------------------------------------------------------------------------
-
-def _to_cost_schema(pi: ParcelInsurance, config: Optional[InsuranceConfiguration]) -> ParcelInsuranceCostOut:
-    cost = calculate_insurance_cost(pi, config)
-    # Validate the base schema first (only real ORM columns), then add
-    # the calculated fields -- calling model_validate(pi) directly on
-    # the target schema would fail, since property_cost_eur/
-    # accident_cost_eur/total_cost_eur aren't real attributes on pi,
-    # they have to be calculated first.
-    base = ParcelInsuranceOut.model_validate(pi)
-    return ParcelInsuranceCostOut(
-        **base.model_dump(),
-        household_member_ids=[h.member_id for h in pi.household_members],
-        additional_person_member_ids=[a.member_id for a in pi.additional_persons],
-        property_cost_eur=cost["property_cost"],
-        accident_cost_eur=cost["accident_cost"],
-        total_cost_eur=cost["total"],
-    )
-
-
-@router.get(
-    "/parcels/{parcel_id}/{year}", response_model=ParcelInsuranceCostOut,
-    summary="Retrieve insurance status for a parcel",
-    description="Returns 404 if no status exists yet for this parcel/year "
-                "(unlike the web UI, the API does not create one automatically).",
+@router.delete(
+    "/packages/{package_id}/prices/{year}", status_code=status.HTTP_204_NO_CONTENT, summary="Remove a year's price",
 )
-async def insurance_get(
-    parcel_id: str,
-    year: int,
+async def price_delete(
+    package_id: str,
+    year: Year,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "delete")),
+):
+    package = await _package_out(db, await _get(db, InsurancePackage, package_id, "Package"))
+    try:
+        await service.delete_price(db, package, year)
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Contracts
+# ---------------------------------------------------------------------------
+
+def _contract_out(contract: InsuranceContract) -> dict:
+    return {
+        "id": contract.id, "parcel_id": contract.parcel_id, "insurance_id": contract.insurance_id,
+        "package_id": contract.package_id, "valid_from": contract.valid_from, "valid_until": contract.valid_until,
+        "needs_check": service.needs_check(contract),
+        "household_member_ids": [p.member_id for p in contract.persons if not p.is_additional],
+        "additional_person_member_ids": [p.member_id for p in contract.persons if p.is_additional],
+    }
+
+
+@router.get("/contracts", response_model=List[InsuranceContractOut], summary="List contracts")
+async def contracts_list(
+    parcel_id: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "read")),
 ):
-    pi = await get_parcel_insurance(db, parcel_id, year)
-    if not pi:
-        raise HTTPException(status_code=404, detail="No insurance status for this parcel/year")
-
-    config = await get_configuration(db, year)
-    return _to_cost_schema(pi, config)
+    return [_contract_out(c) for c in await service.get_contracts(db, parcel_id=parcel_id)]
 
 
-@router.put(
-    "/parcels/{parcel_id}/{year}", response_model=ParcelInsuranceCostOut,
-    summary="Set insurance status (upsert)",
-    description="Creates the status if it doesn't exist yet, and completely replaces the list of additional persons.",
+@router.post(
+    "/contracts", response_model=InsuranceContractOut, status_code=status.HTTP_201_CREATED, summary="Create contract",
+    description="409 while the parcel already has a contract under the same insurance on that date.",
 )
-async def insurance_set(
-    parcel_id: str,
-    year: int,
-    payload: ParcelInsuranceUpdate,
+async def contract_create(
+    payload: InsuranceContractCreate,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "write")),
 ):
-    parcel_result = await db.execute(select(Parcel).where(Parcel.id == parcel_id))
-    if not parcel_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Parcel not found")
-
-    pi = await get_or_create_parcel_insurance(db, parcel_id, year)
-    await save_parcel_insurance(
-        db, pi,
-        has_property_insurance=payload.has_property_insurance,
-        property_package_id=(payload.property_package_id if payload.has_property_insurance else None),
-        has_accident_insurance=payload.has_accident_insurance,
-        household_member_ids=payload.household_member_ids,
-        additional_person_member_ids=payload.additional_person_member_ids,
-    )
+    await _get(db, Parcel, payload.parcel_id, "Parcel")
+    try:
+        contract = await service.create_contract(db, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
     await db.commit()
+    return _contract_out(contract)
 
-    # Important: pi.property_package may already have been loaded
-    # BEFORE property_package_id was set (e.g. during creation above,
-    # when the value was still None). Querying again via
-    # get_parcel_insurance would, because of SQLAlchemy's identity map,
-    # return the same (already "loaded", but now stale) object WITHOUT
-    # re-fetching the relationship -- since expire_on_commit=False is
-    # set. db.refresh() forces exactly these relationships to be
-    # reloaded.
-    await db.refresh(pi, attribute_names=["property_package", "household_members", "additional_persons"])
 
-    config = await get_configuration(db, year)
-    return _to_cost_schema(pi, config)
+@router.put(
+    "/contracts/{contract_id}", response_model=InsuranceContractOut, summary="Correct a contract",
+    description="Edits it in place and replaces the covered persons. Package and start date are fixed once "
+                "the contract has been billed.",
+)
+async def contract_correct(
+    contract_id: str,
+    payload: InsuranceContractUpdate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "write")),
+):
+    contract = await _get_contract(db, contract_id)
+    try:
+        contract = await service.correct_contract(db, contract, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+    return _contract_out(contract)
+
+
+@router.post(
+    "/contracts/{contract_id}/change", response_model=InsuranceContractOut,
+    summary="Change the package or end the contract",
+    description="Takes effect on 1 January of `from_year`. Returns the contract that applies from then on, "
+                "or the ended one if no package is given.",
+)
+async def contract_change(
+    contract_id: str,
+    payload: InsuranceContractChange,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "write")),
+):
+    contract = await _get_contract(db, contract_id)
+    try:
+        contract = await service.change_contract(db, contract, **payload.model_dump())
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+    return _contract_out(contract)
+
+
+@router.post("/contracts/{contract_id}/reopen", response_model=InsuranceContractOut, summary="Take back an ending")
+async def contract_reopen(
+    contract_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "write")),
+):
+    contract = await _get_contract(db, contract_id)
+    try:
+        await service.reopen_contract(db, contract)
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
+    return _contract_out(contract)
+
+
+@router.delete(
+    "/contracts/{contract_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a contract entered by mistake",
+    description="409 once it has been billed; end it with `change` instead.",
+)
+async def contract_delete(
+    contract_id: str,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("insurance", "delete")),
+):
+    contract = await _get_contract(db, contract_id)
+    try:
+        await service.delete_contract(db, contract)
+    except service.InsuranceError as e:
+        raise _conflict(e)
+    await db.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -227,19 +338,23 @@ async def insurance_set(
 # ---------------------------------------------------------------------------
 
 @router.get(
-    "/evaluation/{year}", response_model=List[ParcelInsuranceCostOut],
-    summary="Annual report: all insured parcels with costs",
+    "/evaluation/{year}", response_model=List[InsuranceEvaluationOut],
+    summary="Annual report: all contracts of a year with costs",
+    description="General levies have no contracts, so they aren't listed.",
 )
 async def evaluation(
-    year: int,
-    insurance_type: Optional[str] = Query(None, description="Narrow to 'property' or 'accident'; omit for either type"),
-    property_package_id: Optional[str] = Query(None, description="Narrow to one property insurance package variant"),
-    accident_additional_persons: Optional[str] = Query(None, description="'with' or 'without' a named additional person beyond the household"),
+    year: Year,
+    insurance_id: Optional[str] = Query(None),
+    package_id: Optional[str] = Query(None),
+    additional_persons: Optional[str] = Query(None, description="'with' or 'without' persons outside the household"),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("insurance", "read")),
 ):
-    config = await get_configuration(db, year)
-    rows = await get_evaluation_parcel_insurances(
-        db, year, insurance_type, property_package_id, accident_additional_persons,
+    rows = await service.get_evaluation(
+        db, year, insurance_id=insurance_id, package_id=package_id, additional_persons=additional_persons,
     )
-    return [_to_cost_schema(pi, config) for pi in rows]
+    return [{
+        **_contract_out(r["contract"]), "year": year, "insured": r["insured"],
+        "household_count": r["household"], "additional_person_count": r["additional"],
+        "base_cost_eur": r["base"], "additional_cost_eur": r["extra"], "total_cost_eur": r["total"],
+    } for r in rows]

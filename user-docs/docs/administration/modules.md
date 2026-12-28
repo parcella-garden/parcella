@@ -36,7 +36,7 @@ They appear on the card in this order.
 | **Work-hours management** | Work sessions, sponsorships, club roles and the annual work-hours report. See [Work hours](../modules/work-hours.md). | Yes |
 | **Water management** | Water meters, readings and consumption reports. See [Water and electricity](../modules/metering.md). | Yes |
 | **Electricity management** | Electricity meters, readings and consumption reports. | Yes |
-| **Insurance management** | Property and accident insurance per parcel, with annual report. See [Insurance](../modules/insurance.md). | Yes |
+| **Insurance management** | Configurable insurances per parcel, billed in advance, with annual report. See [Insurance](../modules/insurance.md). | Yes |
 | **Support (helpdesk)** | Links your helpdesk's conversations to members and the task board. Choose the helpdesk under [Integrations](integrations.md#support-helpdesk) first. See [Support](../modules/support.md). | No |
 | **Purchase requests** | Club expenses with two-person approval. See [Purchase requests](../modules/purchase-requests.md). | Yes |
 | **Calendar** | Community calendar, birthdays, board appointments and absences, each with a calendar feed. See [Calendar](../modules/calendar.md). | Yes |

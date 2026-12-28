@@ -67,7 +67,7 @@ sich:
 
 | Feld | Was es bewirkt |
 |---|---|
-| **Jahr** | Pflicht. Vorbelegt mit dem aktuellen Jahr. Dieses Jahr entscheidet, welche Zählerstände, Versicherungsdaten und welche Pflichtstunden-Auswertung die verbrauchsabhängigen Posten nutzen und in welchem Jahr die Rechnungsnummern zählen. |
+| **Jahr** | Pflicht. Vorbelegt mit dem aktuellen Jahr. Dieses Jahr entscheidet, welche Zählerstände und welche Pflichtstunden-Auswertung die verbrauchsabhängigen Posten nutzen und in welchem Jahr die Rechnungsnummern zählen. Versicherungen werden für das Folgejahr berechnet. |
 | **Betreff** | Pflicht. Die Überschrift jeder Rechnung, z. B. „Jahresrechnung 2026“. |
 | **Rechnungsdatum** | Pflicht. Vorbelegt mit heute. Steht als Rechnungsdatum auf den Rechnungen. |
 | **Zahlungsziel** | Pflicht. Steht auf den Rechnungen. Es entscheidet auch, ab wann eine unbezahlte Rechnung als überfällig gilt und unter [Mahnungen](invoices.md#reminders) erscheint. |
@@ -179,7 +179,7 @@ gerundet; die Rechnungssumme ist die Summe ihrer Zeilen.
 | **Allgemeine Umlage (gleichmäßig auf alle Parzellen aufgeteilt)** | Jede Parzelle im Geltungsbereich | 1 × (Gesamtsumme ÷ Zahl der berechneten Parzellen) | Du gibst als Einzelpreis die **Gesamtsumme** ein, die der Verein einnehmen muss; jede Parzelle zahlt einen gleichen Anteil, auf den Cent gerundet. |
 | **Wasserverbrauch (aus Modul)** | Jede Parzelle mit Wasserzähler | Verbrauch des Jahres × Preis je Einheit | Verbrauch und Preis kommen aus [Wasser und Strom](../metering.md). |
 | **Stromverbrauch (aus Modul)** | Jede Parzelle mit Stromzähler | Verbrauch des Jahres × Preis je Einheit | Wie beim Wasser. |
-| **Versicherungskosten (aus Modul)** | Jede Parzelle mit Versicherung im Jahr | eine Zeile je Versicherungsbestandteil | Aus [Versicherungen](../insurance.md). |
+| **Versicherungskosten (aus Modul)** | Jede Parzelle mit einem Vertrag im Folgejahr | eine Zeile je Versicherung und Bestandteil | Aus [Versicherungen](../insurance.md), im Voraus. |
 | **Pflichtstunden-Fehlbetrag (aus Modul)** | Jede Parzelle oder jedes Mitglied, das Geld für fehlende Arbeitsstunden schuldet | 1 × geschuldeter Betrag | Aus der [Pflichtstunden-Auswertung](../work-hours.md) des Jahres des Laufs. |
 
 Einzelheiten zu jeder Art:
@@ -232,13 +232,16 @@ Jahr festgelegt ist. Einen Einzelpreis gibst du hier nicht ein.
     berechnet die **reine** Differenz der Zählerstände. Prüf solche
     Parzellen in der Vorschau.
 
-**Versicherungskosten.** Berechnet für jede Parzelle mit Versicherungsdaten
-im Jahr des Laufs. Statt einer Pauschale zeigt die Rechnung eine Zeile je
-Bestandteil, den die Parzelle tatsächlich hat: „Sachversicherung
-(*Paket*)“, „Unfallversicherung (Haushalt)“ und gegebenenfalls
-„Unfallversicherung (+*n* weitere Person(en))“. Diese Zeilentexte sind fest,
-in der Sprache des Vereins -- der eigene Name der Position wird dafür nicht
-genutzt. Die Beträge kommen aus den Versicherungspreisen des Jahres.
+**Versicherungskosten.** Werden im Voraus bezahlt: Ein Lauf für 2026
+berechnet die Versicherung für **2027**. Jede Parzelle mit einem Vertrag in
+diesem Jahr bekommt eine Zeile je Versicherung, z.B. „Unfallversicherung
+2027 – Familie“, und eine weitere für Zusatzpersonen. Hat ein Vertrag erst
+im Jahr des Laufs begonnen, kommt dieses Jahr zum vollen Preis dazu. Eine
+allgemeine Umlage teilen sich alle verpachteten Parzellen. Ein
+Jahr, das schon auf einer festgeschriebenen Rechnung steht, wird nicht noch
+einmal berechnet. Die Zeilentexte sind fest, in der Sprache des Vereins --
+der eigene Name der Position wird dafür nicht genutzt. Die Preise kommen aus
+der [Versicherungs-Konfiguration](../insurance.md#configuration).
 
 **Pflichtstunden-Fehlbetrag.** Berechnet, was die Pflichtstunden-Auswertung
 für das Jahr des Laufs als geschuldet ausweist, genau in dieser Höhe.

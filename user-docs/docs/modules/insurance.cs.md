@@ -3,22 +3,21 @@
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
-Modul pojištění eviduje, které parcely si v daném roce sjednaly skupinové
-pojištění spolku -- balíček **pojištění majetku** a/nebo **úrazové
-pojištění** -- a počítá, kolik za něj každá parcela dluží. Vše se vede po
-letech, takže loňské údaje zůstávají takové, jaké byly, když nastavujete
-nový rok.
+Modul pojištění eviduje, která pojištění má každá parcela prostřednictvím
+spolku -- úrazové pojištění, pojištění majetku nebo cokoli jiného, co spolek
+nabízí -- a účtuje je **předem** s roční fakturou. Pojištění a jejich balíčky
+si zakládáte sami. Smlouva parcely platí rok za rokem, dokud ji nezměníte
+nebo neukončíte.
 
 !!! info "Kdo to může používat"
     Členové výboru a administrátoři mají vždy plný přístup. Ostatní
     uživatelé potřebují skupinu, která dává oprávnění pro **Pojištění**
     (viz [Skupiny](../administration/groups.md)):
 
-    - **Čtení** -- vidět přehled, seznam parcel, stránku pojištění každé
-      parcely, konfiguraci a výroční zprávu a stahovat export CSV.
-    - **Zápis** -- měnit pojištění parcely, částky úrazového pojištění a
-      balíčky.
-    - **Mazání** -- smazat balíček pojištění majetku.
+    - **Čtení** -- vidět všechny stránky modulu a stahovat export CSV.
+    - **Zápis** -- měnit pojištění, balíčky, ceny a smlouvy.
+    - **Mazání** -- mazat pojištění, balíčky, ceny a chybně zadané
+      smlouvy.
 
     Modul se zapíná přepínačem **Správa pojištění** v části
     [Zapínání a vypínání modulů](../administration/modules.md). Ve
@@ -27,30 +26,49 @@ nový rok.
 Modul najdete v navigaci pod **Pojištění** s položkami **Přehled**,
 **Parcely**, **Konfigurace** a **Vyhodnocení**.
 
-## Jak se počítají náklady {#how-the-cost-is-calculated}
+## Jak to funguje {#how-it-works}
 
-Náklady každé parcely za rok jsou součtem dvou částí.
+1. V části [Konfigurace](#configuration) přidáte pojištění, jejich balíčky a
+   ceny.
+2. Na [stránce pojištění parcely](#parcel-insurance-page) přidáte smlouvu:
+   balíček a začátek. Obecná dávka žádné smlouvy nepotřebuje.
+3. Roční [vyúčtování](finances/invoice-runs.md) účtuje pojištění na
+   **následující** rok.
 
-**Pojištění majetku:** pokud má parcela pojištění majetku a je vybrán
-balíček, platí částku tohoto balíčku. Zapnuté pojištění majetku bez
-vybraného balíčku nic nestojí.
+**Placeno předem.** Vyúčtování za rok 2026 účtuje vodu, elektřinu a pracovní
+hodiny roku 2026, ale pojištění na rok **2027**. Pokud první smlouva parcely
+začne během roku, např. v květnu 2027, přidá se tento rok v plné ceně do
+další roční faktury.
 
-**Úrazové pojištění:** pokud má parcela úrazové pojištění a pro daný rok
-existuje konfigurace úrazového pojištění, platí:
+**Změny jen k 1. lednu.** Započatý rok je zaplacený, jiný balíček nebo
+žádné pojištění proto platí vždy od 1. ledna.
 
-- **Základní částka na parcelu** jednou, pokud je alespoň jedna osoba z
-  domácnosti parcely zaškrtnuta jako pojištěná, plus
-- **Dodatečná částka na každou další osobu** za každou zaškrtnutou
-  osobu, která do domácnosti *nepatří*.
+**Noví nájemci.** Smlouva patří k parcele a při změně nájemce platí dál;
+dosavadní nájemce zaplatil celý rok. Parcela je pak označena **Zkontrolovat**,
+dokud smlouvu neopravíte nebo nepotvrdíte.
 
-Pokud není zaškrtnut nikdo z domácnosti, základní částka se neúčtuje, i
-když jsou pojištěné další osoby. Bez konfigurace pro daný rok úrazové
-pojištění nic nestojí.
+### Jak se počítají náklady {#how-the-cost-is-calculated}
 
-**Příklad:** základní částka 3,00, dodatečná částka 3,00. Parcela s
-balíčkem „Balíček 2“ (60,00), úrazovým pojištěním pro pár bydlící na
-stejné adrese a jedním spolunájemcem bydlícím jinde platí
-60,00 + 3,00 + 1 × 3,00 = **66,00**.
+Pro každý balíček zvolíte **Výpočet ceny**:
+
+| Výpočet ceny | Co parcela platí |
+|---|---|
+| **Pevná částka za parcelu** | Cenu, jednou za každou parcelu s tímto balíčkem. |
+| **Pevná částka za osobu** | Cenu za každou osobu zaškrtnutou jako pojištěnou. |
+| **Za domácnost a další osoby** | Cenu jednou, pokud je zaškrtnuta alespoň jedna osoba z domácnosti, a k tomu cenu z pole **Cena za další osobu** za každou zaškrtnutou osobu mimo domácnost. |
+| **Obecná dávka (rozdělena rovnoměrně mezi všechny parcely)** | Stejný podíl z celkové částky, kterou zadáte. Platí ho všechny pronajaté parcely, bez smluv. |
+
+**Příklad:** pojištěn je pár na stejné adrese a spolunájemce, který bydlí
+jinde. Při 20,00 za osobu zaplatí 3 × 20,00 = **60,00**. Při 20,00 za
+domácnost a 8,00 za další osobu zaplatí 20,00 + 1 × 8,00 = **28,00**.
+
+**Obecná dávka:** použijte ji, pokud má spolek jednu pojistku pro všechny.
+Při celkové částce 500,00 a 100 pronajatých parcelách platí každá 5,00.
+Zadejte ji dříve, než vytvoříte roční faktury: účtuje se jednou za rok, s
+prvním vyúčtováním, které uzavřete.
+
+Osoba, která parcelu nebo spolek opustila, se od následujícího roku
+nepočítá.
 
 ### Kdo se počítá do domácnosti {#who-counts-as-the-household}
 
@@ -62,7 +80,7 @@ nezáleží).
 - Největší skupina nájemců se stejnou adresou je **domácnost**. Pokud
   jsou dvě skupiny stejně velké, vyhrává ta nalezená první.
 - Všichni ostatní jsou uvedeni jako **ostatní členové parcely**, které
-  lze navíc pojistit za dodatečnou částku.
+  lze navíc pojistit za cenu za další osobu.
 - Nájemce bez zadané adresy nikdy netvoří domácnost s nikým, ani s
   jiným nájemcem, který také nemá adresu.
 - Parcela s jediným nájemcem: tato osoba je domácnost, s adresou nebo
@@ -73,196 +91,94 @@ nezáleží).
     pár zobrazuje jako domácnost plus „ostatní člen parcely“,
     zkontrolujte pravopis v obou záznamech členů.
 
-Když se pojištění parcely pro daný rok otevře poprvé, je každý člen
-domácnosti zaškrtnut jako pojištěný. Od té doby platí zaškrtnutí: člen,
-který se později přestěhuje, nemění vyúčtování roku, který je už
-nastaven, a nový člen domácnosti, který přibude později, se zobrazí
-nezaškrtnutý, dokud ho nezaškrtnete.
-
-Modul faktur používá stejný výpočet, když přidává pojištění do roční
-faktury parcely, s jedním řádkem na každou část (balíček majetku,
-základní částka domácnosti, další osoby). Viz
-[Vyúčtování](finances/invoice-runs.md).
+U nové smlouvy je domácnost zaškrtnuta jako pojištěná. Od té chvíle platí
+zaškrtnutí, ne adresy: osoba, která přibude později, není pojištěna, dokud ji
+nezaškrtnete.
 
 ## Přehled {#overview}
 
 ![Přehled](../assets/screenshots/insurance/overview.png)
 
-Úvodní stránka modulu (**Pojištění → Přehled**). Na první pohled ukazuje
-údaje za jeden rok.
-
 | Pole / tlačítko | Co dělá |
 |---|---|
-| Výběr roku (vpravo nahoře) | Přepne všechny údaje na jiný rok. Uvádí každý rok, který má konfiguraci úrazového pojištění, plus aktuální rok. |
-| **Spravovat parcely** | Otevře [seznam parcel](#parcels) pro vybraný rok. |
-| Varování „Pro … neexistuje žádná konfigurace pojištění.“ | Zobrazí se, když rok ještě nemá částky úrazového pojištění. **Vytvořit nyní →** otevře [konfiguraci](#configuration) pro daný rok. |
-| **Pojištění majetku** | Počet parcel s pojištěním majetku v tomto roce. |
-| **Úrazové pojištění** | Počet parcel s úrazovým pojištěním, kde je pojištěn alespoň jeden člen domácnosti. Parcela, kde je pojištěna jen další osoba, se nepočítá. |
-| **Příjem z pojištění majetku** | Součet nákladů na pojištění majetku všech parcel za rok. |
-| **Příjem z úrazového pojištění** | Součet nákladů na úrazové pojištění všech parcel za rok. |
-| **Balíčky pojištění majetku {year}** | Balíčky roku s jejich částkami. Zobrazí se, jen pokud balíčky existují. |
-| **Konfigurace** | Otevře [konfiguraci](#configuration). |
-| **Spravovat parcely** | Otevře [seznam parcel](#parcels). |
-| **Výroční zpráva** | Otevře [výroční zprávu](#annual-report). |
+| Výběr roku (vpravo nahoře) | Přepne všechny údaje na jiný rok. Nejprve ukazuje nejnovější rok s cenami, nikdy však minulý. |
+| Upozornění na nové nájemce | Kolik parcel je označeno **Zkontrolovat**. **Zobrazit** otevře [seznam parcel](#parcels) jen s nimi. |
+| Upozornění na ceny | Kolik smluv nemá cenu pro daný ani dřívější rok. Neúčtují se. |
+| Jedna dlaždice na pojištění | Počet pojištěných parcel a součet jejich nákladů včetně obecné dávky. Parcela, kde jsou pojištěny jen další osoby, se nepočítá jako pojištěná. |
+| **Konfigurace**, **Spravovat parcely**, **Výroční zpráva** | Otevřou stránky popsané níže. |
 
 ## Parcely {#parcels}
 
 ![Parcely](../assets/screenshots/insurance/parcels-list.png)
 
-**Pojištění → Parcely** vypisuje parcely se stavem pojištění a náklady
-za jeden rok. Otevřete ho z přehledu, chcete-li zachovat tam vybraný
-rok; z navigace ukazuje aktuální rok.
+**Pojištění → Parcely** vypisuje všechny aktivní parcely s jejich smlouvami a
+náklady za jeden rok. Uvedeny jsou i ukončené parcely, označené **ukončená**,
+protože ukončení nájmu samo o sobě nezruší pojistnou smlouvu.
 
-Seznam obsahuje každou aktivní parcelu. Uvedeny jsou i ukončené parcely,
-označené **ukončená**, protože ukončení nájmu samo o sobě nezruší
-pojistnou smlouvu. Ukončená parcela zůstane v seznamu, dokud neotevřete
-její stránku pojištění, nevypnete oba druhy pojištění a nekliknete na
-**Uložit** -- tím se zaznamená „zkontrolováno, není co pojistit“ a parcela
-ze seznamu tohoto roku zmizí.
-
-**Filtry** (nad tabulkou; použijí se, jakmile vyberete hodnotu):
-
-| Filtr | Co dělá |
+| Pole / sloupec | Co dělá |
 |---|---|
-| **Pojištění majetku** | **Vše**, **Žádné** (parcely bez pojištění majetku) nebo jeden balíček roku (parcely pojištěné přesně tímto balíčkem). |
-| **Úrazové pojištění** | **Vše**, **Ano** (úrazové pojištění zapnuto) nebo **Žádné** (vypnuto nebo nikdy nenastaveno). |
-| **Zrušit filtr** | Zruší oba filtry. Zobrazí se, jen dokud je filtr aktivní. |
-
-**Sloupce:**
-
-| Sloupec | Co ukazuje |
-|---|---|
-| **Parcela** | Číslo parcely s odkazem na její stránku pojištění. Kliknutím na záhlaví sloupce seřadíte podle čísla parcely; opětovným kliknutím obrátíte pořadí. |
-| **Pojištění majetku** | Název balíčku, **Ano**, pokud je pojištění majetku zapnuto, ale není vybrán balíček, nebo „–“. |
-| **Úrazové pojištění** | **Ano**, pokud je úrazové pojištění zapnuto, s počtem dalších osob v závorce, např. **Ano (+1)**; jinak „–“. |
-| **Celkové náklady** | Celkové náklady parcely na pojištění za rok. Kliknutím na záhlaví seřadíte podle nákladů. |
-| Tlačítko tužky | Otevře stránku pojištění parcely. |
-
-Řádek **Součet** dole počítá parcely s pojištěním majetku a s úrazovým
-pojištěním (opět jen ty s alespoň jedním pojištěným členem domácnosti)
-a sčítá celkové náklady uvedených parcel. Pod tabulkou vidíte, kolik
-parcel je uvedeno.
+| Rok | Zobrazený rok. |
+| Filtr pojištění | Všechny parcely, parcely s určitým pojištěním nebo bez něj, nebo s určitým balíčkem. |
+| **Jen ke kontrole** | Jen parcely označené **Zkontrolovat**. |
+| **Parcela** | Číslo parcely s odkazem na její stránku pojištění. Kliknutím na záhlaví seřadíte. |
+| Jeden sloupec na pojištění | Balíček. „(+1)“ je počet dalších osob. Výstražná značka znamená, že balíček ještě nemá cenu. |
+| **Celkové náklady** | Celkové náklady parcely za rok. Kliknutím na záhlaví seřadíte. |
+| **Součet** | Pojištěné parcely podle pojištění a celkové náklady uvedených parcel. |
 
 ## Stránka pojištění parcely {#parcel-insurance-page}
 
 ![Stránka pojištění parcely](../assets/screenshots/insurance/detail.png)
 
-Otevírá se ze seznamu parcel nebo z výroční zprávy, s titulkem
-**Pojištění pro parcelu {číslo parcely}**. Zde zaznamenáte, co si
-parcela sjednala, pro rok uvedený v odkazu, ze kterého jste přišli.
+Jedna karta na pojištění se smlouvami parcely, nejnovější první.
+**Předchozí** a **Další** procházejí parcely v pořadí jejich čísel
+(++ctrl+left++ a ++ctrl+right++).
+
+**Přidání smlouvy:** zvolte **Balíček** a **Začátek**, zaškrtněte pojištěné
+osoby, pokud cena závisí na osobách, a klikněte na **Přidat smlouvu**.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
-| **Předchozí** / **Další** | Přejde na předchozí nebo další parcelu v pořadí seznamu parcel (podle čísla parcely). Klávesnice: ++ctrl+left++ a ++ctrl+right++. |
-| **Zpět** | Vrátí se na seznam parcel za tento rok. |
-| Varování „Pro … neexistuje žádná konfigurace pojištění.“ | Rok ještě nemá částky úrazového pojištění, takže úrazové pojištění nic nestojí. **Vytvořit nyní →** otevře konfiguraci. |
-| **Pojištění majetku uzavřeno** | Přepínač. Po zapnutí se objeví pole **Balíček**. |
-| **Balíček** | Balíček pojištění majetku pro tento rok. Pokud rok nemá žádné balíčky, objeví se místo toho varování s **Vytvořit nyní →**. |
-| **Úrazové pojištění uzavřeno** | Přepínač. Po zapnutí se objeví seznamy osob. |
-| **Domácnost (sdílejí adresu s ostatními obyvateli):** | Zjištěná domácnost (viz [Kdo se počítá do domácnosti](#who-counts-as-the-household)). Každá zaškrtnutá osoba je pojištěna; odškrtněte toho, kdo odmítá. Základní částka se účtuje jednou, pokud je zde zaškrtnuta alespoň jedna osoba. |
-| **Ostatní členové parcely (jiná adresa) …** | Nájemci mimo domácnost. Zaškrtnutím osobu pojistíte za dodatečnou částku za každou. Zobrazí se, jen pokud takoví nájemci jsou. |
-| **Náklady {year}** | **Pojištění majetku**, **Úrazové pojištění** a **Celkem** pro tuto parcelu, jak jsou momentálně uloženy. Údaje se aktualizují po uložení. |
-| **Uložit** | Uloží pojištění parcely pro tento rok a znovu načte stránku. Zobrazí se jen s oprávněním k zápisu; bez něj jsou všechna pole jen pro čtení. |
-
-!!! warning "Vypnutí úrazového pojištění zruší zaškrtnutí"
-    Když uložíte s vypnutým **Úrazové pojištění uzavřeno**, zaškrtnutí
-    členů domácnosti a dalších osob se odstraní. Pokud ho později znovu
-    zapnete, před uložením osoby znovu zaškrtněte.
-
-!!! note "Poznámka"
-    Vypnutím pojištění majetku se také zruší vybraný balíček.
+| **Opravit nebo potvrdit** | Změní balíček, začátek nebo pojištěné osoby současné smlouvy a odstraní označení **Zkontrolovat**. Jakmile je smlouva na uzavřené faktuře, lze měnit jen osoby. |
+| **Změnit nebo ukončit** | Jiný balíček nebo **Bez pojištění (ukončit smlouvu)** od 1. ledna zadaného roku. Pojištěné osoby se převezmou. |
+| **Vzít ukončení zpět** | Ukončená smlouva platí dál. |
+| **Smazat (chybné zadání)** | Odstraní smlouvu, která nikdy nebyla účtována. Pokud nahradila jinou, platí ta předchozí dál. |
+| **Celkem {year}** | Náklady parcely za rok, za všechna pojištění. |
 
 ## Konfigurace {#configuration}
 
 ![Konfigurace](../assets/screenshots/insurance/configuration.png)
 
-**Pojištění → Konfigurace** obsahuje ceny roku. Rok vyberte výběrem
-vpravo nahoře; **Zpět** vás vrátí na přehled. Bez oprávnění k zápisu
-vidíte jen částky a balíčky.
-
-### Úrazové pojištění (rok) {#accident-insurance}
+Přidejte pojištění tlačítkem **Přidat pojištění** a poté jeho balíčky
+tlačítkem **Přidat balíček**. Tlačítko s fajfkou v řádku uloží jeho změny.
 
 | Pole / tlačítko | Co dělá |
 |---|---|
-| **Základní částka na parcelu** | Účtuje se jednou za parcelu s úrazovým pojištěním, za její domácnost. Předvyplněno 3,00, když rok ještě nemá konfiguraci. |
-| **Dodatečná částka na každou další osobu** | Účtuje se za každého pojištěného člena parcely mimo domácnost. Předvyplněno 3,00, když rok ještě nemá konfiguraci. |
-| **Uložit** | Uloží obě částky pro vybraný rok. Uložením se vytvoří konfigurace roku, pokud neexistuje; od té doby se rok objevuje ve výběrech roku. |
+| Výběr roku (vpravo nahoře) | Rok, od kterého zadané ceny platí. |
+| **Balíček** | Název balíčku. |
+| **Výpočet ceny** | Jak se cena účtuje. Viz [Jak se počítají náklady](#how-the-cost-is-calculated). |
+| **Cena od {year}** | Kolik balíček stojí ročně: za parcelu, osobu nebo domácnost, nebo celková částka obecné dávky. Pokud cena pochází z dřívějšího roku, je tento rok uveden pod ní. |
+| **Cena za další osobu** | Jen u volby **Za domácnost a další osoby**. |
+| **Pořadí řazení** | Nejnižší číslo první, potom podle názvu. |
+| Tlačítko se šipkou | Odebere cenu pro tento rok, takže opět platí dřívější. |
+| Tlačítko s košem | Smaže balíček nebo pojištění. Nejde to, dokud na ně mají parcely smlouvy, i minulé, nebo když už byla obecná dávka účtována. |
 
-Částky přijímají čárku nebo tečku jako desetinný oddělovač (`3,50` nebo
-`3.50`). Částka, kterou Parcella nedokáže přečíst jako číslo, se uloží
-jako 0 -- po uložení údaj zkontrolujte.
-
-### Nový balíček pojištění majetku {#new-property-insurance-package}
-
-| Pole / tlačítko | Co dělá |
-|---|---|
-| **Název** | Název balíčku, např. „Balíček 1“. Povinné. |
-| **Částka** | Kolik parcela s tímto balíčkem platí ročně. Povinné. |
-| **Pořadí řazení** | Balíčky se řadí podle tohoto čísla, nejnižší první, pak podle částky. Výchozí 0. |
-| **+** | Přidá balíček k vybranému roku. |
-
-### Balíčky (rok) {#packages}
-
-Balíčky roku. S oprávněním k zápisu můžete **Název** a **Částka** měnit
-přímo v řádku a potvrdit tlačítkem zaškrtnutí. Tlačítko koše po
-potvrzení balíček smaže (vyžaduje oprávnění k mazání).
-
-!!! warning "Smazání používaného balíčku"
-    Parcely, které smazaný balíček měly, si ponechají „pojištění majetku
-    uzavřeno“, ale bez balíčku -- pak za pojištění majetku nic neplatí a
-    místo názvu balíčku ukazují **Ano**. U každé z těchto parcel vyberte
-    nový balíček.
-
-!!! tip "Nastavení nového roku"
-    Balíčky a částky patří k jednomu roku a automaticky se nekopírují.
-    Na začátku nového roku otevřete konfiguraci pro tento rok, zadejte
-    částky úrazového pojištění a znovu vytvořte balíčky, pak projděte
-    seznam parcel. Každá parcela začíná nový rok bez zaznamenaného
-    pojištění.
+!!! tip "Ceny pro nový rok"
+    Pokud pojišťovna změní ceny, vyberte nový rok a zadejte je dříve, než
+    vytvoříte roční faktury. Pokud se nic nemění, nemusíte dělat nic:
+    poslední cena platí dál.
 
 ## Výroční zpráva {#annual-report}
 
 ![Výroční zpráva](../assets/screenshots/insurance/evaluation.png)
 
-**Pojištění → Vyhodnocení** (nebo **Výroční zpráva** na přehledu), s
-titulkem **Zpráva o pojištění {year}**, vypisuje každou parcelu, která
-má v daném roce pojištění majetku nebo úrazové pojištění, s jejími
-náklady. Použijte ji ke kontrole součtů proti vyúčtování pojišťovny.
+**Pojištění → Vyhodnocení** vypisuje všechny smlouvy roku s jejich náklady a
+obecné dávky s celkovou částkou. Porovnáte zde součty s vyúčtováním
+pojišťovny. Filtrovat můžete podle roku, pojištění a balíčku a podle toho,
+zda jsou pojištěny další osoby. **Pojištěné parcely** počítají každou parcelu
+jednou, bez ohledu na počet smluv.
 
-**Filtry** (použijí se, jakmile vyberete hodnotu):
-
-| Filtr | Co dělá |
-|---|---|
-| Rok | Rok, za který se zpráva sestavuje. |
-| **Všechny typy** / **Pojištění majetku** / **Úrazové pojištění** | Všechny pojištěné parcely, nebo jen ty s daným druhem pojištění. |
-| **Všechny balíčky** / balíček | Jen parcely pojištěné tímto balíčkem majetku. |
-| **Vše** / **S dalšími osobami** / **Bez dalších osob** | Parcely s alespoň jednou pojištěnou další osobou, nebo parcely s úrazovým pojištěním bez nich. |
-
-| Pole / sloupec | Co ukazuje |
-|---|---|
-| **Pojištěné parcely** | Počet parcel uvedených podle aktuálních filtrů. |
-| **Celkové příjmy** | Součet sloupce **Celkem**. |
-| **Parcela** | Číslo parcely s odkazem na její stránku pojištění. |
-| **Pojištění majetku** | Název balíčku, nebo „–“. |
-| **Náklady na majetek** | Náklady parcely na pojištění majetku. |
-| **Úrazové pojištění** | **Ano** nebo „–“. |
-| **Další osoby** | Počet pojištěných dalších osob mimo domácnost. |
-| **Náklady na úrazy** | Náklady parcely na úrazové pojištění. |
-| **Celkem** | Celkové náklady parcely na pojištění. |
-| **CSV export** | Stáhne seznam tak, jak je aktuálně vyfiltrovaný, jako soubor oddělený středníky s desetinnými čárkami (otevře se přímo v česky či německy nastaveném tabulkovém procesoru). |
-| **Zpět** | Vrátí se na přehled. |
-
-!!! note "Záhlaví sloupců CSV"
-    Soubor CSV používá stejná záhlaví sloupců jako tato stránka, v
-    jazyce spolku: parcela, pojištění majetku, balíček, náklady na
-    majetek (EUR), úrazové pojištění, další osoby, náklady na úrazy
-    (EUR), celkem (EUR). Hodnoty ano/ne se zapisují jako „Ano“/„Ne“ také
-    v tomto jazyce.
-
-!!! note "Dva způsoby počítání"
-    **Pojištěné parcely** zde počítají každou uvedenou parcelu. Dlaždice
-    **Úrazové pojištění** na přehledu počítá jen parcely s alespoň jedním
-    pojištěným členem domácnosti, takže se obě čísla mohou lišit.
+**CSV export** stáhne seznam tak, jak je právě vyfiltrovaný, jako soubor
+oddělený středníky s desetinnou čárkou.
 
 ## Související {#related}
 

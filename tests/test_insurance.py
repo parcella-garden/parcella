@@ -1,6 +1,14 @@
-"""Tests for the insurance module."""
+"""Tests for the insurance module (ADR 0162). Billing: test_insurance_invoice_cost.py."""
 import re
+from datetime import date, timedelta
+from decimal import Decimal
 
+import pytest
+from sqlalchemy import select
+
+from app.database import AsyncSessionLocal
+from app.models import Insurance, InsuranceContract, InsurancePackage, InsurancePackagePrice, InsurancePricingMode, Member, MemberParcel, Parcel, ParcelStatus
+from app.services import insurance as service
 from tests.conftest import login, auth_header
 
 
@@ -9,90 +17,269 @@ async def web_login(client, email: str, password: str = "testpasswort123") -> No
     assert response.status_code in (302, 303)
 
 
-async def test_new_parcel_insurance_seeds_household_members_by_default(client, admin_user):
-    """Issue #204: a freshly created ParcelInsurance (first visit to a
-    parcel's insurance detail page for a year) must default to the
-    whole currently-detected household checked/covered -- otherwise
-    saving without touching anything would silently drop the household
-    base fee for every parcel that never had this page opened before."""
-    from app.database import AsyncSessionLocal
-    from app.models import Member, MemberParcel, Parcel
-
-    async with AsyncSessionLocal() as session:
-        parcel = Parcel(plot_number="204-2")
-        tenant = Member(
-            first_name="Tenant", last_name="204b", street="Only St 1", postal_code="11111", city="Testort",
-        )
-        session.add_all([parcel, tenant])
-        await session.flush()
-        session.add(MemberParcel(member_id=tenant.id, parcel_id=parcel.id, is_invoice_address=True))
-        await session.commit()
-        parcel_id, tenant_id = parcel.id, tenant.id
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get(f"/insurance/parcels/{parcel_id}?year=2026")
-    assert response.status_code == 200
-    body = response.text
-
-    checkbox_start = body.index(f'id="hm-{tenant_id}"')
-    checkbox_end = body.index(">", checkbox_start)
-    assert "checked" in body[checkbox_start:checkbox_end]
-
-
-async def test_leaser_can_opt_out_while_additional_person_stays_insured(client, admin_user):
-    """Issue #204: the leaser's own household checkbox can be
-    individually unchecked while a named additional person (e.g. an
-    outside relative) stays insured -- previously impossible since the
-    household's flat fee was all-or-nothing (first as an implicit part
-    of has_accident_insurance, then briefly as an atomic covers_household
-    toggle that was itself the wrong shape)."""
-    from app.database import AsyncSessionLocal
-    from app.models import Member, MemberParcel, Parcel, InsuranceConfiguration
-
-    async with AsyncSessionLocal() as session:
-        session.add(InsuranceConfiguration(
-            year=2026, accident_base_amount_eur=20, accident_additional_amount_eur=10,
+async def make_package(insurance="Property insurance", name="Basic", year=2026, amount=40, additional=None, mode=None) -> str:
+    """A package with a price; reuses the insurance if the name exists."""
+    async with AsyncSessionLocal() as db:
+        row = await db.scalar(select(Insurance).where(Insurance.name == insurance))
+        if row is None:
+            row = Insurance(name=insurance)
+            db.add(row)
+            await db.flush()
+        package = InsurancePackage(insurance_id=row.id, name=name)
+        db.add(package)
+        await db.flush()
+        db.add(InsurancePackagePrice(
+            package_id=package.id, year=year, amount_eur=amount, additional_person_amount_eur=additional,
+            pricing_mode=mode or (
+                InsurancePricingMode.FIXED_PER_PARCEL if additional is None else InsurancePricingMode.PER_HOUSEHOLD
+            ),
         ))
-        parcel = Parcel(plot_number="204-1")
-        leaser = Member(
-            first_name="Leaser", last_name="204", street="Main St 1", postal_code="12345", city="Testort",
+        await db.commit()
+        return package.id
+
+
+async def make_parcel(plot_number: str, status=ParcelStatus.ACTIVE) -> tuple:
+    """(parcel, leaser, mate): two tenants at different addresses. The
+    leaser's address sorts first, so they are the detected household."""
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number=plot_number, status=status)
+        leaser = Member(first_name="Leaser", last_name=plot_number, street="Main St 1", postal_code="1", city="A")
+        partner = Member(first_name="Partner", last_name=plot_number, street="Main St 1", postal_code="1", city="A")
+        mate = Member(first_name="Mate", last_name=plot_number, street="Elsewhere 1", postal_code="2", city="B")
+        db.add_all([parcel, leaser, partner, mate])
+        await db.flush()
+        for member in (leaser, partner, mate):
+            db.add(MemberParcel(member_id=member.id, parcel_id=parcel.id, is_invoice_address=member is leaser))
+        await db.commit()
+        return parcel.id, leaser.id, mate.id
+
+
+async def make_contract(parcel_id, package_id, valid_from=date(2026, 1, 1), household=None, additional=()) -> str:
+    async with AsyncSessionLocal() as db:
+        contract = await service.create_contract(
+            db, parcel_id=parcel_id, package_id=package_id, valid_from=valid_from,
+            household_member_ids=household, additional_person_member_ids=list(additional),
         )
-        mate = Member(
-            first_name="Mate", last_name="204", street="Elsewhere 1", postal_code="54321", city="Otherville",
-        )
-        session.add_all([parcel, leaser, mate])
-        await session.flush()
-        session.add(MemberParcel(member_id=leaser.id, parcel_id=parcel.id, is_invoice_address=True))
-        session.add(MemberParcel(member_id=mate.id, parcel_id=parcel.id, is_invoice_address=False))
-        await session.commit()
-        parcel_id, mate_id = parcel.id, mate.id
+        await db.commit()
+        return contract.id
+
+
+async def contracts(parcel_id) -> list:
+    async with AsyncSessionLocal() as db:
+        return await service.get_contracts(db, parcel_id=parcel_id)
+
+
+def checked(body: str, element_id: str) -> bool:
+    start = body.index(f'id="{element_id}"')
+    return "checked" in body[start:body.index(">", start)]
+
+
+# --- Setting up ------------------------------------------------------------
+
+async def test_set_up_and_insure_a_parcel_in_the_browser(client, admin_user):
+    """The happy path through every form."""
+    await web_login(client, "admin@example.com")
+    parcel_id, leaser_id, mate_id = await make_parcel("HAPPY-1")
+
+    await client.post("/insurance/configuration/insurances/new", data={"year": 2027, "name": "Accident"})
+    async with AsyncSessionLocal() as db:
+        insurance_id = await db.scalar(select(Insurance.id))
+    await client.post(f"/insurance/configuration/insurances/{insurance_id}/packages/new", data={
+        "year": 2027, "name": "Family", "pricing_mode": "per_household", "amount_eur": "20,50", "additional_person_amount_eur": "8",
+    })
+    async with AsyncSessionLocal() as db:
+        package_id = await db.scalar(select(InsurancePackage.id))
+
+    # A new contract offers the household ticked, others not (issue #204).
+    body = (await client.get(f"/insurance/parcels/{parcel_id}?year=2027")).text
+    assert checked(body, f"new-{insurance_id}-{leaser_id}")
+    assert not checked(body, f"new-{insurance_id}-{mate_id}")
+    assert 'value="2027-01-01"' in body
+
+    r = await client.post(f"/insurance/parcels/{parcel_id}/contracts/new", data={
+        "year": 2027, "package_id": package_id, "valid_from": "2027-01-01",
+        "household_members": [leaser_id], "additional_persons": [mate_id],
+    })
+    assert "error" not in r.headers["location"]
+    for url in ("/insurance/?year=2027", "/insurance/parcels?year=2027", f"/insurance/parcels/{parcel_id}?year=2027",
+                "/insurance/evaluation?year=2027", "/insurance/configuration?year=2027"):
+        page = await client.get(url)
+        assert page.status_code == 200, url
+        if "configuration" not in url:
+            assert re.search(r"28[.,]50", page.text), url
+    assert "HAPPY-1;Accident;Family;2027-01-01;1;28,50" in (await client.get("/insurance/evaluation/csv?year=2027")).text
+
+
+async def test_household_is_covered_unless_unticked(client, admin_user):
+    """Issue #204: the household is covered by default, but the leaser can
+    opt out while a person outside the household stays insured."""
+    package_id = await make_package("Accident", amount=20, additional=10)
+    default_parcel, *_ = await make_parcel("204-1")
+    parcel_id, leaser_id, mate_id = await make_parcel("204-2")
+    await make_contract(default_parcel, package_id)
+    await make_contract(parcel_id, package_id, household=[], additional=[mate_id])
+
+    async with AsyncSessionLocal() as db:
+        default, declined = await service.get_evaluation(db, 2026)
+    assert (default["household"], default["total"], default["insured"]) == (2, Decimal("20"), True)
+    # Issue #208: only the mate is covered, so the parcel doesn't count as insured.
+    assert (declined["household"], declined["total"], declined["insured"]) == (0, Decimal("10"), False)
 
     await web_login(client, "admin@example.com")
+    contract_id = (await contracts(parcel_id))[0].id
+    body = (await client.get(f"/insurance/parcels/{parcel_id}?year=2026")).text
+    assert not checked(body, f"p-{contract_id}-{leaser_id}")
+    assert checked(body, f"p-{contract_id}-{mate_id}")
+    footer = (await client.get("/insurance/parcels?year=2026")).text.split("<tfoot>")[1]
+    assert "<td>1</td>" in footer
 
-    response = await client.post(f"/insurance/parcels/{parcel_id}/save", data={
-        "year": "2026",
-        "has_accident_insurance": "true",
-        # household_members deliberately omitted -- the leaser is the
-        # only household member here, so leaving it out means he's
-        # unchecked/opted out, same as an unchecked checkbox not
-        # submitting at all.
-        "additional_persons": [mate_id],
+
+async def test_last_price_applies_until_a_new_one(client, admin_user):
+    package_id = await make_package(year=2026, amount=40)
+    parcel_id, *_ = await make_parcel("PRICE-1")
+    await make_contract(parcel_id, package_id)
+    await web_login(client, "admin@example.com")
+    url = f"/insurance/configuration/packages/{package_id}/edit"
+
+    # Renaming in 2028 doesn't pin 2026's price to 2028; a new amount does.
+    await client.post(url, data={"year": 2028, "name": "Renamed", "pricing_mode": "fixed_per_parcel", "amount_eur": "40.00"})
+    async with AsyncSessionLocal() as db:
+        assert (await db.scalars(select(InsurancePackagePrice.year))).all() == [2026]
+    await client.post(url, data={"year": 2028, "name": "Renamed", "pricing_mode": "fixed_per_parcel", "amount_eur": "45"})
+    async with AsyncSessionLocal() as db:
+        totals = [(await service.get_evaluation(db, year))[0]["total"] for year in (2026, 2027, 2028, 2029)]
+    assert totals == [40, 40, 45, 45]
+
+
+@pytest.mark.parametrize("amount", ["", "abc", "-1", "NaN", "1e9"])
+async def test_unreadable_price_is_refused(client, admin_user, amount):
+    """An unreadable price used to be saved as 0."""
+    package_id = await make_package(amount=40)
+    await web_login(client, "admin@example.com")
+    r = await client.post(f"/insurance/configuration/packages/{package_id}/edit", data={
+        "year": 2026, "name": "Changed", "pricing_mode": "fixed_per_parcel", "amount_eur": amount,
     })
-    assert response.status_code in (302, 303)
-
-    response = await client.get(f"/insurance/parcels/{parcel_id}?year=2026")
-    assert response.status_code == 200
-    body = response.text
-
-    checkbox_start = body.index(f'id="hm-{leaser.id}"')
-    checkbox_end = body.index(">", checkbox_start)
-    assert "checked" not in body[checkbox_start:checkbox_end]
-
-    # accident_cost = additional (10) only, household base (20) excluded.
-    assert "10,00" in body or "10.00" in body
+    assert "error=" in r.headers["location"]
+    async with AsyncSessionLocal() as db:
+        assert await db.scalar(select(InsurancePackagePrice.amount_eur)) == 40
+        assert await db.scalar(select(InsurancePackage.name)) == "Basic"
 
 
+async def test_insurance_and_package_in_use_cannot_be_deleted(client, admin_user):
+    package_id = await make_package()
+    unused_id = await make_package("Unused")
+    parcel_id, *_ = await make_parcel("DEL-1")
+    await make_contract(parcel_id, package_id)
+    headers = auth_header(await login(client, "admin@example.com"))
+    insurances = {i["name"]: i["id"] for i in (await client.get("/api/v1/insurance/insurances", headers=headers)).json()}
+
+    assert (await client.delete(f"/api/v1/insurance/packages/{package_id}", headers=headers)).status_code == 409
+    assert (await client.delete(f"/api/v1/insurance/insurances/{insurances['Property insurance']}", headers=headers)).status_code == 409
+    assert (await client.delete(f"/api/v1/insurance/insurances/{insurances['Unused']}", headers=headers)).status_code == 204
+    async with AsyncSessionLocal() as db:
+        assert await db.get(InsurancePackage, unused_id) is None
+
+
+# --- Contracts over time ---------------------------------------------------
+
+async def test_change_takes_effect_on_1_january(client, admin_user):
+    basic, extended = await make_package(name="Basic", amount=40), await make_package(name="Extended", amount=65)
+    parcel_id, leaser_id, _ = await make_parcel("CHANGE-1")
+    contract_id = await make_contract(parcel_id, basic, date(2027, 5, 1), household=[leaser_id])
+    await web_login(client, "admin@example.com")
+    url = f"/insurance/contracts/{contract_id}/change"
+
+    r = await client.post(url, data={"year": 2027, "from_year": 2027, "package_id": extended})
+    assert "error=" in r.headers["location"], "never within the year the contract started"
+
+    await client.post(url, data={"year": 2027, "from_year": 2028, "package_id": extended})
+    old, new = await contracts(parcel_id)
+    assert (old.valid_from, old.valid_until) == (date(2027, 5, 1), date(2027, 12, 31))
+    assert (new.valid_from, new.valid_until, new.package_id) == (date(2028, 1, 1), None, extended)
+    assert [p.member_id for p in new.persons] == [leaser_id], "covered persons carry over"
+
+    # End from 2030, take it back, then delete the change: the first carries on.
+    await client.post(f"/insurance/contracts/{new.id}/change", data={"year": 2027, "from_year": 2030, "package_id": ""})
+    assert (await contracts(parcel_id))[1].valid_until == date(2029, 12, 31)
+    await client.post(f"/insurance/contracts/{new.id}/reopen", data={"year": 2027})
+    assert (await contracts(parcel_id))[1].valid_until is None
+    await client.post(f"/insurance/contracts/{new.id}/delete", data={"year": 2027})
+    (only,) = await contracts(parcel_id)
+    assert (only.id, only.valid_until) == (old.id, None)
+
+
+async def test_contracts_cannot_overlap_or_mix_insurances():
+    basic, extended = await make_package(name="Basic"), await make_package(name="Extended")
+    accident = await make_package("Accident")
+    parcel_id, leaser_id, _ = await make_parcel("RULES-1")
+    other_parcel, stranger_id, _ = await make_parcel("RULES-2")
+    contract_id = await make_contract(parcel_id, basic)
+    await make_contract(parcel_id, accident)  # another insurance is fine
+
+    async def error(action):
+        async with AsyncSessionLocal() as db:
+            contract = await service.get_contract(db, contract_id)
+            with pytest.raises(service.InsuranceError) as e:
+                await action(db, contract)
+            return e.value.key
+
+    assert await error(lambda db, c: service.create_contract(
+        db, parcel_id=parcel_id, package_id=extended, valid_from=date(2028, 1, 1))) == "overlap"
+    assert await error(lambda db, c: service.change_contract(db, c, from_year=2028, package_id=accident)) == "wrong_insurance"
+    assert await error(lambda db, c: service.correct_contract(
+        db, c, package_id=accident, valid_from=c.valid_from, household_member_ids=[], additional_person_member_ids=[],
+    )) == "wrong_insurance"
+    assert await error(lambda db, c: service.correct_contract(
+        db, c, package_id=basic, valid_from=c.valid_from, household_member_ids=[stranger_id], additional_person_member_ids=[],
+    )) == "person_not_on_parcel"
+
+    # A corrected start date mustn't reach into the contract before.
+    async with AsyncSessionLocal() as db:
+        contract = await service.get_contract(db, contract_id)
+        new = await service.change_contract(db, contract, from_year=2028, package_id=extended)
+        with pytest.raises(service.InsuranceError):
+            await service.correct_contract(
+                db, new, package_id=extended, valid_from=date(2027, 6, 1),
+                household_member_ids=[], additional_person_member_ids=[],
+            )
+
+
+async def test_new_tenant_puts_a_check_mark_on_the_insurance(client, admin_user):
+    package_id = await make_package("Accident", amount=20, additional=10)
+    parcel_id, leaser_id, mate_id = await make_parcel("CHECK-1")
+    contract_id = await make_contract(parcel_id, package_id, household=[leaser_id], additional=[mate_id])
+    await web_login(client, "admin@example.com")
+    only_check = "/insurance/parcels?year=2026&check=true"
+    assert "CHECK-1" not in (await client.get(only_check)).text
+
+    async with AsyncSessionLocal() as db:
+        newcomer = Member(first_name="New", last_name="Tenant")
+        db.add(newcomer)
+        await db.flush()
+        db.add(MemberParcel(member_id=newcomer.id, parcel_id=parcel_id))
+        await db.commit()
+    assert "CHECK-1" in (await client.get(only_check)).text
+    assert "check=true" in (await client.get("/insurance/?year=2026")).text
+
+    await client.post(f"/insurance/contracts/{contract_id}/save", data={
+        "year": 2026, "package_id": package_id, "valid_from": "2026-01-01", "household_members": [leaser_id],
+    })
+    assert "CHECK-1" not in (await client.get(only_check)).text
+
+
+async def test_persons_who_left_are_no_longer_counted():
+    package_id = await make_package("Accident", amount=20, additional=10)
+    parcel_id, leaser_id, mate_id = await make_parcel("LEFT-1")
+    await make_contract(parcel_id, package_id, household=[leaser_id], additional=[mate_id])
+    async with AsyncSessionLocal() as db:
+        # Handed over on 1 January 2027: covered in 2026, not in 2027.
+        assignment = await db.scalar(select(MemberParcel).where(MemberParcel.member_id == mate_id))
+        assignment.assigned_until = date(2027, 1, 1)
+        await db.commit()
+        assert [(await service.get_evaluation(db, y))[0]["total"] for y in (2026, 2027)] == [30, 20]
+
+
+# --- Lists -----------------------------------------------------------------
 
 async def test_insurance_detail_page_shows_previous_and_next_navigation(client, admin_user):
     """Issue #203: Previous/Next buttons on /insurance/parcels/{UUID},
@@ -129,6 +316,51 @@ async def test_insurance_detail_page_shows_previous_and_next_navigation(client, 
     assert 'aria-disabled="true"' in body[prev_link_start:prev_link_end]
 
 
+async def test_terminated_parcels_stay_in_the_list(client, admin_user):
+    """Issue #207: ending a lease doesn't cancel the external insurance contract."""
+    await make_parcel("207-1", ParcelStatus.TERMINATED)
+    await web_login(client, "admin@example.com")
+    assert "207-1" in (await client.get("/insurance/parcels")).text
+
+
+async def test_filters_and_sums(client, admin_user):
+    """Issues #209 and #215."""
+    basic, extended = await make_package(name="Basic", amount=40), await make_package(name="Extended", amount=65)
+    accident = await make_package("Accident", amount=20, additional=10)
+    first, _, mate_id = await make_parcel("FILTER-1")
+    second, *_ = await make_parcel("FILTER-2")
+    third, *_ = await make_parcel("FILTER-3")
+    await make_contract(first, basic)
+    await make_contract(first, accident, additional=[mate_id])
+    await make_contract(second, extended)
+    await make_contract(third, accident)
+    await web_login(client, "admin@example.com")
+    headers = auth_header(await login(client, "admin@example.com"))
+    insurances = {i["name"]: i["id"] for i in (await client.get("/api/v1/insurance/insurances", headers=headers)).json()}
+
+    async def plots(url):
+        return set(re.findall(r"FILTER-\d", (await client.get(url)).text))
+
+    parcels = "/insurance/parcels?year=2026&cover="
+    assert await plots(parcels) == {"FILTER-1", "FILTER-2", "FILTER-3"}
+    assert await plots(f"{parcels}any:{insurances['Accident']}") == {"FILTER-1", "FILTER-3"}
+    assert await plots(f"{parcels}none:{insurances['Accident']}") == {"FILTER-2"}
+    assert await plots(f"{parcels}package:{extended}") == {"FILTER-2"}
+    footer = (await client.get(parcels)).text.split("<tfoot>")[1]
+    assert re.search(r"155[.,]00", footer)
+
+    evaluation = "/insurance/evaluation?year=2026"
+    assert await plots(f"{evaluation}&insurance_id={insurances['Accident']}") == {"FILTER-1", "FILTER-3"}
+    assert await plots(f"{evaluation}&package_id={basic}") == {"FILTER-1"}
+    assert await plots(f"{evaluation}&additional_persons=with") == {"FILTER-1"}
+    assert await plots(f"{evaluation}&additional_persons=without") == {"FILTER-3"}
+    rows = (await client.get(
+        f"/api/v1/insurance/evaluation/2026?insurance_id={insurances['Accident']}", headers=headers)).json()
+    assert [float(r["total_cost_eur"]) for r in rows] == [30, 20]
+
+
+# --- API -------------------------------------------------------------------
+
 async def test_treasurer_without_group_grant_is_blocked_from_insurance_write_via_api(client):
     """ADR 0070: api_insurance.py used require_write_access (role-only)
     -- ANY TREASURER could write insurance data via the API regardless
@@ -148,8 +380,8 @@ async def test_treasurer_without_group_grant_is_blocked_from_insurance_write_via
 
     token = await login(client, "treasurer-no-group-insurance@example.com")
     response = await client.post(
-        "/api/v1/insurance/packages",
-        json={"year": 2026, "name": "Paket 1", "amount_eur": "40.00"},
+        "/api/v1/insurance/insurances",
+        json={"name": "Accident insurance"},
         headers=auth_header(token),
     )
     assert response.status_code == 403
@@ -180,451 +412,77 @@ async def test_readonly_with_group_grant_can_write_insurance_via_api(client):
 
     token = await login(client, "readonly-with-group-insurance@example.com")
     response = await client.post(
-        "/api/v1/insurance/packages",
-        json={"year": 2026, "name": "Paket 1", "amount_eur": "40.00"},
+        "/api/v1/insurance/insurances",
+        json={"name": "Accident insurance"},
         headers=auth_header(token),
     )
     assert response.status_code == 201, response.text
 
 
-async def test_package_create_and_cost_calculation(client, admin_user):
-    token = await login(client, "admin@example.com")
-    headers = auth_header(token)
+async def test_api_round_trip(client, admin_user):
+    headers = auth_header(await login(client, "admin@example.com"))
+    api = "/api/v1/insurance"
+    insurance = (await client.post(f"{api}/insurances", json={"name": "Accident"}, headers=headers)).json()
+    package = (await client.post(f"{api}/insurances/{insurance['id']}/packages", json={"name": "A"}, headers=headers)).json()
+    r = await client.put(f"{api}/packages/{package['id']}/prices/2027", headers=headers,
+                         json={"pricing_mode": "per_household", "amount_eur": "3.00", "additional_person_amount_eur": "4.00"})
+    assert r.status_code == 200, r.text
+    parcel_id, leaser_id, mate_id = await make_parcel("API-1")
+    body = {"parcel_id": parcel_id, "package_id": package["id"], "valid_from": "2027-01-01",
+            "additional_person_member_ids": [mate_id]}
+    r = await client.post(f"{api}/contracts", json=body, headers=headers)
+    assert r.status_code == 201, r.text
+    contract = r.json()
+    assert len(contract["household_member_ids"]) == 2, "seeded with the household"
+    assert (await client.post(f"{api}/contracts", json=body, headers=headers)).status_code == 409
 
-    package = (await client.post(
-        "/api/v1/insurance/packages",
-        json={"year": 2026, "name": "Paket 1", "amount_eur": "40.00"},
-        headers=headers,
-    )).json()
-
-    await client.put(
-        "/api/v1/insurance/configuration/2026",
-        json={"year": 2026, "accident_base_amount_eur": "3.00", "accident_additional_amount_eur": "3.00"},
-        headers=headers,
-    )
-
-    parcel = (await client.post(
-        "/api/v1/parcels", json={"plot_number": "G300"}, headers=headers
-    )).json()
-    tenant = (await client.post(
-        "/api/v1/members", json={"first_name": "Haupt", "last_name": "Paechter"}, headers=headers
-    )).json()
-
-    status_response = await client.put(
-        f"/api/v1/insurance/parcels/{parcel['id']}/2026",
-        json={
-            "has_property_insurance": True, "property_package_id": package["id"],
-            "has_accident_insurance": True, "household_member_ids": [tenant["id"]],
-            "additional_person_member_ids": [],
-        },
-        headers=headers,
-    )
-    assert status_response.status_code == 200
-    data = status_response.json()
-    assert float(data["property_cost_eur"]) == 40.0
-    assert float(data["accident_cost_eur"]) == 3.0
-    assert float(data["total_cost_eur"]) == 43.0
+    row = (await client.get(f"{api}/evaluation/2028", headers=headers)).json()[0]
+    assert (float(row["total_cost_eur"]), row["additional_person_count"]) == (7.0, 1)
+    r = await client.post(f"{api}/contracts/{contract['id']}/change", json={"from_year": 2028}, headers=headers)
+    assert r.json()["valid_until"] == "2027-12-31"
+    assert (await client.get(f"{api}/evaluation/2028", headers=headers)).json() == []
+    r = await client.put(f"{api}/contracts/{contract['id']}", headers=headers, json={
+        "package_id": package["id"], "valid_from": "2027-02-01", "household_member_ids": [leaser_id]})
+    assert (r.json()["valid_from"], r.json()["household_member_ids"]) == ("2027-02-01", [leaser_id])
+    assert (await client.post(f"{api}/contracts/{contract['id']}/reopen", headers=headers)).status_code == 200
+    assert (await client.delete(f"{api}/contracts/{contract['id']}", headers=headers)).status_code == 204
+    assert (await client.get(f"{api}/contracts?parcel_id={parcel_id}", headers=headers)).json() == []
 
 
-async def test_additional_person_increases_accident_cost(client, admin_user):
-    token = await login(client, "admin@example.com")
-    headers = auth_header(token)
-
-    await client.put(
-        "/api/v1/insurance/configuration/2026",
-        json={"year": 2026, "accident_base_amount_eur": "3.00", "accident_additional_amount_eur": "3.00"},
-        headers=headers,
-    )
-
-    parcel = (await client.post("/api/v1/parcels", json={"plot_number": "G301"}, headers=headers)).json()
-    tenant = (await client.post(
-        "/api/v1/members", json={"first_name": "Haupt", "last_name": "Paechter"}, headers=headers
-    )).json()
-    additional_person = (await client.post(
-        "/api/v1/members", json={"first_name": "Weiterer", "last_name": "Paechter"}, headers=headers
-    )).json()
-
-    data = (await client.put(
-        f"/api/v1/insurance/parcels/{parcel['id']}/2026",
-        json={
-            "has_property_insurance": False, "has_accident_insurance": True,
-            "household_member_ids": [tenant["id"]],
-            "additional_person_member_ids": [additional_person["id"]],
-        },
-        headers=headers,
-    )).json()
-
-    assert float(data["accident_cost_eur"]) == 6.0  # 3 Grund + 3 Zusatzperson
-
-
-async def test_terminated_parcel_with_active_insurance_still_shown_in_list(client, admin_user):
-    """Issue #207: a lease termination doesn't automatically cancel the
-    actual (external) insurance contract, so a TERMINATED parcel that
-    still has an active insurance entry for the year must keep showing
-    up in /insurance/parcels as a reminder to cancel it by hand."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, ParcelStatus, PropertyInsurancePackage, ParcelInsurance
-
-    async with AsyncSessionLocal() as session:
-        package = PropertyInsurancePackage(year=2026, name="Paket 207", amount_eur=40)
-        insured_parcel = Parcel(plot_number="207-insured", status=ParcelStatus.TERMINATED)
-        session.add_all([package, insured_parcel])
-        await session.flush()
-        session.add(ParcelInsurance(
-            parcel_id=insured_parcel.id, year=2026,
-            has_property_insurance=True, property_package_id=package.id,
-        ))
-        await session.commit()
-
+async def test_levy_and_contracts_exclude_each_other(client, admin_user):
+    """All leased parcels pay a levy, so its package never has contracts,
+    whichever way somebody tries to get there."""
     await web_login(client, "admin@example.com")
+    levy = await make_package("Club", "Levy", 2027, 100, mode=InsurancePricingMode.GENERAL_LEVY)
+    basic = await make_package("Club", "Basic", 2026, 40)
+    parcel_id, *_ = await make_parcel("LV-1")
+    contract_id = await make_contract(parcel_id, basic, date(2026, 1, 1))
 
-    response = await client.get("/insurance/parcels?year=2026")
-    assert response.status_code == 200
-    assert "207-insured" in response.text
+    async def refused(url, **data):
+        r = await client.post(url, data={"year": 2027, **data})
+        assert "general+levy" in r.headers["location"] or "general%20levy" in r.headers["location"], r.headers["location"]
+
+    await refused(f"/insurance/contracts/{contract_id}/change", from_year=2027, package_id=levy)
+    await refused(f"/insurance/contracts/{contract_id}/save", package_id=levy, valid_from="2027-01-01")
+    await refused(f"/insurance/configuration/packages/{basic}/edit", name="Basic", pricing_mode="general_levy", amount_eur="40")
+    assert [(c.package_id, c.valid_until) for c in await contracts(parcel_id)] == [(basic, None)]
+
+    # After the contract has ended, the package may become one.
+    await client.post(f"/insurance/contracts/{contract_id}/change", data={"year": 2027, "from_year": 2028, "package_id": ""})
+    r = await client.post(f"/insurance/configuration/packages/{basic}/edit", data={
+        "year": 2028, "name": "Basic", "pricing_mode": "general_levy", "amount_eur": "40",
+    })
+    assert "error" not in r.headers["location"]
+    await refused(f"/insurance/contracts/{contract_id}/reopen")
 
 
-async def test_terminated_parcel_with_no_insurance_row_still_shown_for_review(client, admin_user):
-    """Follow-up correction to issue #207 (2026-08-30): a parcel that was
-    terminated before anyone entered this year's insurance data has *no*
-    ParcelInsurance row at all yet -- the original fix gated visibility
-    on an existing True-flagged row, which hid exactly the parcels that
-    most need reviewing (confirmed against real prod data: terminated
-    parcels with zero insurance history were invisible in the list).
-    A TERMINATED parcel with no row for the year must stay visible by
-    default, same as an ACTIVE parcel with no insurance yet."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, ParcelStatus
-
-    async with AsyncSessionLocal() as session:
-        bare_parcel = Parcel(plot_number="207-bare", status=ParcelStatus.TERMINATED)
-        session.add(bare_parcel)
-        await session.commit()
-
+async def test_levy_shows_on_every_page(client, admin_user):
     await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/parcels?year=2026")
-    assert response.status_code == 200
-    assert "207-bare" in response.text
-
-
-async def test_terminated_parcel_with_confirmed_no_insurance_excluded(client, admin_user):
-    """Follow-up correction to issue #207 (2026-08-30): once someone has
-    actually reviewed a terminated parcel and recorded that there's no
-    insurance left to track (both flags explicitly False for the year),
-    it should drop off the list -- that's the one case that should stay
-    excluded, not "no row exists yet"."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, ParcelStatus, ParcelInsurance
-
-    async with AsyncSessionLocal() as session:
-        cancelled_parcel = Parcel(plot_number="207-cancelled", status=ParcelStatus.TERMINATED)
-        session.add(cancelled_parcel)
-        await session.flush()
-        session.add(ParcelInsurance(
-            parcel_id=cancelled_parcel.id, year=2026,
-            has_property_insurance=False, has_accident_insurance=False,
-        ))
-        await session.commit()
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/parcels?year=2026")
-    assert response.status_code == 200
-    assert "207-cancelled" not in response.text
-
-
-async def test_accident_overview_stat_excludes_non_leaser_only_coverage(client, admin_user):
-    """Issue #208: has_accident_insurance can be true purely because a
-    non-leaser 'additional person' opted in while the actual leaser
-    (household member) opted out -- calculate_insurance_cost() already
-    charges no base fee for that case, so the /insurance/ 'insured
-    parcels' stat must not count it as an insured parcel either."""
-    from app.database import AsyncSessionLocal
-    from app.models import (
-        Member, MemberParcel, Parcel, InsuranceConfiguration, ParcelInsurance,
-        AccidentInsuranceAdditionalPerson,
-    )
-
-    async with AsyncSessionLocal() as session:
-        session.add(InsuranceConfiguration(
-            year=2026, accident_base_amount_eur=20, accident_additional_amount_eur=10,
-        ))
-        parcel = Parcel(plot_number="208-1")
-        leaser = Member(first_name="Leaser", last_name="208", street="Main St 1", postal_code="12345", city="Testort")
-        relative = Member(first_name="Relative", last_name="208", street="Elsewhere 1", postal_code="54321", city="Otherville")
-        session.add_all([parcel, leaser, relative])
-        await session.flush()
-        session.add(MemberParcel(member_id=leaser.id, parcel_id=parcel.id, is_invoice_address=True))
-        await session.flush()
-        pi = ParcelInsurance(parcel_id=parcel.id, year=2026, has_accident_insurance=True)
-        session.add(pi)
-        await session.flush()
-        # Leaser (household) deliberately left unchecked -- only the
-        # non-leaser additional person is covered.
-        session.add(AccidentInsuranceAdditionalPerson(parcel_insurance_id=pi.id, member_id=relative.id))
-        await session.commit()
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/?year=2026")
-    assert response.status_code == 200
-    body = response.text
-
-    label = "Accident insurance"
-    label_index = body.index(label)
-    window = body[label_index:label_index + 400]
-    match = re.search(r">(\d+)<", window)
-    assert match is not None
-    assert match.group(1) == "0"
-
-
-async def test_insurance_parcels_list_filters_and_sums(client, admin_user):
-    """Issue #209: /insurance/parcels can be filtered by property
-    package/accident status and shows a footer row summing the
-    displayed rows' costs."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, PropertyInsurancePackage, InsuranceConfiguration, ParcelInsurance
-
-    async with AsyncSessionLocal() as session:
-        package = PropertyInsurancePackage(year=2026, name="Paket 209", amount_eur=50)
-        session.add(package)
-        session.add(InsuranceConfiguration(year=2026, accident_base_amount_eur=0, accident_additional_amount_eur=0))
-        insured_parcel = Parcel(plot_number="209-insured")
-        bare_parcel = Parcel(plot_number="209-bare")
-        session.add_all([insured_parcel, bare_parcel])
-        await session.flush()
-        session.add(ParcelInsurance(
-            parcel_id=insured_parcel.id, year=2026,
-            has_property_insurance=True, property_package_id=package.id,
-        ))
-        await session.commit()
-        package_id = package.id
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get(f"/insurance/parcels?year=2026&property_filter={package_id}")
-    assert response.status_code == 200
-    body = response.text
-    assert "209-insured" in body
-    assert "209-bare" not in body
-    assert "50,00" in body or "50.00" in body  # footer sum
-
-    response = await client.get("/insurance/parcels?year=2026&property_filter=none")
-    assert response.status_code == 200
-    body = response.text
-    assert "209-bare" in body
-    assert "209-insured" not in body
-
-
-async def test_insurance_parcels_list_links_to_parcel_detail_page(client, admin_user):
-    """Issue #210: "In the list view /insurance/parcels/, link directly
-    to their detail page /insurance/parcels/{UUID}" -- the plot number
-    links straight to that parcel's insurance detail page. Corrected
-    2026-08-30: the first cut of this fix linked the plot number to the
-    general parcel record (/parcels/{id}) instead, which kermie flagged
-    as not what the issue asked for."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel
-
-    async with AsyncSessionLocal() as session:
-        parcel = Parcel(plot_number="210-1")
-        session.add(parcel)
-        await session.commit()
-        parcel_id = parcel.id
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/parcels?year=2026")
-    assert response.status_code == 200
-    assert f'href="/insurance/parcels/{parcel_id}?year=2026"' in response.text
-
-
-async def test_evaluation_filters_by_insurance_type(client, admin_user):
-    """Issue #215: /insurance/evaluation can be filtered to only property-
-    or only accident-insured parcels; with no filter, both keep showing
-    (the original "either type" behavior)."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, PropertyInsurancePackage, InsuranceConfiguration, ParcelInsurance
-
-    async with AsyncSessionLocal() as session:
-        package = PropertyInsurancePackage(year=2026, name="Paket 215", amount_eur=40)
-        session.add(package)
-        session.add(InsuranceConfiguration(year=2026, accident_base_amount_eur=3, accident_additional_amount_eur=3))
-        property_only = Parcel(plot_number="215-property")
-        accident_only = Parcel(plot_number="215-accident")
-        session.add_all([property_only, accident_only])
-        await session.flush()
-        session.add(ParcelInsurance(
-            parcel_id=property_only.id, year=2026,
-            has_property_insurance=True, property_package_id=package.id,
-        ))
-        session.add(ParcelInsurance(
-            parcel_id=accident_only.id, year=2026,
-            has_accident_insurance=True,
-        ))
-        await session.commit()
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/evaluation?year=2026&insurance_type=property")
-    assert response.status_code == 200
-    body = response.text
-    assert "215-property" in body
-    assert "215-accident" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026&insurance_type=accident")
-    assert response.status_code == 200
-    body = response.text
-    assert "215-accident" in body
-    assert "215-property" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026")
-    assert response.status_code == 200
-    body = response.text
-    assert "215-property" in body
-    assert "215-accident" in body
-
-    # Case-insensitive and unrecognized values normalize instead of
-    # silently drifting from what the <select> shows as active.
-    response = await client.get("/insurance/evaluation?year=2026&insurance_type=Property")
-    body = response.text
-    assert "215-property" in body
-    assert "215-accident" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026&insurance_type=bogus")
-    body = response.text
-    assert "215-property" in body
-    assert "215-accident" in body
-
-
-async def test_api_evaluation_filters_by_insurance_type(client, admin_user):
-    """Issue #215: the REST equivalent (/api/v1/insurance/evaluation/{year})
-    gets the same insurance_type filter as the web report and CSV export."""
-    token = await login(client, "admin@example.com")
-    headers = auth_header(token)
-
-    package = (await client.post(
-        "/api/v1/insurance/packages",
-        json={"year": 2026, "name": "Paket 215-api", "amount_eur": "40.00"},
-        headers=headers,
-    )).json()
-    await client.put(
-        "/api/v1/insurance/configuration/2026",
-        json={"year": 2026, "accident_base_amount_eur": "3.00", "accident_additional_amount_eur": "3.00"},
-        headers=headers,
-    )
-
-    property_parcel = (await client.post(
-        "/api/v1/parcels", json={"plot_number": "215-api-property"}, headers=headers
-    )).json()
-    accident_parcel = (await client.post(
-        "/api/v1/parcels", json={"plot_number": "215-api-accident"}, headers=headers
-    )).json()
-    tenant = (await client.post(
-        "/api/v1/members", json={"first_name": "Haupt", "last_name": "Paechter"}, headers=headers
-    )).json()
-
-    await client.put(
-        f"/api/v1/insurance/parcels/{property_parcel['id']}/2026",
-        json={"has_property_insurance": True, "property_package_id": package["id"], "has_accident_insurance": False},
-        headers=headers,
-    )
-    await client.put(
-        f"/api/v1/insurance/parcels/{accident_parcel['id']}/2026",
-        json={"has_property_insurance": False, "has_accident_insurance": True, "household_member_ids": [tenant["id"]]},
-        headers=headers,
-    )
-
-    response = await client.get("/api/v1/insurance/evaluation/2026?insurance_type=property", headers=headers)
-    assert response.status_code == 200
-    ids = {row["parcel_id"] for row in response.json()}
-    assert property_parcel["id"] in ids
-    assert accident_parcel["id"] not in ids
-
-    response = await client.get("/api/v1/insurance/evaluation/2026?insurance_type=accident", headers=headers)
-    assert response.status_code == 200
-    ids = {row["parcel_id"] for row in response.json()}
-    assert accident_parcel["id"] in ids
-    assert property_parcel["id"] not in ids
-
-
-async def test_evaluation_filters_by_property_package_variant(client, admin_user):
-    """/insurance/evaluation can be narrowed to one property insurance
-    package variant, not just "has property insurance" -- two parcels on
-    different packages should only show the one matching the filter."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, PropertyInsurancePackage, InsuranceConfiguration, ParcelInsurance
-
-    async with AsyncSessionLocal() as session:
-        package_a = PropertyInsurancePackage(year=2026, name="Paket A", amount_eur=40)
-        package_b = PropertyInsurancePackage(year=2026, name="Paket B", amount_eur=80)
-        session.add_all([package_a, package_b])
-        session.add(InsuranceConfiguration(year=2026, accident_base_amount_eur=0, accident_additional_amount_eur=0))
-        parcel_a = Parcel(plot_number="215v-a")
-        parcel_b = Parcel(plot_number="215v-b")
-        session.add_all([parcel_a, parcel_b])
-        await session.flush()
-        session.add(ParcelInsurance(
-            parcel_id=parcel_a.id, year=2026, has_property_insurance=True, property_package_id=package_a.id,
-        ))
-        session.add(ParcelInsurance(
-            parcel_id=parcel_b.id, year=2026, has_property_insurance=True, property_package_id=package_b.id,
-        ))
-        await session.commit()
-        package_a_id = package_a.id
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get(f"/insurance/evaluation?year=2026&property_package_id={package_a_id}")
-    assert response.status_code == 200
-    body = response.text
-    assert "215v-a" in body
-    assert "215v-b" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026")
-    assert response.status_code == 200
-    body = response.text
-    assert "215v-a" in body
-    assert "215v-b" in body
-
-
-async def test_evaluation_filters_by_accident_additional_persons(client, admin_user):
-    """/insurance/evaluation can be narrowed to accident-insured parcels
-    with or without a named additional person beyond the household."""
-    from app.database import AsyncSessionLocal
-    from app.models import Parcel, InsuranceConfiguration, ParcelInsurance, Member, AccidentInsuranceAdditionalPerson
-
-    async with AsyncSessionLocal() as session:
-        session.add(InsuranceConfiguration(year=2026, accident_base_amount_eur=3, accident_additional_amount_eur=3))
-        with_extra = Parcel(plot_number="215w-extra")
-        without_extra = Parcel(plot_number="215w-noextra")
-        session.add_all([with_extra, without_extra])
-        member = Member(first_name="Zusatz", last_name="Person")
-        session.add(member)
-        await session.flush()
-        pi_with = ParcelInsurance(parcel_id=with_extra.id, year=2026, has_accident_insurance=True)
-        pi_without = ParcelInsurance(parcel_id=without_extra.id, year=2026, has_accident_insurance=True)
-        session.add_all([pi_with, pi_without])
-        await session.flush()
-        session.add(AccidentInsuranceAdditionalPerson(parcel_insurance_id=pi_with.id, member_id=member.id))
-        await session.commit()
-
-    await web_login(client, "admin@example.com")
-
-    response = await client.get("/insurance/evaluation?year=2026&accident_additional_persons=with")
-    assert response.status_code == 200
-    body = response.text
-    assert "215w-extra" in body
-    assert "215w-noextra" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026&accident_additional_persons=without")
-    assert response.status_code == 200
-    body = response.text
-    assert "215w-noextra" in body
-    assert "215w-extra" not in body
-
-    response = await client.get("/insurance/evaluation?year=2026")
-    assert response.status_code == 200
-    body = response.text
-    assert "215w-extra" in body
-    assert "215w-noextra" in body
+    await make_package("Club", "Levy", 2027, 100, mode=InsurancePricingMode.GENERAL_LEVY)
+    parcel_id, *_ = await make_parcel("LV-1")
+    for url in ("/insurance/?", "/insurance/parcels?", f"/insurance/parcels/{parcel_id}?", "/insurance/evaluation?"):
+        body = (await client.get(f"{url}year=2027")).text
+        assert "100,00" in body or "100.00" in body, url
+        assert "Add contract" not in body
+    assert "All leased parcels;Club;Levy;;;100,00" in (await client.get("/insurance/evaluation/csv?year=2027")).text
+    assert "Levy" not in (await client.get("/insurance/evaluation/csv?year=2027&additional_persons=with")).text

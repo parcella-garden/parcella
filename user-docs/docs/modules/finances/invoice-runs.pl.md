@@ -68,7 +68,7 @@ Kliknij **Nowa seria faktur** na górnym pasku. Otwiera się okno:
 
 | Pole | Do czego służy |
 |---|---|
-| **Rok** | Wymagany. Wstępnie wypełniony bieżącym rokiem. Ten rok decyduje, których odczytów liczników, danych ubezpieczeń i rozliczenia prac społecznych używają pozycje zależne od zużycia oraz w którym roku liczone są numery faktur. |
+| **Rok** | Wymagany. Wstępnie wypełniony bieżącym rokiem. Ten rok decyduje, których odczytów liczników i rozliczenia prac społecznych używają pozycje zależne od zużycia oraz w którym roku liczone są numery faktur. Ubezpieczenia są naliczane za następny rok. |
 | **Temat** | Wymagany. Nagłówek każdej faktury, np. „Faktura roczna 2026”. |
 | **Data wystawienia** | Wymagana. Wstępnie wypełniona dzisiejszą datą. Drukowana na fakturach jako data faktury. |
 | **Termin płatności** | Wymagany. Drukowany na fakturach. Decyduje też, kiedy niezapłacona faktura liczy się jako zaległa i pojawia się w [Upomnieniach](invoices.md#reminders). |
@@ -180,7 +180,7 @@ pozycji; suma faktury to suma jej pozycji.
 | **Ogólna składka (podzielona równo na wszystkie działki)** | Każda działka w zakresie | 1 × (suma ÷ liczba fakturowanych działek) | Jako cenę jednostkową wpisujesz **sumę**, którą stowarzyszenie musi zebrać; każda działka płaci równą część, zaokrągloną do grosza. |
 | **Zużycie wody (z modułu)** | Każda działka z licznikiem wody | zużycie w roku × cena za jednostkę | Zużycie i cena pochodzą z [Wody i prądu](../metering.md). |
 | **Zużycie energii (z modułu)** | Każda działka z licznikiem prądu | zużycie w roku × cena za jednostkę | Jak dla wody. |
-| **Koszt ubezpieczenia (z modułu)** | Każda działka z ubezpieczeniem na dany rok | jedna pozycja na składnik ubezpieczenia | Z [Ubezpieczeń](../insurance.md). |
+| **Koszt ubezpieczenia (z modułu)** | Każda działka z umową na następny rok | jedna pozycja na ubezpieczenie i składnik | Z [Ubezpieczeń](../insurance.md), z góry. |
 | **Niedobór godzin pracy (z modułu)** | Każda działka lub członek, który jest winien pieniądze za brakujące godziny pracy | 1 × kwota należna | Z [rozliczenia prac społecznych](../work-hours.md) za rok serii. |
 
 Szczegóły dla każdego sposobu:
@@ -234,14 +234,16 @@ Ceny jednostkowej nie wpisujesz tutaj.
     podglądzie.
 
 
-**Koszt ubezpieczenia.** Fakturowany dla każdej działki, która ma wpis
-ubezpieczenia na rok serii. Zamiast jednej łącznej kwoty faktura pokazuje
-jedną pozycję na każdy składnik, który działka faktycznie ma:
-„Ubezpieczenie majątkowe (*pakiet*)”, „Ubezpieczenie od następstw
-nieszczęśliwych wypadków (gospodarstwo domowe)” i w razie potrzeby
-„Ubezpieczenie NNW (+*n* dodatkowa osoba/osoby)”. Te teksty pozycji są
-stałe, w języku stowarzyszenia -- własna nazwa pozycji nie jest dla
-nich używana. Kwoty pochodzą z cen ubezpieczeń ustawionych na ten rok.
+**Koszt ubezpieczenia.** Płatny z góry: seria za rok 2026 nalicza
+ubezpieczenie za rok **2027**. Każda działka z umową na ten rok otrzymuje
+jedną pozycję na ubezpieczenie, np. „Ubezpieczenie NNW 2027 – Rodzina”, i
+kolejną za osoby dodatkowe.
+Ogólną składkę płacą po równo
+wszystkie wydzierżawione działki. Jeśli umowa zaczęła się w roku serii, ten rok
+jest doliczany w pełnej cenie. Rok, który jest już na zatwierdzonej
+fakturze, nie jest naliczany ponownie. Teksty pozycji są stałe, w języku
+stowarzyszenia -- własna nazwa pozycji nie jest dla nich używana. Ceny
+pochodzą z [konfiguracji ubezpieczeń](../insurance.md#configuration).
 
 **Niedobór godzin pracy.** Fakturuje dokładnie tę kwotę, którą
 rozliczenie prac społecznych za rok serii wskazuje jako należną.

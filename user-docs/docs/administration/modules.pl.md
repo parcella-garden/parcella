@@ -40,7 +40,7 @@ Pojawiają się na karcie w tej kolejności.
 | **Zarządzanie pracami społecznymi** | Terminy prac, patronaty, role w stowarzyszeniu i roczne zestawienie godzin pracy. Zob. [Prace społeczne](../modules/work-hours.md). | Tak |
 | **Zarządzanie wodą** | Liczniki wody, odczyty i zestawienia zużycia. Zob. [Woda i prąd](../modules/metering.md). | Tak |
 | **Zarządzanie prądem** | Liczniki prądu, odczyty i zestawienia zużycia. | Tak |
-| **Zarządzanie ubezpieczeniami** | Ubezpieczenie mienia i NNW dla każdej działki, z rocznym zestawieniem. Zob. [Ubezpieczenia](../modules/insurance.md). | Tak |
+| **Zarządzanie ubezpieczeniami** | Dowolnie definiowane ubezpieczenia dla każdej działki, naliczane z góry, z rocznym zestawieniem. Zob. [Ubezpieczenia](../modules/insurance.md). | Tak |
 | **Wsparcie (helpdesk)** | Łączy rozmowy z Twojego helpdesku z członkami i tablicą zadań. Najpierw wybierz helpdesk w [Integracjach](integrations.md#support-helpdesk). Zob. [Wsparcie](../modules/support.md). | Nie |
 | **Wnioski zakupowe** | Wydatki stowarzyszenia z zatwierdzaniem przez dwie osoby. Zob. [Wnioski zakupowe](../modules/purchase-requests.md). | Tak |
 | **Kalendarz** | Kalendarz stowarzyszenia, urodziny, terminy i nieobecności zarządu, każdy z kanałem kalendarza. Zob. [Kalendarz](../modules/calendar.md). | Tak |

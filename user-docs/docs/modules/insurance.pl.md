@@ -3,24 +3,22 @@
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
-Moduł ubezpieczeń śledzi, które działki w danym roku skorzystały z
-ubezpieczenia grupowego stowarzyszenia -- pakietu **ubezpieczenia
-mienia** i/lub **ubezpieczenia NNW** (od następstw nieszczęśliwych
-wypadków) -- i oblicza, ile każda działka jest za to winna. Wszystko
-jest prowadzone dla każdego roku osobno, więc zeszłoroczne liczby
-zostają takie, jakie były, gdy konfigurujesz nowy rok.
+Moduł ubezpieczeń zapisuje, jakie ubezpieczenia ma każda działka przez
+stowarzyszenie -- ubezpieczenie NNW, ubezpieczenie mienia lub cokolwiek
+innego oferuje stowarzyszenie -- i nalicza je **z góry** z roczną fakturą.
+Ubezpieczenia i ich pakiety tworzysz samodzielnie. Umowa działki obowiązuje
+z roku na rok, dopóki jej nie zmienisz lub nie zakończysz.
 
 !!! info "Kto może z tego korzystać"
     Członkowie zarządu i administratorzy zawsze mają pełny dostęp. Inni
     użytkownicy potrzebują grupy, która nadaje uprawnienia do
     **Ubezpieczenia** (zob. [Grupy](../administration/groups.md)):
 
-    - **Odczyt** -- oglądanie przeglądu, listy działek, strony
-      ubezpieczenia każdej działki, konfiguracji i rozliczenia rocznego
-      oraz pobieranie eksportu CSV.
-    - **Zapis** -- zmiana ubezpieczenia działki, kwot ubezpieczenia NNW
-      i pakietów.
-    - **Usuwanie** -- usunięcie pakietu ubezpieczenia mienia.
+    - **Odczyt** -- oglądanie wszystkich stron modułu i pobieranie
+      eksportu CSV.
+    - **Zapis** -- zmiana ubezpieczeń, pakietów, cen i umów.
+    - **Usuwanie** -- usuwanie ubezpieczeń, pakietów, cen i błędnie
+      wpisanych umów.
 
     Moduł włącza się przełącznikiem **Zarządzanie ubezpieczeniami** w
     [Włączaniu i wyłączaniu modułów](../administration/modules.md).
@@ -29,31 +27,51 @@ zostają takie, jakie były, gdy konfigurujesz nowy rok.
 Moduł znajdziesz w nawigacji pod **Ubezpieczenia**, z pozycjami
 **Przegląd**, **Działki**, **Konfiguracja** i **Rozliczenie**.
 
-## Jak obliczany jest koszt {#how-the-cost-is-calculated}
+## Jak to działa {#how-it-works}
 
-Koszt każdej działki za rok to suma dwóch części.
+1. W [Konfiguracji](#configuration) dodajesz ubezpieczenia, ich pakiety i
+   ceny.
+2. Na [stronie ubezpieczenia działki](#parcel-insurance-page) dodajesz
+   umowę: pakiet i datę początku. Ogólna składka nie wymaga umów.
+3. Roczna [seria faktur](finances/invoice-runs.md) nalicza ubezpieczenie za
+   **następny** rok.
 
-**Ubezpieczenie mienia:** jeśli działka ma ubezpieczenie mienia i
-wybrano pakiet, płaci kwotę tego pakietu. Włączone ubezpieczenie mienia
-bez wybranego pakietu nic nie kosztuje.
+**Płatność z góry.** Seria faktur za rok 2026 nalicza wodę, prąd i prace
+społeczne z 2026 roku, ale ubezpieczenie za rok **2027**. Jeśli pierwsza
+umowa działki zaczyna się w trakcie roku, np. w maju 2027, ten rok jest
+doliczany do następnej rocznej faktury w pełnej cenie.
 
-**Ubezpieczenie NNW:** jeśli działka ma ubezpieczenie NNW i dla tego
-roku istnieje konfiguracja ubezpieczenia NNW, płaci:
+**Zmiany tylko od 1 stycznia.** Rozpoczęty rok jest już opłacony, dlatego
+inny pakiet lub rezygnacja z ubezpieczenia obowiązuje zawsze od 1 stycznia.
 
-- **Kwota podstawowa na działkę** raz, jeśli co najmniej jedna osoba z
-  gospodarstwa domowego działki jest zaznaczona jako objęta, plus
-- **Kwota dodatkowa za kolejną osobę** za każdą zaznaczoną osobę, która
-  *nie* należy do gospodarstwa domowego.
+**Nowi dzierżawcy.** Umowa należy do działki i przy zmianie dzierżawcy
+obowiązuje dalej; poprzedni dzierżawca zapłacił za cały rok. Działka ma
+wtedy oznaczenie **Do sprawdzenia**, dopóki nie poprawisz lub nie
+potwierdzisz umowy.
 
-Jeśli nikt z gospodarstwa domowego nie jest zaznaczony, kwota
-podstawowa nie jest naliczana, nawet jeśli ubezpieczone są osoby
-dodatkowe. Bez konfiguracji na dany rok ubezpieczenie NNW nic nie
-kosztuje.
+### Jak obliczany jest koszt {#how-the-cost-is-calculated}
 
-**Przykład:** kwota podstawowa 3,00, kwota dodatkowa 3,00. Działka z
-pakietem „Pakiet 2” (60,00), ubezpieczeniem NNW dla pary mieszkającej
-pod tym samym adresem i jednym współdzierżawcą mieszkającym gdzie
-indziej płaci 60,00 + 3,00 + 1 × 3,00 = **66,00**.
+Dla każdego pakietu wybierasz **Sposób naliczania**:
+
+| Sposób naliczania | Ile płaci działka |
+|---|---|
+| **Kwota stała za działkę** | Cenę, raz za każdą działkę z tym pakietem. |
+| **Kwota stała za osobę** | Cenę za każdą osobę zaznaczoną jako ubezpieczona. |
+| **Za gospodarstwo domowe i osoby dodatkowe** | Cenę raz, jeśli co najmniej jedna osoba z gospodarstwa domowego jest zaznaczona jako ubezpieczona, oraz cenę z pola **Cena za osobę dodatkową** za każdą zaznaczoną osobę spoza gospodarstwa. |
+| **Ogólna składka (podzielona równo na wszystkie działki)** | Równą część wpisanej kwoty łącznej. Płacą ją wszystkie wydzierżawione działki, bez umów. |
+
+**Przykład:** ubezpieczona jest para mieszkająca pod tym samym adresem i
+współdzierżawca mieszkający gdzie indziej. Przy 20,00 za osobę płacą
+3 × 20,00 = **60,00**. Przy 20,00 za gospodarstwo domowe i 8,00 za osobę
+dodatkową płacą 20,00 + 1 × 8,00 = **28,00**.
+
+**Ogólna składka:** użyj jej, jeśli stowarzyszenie ma jedną polisę dla
+wszystkich. Przy kwocie łącznej 500,00 i 100 wydzierżawionych działkach
+każda płaci 5,00. Wpisz ją przed utworzeniem rocznych faktur: jest naliczana
+raz w roku, z pierwszą serią, którą zatwierdzisz.
+
+Osoba, która opuściła działkę lub stowarzyszenie, nie jest liczona od
+następnego roku.
 
 ### Kto liczy się jako gospodarstwo domowe {#who-counts-as-the-household}
 
@@ -66,7 +84,7 @@ wielkie litery i dodatkowe spacje nie mają znaczenia).
   domowe**. Jeśli dwie grupy są tej samej wielkości, wygrywa pierwsza
   znaleziona.
 - Wszyscy pozostali są wymienieni jako **pozostali członkowie działki**,
-  których można dodatkowo ubezpieczyć za kwotę dodatkową.
+  których można dodatkowo ubezpieczyć po cenie za osobę dodatkową.
 - Dzierżawca bez zapisanego adresu nigdy nie tworzy gospodarstwa
   domowego z nikim, nawet z innym dzierżawcą, który też nie ma adresu.
 - Działka z tylko jednym dzierżawcą: ta osoba jest gospodarstwem
@@ -77,198 +95,96 @@ wielkie litery i dodatkowe spacje nie mają znaczenia).
     pojawia się jako gospodarstwo domowe plus „pozostały członek
     działki”, sprawdź pisownię w obu rekordach członków.
 
-Gdy ubezpieczenie działki zostaje po raz pierwszy otwarte dla danego
-roku, każdy członek gospodarstwa domowego jest zaznaczony jako objęty.
-Od tej chwili liczą się zaznaczenia: członek, który później się
-przeprowadzi, nie zmienia rachunku za rok już skonfigurowany, a nowy
-członek gospodarstwa domowego, który dołączy później, pojawia się
-niezaznaczony, dopóki go nie zaznaczysz.
-
-Moduł faktur używa tego samego obliczenia, gdy dodaje ubezpieczenie do
-rocznej faktury działki, z jedną pozycją na część (pakiet mienia, kwota
-podstawowa gospodarstwa domowego, osoby dodatkowe). Zob.
-[Serie faktur](finances/invoice-runs.md).
+W nowej umowie gospodarstwo domowe jest zaznaczone jako ubezpieczone. Od tej
+chwili liczą się zaznaczenia, a nie adresy: osoba, która dołączy później,
+nie jest ubezpieczona, dopóki jej nie zaznaczysz.
 
 ## Przegląd {#overview}
 
 ![Przegląd](../assets/screenshots/insurance/overview.png)
 
-Strona startowa modułu (**Ubezpieczenia → Przegląd**). Pokazuje liczby
-za jeden rok w jednym miejscu.
-
 | Pole / przycisk | Do czego służy |
 |---|---|
-| Wybór roku (u góry po prawej) | Przełącza wszystkie liczby na inny rok. Pokazuje każdy rok, który ma konfigurację ubezpieczenia NNW, plus bieżący rok. |
-| **Zarządzaj działkami** | Otwiera [listę działek](#parcels) dla wybranego roku. |
-| Ostrzeżenie „Brak konfiguracji ubezpieczeń dla …” | Pokazywane, gdy rok nie ma jeszcze kwot ubezpieczenia NNW. **Utwórz teraz →** otwiera [konfigurację](#configuration) dla tego roku. |
-| **Ubezpieczenie mienia** | Liczba działek z ubezpieczeniem mienia w tym roku. |
-| **Ubezpieczenie NNW** | Liczba działek z ubezpieczeniem NNW, w których objęty jest co najmniej jeden członek gospodarstwa domowego. Działka, w której ubezpieczona jest tylko osoba dodatkowa, nie jest liczona. |
-| **Przychody – mienie** | Suma kosztów ubezpieczenia mienia wszystkich działek w roku. |
-| **Przychody – NNW** | Suma kosztów ubezpieczenia NNW wszystkich działek w roku. |
-| **Pakiety ubezpieczenia mienia {year}** | Pakiety roku z kwotami. Widoczne tylko, jeśli istnieją pakiety. |
-| **Konfiguracja** | Otwiera [konfigurację](#configuration). |
-| **Zarządzaj działkami** | Otwiera [listę działek](#parcels). |
-| **Rozliczenie roczne** | Otwiera [rozliczenie roczne](#annual-report). |
+| Wybór roku (u góry po prawej) | Przełącza wszystkie liczby na inny rok. Na początku pokazuje najnowszy rok z cenami, ale nigdy miniony. |
+| Ostrzeżenie o nowych dzierżawcach | Ile działek ma oznaczenie **Do sprawdzenia**. **Pokaż** otwiera [listę działek](#parcels) tylko z nimi. |
+| Ostrzeżenie o cenach | Ile umów nie ma ceny na ten rok ani na wcześniejszy. Nie są naliczane. |
+| Jeden kafelek na ubezpieczenie | Liczba ubezpieczonych działek i suma ich kosztów, razem z ogólną składką. Działka, na której ubezpieczone są tylko osoby dodatkowe, nie liczy się jako ubezpieczona. |
+| **Konfiguracja**, **Zarządzaj działkami**, **Rozliczenie roczne** | Otwierają strony opisane poniżej. |
 
 ## Działki {#parcels}
 
 ![Działki](../assets/screenshots/insurance/parcels-list.png)
 
-**Ubezpieczenia → Działki** pokazuje działki ze statusem ubezpieczenia
-i kosztem za jeden rok. Otwórz ją z przeglądu, aby zachować wybrany tam
-rok; z nawigacji pokazuje bieżący rok.
+**Ubezpieczenia → Działki** pokazuje wszystkie aktywne działki z ich umowami
+i kosztami w jednym roku. Wypowiedziane działki też są na liście, oznaczone
+**wypowiedziana**, bo zakończenie dzierżawy samo nie wypowiada umowy
+ubezpieczenia.
 
-Lista zawiera każdą aktywną działkę. Wypowiedziane działki też są na
-liście, oznaczone **wypowiedziana**, bo zakończenie dzierżawy samo nie
-wypowiada umowy ubezpieczenia. Wypowiedziana działka pozostaje na
-liście, dopóki nie otworzysz jej strony ubezpieczenia, nie wyłączysz
-obu rodzajów ubezpieczenia i nie klikniesz **Zapisz** -- zapisuje to
-„sprawdzone, nic do ubezpieczenia”, a działka znika z listy tego roku.
-
-**Filtry** (nad tabelą; działają od razu po wyborze wartości):
-
-| Filtr | Do czego służy |
+| Pole / kolumna | Do czego służy |
 |---|---|
-| **Ubezpieczenie mienia** | **Wszystkie**, **Brak** (działki bez ubezpieczenia mienia) albo jeden pakiet roku (działki ubezpieczone dokładnie tym pakietem). |
-| **Ubezpieczenie NNW** | **Wszystkie**, **Tak** (ubezpieczenie NNW włączone) lub **Brak** (wyłączone albo nigdy nieskonfigurowane). |
-| **Wyczyść** | Czyści oba filtry. Widoczny tylko, gdy filtr jest aktywny. |
-
-**Kolumny:**
-
-| Kolumna | Co pokazuje |
-|---|---|
-| **Działka** | Numer działki, z linkiem do strony ubezpieczenia działki. Kliknij nagłówek kolumny, aby sortować według numeru działki; kliknij ponownie, aby odwrócić. |
-| **Ubezpieczenie mienia** | Nazwa pakietu, **Tak**, jeśli ubezpieczenie mienia jest włączone, ale nie wybrano pakietu, albo „–”. |
-| **Ubezpieczenie NNW** | **Tak**, jeśli ubezpieczenie NNW jest włączone, z liczbą osób dodatkowych w nawiasie, np. **Tak (+1)**; w przeciwnym razie „–”. |
-| **Koszt całkowity** | Całkowity koszt ubezpieczenia działki za rok. Kliknij nagłówek, aby sortować według kosztu. |
-| Przycisk ołówka | Otwiera stronę ubezpieczenia działki. |
-
-Wiersz **Suma** na dole liczy działki z ubezpieczeniem mienia i z
-ubezpieczeniem NNW (znowu tylko te z co najmniej jednym objętym
-członkiem gospodarstwa domowego) i sumuje całkowity koszt wymienionych
-działek. Pod tabelą widzisz, ile działek jest na liście.
+| Rok | Wyświetlany rok. |
+| Filtr ubezpieczeń | Wszystkie działki, działki z określonym ubezpieczeniem lub bez niego albo z określonym pakietem. |
+| **Tylko do sprawdzenia** | Tylko działki z oznaczeniem **Do sprawdzenia**. |
+| **Działka** | Numer działki z linkiem do jej strony ubezpieczenia. Kliknij nagłówek, aby posortować. |
+| Jedna kolumna na ubezpieczenie | Pakiet. „(+1)” to liczba osób dodatkowych. Znak ostrzegawczy oznacza, że pakiet nie ma jeszcze ceny. |
+| **Koszt całkowity** | Łączny koszt działki w roku. Kliknij nagłówek, aby posortować. |
+| **Suma** | Liczba ubezpieczonych działek na ubezpieczenie i łączny koszt działek na liście. |
 
 ## Strona ubezpieczenia działki {#parcel-insurance-page}
 
 ![Strona ubezpieczenia działki](../assets/screenshots/insurance/detail.png)
 
-Otwierana z listy działek lub z rozliczenia rocznego, z tytułem
-**Ubezpieczenie działki {numer działki}**. Tutaj zapisujesz, co działka
-wykupiła na rok pokazany w linku, z którego przyszedłeś.
+Jedna karta na ubezpieczenie, z umowami działki od najnowszej. **Poprzedni**
+i **Następny** przechodzą między działkami w kolejności ich numerów
+(++ctrl+left++ i ++ctrl+right++).
+
+**Dodawanie umowy:** wybierz **Pakiet** i **Początek**, zaznacz ubezpieczone
+osoby, jeśli cena zależy od osób, i kliknij **Dodaj umowę**.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
-| **Poprzedni** / **Następny** | Przechodzi do poprzedniej lub następnej działki w kolejności listy działek (według numeru działki). Klawiatura: ++ctrl+left++ i ++ctrl+right++. |
-| **Wstecz** | Wraca do listy działek dla tego roku. |
-| Ostrzeżenie „Brak konfiguracji ubezpieczeń dla …” | Rok nie ma jeszcze kwot ubezpieczenia NNW, więc ubezpieczenie NNW nic nie kosztuje. **Utwórz teraz →** otwiera konfigurację. |
-| **Zawarto ubezpieczenie mienia** | Przełącznik. Gdy jest włączony, pojawia się pole **Pakiet**. |
-| **Pakiet** | Pakiet ubezpieczenia mienia na ten rok. Jeśli rok nie ma pakietów, zamiast tego pojawia się ostrzeżenie z **Utwórz teraz →**. |
-| **Zawarto ubezpieczenie NNW** | Przełącznik. Gdy jest włączony, pojawiają się listy osób. |
-| **Gospodarstwo domowe (dzielą adres z innymi mieszkańcami):** | Wykryte gospodarstwo domowe (zob. [Kto liczy się jako gospodarstwo domowe](#who-counts-as-the-household)). Każda zaznaczona osoba jest objęta; odznacz kogoś, kto rezygnuje. Kwota podstawowa jest naliczana raz, jeśli co najmniej jedna osoba tutaj jest zaznaczona. |
-| **Pozostali członkowie działki (inny adres) …** | Dzierżawcy spoza gospodarstwa domowego. Zaznacz osobę, aby ubezpieczyć ją za kwotę dodatkową. Widoczne tylko, jeśli są tacy dzierżawcy. |
-| **Koszty {year}** | **Ubezpieczenie mienia**, **Ubezpieczenie NNW** i **Razem** dla tej działki, według obecnego zapisu. Liczby aktualizują się po zapisaniu. |
-| **Zapisz** | Zapisuje ubezpieczenie działki na ten rok i przeładowuje stronę. Widoczny tylko z prawem zapisu; bez niego wszystkie pola są tylko do odczytu. |
-
-!!! warning "Wyłączenie ubezpieczenia NNW czyści zaznaczenia"
-    Gdy zapiszesz z wyłączonym **Zawarto ubezpieczenie NNW**, zaznaczeni
-    członkowie gospodarstwa domowego i osoby dodatkowe zostają usunięci.
-    Jeśli później włączysz je z powrotem, zaznacz osoby ponownie przed
-    zapisaniem.
-
-!!! note
-    Wyłączenie ubezpieczenia mienia czyści też wybrany pakiet.
+| **Popraw lub potwierdź** | Zmienia pakiet, początek lub ubezpieczone osoby bieżącej umowy i usuwa oznaczenie **Do sprawdzenia**. Gdy umowa jest już na zatwierdzonej fakturze, można zmienić tylko osoby. |
+| **Zmień lub zakończ** | Inny pakiet lub **Bez ubezpieczenia (zakończ umowę)**, od 1 stycznia wpisanego roku. Ubezpieczone osoby są przejmowane. |
+| **Cofnij zakończenie** | Zakończona umowa obowiązuje dalej. |
+| **Usuń (błędny wpis)** | Usuwa umowę, która nigdy nie została naliczona. Jeśli zastąpiła inną, tamta obowiązuje dalej. |
+| **Razem {year}** | Koszt działki w roku, za wszystkie ubezpieczenia. |
 
 ## Konfiguracja {#configuration}
 
 ![Konfiguracja](../assets/screenshots/insurance/configuration.png)
 
-**Ubezpieczenia → Konfiguracja** zawiera ceny na dany rok. Wybierz rok
-selektorem u góry po prawej; **Wstecz** wraca do przeglądu. Bez prawa
-zapisu widzisz tylko kwoty i pakiety.
-
-### Ubezpieczenie NNW {year} {#accident-insurance}
+Dodaj ubezpieczenie przyciskiem **Dodaj ubezpieczenie**, a potem jego pakiety
+przyciskiem **Dodaj pakiet**. Przycisk z ptaszkiem w wierszu zapisuje jego
+zmiany.
 
 | Pole / przycisk | Do czego służy |
 |---|---|
-| **Kwota podstawowa na działkę** | Naliczana raz na działkę z ubezpieczeniem NNW, za jej gospodarstwo domowe. Wstępnie wypełniona wartością 3,00, gdy rok nie ma jeszcze konfiguracji. |
-| **Kwota dodatkowa za kolejną osobę** | Naliczana za każdego ubezpieczonego członka działki spoza gospodarstwa domowego. Wstępnie wypełniona wartością 3,00, gdy rok nie ma jeszcze konfiguracji. |
-| **Zapisz** | Zapisuje obie kwoty dla wybranego roku. Zapisanie tworzy konfigurację roku, jeśli nie istnieje; od tej chwili rok pojawia się w wyborach roku. |
+| Wybór roku (u góry po prawej) | Rok, od którego obowiązują wpisywane ceny. |
+| **Pakiet** | Nazwa pakietu. |
+| **Sposób naliczania** | Jak naliczana jest cena. Zob. [Jak obliczany jest koszt](#how-the-cost-is-calculated). |
+| **Cena od {year}** | Ile pakiet kosztuje rocznie: za działkę, osobę lub gospodarstwo domowe albo kwota łączna ogólnej składki. Jeśli cena pochodzi z wcześniejszego roku, jest on podany pod nią. |
+| **Cena za osobę dodatkową** | Tylko przy **Za gospodarstwo domowe i osoby dodatkowe**. |
+| **Kolejność** | Najpierw najniższa liczba, potem według nazwy. |
+| Przycisk ze strzałką | Usuwa cenę na ten rok, więc znów obowiązuje wcześniejsza. |
+| Przycisk z koszem | Usuwa pakiet lub ubezpieczenie. Niemożliwe, dopóki działki mają na nie umowy, także minione, lub gdy ogólna składka została już naliczona. |
 
-Kwoty akceptują przecinek lub kropkę jako separator dziesiętny (`3,50`
-lub `3.50`). Kwota, której Parcella nie potrafi odczytać jako liczby,
-jest zapisywana jako 0 -- sprawdź liczbę po zapisaniu.
-
-### Nowy pakiet ubezpieczenia mienia {#new-property-insurance-package}
-
-| Pole / przycisk | Do czego służy |
-|---|---|
-| **Nazwa** | Nazwa pakietu, np. „Pakiet 1”. Wymagana. |
-| **Kwota** | Ile działka z tym pakietem płaci rocznie. Wymagana. |
-| **Kolejność** | Pakiety są wymieniane według tej liczby, od najniższej, potem według kwoty. Domyślnie 0. |
-| **+** | Dodaje pakiet do wybranego roku. |
-
-### Pakiety {year} {#packages}
-
-Pakiety roku. Z prawem zapisu możesz zmieniać **Nazwa** i **Kwota**
-bezpośrednio w wierszu i potwierdzić przyciskiem haczyka. Przycisk
-kosza usuwa pakiet po potwierdzeniu (wymaga prawa usuwania).
-
-!!! warning "Usuwanie używanego pakietu"
-    Działki, które miały usunięty pakiet, zachowują „zawarto
-    ubezpieczenie mienia”, ale bez pakietu -- nic wtedy nie kosztują za
-    ubezpieczenie mienia i pokazują **Tak** zamiast nazwy pakietu.
-    Wybierz nowy pakiet na każdej z tych działek.
-
-!!! tip "Konfiguracja nowego roku"
-    Pakiety i kwoty należą do jednego roku i nie są kopiowane
-    automatycznie. Na początku nowego roku otwórz konfigurację dla tego
-    roku, wpisz kwoty ubezpieczenia NNW i utwórz pakiety na nowo, a
-    potem przejdź przez listę działek. Każda działka zaczyna nowy rok bez
-    zapisanego ubezpieczenia.
+!!! tip "Ceny na nowy rok"
+    Jeśli ubezpieczyciel zmieni ceny, wybierz nowy rok i wpisz je przed
+    utworzeniem rocznych faktur. Jeśli nic się nie zmienia, nie musisz nic
+    robić: ostatnia cena obowiązuje dalej.
 
 ## Rozliczenie roczne {#annual-report}
 
 ![Rozliczenie roczne](../assets/screenshots/insurance/evaluation.png)
 
-**Ubezpieczenia → Rozliczenie** (albo **Rozliczenie roczne** w
-przeglądzie), z tytułem **Rozliczenie ubezpieczeń {year}**, pokazuje
-każdą działkę, która w danym roku ma ubezpieczenie mienia lub NNW, z jej
-kosztami. Użyj go, aby porównać sumy z rachunkiem ubezpieczyciela.
+**Ubezpieczenia → Rozliczenie** pokazuje wszystkie umowy z danego roku z ich
+kosztami oraz ogólne składki z kwotą łączną. Porównasz tu sumy z rachunkiem
+ubezpieczyciela. Możesz filtrować według roku, ubezpieczenia i pakietu oraz
+z osobami dodatkowymi lub bez nich. **Ubezpieczone działki** liczy każdą
+działkę raz, niezależnie od liczby umów.
 
-**Filtry** (działają od razu po wyborze wartości):
-
-| Filtr | Do czego służy |
-|---|---|
-| Rok | Rok, którego dotyczy rozliczenie. |
-| **Wszystkie typy** / **Ubezpieczenie mienia** / **Ubezpieczenie NNW** | Wszystkie ubezpieczone działki albo tylko te z danym rodzajem ubezpieczenia. |
-| **Wszystkie pakiety** / pakiet | Tylko działki ubezpieczone tym pakietem mienia. |
-| **Wszystkie** / **Z osobami dodatkowymi** / **Bez osób dodatkowych** | Działki z co najmniej jedną ubezpieczoną osobą dodatkową albo działki z ubezpieczeniem NNW bez żadnej. |
-
-| Pole / kolumna | Co pokazuje |
-|---|---|
-| **Ubezpieczone działki** | Liczba działek na liście przy bieżących filtrach. |
-| **Przychody całkowite** | Suma kolumny **Razem**. |
-| **Działka** | Numer działki, z linkiem do strony ubezpieczenia działki. |
-| **Ubezpieczenie mienia** | Nazwa pakietu albo „–”. |
-| **Koszt – mienie** | Koszt ubezpieczenia mienia działki. |
-| **Ubezpieczenie NNW** | **Tak** albo „–”. |
-| **Osoby dodatkowe** | Liczba ubezpieczonych osób dodatkowych spoza gospodarstwa domowego. |
-| **Koszt – NNW** | Koszt ubezpieczenia NNW działki. |
-| **Razem** | Całkowity koszt ubezpieczenia działki. |
-| **Eksport CSV** | Pobiera listę w obecnym przefiltrowaniu jako plik rozdzielany średnikami z przecinkami dziesiętnymi (otwiera się bezpośrednio w niemieckojęzycznym arkuszu kalkulacyjnym). |
-| **Wstecz** | Wraca do przeglądu. |
-
-!!! note "Nagłówki kolumn CSV"
-    Plik CSV używa tych samych nagłówków kolumn co ta strona, w języku
-    stowarzyszenia: działka, ubezpieczenie mienia, pakiet, koszt mienia
-    (EUR), ubezpieczenie NNW, osoby dodatkowe, koszt NNW (EUR), razem
-    (EUR). Wartości tak/nie też są zapisywane w tym języku.
-
-!!! note "Dwa sposoby liczenia"
-    **Ubezpieczone działki** liczy tu każdą wymienioną działkę. Kafelek
-    **Ubezpieczenie NNW** w przeglądzie liczy tylko działki z co najmniej
-    jednym objętym członkiem gospodarstwa domowego, więc obie liczby mogą
-    się różnić.
+**Eksport CSV** pobiera listę tak, jak jest aktualnie przefiltrowana, jako
+plik rozdzielany średnikami z przecinkiem dziesiętnym.
 
 ## Powiązane {#related}
 

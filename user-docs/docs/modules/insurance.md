@@ -1,22 +1,21 @@
 # Insurance
 
-The insurance module keeps track of which parcels have taken out the
-club's group insurance in a given year -- a **property insurance**
-package and/or **accident insurance** -- and works out what each parcel
-owes for it. Everything is kept per year, so last year's figures stay
-as they were when you set up the new year.
+The insurance module keeps track of which insurances each parcel has
+with the club -- accident insurance, property insurance or whatever your
+club offers -- and bills them **in advance** with the annual invoice. You
+set up the insurances and their packages yourself. A parcel's contract
+carries on every year until you change or end it.
 
 !!! info "Who can use this"
     Board members and administrators always have full access. Other
     users need a group that grants **Insurance** permissions (see
     [Groups](../administration/groups.md)):
 
-    - **Read** -- see the overview, the parcel list, each parcel's
-      insurance page, the configuration and the annual report, and
-      download the CSV export.
-    - **Write** -- change a parcel's insurance, the accident insurance
-      amounts and the packages.
-    - **Delete** -- delete a property insurance package.
+    - **Read** -- see all pages of the module and download the CSV
+      export.
+    - **Write** -- change insurances, packages, prices and contracts.
+    - **Delete** -- delete insurances, packages, prices and contracts
+      entered by mistake.
 
     The module is switched on with **Insurance management** under
     [Turning modules on and off](../administration/modules.md). It is
@@ -25,30 +24,51 @@ as they were when you set up the new year.
 You find the module in the navigation under **Insurance**, with the
 entries **Overview**, **Parcels**, **Configuration** and **Evaluation**.
 
-## How the cost is calculated
+## How it works
 
-Each parcel's cost for a year is the sum of two parts.
+1. Under [Configuration](#configuration) you add your insurances, their
+   packages and prices.
+2. On each [parcel's insurance page](#parcel-insurance-page) you add a
+   contract: a package and a start date. A general levy needs no
+   contracts.
+3. The annual [invoice run](finances/invoice-runs.md) bills the
+   insurance for the **following** year.
 
-**Property insurance:** if the parcel has property insurance and a
-package is chosen, it pays that package's amount. Property insurance
-switched on but no package chosen costs nothing.
+**Paid in advance.** The invoice run for 2026 bills water, electricity
+and work hours of 2026, but insurance for **2027**. If a parcel's first
+contract starts during a year, e.g. in May 2027, that year is added to
+the next annual invoice at the full price.
 
-**Accident insurance:** if the parcel has accident insurance and an
-accident insurance configuration exists for that year, it pays:
+**Changes only on 1 January.** A year that has begun is paid for, so
+another package, or no insurance at all, always applies from 1 January.
 
-- the **Base amount per parcel** once, if at least one person in the
-  parcel's household is ticked as covered, plus
-- the **Additional amount per extra person** for each ticked person
-  who does *not* belong to the household.
+**New tenants.** A contract belongs to the parcel and carries on when its
+tenants change; the former tenant has paid for the whole year. The parcel
+is then marked **Please check** until you correct or confirm the contract.
 
-If nobody in the household is ticked, the base amount is not charged,
-even if extra persons are insured. Without a configuration for the
-year, accident insurance costs nothing.
+### How the cost is calculated
 
-**Example:** base amount 3.00, additional amount 3.00. A parcel with
-package "Package 2" (60.00), accident insurance for the couple living
-at the same address and one co-tenant living elsewhere pays
-60.00 + 3.00 + 1 × 3.00 = **66.00**.
+You choose the **Price calculation** for each package:
+
+| Price calculation | What a parcel pays |
+|---|---|
+| **Fixed amount per parcel** | The price, once per parcel with this package. |
+| **Fixed amount per person** | The price for each person ticked as covered. |
+| **Per household, plus additional persons** | The price once, if at least one person of the household is ticked as covered, plus the **Price per additional person** for each ticked person outside the household. |
+| **General levy (split evenly across all parcels)** | An equal share of the total you enter. All leased parcels pay it, without contracts. |
+
+**Example:** a couple living at the same address and a co-tenant living
+elsewhere are covered. With 20.00 per person they pay 3 × 20.00 =
+**60.00**. With 20.00 per household and 8.00 per additional person they pay
+20.00 + 1 × 8.00 = **28.00**.
+
+**General levy:** use it if the club has one policy for everybody. With a
+total of 500.00 and 100 leased parcels, each pays 5.00. Enter it before you
+run the annual invoices: it is billed once a year, with the first run you
+finalize.
+
+A person who has left the parcel or the club is no longer counted from
+the following year.
 
 ### Who counts as the household
 
@@ -61,7 +81,7 @@ and extra spaces don't matter).
   **household**. If two groups are the same size, the first one found
   wins.
 - Everyone else is listed as an **other parcel member** who can be
-  insured additionally for the extra amount.
+  insured additionally, at the price per additional person.
 - A tenant without any address on file never forms a household with
   anyone, even with another tenant who also has no address.
 - A parcel with only one tenant: that person is the household, address
@@ -72,197 +92,97 @@ and extra spaces don't matter).
     Parcella. If a couple shows up as household plus "other parcel
     member", check the spelling in both member records.
 
-When a parcel's insurance is opened for a year for the first time,
-every household member is ticked as covered. From then on, the ticks
-are what counts: a member who moves later doesn't change the bill for
-a year that is already set up, and a new household member who joins
-later appears unticked until you tick them.
-
-The invoice module uses the same calculation when it adds insurance to
-a parcel's annual invoice, with one line per part (property package,
-household base amount, extra persons). See
-[Invoice runs](finances/invoice-runs.md).
+For a new contract, the household is ticked as covered. From then on the
+ticks are what counts, not the addresses: a person who moves in later
+isn't covered until you tick them.
 
 ## Overview
 
 ![Overview](../assets/screenshots/insurance/overview.png)
 
-The starting page of the module (**Insurance → Overview**). It shows
-the figures for one year at a glance.
-
 | Field / button | What it does |
 |---|---|
-| Year selector (top right) | Switches all figures to another year. It lists every year that has an accident insurance configuration, plus the current year. |
-| **Manage parcels** | Opens the [parcel list](#parcels) for the selected year. |
-| Warning "No insurance configuration exists for …" | Shown when the year has no accident insurance amounts yet. **Create now →** opens the [configuration](#configuration) for that year. |
-| **Property insurance** | Number of parcels with property insurance in this year. |
-| **Accident insurance** | Number of parcels with accident insurance where at least one household member is covered. A parcel where only an extra person is insured is not counted. |
-| **Property income** | Sum of all parcels' property insurance cost for the year. |
-| **Accident income** | Sum of all parcels' accident insurance cost for the year. |
-| **Property insurance packages {year}** | The year's packages with their amounts. Only shown if packages exist. |
-| **Configuration** | Opens the [configuration](#configuration). |
-| **Manage parcels** | Opens the [parcel list](#parcels). |
-| **Annual report** | Opens the [annual report](#annual-report). |
+| Year selector (top right) | Switches all figures to another year. At first it shows the newest year that has prices, but never a past one. |
+| Warning about new tenants | How many parcels are marked **Please check**. **Show** opens the [parcel list](#parcels) with just those. |
+| Warning about prices | How many contracts have no price for the year or an earlier one. They aren't billed. |
+| One tile per insurance | Number of insured parcels and the sum of their costs, including a general levy. A parcel where only additional persons are covered isn't counted as insured. |
+| **Configuration**, **Manage parcels**, **Annual report** | Open the pages described below. |
 
 ## Parcels
 
 ![Parcels](../assets/screenshots/insurance/parcels-list.png)
 
-**Insurance → Parcels** lists the parcels with their insurance status
-and cost for one year. Open it from the overview to keep the year you
-selected there; from the navigation it shows the current year.
+**Insurance → Parcels** lists all active parcels with their contracts and
+costs in one year. Terminated parcels are listed too, marked
+**terminated**, because ending a lease doesn't cancel the insurance
+contract by itself.
 
-The list contains every active parcel. Terminated parcels are listed
-too, marked **terminated**, because ending a lease doesn't cancel the
-insurance contract by itself. A terminated parcel stays in the list
-until you open its insurance page, switch both insurance types off and
-click **Save** -- that records "checked, nothing left to insure", and
-the parcel disappears from this year's list.
-
-**Filters** (above the table; they apply as soon as you pick a value):
-
-| Filter | What it does |
+| Field / column | What it does |
 |---|---|
-| **Property insurance** | **All**, **None** (parcels without property insurance), or one package of the year (parcels insured with exactly that package). |
-| **Accident insurance** | **All**, **Yes** (accident insurance switched on) or **None** (switched off or never set up). |
-| **Reset** | Clears both filters. Only shown while a filter is active. |
-
-**Columns:**
-
-| Column | What it shows |
-|---|---|
-| **Parcel** | Plot number, linked to the parcel's insurance page. Click the column heading to sort by plot number; click again to reverse. |
-| **Property insurance** | The package name, **Yes** if property insurance is on but no package is chosen, or "–". |
-| **Accident insurance** | **Yes** if accident insurance is on, with the number of extra persons in brackets, e.g. **Yes (+1)**; otherwise "–". |
-| **Total cost** | The parcel's total insurance cost for the year. Click the heading to sort by cost. |
-| Pencil button | Opens the parcel's insurance page. |
-
-The **Sum** row at the bottom counts the parcels with property
-insurance and with accident insurance (again only those with at least
-one covered household member) and adds up the total cost of the
-listed parcels. Below the table you see how many parcels are listed.
+| Year | The year to show. |
+| Insurance filter | All parcels, those with or without a certain insurance, or those with a certain package. |
+| **Only parcels to check** | Only parcels marked **Please check**. |
+| **Parcel** | Plot number, linked to the parcel's insurance page. Click the heading to sort. |
+| One column per insurance | The package. "(+1)" is the number of additional persons. A warning sign means the package has no price yet. |
+| **Total cost** | The parcel's total for the year. Click the heading to sort. |
+| **Sum** | Insured parcels per insurance, and the total cost of the parcels listed. |
 
 ## Parcel insurance page
 
 ![Parcel insurance page](../assets/screenshots/insurance/detail.png)
 
-Opened from the parcel list or the annual report, titled **Insurance
-for parcel {plot number}**. This is where you record what a parcel has
-taken out for the year shown in the link you came from.
+One card per insurance, with the parcel's contracts, newest first.
+**Previous** and **Next** go through the parcels in the order of their
+plot numbers (++ctrl+left++ and ++ctrl+right++).
+
+**Adding a contract:** choose the **Package** and the **Start date**, tick
+the covered persons if the package is priced per person, and click **Add
+contract**.
 
 | Field / button | What it does |
 |---|---|
-| **Previous** / **Next** | Go to the previous or next parcel in the order of the parcel list (by plot number). Keyboard: ++ctrl+left++ and ++ctrl+right++. |
-| **Back** | Returns to the parcel list for this year. |
-| Warning "No insurance configuration exists for …" | The year has no accident insurance amounts yet, so accident insurance costs nothing. **Create now →** opens the configuration. |
-| **Property insurance taken out** | Switch. When on, the **Package** field appears. |
-| **Package** | The property insurance package for this year. If the year has no packages, a warning with **Create now →** appears instead. |
-| **Accident insurance taken out** | Switch. When on, the people lists appear. |
-| **Household (share an address with other residents):** | The detected household (see [Who counts as the household](#who-counts-as-the-household)). Each ticked person is covered; untick someone who declines. The base amount is charged once if at least one person here is ticked. |
-| **Other parcel members (different address) …** | Tenants outside the household. Tick a person to insure them for the additional amount each. Only shown if there are such tenants. |
-| **Costs {year}** | **Property insurance**, **Accident insurance** and **Total** for this parcel, as currently saved. The figures update after you save. |
-| **Save** | Saves the parcel's insurance for this year and reloads the page. Only shown with write permission; without it, all fields are read-only. |
-
-!!! warning "Switching accident insurance off clears the ticks"
-    When you save with **Accident insurance taken out** switched off,
-    the ticked household members and extra persons are removed. If
-    you switch it back on later, tick the people again before saving.
-
-!!! note
-    Switching property insurance off also clears the chosen package.
+| **Correct or confirm** | Changes the package, start date or covered persons of the current contract and removes the **Please check** mark. Once a contract is on a finalized invoice, only the persons can be changed. |
+| **Change or end** | Another package, or **No insurance (end contract)**, from 1 January of the year you enter. The covered persons are carried over. |
+| **Take back the ending** | The ended contract carries on. |
+| **Delete (entered by mistake)** | Removes a contract that was never billed. If it replaced another one, that one carries on. |
+| **Total {year}** | The parcel's cost for the year, for all insurances. |
 
 ## Configuration
 
 ![Configuration](../assets/screenshots/insurance/configuration.png)
 
-**Insurance → Configuration** holds the year's prices. Pick the year
-with the selector at the top right; **Back** returns to the overview.
-Without write permission you only see the amounts and packages.
-
-### Accident insurance {year}
+Add an insurance with **Add insurance**, then its packages with **Add
+package**. The tick button in a row saves your changes to it.
 
 | Field / button | What it does |
 |---|---|
-| **Base amount per parcel** | Charged once per parcel with accident insurance, for its household. Pre-filled with 3,00 when the year has no configuration yet. |
-| **Additional amount per extra person** | Charged for each insured parcel member outside the household. Pre-filled with 3,00 when the year has no configuration yet. |
-| **Save** | Saves both amounts for the selected year. Saving creates the year's configuration if it doesn't exist; from then on the year appears in the year selectors. |
+| Year selector (top right) | The year from which the prices you enter apply. |
+| **Package** | The package's name. |
+| **Price calculation** | How the price is charged. See [How the cost is calculated](#how-the-cost-is-calculated). |
+| **Price from {year}** | What the package costs per year: per parcel, person or household, or the total for a general levy. If the price is from an earlier year, that year is shown below it. |
+| **Price per additional person** | Only for **Per household, plus additional persons**. |
+| **Sort order** | Lowest first, then by name. |
+| Arrow button | Removes the price for this year, so the earlier one applies again. |
+| Bin button | Deletes the package or the insurance. Not possible while parcels have contracts for it, including past ones, or once a general levy has been billed. |
 
-Amounts accept a comma or a point as decimal separator (`3,50` or
-`3.50`). An amount Parcella can't read as a number is saved as 0 --
-check the figure after saving.
-
-### New property insurance package
-
-| Field / button | What it does |
-|---|---|
-| **Name** | The package's name, e.g. "Package 1". Required. |
-| **Amount** | What a parcel with this package pays per year. Required. |
-| **Sort order** | Packages are listed by this number, lowest first, then by amount. Default 0. |
-| **+** | Adds the package to the selected year. |
-
-### Packages {year}
-
-The year's packages. With write permission you can change **Name** and
-**Amount** directly in the row and confirm with the tick button. The
-bin button deletes the package after a confirmation (needs delete
-permission).
-
-!!! warning "Deleting a package that is in use"
-    Parcels that had the deleted package keep "property insurance
-    taken out", but without a package -- they then cost nothing for
-    property insurance and show **Yes** instead of a package name.
-    Choose a new package on each of those parcels.
-
-!!! tip "Setting up a new year"
-    Packages and amounts belong to one year and are not copied
-    automatically. At the start of a new year, open the configuration
-    for that year, enter the accident insurance amounts and create the
-    packages again, then go through the parcel list. Each parcel starts
-    the new year with no insurance recorded.
+!!! tip "Prices for a new year"
+    If the insurer changes the prices, select the new year and enter them
+    before you run the annual invoices. If nothing changes, you don't
+    have to do anything: the last price still applies.
 
 ## Annual report
 
 ![Annual report](../assets/screenshots/insurance/evaluation.png)
 
-**Insurance → Evaluation** (or **Annual report** on the overview),
-titled **Insurance report {year}**, lists every parcel that has
-property or accident insurance in a year, with its costs. Use it to
-check the totals against the insurer's bill.
+**Insurance → Evaluation** lists every contract of a year with its cost, and
+general levies with their total.
+Use it to check the totals against the insurer's bill. You can filter by
+year, insurance, package, and with or without additional persons.
+**Insured parcels** counts each parcel once, however many contracts it
+has.
 
-**Filters** (apply as soon as you pick a value):
-
-| Filter | What it does |
-|---|---|
-| Year | The year to report on. |
-| **All types** / **Property insurance** / **Accident insurance** | All insured parcels, or only those with that insurance type. |
-| **All packages** / a package | Only parcels insured with that property package. |
-| **All** / **With additional persons** / **Without additional persons** | Parcels with at least one insured extra person, or accident-insured parcels without any. |
-
-| Field / column | What it shows |
-|---|---|
-| **Insured parcels** | Number of parcels listed under the current filters. |
-| **Total income** | Sum of the **Total** column. |
-| **Parcel** | Plot number, linked to the parcel's insurance page. |
-| **Property insurance** | The package name, or "–". |
-| **Property cost** | The parcel's property insurance cost. |
-| **Accident insurance** | **Yes** or "–". |
-| **Additional persons** | Number of insured extra persons outside the household. |
-| **Accident cost** | The parcel's accident insurance cost. |
-| **Total** | The parcel's total insurance cost. |
-| **CSV Export** | Downloads the list as it is currently filtered, as a semicolon-separated file with decimal commas (opens directly in a German-language spreadsheet). |
-| **Back** | Returns to the overview. |
-
-!!! note "CSV column headings"
-    The CSV file uses the same column headings as this page, in the
-    club's language: Parcel, Property insurance, Package, Property cost
-    (EUR), Accident insurance, Additional persons, Accident cost (EUR),
-    Total (EUR). Yes/no values are written as "Yes"/"No" in that
-    language too.
-
-!!! note "Two ways of counting"
-    **Insured parcels** here counts every listed parcel. The overview's
-    **Accident insurance** tile only counts parcels with at least one
-    covered household member, so the two numbers can differ.
+**CSV Export** downloads the list as it is currently filtered, as a
+semicolon-separated file with decimal commas.
 
 ## Related
 

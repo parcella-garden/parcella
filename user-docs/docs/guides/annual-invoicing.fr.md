@@ -68,7 +68,7 @@ année, pour ne pas avoir à les redéfinir à chaque série.
 | **Cotisation générale (répartie également entre toutes les parcelles)** | Le prix unitaire est un montant *total* réparti à parts égales entre toutes les parcelles facturées. |
 | **Consommation d'eau (depuis le module)** | La consommation d'eau de la parcelle × le prix de l'eau pour l'année. |
 | **Consommation d'électricité (depuis le module)** | La consommation d'électricité de la parcelle × le prix de l'électricité pour l'année. |
-| **Coût d'assurance (depuis le module)** | L'assurance de la parcelle, une ligne par type d'assurance. |
+| **Coût d'assurance (depuis le module)** | L'assurance de la parcelle pour l'année à venir, une ligne par assurance. |
 | **Déficit d'heures de travail (depuis le module)** | Les [heures obligatoires](../glossary.md#mandatory-hours) manquantes × le tarif horaire. |
 
 **À qui s'applique un article.** Les articles par parcelle ont
@@ -113,8 +113,11 @@ modules. Vérifiez-les pour l'année facturée **avant** de finaliser.
 
 **Assurance**
 
-1. Ouvrez **Assurance → Configuration** et **Assurance → Parcelles** et
-   vérifiez les prix de l'année et l'assurance de chaque parcelle.
+1. Ouvrez **Assurance → Configuration** et vérifiez les prix de l'année
+   **à venir** : l'assurance est payée d'avance. Sans nouveau prix, le
+   dernier reste valable.
+2. Ouvrez **Assurance → Parcelles** et passez en revue les parcelles
+   marquées **À vérifier** -- elles ont de nouveaux locataires.
 
 !!! tip "Qui reçoit la facture"
     Une facture de parcelle va aux locataires actuels de la parcelle

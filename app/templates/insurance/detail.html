@@ -24,138 +24,214 @@
 </div>
 {% endblock %}
 
-{% block content %}
+{% macro package_select(insurance, selected, label) %}
+<select name="package_id" class="form-select form-select-sm js-package" required aria-label="{{ label }}">
+    {% if not selected %}<option value="">{{ t('insurance.detail.select_package_placeholder') }}</option>{% endif %}
+    {% for p in insurance.packages %}
+    {% set price = p.price_for(year) %}
+    {% set mode = price.pricing_mode.value if price else '' %}
+    {% if mode != 'general_levy' %}
+    <option value="{{ p.id }}" {% if p.id == selected %}selected{% endif %}
+            data-persons="{{ 1 if mode in ('fixed_per_person', 'per_household') else 0 }}">
+        {{ p.name }}{% if price %} ({{ price.amount_eur|money }}){% endif %}
+    </option>
+    {% endif %}
+    {% endfor %}
+</select>
+{% endmacro %}
 
-{% if not configuration %}
-<div class="alert alert-warning d-flex gap-2 align-items-center mb-3">
+{# `covered` is None for a new contract: the household is ticked, others aren't (issue #204). #}
+{% macro persons(prefix, covered, show) %}
+<div class="js-persons mt-3" {% if not show %}style="display: none;"{% endif %}>
+    {% for group, name, intro in [(household, 'household_members', 'household_intro'), (external, 'additional_persons', 'external_intro')] %}
+    {% if group %}
+    <p class="text-muted mb-1" style="font-size: 0.85rem;">{{ t('insurance.detail.' ~ intro) }}</p>
+    {% for m in group %}
+    <div class="form-check" style="font-size: 0.9rem;">
+        <input class="form-check-input" type="checkbox" name="{{ name }}" value="{{ m.id }}" id="{{ prefix }}-{{ m.id }}"
+               {% if (covered is none and name == 'household_members') or (covered is not none and m.id in covered) %}checked{% endif %}>
+        <label class="form-check-label" for="{{ prefix }}-{{ m.id }}">{{ m.full_name }}</label>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+{% set can_write = has_perm(request, 'insurance', 'write') %}
+{% set can_delete = has_perm(request, 'insurance', 'delete') %}
+{% if error %}
+<div class="alert alert-danger d-flex gap-2 align-items-center mb-3">
     <i class="bi bi-exclamation-triangle-fill"></i>
-    {{ t('insurance.detail.no_configuration_warning', year=year) }}
-    <a href="/insurance/configuration?year={{ year }}" class="alert-link ms-1">{{ t('insurance.detail.create_now_link') }}</a>
+    <div>{{ error }}</div>
 </div>
 {% endif %}
 
-<form method="post" action="/insurance/parcels/{{ parcel.id }}/save">
-    {{ csrf_field() }}
-<input type="hidden" name="year" value="{{ year }}">
+{% if not cards %}
+<div class="alert alert-warning">{{ t('insurance.no_insurances') }}
+    <a href="/insurance/configuration" class="alert-link ms-1">{{ t('insurance.overview.create_now_link') }}</a></div>
+{% endif %}
+
 <div class="row g-3">
-
-    <!-- Sachversicherung -->
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header"><i class="bi bi-box-seam me-2"></i>{{ t('insurance.detail.property_header') }}</div>
-            <div class="card-body">
-                <div class="form-check form-switch mb-3">
-                    <input class="form-check-input" type="checkbox" role="switch"
-                           name="has_property_insurance" id="has-property"
-                           {% if pi.has_property_insurance %}checked{% endif %}
-                           {% if not has_perm(request, 'insurance', 'write') %}disabled{% endif %}
-                           onchange="document.getElementById('property-package-field').style.display = this.checked ? '' : 'none';">
-                    <label class="form-check-label fw-semibold" for="has-property">{{ t('insurance.detail.label_has_property') }}</label>
-                </div>
-                <div id="property-package-field" style="{% if not pi.has_property_insurance %}display: none;{% endif %}">
-                    <label class="form-label fw-semibold">{{ t('insurance.detail.label_package') }}</label>
-                    <select name="property_package_id" class="form-select"
-                            {% if not has_perm(request, 'insurance', 'write') %}disabled{% endif %}>
-                        <option value="">{{ t('insurance.detail.select_package_placeholder') }}</option>
-                        {% for package in packages %}
-                        <option value="{{ package.id }}" {% if pi.property_package_id == package.id %}selected{% endif %}>
-                            {{ package.name }} ({{ package.amount_eur|float|money }})
-                        </option>
-                        {% endfor %}
-                    </select>
-                    {% if not packages %}
-                    <div class="form-text text-warning">
-                        {{ t('insurance.detail.no_packages_warning', year=year) }}
-                        <a href="/insurance/configuration?year={{ year }}">{{ t('insurance.detail.create_now_link') }}</a>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Unfallversicherung -->
-    <div class="col-lg-6">
-        <div class="card">
-            <div class="card-header"><i class="bi bi-heart-pulse me-2"></i>{{ t('insurance.detail.accident_header') }}</div>
-            <div class="card-body">
-                <div class="form-check form-switch mb-3">
-                    <input class="form-check-input" type="checkbox" role="switch"
-                           name="has_accident_insurance" id="has-accident"
-                           {% if pi.has_accident_insurance %}checked{% endif %}
-                           {% if not has_perm(request, 'insurance', 'write') %}disabled{% endif %}
-                           onchange="document.getElementById('accident-details').style.display = this.checked ? '' : 'none';">
-                    <label class="form-check-label fw-semibold" for="has-accident">{{ t('insurance.detail.label_has_accident') }}</label>
-                </div>
-
-                <div id="accident-details" style="{% if not pi.has_accident_insurance %}display: none;{% endif %}">
-                    <p class="text-muted mb-2" style="font-size: 0.85rem;">
-                        {{ t('insurance.detail.auto_covered_intro') }}
-                    </p>
-                    <ul class="list-group list-group-flush mb-3">
-                        {% for m in household %}
-                        <li class="list-group-item py-1 px-2 d-flex align-items-center gap-2" style="font-size: 0.88rem;">
-                            <input class="form-check-input mt-0" type="checkbox" name="household_members"
-                                   value="{{ m.id }}" id="hm-{{ m.id }}"
-                                   {% if m.id in household_ids %}checked{% endif %}
-                                   {% if not has_perm(request, 'insurance', 'write') %}disabled{% endif %}>
-                            <label class="form-check-label" for="hm-{{ m.id }}">{{ m.full_name }}</label>
-                        </li>
-                        {% endfor %}
-                    </ul>
-
-                    {% if external %}
-                    <p class="text-muted mb-2" style="font-size: 0.85rem;">
-                        {{ t('insurance.detail.external_intro') }}
-                    </p>
-                    <ul class="list-group list-group-flush">
-                        {% for m in external %}
-                        <li class="list-group-item py-1 px-2 d-flex align-items-center gap-2" style="font-size: 0.88rem;">
-                            <input class="form-check-input mt-0" type="checkbox" name="additional_persons"
-                                   value="{{ m.id }}" id="ap-{{ m.id }}"
-                                   {% if m.id in additional_ids %}checked{% endif %}
-                                   {% if not has_perm(request, 'insurance', 'write') %}disabled{% endif %}>
-                            <label class="form-check-label" for="ap-{{ m.id }}">{{ m.full_name }}</label>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Kosten-Übersicht -->
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header"><i class="bi bi-calculator me-2"></i>{{ t('insurance.detail.costs_header', year=year) }}</div>
-            <div class="card-body">
-                <div class="row g-3 text-center">
-                    <div class="col-sm-4">
-                        <div class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">{{ t('insurance.detail.cost_property') }}</div>
-                        <div style="font-size: 1.4rem; font-weight: 700;">{{ cost.property_cost|money }}</div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">{{ t('insurance.detail.cost_accident') }}</div>
-                        <div style="font-size: 1.4rem; font-weight: 700;">{{ cost.accident_cost|money }}</div>
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="text-muted" style="font-size: 0.78rem; text-transform: uppercase;">{{ t('insurance.detail.cost_total') }}</div>
-                        <div style="font-size: 1.4rem; font-weight: 700; color: var(--gv-gruen);">{{ cost.total|money }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {% if has_perm(request, 'insurance', 'write') %}
-    <div class="col-12 d-flex justify-content-end">
-        <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg me-1"></i>{{ t('insurance.detail.save_button') }}
-        </button>
-    </div>
+{% for card in cards %}
+<div class="col-lg-6">
+<div class="card h-100">
+    <div class="card-header"><i class="bi bi-shield-check me-2"></i>{{ card.insurance.name }}</div>
+    <div class="card-body">
+    {% set only_levies = card.levies and card.levies|length == card.insurance.packages|length %}
+    {% for p in card.levies %}
+    <p class="text-muted">{{ p.package.name }}: {{ t('insurance.levy_note', amount=p.amount_eur|money) }}</p>
+    {% endfor %}
+    {% if not card.contracts and not only_levies %}
+    <p class="text-muted">{{ t('insurance.detail.no_contract') }}</p>
     {% endif %}
 
+    {% for entry in card.contracts|reverse %}
+    {% set c = entry.contract %}
+    <div class="{% if not loop.first %}border-top pt-3 mt-3{% endif %}">
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <span class="fw-semibold">{{ c.package.name }}</span>
+            <span class="badge {{ 'badge-aktiv' if c.covers_year(year) else 'text-bg-secondary' }}">
+                {% if c.valid_until %}{{ t('insurance.detail.period', start=c.valid_from.strftime('%d.%m.%Y'), end=c.valid_until.strftime('%d.%m.%Y')) }}
+                {% else %}{{ t('insurance.detail.since', start=c.valid_from.strftime('%d.%m.%Y')) }}{% endif %}
+            </span>
+            {% if entry.needs_check %}<span class="badge text-bg-warning" title="{{ t('insurance.needs_check_help') }}"><i class="bi bi-person-exclamation me-1"></i>{{ t('insurance.needs_check') }}</span>{% endif %}
+            <span class="ms-auto fw-semibold">{{ entry.status.total|money }}</span>
+        </div>
+        {% if not entry.status.price %}
+        <div class="text-warning mt-1" style="font-size: 0.85rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ t('insurance.no_price', year=year) }}</div>
+        {% endif %}
+        {% if not entry.status.flat and c.persons %}
+        <div class="text-muted mt-1" style="font-size: 0.85rem;">
+            {% for p in c.persons %}{{ p.member.full_name }}{% if p.is_additional %} (+){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if can_write and entry.is_last %}
+        {% if entry.needs_check %}<p class="mt-2 mb-0" style="font-size: 0.85rem;">{{ t('insurance.needs_check_help') }}</p>{% endif %}
+        <details class="mt-2" {% if entry.needs_check %}open{% endif %}>
+            <summary style="font-size: 0.9rem;">{{ t('insurance.detail.correct') }}</summary>
+            <form method="post" action="/insurance/contracts/{{ c.id }}/save" class="js-contract mt-2">
+                {{ csrf_field() }}
+                <input type="hidden" name="year" value="{{ year }}">
+                {% if entry.billed %}
+                <p class="text-muted mb-0" style="font-size: 0.85rem;">{{ t('insurance.detail.billed_hint') }}</p>
+                <input type="hidden" name="package_id" value="{{ c.package_id }}">
+                <input type="hidden" name="valid_from" value="{{ c.valid_from.isoformat() }}">
+                {% else %}
+                <div class="row g-2">
+                    <div class="col-sm-7">{{ package_select(card.insurance, c.package_id, t('insurance.detail.label_package')) }}</div>
+                    <div class="col-sm-5"><input type="date" name="valid_from" class="form-control form-control-sm" required
+                         value="{{ c.valid_from.isoformat() }}" aria-label="{{ t('insurance.detail.label_start') }}"></div>
+                </div>
+                {% endif %}
+                {{ persons('p-' ~ c.id, c.persons|map(attribute='member_id')|list, not entry.status.flat) }}
+                <button type="submit" class="btn btn-sm btn-primary mt-2"><i class="bi bi-check-lg me-1"></i>{{ t('insurance.save_button') }}</button>
+            </form>
+        </details>
+        {% if not c.valid_until %}
+        <details class="mt-2">
+            <summary style="font-size: 0.9rem;">{{ t('insurance.detail.change') }}</summary>
+            <form method="post" action="/insurance/contracts/{{ c.id }}/change" class="mt-2">
+                {{ csrf_field() }}
+                <input type="hidden" name="year" value="{{ year }}">
+                <p class="text-muted mb-2" style="font-size: 0.85rem;">{{ t('insurance.detail.change_help') }}</p>
+                <div class="row g-2">
+                    <div class="col-sm-5">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">{{ t('insurance.detail.from_january') }}</span>
+                            <input type="number" name="from_year" class="form-control" required min="{{ c.valid_from.year + 1 }}" max="2100"
+                                   value="{{ card.change_year }}" aria-label="{{ t('insurance.label_year') }}">
+                        </div>
+                    </div>
+                    <div class="col-sm-7">
+                        <select name="package_id" class="form-select form-select-sm" aria-label="{{ t('insurance.detail.label_package') }}">
+                            {% for p in card.insurance.packages if p.id != c.package_id and p.id not in card.levies|map(attribute='package_id')|list %}
+                            <option value="{{ p.id }}">{{ p.name }}</option>
+                            {% endfor %}
+                            <option value="">{{ t('insurance.detail.no_insurance') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary mt-2">{{ t('insurance.detail.change_button') }}</button>
+            </form>
+        </details>
+        {% else %}
+        <form method="post" action="/insurance/contracts/{{ c.id }}/reopen" class="mt-2">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t('insurance.detail.reopen') }}</button>
+        </form>
+        {% endif %}
+        {% endif %}
+        {% if can_delete and entry.is_last and not entry.billed %}
+        <form method="post" action="/insurance/contracts/{{ c.id }}/delete" class="mt-2">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm({{ t('insurance.detail.delete_confirm')|tojson|forceescape }})">
+                <i class="bi bi-trash me-1"></i>{{ t('insurance.detail.delete') }}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if can_write and card.can_create and not only_levies %}
+    <div class="{% if card.contracts %}border-top pt-3 mt-3{% endif %}">
+        {% if card.insurance.packages %}
+        <form method="post" action="/insurance/parcels/{{ parcel.id }}/contracts/new" class="js-contract">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <div class="row g-2">
+                <div class="col-sm-7">
+                    <div class="form-label mb-1" style="font-size: 0.85rem;">{{ t('insurance.detail.label_package') }}</div>
+                    {{ package_select(card.insurance, none, t('insurance.detail.label_package')) }}
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label mb-1" style="font-size: 0.85rem;" for="start-{{ card.insurance.id }}">{{ t('insurance.detail.label_start') }}</label>
+                    <input type="date" name="valid_from" id="start-{{ card.insurance.id }}" class="form-control form-control-sm" required value="{{ card.new_from.isoformat() }}">
+                </div>
+            </div>
+            {{ persons('new-' ~ card.insurance.id, none, false) }}
+            <button type="submit" class="btn btn-sm btn-primary mt-2"><i class="bi bi-plus-lg me-1"></i>{{ t('insurance.detail.add_contract') }}</button>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">{{ t('insurance.configuration.no_packages') }}
+            <a href="/insurance/configuration?year={{ year }}">{{ t('insurance.overview.nav_configuration') }}</a></p>
+        {% endif %}
+    </div>
+    {% endif %}
+    </div>
 </div>
-</form>
+</div>
+{% endfor %}
+
+{% if cards %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-calculator me-2"></i>{{ t('insurance.detail.total', year=year) }}</span>
+            <span style="font-size: 1.4rem; font-weight: 700; color: var(--gv-gruen);">{{ total|money }}</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+</div>
+
+<script>
+// Persons only matter for packages charged per person.
+document.querySelectorAll('.js-contract').forEach(function (form) {
+    var select = form.querySelector('.js-package');
+    var persons = form.querySelector('.js-persons');
+    if (!select || !persons) return;
+    function update() {
+        var option = select.selectedOptions[0];
+        persons.style.display = option && option.dataset.persons === '1' ? '' : 'none';
+    }
+    select.addEventListener('change', update);
+    update();
+});
+</script>
 {% endblock %}

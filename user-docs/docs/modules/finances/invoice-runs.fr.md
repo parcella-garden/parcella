@@ -72,7 +72,7 @@ boîte de dialogue s'ouvre :
 
 | Champ | Ce qu'il fait |
 |---|---|
-| **Année** | Obligatoire. Préremplie avec l'année en cours. Cette année détermine quels relevés de compteurs, données d'assurance et évaluation des heures de travail utilisent les articles basés sur la consommation, et dans quelle année comptent les numéros de facture. |
+| **Année** | Obligatoire. Préremplie avec l'année en cours. Cette année détermine quels relevés de compteurs et quelle évaluation des heures de travail utilisent les articles basés sur la consommation, et dans quelle année comptent les numéros de facture. L'assurance est facturée pour l'année suivante. |
 | **Objet** | Obligatoire. L'en-tête de chaque facture, par ex. « Facture annuelle 2026 ». |
 | **Date d'émission** | Obligatoire. Préremplie avec la date du jour. Imprimée sur les factures comme date de facture. |
 | **Date d'échéance** | Obligatoire. Imprimée sur les factures. Elle détermine aussi quand une facture impayée est considérée en retard et apparaît sous [Relances](invoices.md#reminders). |
@@ -189,7 +189,7 @@ ligne ; le total de la facture est la somme de ses lignes.
 | **Cotisation générale (répartie également entre toutes les parcelles)** | Chaque parcelle concernée | 1 × (total ÷ nombre de parcelles facturées) | Vous saisissez comme prix unitaire le **total** que l'association doit encaisser ; chaque parcelle paie une part égale, arrondie au centime. |
 | **Consommation d'eau (depuis le module)** | Chaque parcelle avec un compteur d'eau | consommation de l'année × prix par unité | La consommation et le prix viennent de [Eau et électricité](../metering.md). |
 | **Consommation d'électricité (depuis le module)** | Chaque parcelle avec un compteur d'électricité | consommation de l'année × prix par unité | Comme pour l'eau. |
-| **Coût d'assurance (depuis le module)** | Chaque parcelle assurée pour l'année | une ligne par composante d'assurance | Depuis [Assurances](../insurance.md). |
+| **Coût d'assurance (depuis le module)** | Chaque parcelle ayant un contrat pour l'année suivante | une ligne par assurance et composante | Depuis [Assurances](../insurance.md), d'avance. |
 | **Déficit d'heures de travail (depuis le module)** | Chaque parcelle ou membre qui doit de l'argent pour des heures manquantes | 1 × montant dû | Depuis l'[évaluation des heures de travail](../work-hours.md) de l'année de la série. |
 
 Détails pour chaque mode :
@@ -247,14 +247,17 @@ pas de prix unitaire ici.
     relevés. Vérifiez ces parcelles dans l'aperçu.
 
 
-**Coût d'assurance.** Facturé pour chaque parcelle ayant une donnée
-d'assurance pour l'année de la série. Au lieu d'une somme globale, la
-facture affiche une ligne par composante que la parcelle a réellement :
-« Assurance des biens (*formule*) », « Assurance accidents (ménage) » et,
-le cas échéant, « Assurance accidents (+*n* personne(s)
-supplémentaire(s)) ». Ces textes de ligne sont fixes, dans la langue de
-l'association -- le nom de la ligne elle-même n'est pas utilisé. Les
-montants viennent des prix d'assurance configurés pour cette année.
+**Coût d'assurance.** Payé d'avance : une série pour 2026 facture
+l'assurance de **2027**. Chaque parcelle ayant un contrat pour cette année
+reçoit une ligne par assurance, p. ex. « Assurance accident 2027 –
+Famille », et une autre pour les personnes supplémentaires.
+Une cotisation générale est
+répartie entre toutes les parcelles louées. Si un contrat a
+commencé pendant l'année de la série, cette année est ajoutée au prix
+plein. Une année qui figure déjà sur une facture finalisée n'est pas
+facturée à nouveau. Les textes des lignes sont fixes, dans la langue de
+l'association -- le nom de la ligne elle-même n'est pas utilisé. Les prix
+viennent de la [configuration de l'assurance](../insurance.md#configuration).
 
 **Déficit d'heures de travail.** Facture ce que l'évaluation des heures
 de travail de l'année de la série indique comme dû, exactement à ce

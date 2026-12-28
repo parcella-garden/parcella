@@ -65,7 +65,7 @@ Click **New invoice run** in the top bar. A dialog opens:
 
 | Field | What it does |
 |---|---|
-| **Year** | Required. Pre-filled with the current year. This year decides which meter readings, insurance records and work-hours evaluation the usage-based items use, and which year the invoice numbers count in. |
+| **Year** | Required. Pre-filled with the current year. This year decides which meter readings and work-hours evaluation the usage-based items use, and which year the invoice numbers count in. Insurance is billed for the year after it. |
 | **Subject** | Required. The heading of every invoice, e.g. "Annual invoice 2026". |
 | **Issued date** | Required. Pre-filled with today. Printed on the invoices as the invoice date. |
 | **Due date** | Required. Printed on the invoices. It also decides when an unpaid invoice counts as overdue and shows up under [Reminders](invoices.md#reminders). |
@@ -174,7 +174,7 @@ invoice total is the sum of its lines.
 | **General levy (split evenly across all parcels)** | Each parcel in scope | 1 × (total ÷ number of billed parcels) | You enter the **total** the club needs to collect as unit price; each parcel pays an equal share, rounded to the cent. |
 | **Water usage (from module)** | Every parcel with a water meter | the year's consumption × price per unit | Consumption and price come from [Water and electricity](../metering.md). |
 | **Electricity usage (from module)** | Every parcel with an electricity meter | the year's consumption × price per unit | As for water. |
-| **Insurance cost (from module)** | Every parcel with insurance for the year | one line per insurance component | From [Insurance](../insurance.md). |
+| **Insurance cost (from module)** | Every parcel with a contract for the following year | one line per insurance and part | From [Insurance](../insurance.md), in advance. |
 | **Work-hours shortfall (from module)** | Every parcel or member who owes money for missing work hours | 1 × amount owed | From the [work-hours evaluation](../work-hours.md) of the run's year. |
 
 Details for each mode:
@@ -226,13 +226,15 @@ the metering module. You don't enter a unit price here.
     Check such parcels in the preview.
 
 
-**Insurance cost.** Billed for every parcel that has an insurance record
-for the run's year. Instead of one lump sum, the invoice shows one line
-per component the parcel actually has: "Property insurance (*package*)",
-"Accident insurance (household)" and, if applicable, "Accident
-insurance (+*n* additional person(s))". These line texts are fixed,
-in the club's language -- the item's own name isn't used for them.
-Amounts come from the insurance prices set up for that year.
+**Insurance cost.** Paid in advance: a run for 2026 bills insurance for
+**2027**. Every parcel with a contract for that year gets one line per
+insurance, e.g. "Accident insurance 2027 – Family", and one more for
+additional persons. If a contract started during the run's own year,
+that year is added at the full price. A general levy is
+shared by all leased parcels. A year that is already on a
+finalized invoice isn't billed again. The line texts are fixed, in the
+club's language -- the item's own name isn't used for them. Prices come
+from the [insurance configuration](../insurance.md#configuration).
 
 **Work-hours shortfall.** Bills whatever the work-hours evaluation for
 the run's year says is owed, at exactly that amount. Exempt and

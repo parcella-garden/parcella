@@ -41,7 +41,7 @@ Ze staan in deze volgorde op de kaart.
 | **Werktijdenbeheer** | Werksessies, sponsorschappen, verenigingsrollen en het jaarverslag over werkuren. Zie [Werkuren](../modules/work-hours.md). | Ja |
 | **Waterbeheer** | Watermeters, meterstanden en verbruiksrapporten. Zie [Water en elektriciteit](../modules/metering.md). | Ja |
 | **Elektriciteitsbeheer** | Elektriciteitsmeters, meterstanden en verbruiksrapporten. | Ja |
-| **Verzekeringsbeheer** | Opstal- en ongevallenverzekering per perceel, met jaarverslag. Zie [Verzekering](../modules/insurance.md). | Ja |
+| **Verzekeringsbeheer** | Vrij in te stellen verzekeringen per perceel, vooruit gefactureerd, met jaarverslag. Zie [Verzekering](../modules/insurance.md). | Ja |
 | **Support (helpdesk)** | Koppelt de gesprekken van uw helpdesk aan leden en het takenbord. Kies de helpdesk eerst onder [Integraties](integrations.md#support-helpdesk). Zie [Ondersteuning](../modules/support.md). | Nee |
 | **Aankoopaanvragen** | Verenigingsuitgaven met vier-ogenprincipe. Zie [Aankoopaanvragen](../modules/purchase-requests.md). | Ja |
 | **Kalender** | Verenigingskalender, verjaardagen, afspraken en afwezigheid van het bestuur, elk met een agendafeed. Zie [Kalender](../modules/calendar.md). | Ja |

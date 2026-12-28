@@ -61,7 +61,7 @@ zodat u ze niet voor elke ronde opnieuw hoeft vast te leggen.
 | **Algemene omslag (gelijk verdeeld over alle percelen)** | De stukprijs is een *totaal* bedrag dat gelijk over alle gefactureerde percelen wordt verdeeld. |
 | **Waterverbruik (uit module)** | Het waterverbruik van het perceel × de waterprijs voor het jaar. |
 | **Stroomverbruik (uit module)** | Het elektriciteitsverbruik van het perceel × de elektriciteitsprijs voor het jaar. |
-| **Verzekeringskosten (uit module)** | De verzekering van het perceel, één regel per soort verzekering. |
+| **Verzekeringskosten (uit module)** | De verzekering van het perceel voor het komende jaar, één regel per verzekering. |
 | **Tekort werkuren (uit module)** | Ontbrekende [verplichte uren](../glossary.md#mandatory-hours) × het uurtarief. |
 
 **Voor wie een regel geldt.** Perceelgebonden regels hebben **Geldt voor
@@ -103,8 +103,11 @@ ze voor het jaar dat u factureert **vóór** u afrondt.
 
 **Verzekering**
 
-1. Open **Verzekering → Configuratie** en **Verzekering → Perceel** en
-   controleer de prijzen van het jaar en de verzekering van elk perceel.
+1. Open **Verzekering → Configuratie** en controleer de prijzen voor het
+   **komende** jaar: verzekeringen worden vooruit betaald. Zonder nieuwe
+   prijs blijft de laatste gelden.
+2. Open **Verzekering → Perceel** en bekijk de percelen met **Controleren**
+   -- die hebben nieuwe huurders.
 
 !!! tip "Wie de factuur krijgt"
     Een perceelfactuur gaat naar de huidige huurders van het perceel die

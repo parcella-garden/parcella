@@ -59,7 +59,7 @@ du sie nicht für jeden Lauf neu festlegen musst.
 | **Allgemeine Umlage (gleichmäßig auf alle Parzellen aufgeteilt)** | Der Einzelpreis ist ein *Gesamtbetrag*, der gleichmäßig auf alle berechneten Parzellen aufgeteilt wird. |
 | **Wasserverbrauch (aus Modul)** | Wasserverbrauch der Parzelle × Wasserpreis des Jahres. |
 | **Stromverbrauch (aus Modul)** | Stromverbrauch der Parzelle × Strompreis des Jahres. |
-| **Versicherungskosten (aus Modul)** | Die Versicherung der Parzelle, eine Zeile je Versicherungsart. |
+| **Versicherungskosten (aus Modul)** | Die Versicherung der Parzelle für das kommende Jahr, eine Zeile je Versicherung. |
 | **Pflichtstunden-Fehlbetrag (aus Modul)** | Fehlende [Pflichtstunden](../glossary.md#mandatory-hours) × Stundensatz. |
 
 **Für wen ein Posten gilt.** Parzellenbezogene Posten haben **Gilt für jede
@@ -101,9 +101,11 @@ das abzurechnende Jahr, **bevor** du abschließt.
 
 **Versicherungen**
 
-1. Öffne **Versicherungen → Konfiguration** und **Versicherungen →
-   Parzellen** und prüf die Preise des Jahres und die Versicherung jeder
-   Parzelle.
+1. Öffne **Versicherungen → Konfiguration** und prüf die Preise für das
+   **kommende** Jahr: Versicherungen werden im Voraus bezahlt. Ohne neuen
+   Preis gilt der letzte weiter.
+2. Öffne **Versicherungen → Parzellen** und sieh dir die Parzellen mit
+   **Bitte prüfen** an -- sie haben neue Pächter.
 
 !!! tip "Wer die Rechnung bekommt"
     Eine Parzellenrechnung geht an die aktuellen Pächter der Parzelle mit

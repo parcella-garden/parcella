@@ -5,7 +5,7 @@
 {% block topbar_actions %}
 <div class="d-flex gap-2 align-items-center">
     <form method="get" class="d-flex gap-2">
-        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
+        <select name="year" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;" aria-label="{{ t('insurance.label_year') }}">
             {% for j in available_years %}
             <option value="{{ j }}" {% if j == year %}selected{% endif %}>{{ j }}</option>
             {% endfor %}
@@ -17,169 +17,214 @@
 </div>
 {% endblock %}
 
-{% block content %}
-<div class="row g-3">
-
-    <!-- Unfallversicherung -->
-    <div class="col-lg-5">
-        <div class="card">
-            <div class="card-header"><i class="bi bi-heart-pulse me-2"></i>{{ t('insurance.configuration.accident_header', year=year) }}</div>
-            <div class="card-body">
-                {% if has_perm(request, 'insurance', 'write') %}
-                <form method="post" action="/insurance/configuration/save">
-                    {{ csrf_field() }}
-                    <input type="hidden" name="year" value="{{ year }}">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ t('insurance.configuration.label_base_amount') }}</label>
-                        <div class="input-group">
-                            <input type="text" name="accident_base_amount_eur" class="form-control"
-                                   value="{{ '%.2f'|format(configuration.accident_base_amount_eur|float) if configuration else '3,00' }}"
-                                   required>
-                            <span class="input-group-text">{{ currency_symbol() }}</span>
-                        </div>
-                        <div class="form-text">
-                            {{ t('insurance.configuration.base_amount_help') }}
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ t('insurance.configuration.label_additional_amount') }}</label>
-                        <div class="input-group">
-                            <input type="text" name="accident_additional_amount_eur" class="form-control"
-                                   value="{{ '%.2f'|format(configuration.accident_additional_amount_eur|float) if configuration else '3,00' }}"
-                                   required>
-                            <span class="input-group-text">{{ currency_symbol() }}</span>
-                        </div>
-                        <div class="form-text">
-                            {{ t('insurance.configuration.additional_amount_help') }}
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-check-lg me-1"></i>{{ t('insurance.configuration.save_button') }}
-                    </button>
-                </form>
-                {% else %}
-                <dl class="row mb-0">
-                    <dt class="col-sm-7 text-muted">{{ t('insurance.configuration.label_base_amount') }}</dt>
-                    <dd class="col-sm-5">{{ ('%.2f'|format(configuration.accident_base_amount_eur|float) if configuration else '3,00') }} {{ currency_symbol() }}</dd>
-                    <dt class="col-sm-7 text-muted">{{ t('insurance.configuration.label_additional_amount') }}</dt>
-                    <dd class="col-sm-5">{{ ('%.2f'|format(configuration.accident_additional_amount_eur|float) if configuration else '3,00') }} {{ currency_symbol() }}</dd>
-                </dl>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Sachversicherungs-Pakete -->
-    <div class="col-lg-7">
-        {% if has_perm(request, 'insurance', 'write') %}
-        <div class="card mb-3">
-            <div class="card-header"><i class="bi bi-plus-lg me-2"></i>{{ t('insurance.configuration.new_package_header') }}</div>
-            <div class="card-body">
-                <form method="post" action="/insurance/configuration/packages/new"
-                      class="row g-2 align-items-end">
-                    {{ csrf_field() }}
-                    <input type="hidden" name="year" value="{{ year }}">
-                    <div class="col-sm-4">
-                        <label class="form-label fw-semibold" style="font-size: 0.85rem;">{{ t('insurance.configuration.label_name') }}</label>
-                        <input type="text" name="name" class="form-control form-control-sm"
-                               placeholder="{{ t('insurance.configuration.name_placeholder') }}" required>
-                    </div>
-                    <div class="col-sm-3">
-                        <label class="form-label fw-semibold" style="font-size: 0.85rem;">{{ t('insurance.configuration.label_amount') }}</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" name="amount_eur" class="form-control" placeholder="40,00" required>
-                            <span class="input-group-text">{{ currency_symbol() }}</span>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <label class="form-label fw-semibold" style="font-size: 0.85rem;">{{ t('insurance.configuration.label_sort_order') }}</label>
-                        <input type="number" name="sort_order" class="form-control form-control-sm" value="0">
-                    </div>
-                    <div class="col-sm-2">
-                        <button type="submit" class="btn btn-sm btn-primary w-100">
-                            <i class="bi bi-plus-lg"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="card">
-            <div class="card-header"><i class="bi bi-box-seam me-2"></i>{{ t('insurance.configuration.packages_header', year=year) }}</div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-<table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>{{ t('insurance.configuration.col_name') }}</th>
-                                <th>{{ t('insurance.configuration.col_amount') }}</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for p in packages %}
-                            <tr>
-                                {% if has_perm(request, 'insurance', 'write') %}
-                                <td>
-                                    <form method="post" action="/insurance/configuration/packages/{{ p.id }}/edit"
-                                          class="d-flex gap-2 align-items-center">
-                                        {{ csrf_field() }}
-                                        <input type="text" name="name" class="form-control form-control-sm"
-                                               value="{{ p.name }}" style="max-width: 140px;" required>
-                                </td>
-                                <td>
-                                        <div class="input-group input-group-sm" style="max-width: 130px;">
-                                            <input type="text" name="amount_eur" class="form-control"
-                                                   value="{{ '%.2f'|format(p.amount_eur|float) }}" required>
-                                            <span class="input-group-text">{{ currency_symbol() }}</span>
-                                        </div>
-                                </td>
-                                <td class="text-end">
-                                        <input type="hidden" name="sort_order" value="{{ p.sort_order }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-primary border-0">
-                                            <i class="bi bi-check-lg"></i>
-                                        </button>
-                                    </form>
-                                    {% if has_perm(request, 'insurance', 'delete') %}
-                                    <form method="post" action="/insurance/configuration/packages/{{ p.id }}/delete" class="d-inline">
-                                        {{ csrf_field() }}
-                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0"
-                                                onclick="return confirm({{ t('insurance.configuration.delete_confirm')|tojson|forceescape }})">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                    {% endif %}
-                                </td>
-                                {% else %}
-                                <td>{{ p.name }}</td>
-                                <td>{{ '%.2f'|format(p.amount_eur|float) }} {{ currency_symbol() }}</td>
-                                <td class="text-end">
-                                    {% if has_perm(request, 'insurance', 'delete') %}
-                                    <form method="post" action="/insurance/configuration/packages/{{ p.id }}/delete" class="d-inline">
-                                        {{ csrf_field() }}
-                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0"
-                                                onclick="return confirm({{ t('insurance.configuration.delete_confirm')|tojson|forceescape }})">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                    {% endif %}
-                                </td>
-                                {% endif %}
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="3" class="text-center text-muted py-3">
-                                    {{ t('insurance.configuration.no_packages', year=year) }}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
+{% macro amount(name, value, label, form=None, required=False) %}
+<div class="input-group input-group-sm" style="min-width: 110px; max-width: 150px;">
+    <input type="text" inputmode="decimal" name="{{ name }}" class="form-control" aria-label="{{ label }}"
+           {% if form %}form="{{ form }}"{% endif %} {% if required %}required{% endif %}
+           value="{{ '%.2f'|format(value|float) if value is not none else '' }}">
+    <span class="input-group-text">{{ currency_symbol() }}</span>
 </div>
+{% endmacro %}
+
+{# The price per additional person only shows for a household price. #}
+{% macro mode_select(selected, form=None) %}
+<select name="pricing_mode" class="form-select form-select-sm js-mode" style="min-width: 170px;"
+        {% if form %}form="{{ form }}"{% endif %} aria-label="{{ t('insurance.configuration.col_pricing_mode') }}">
+    {% for m in pricing_modes %}
+    <option value="{{ m.value }}" {% if m == selected %}selected{% endif %}>{{ t('insurance.pricing_modes.' ~ m.value) }}</option>
+    {% endfor %}
+</select>
+{% endmacro %}
+
+{% block content %}
+{% set can_write = has_perm(request, 'insurance', 'write') %}
+{% set can_delete = has_perm(request, 'insurance', 'delete') %}
+{% if error %}
+<div class="alert alert-danger d-flex gap-2 align-items-center mb-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>{{ error }}</div>
+</div>
+{% endif %}
+
+<p class="text-muted" style="font-size: 0.9rem;">{{ t('insurance.configuration.intro', year=year) }}</p>
+
+{% for insurance in insurances %}
+<div class="card mb-3">
+    <div class="card-header d-flex gap-2 align-items-center flex-wrap">
+        <i class="bi bi-shield-check"></i>
+        {% if can_write %}
+        <form method="post" action="/insurance/configuration/insurances/{{ insurance.id }}/edit" class="d-flex gap-2 align-items-center">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="text" name="name" class="form-control form-control-sm fw-semibold" value="{{ insurance.name }}"
+                   maxlength="100" required aria-label="{{ t('insurance.configuration.label_name') }}">
+            <label class="input-group input-group-sm flex-nowrap" style="width: auto;">
+                <span class="input-group-text">{{ t('insurance.configuration.label_sort_order') }}</span>
+                <input type="number" name="sort_order" class="form-control" value="{{ insurance.sort_order }}" style="width: 70px;">
+            </label>
+            <button type="submit" class="btn btn-sm btn-outline-primary border-0" title="{{ t('insurance.save_button') }}"
+                    aria-label="{{ t('insurance.save_button') }}"><i class="bi bi-check-lg"></i></button>
+        </form>
+        {% else %}
+        <span class="fw-semibold">{{ insurance.name }}</span>
+        {% endif %}
+        {% if can_delete %}
+        <form method="post" action="/insurance/configuration/insurances/{{ insurance.id }}/delete" class="ms-auto">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="{{ t('insurance.configuration.delete_insurance') }}"
+                    aria-label="{{ t('insurance.configuration.delete_insurance') }}"
+                    onclick="return confirm({{ t('insurance.configuration.delete_insurance_confirm')|tojson|forceescape }})">
+                <i class="bi bi-trash"></i>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>{{ t('insurance.configuration.col_package') }}</th>
+                        <th>{{ t('insurance.configuration.col_pricing_mode') }}</th>
+                        <th>{{ t('insurance.configuration.col_amount', year=year) }}</th>
+                        <th>{{ t('insurance.configuration.col_additional_amount') }}</th>
+                        <th>{{ t('insurance.configuration.label_sort_order') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in insurance.packages %}
+                    {% set price = p.price_for(year) %}
+                    {% set form_id = 'package-' ~ p.id %}
+                    <tr>
+                        {% if can_write %}
+                        <td>
+                            <input type="text" name="name" form="{{ form_id }}" class="form-control form-control-sm" value="{{ p.name }}"
+                                   maxlength="100" required style="min-width: 140px;" aria-label="{{ t('insurance.configuration.col_package') }}">
+                        </td>
+                        <td>{{ mode_select(price.pricing_mode if price else none, form_id) }}</td>
+                        <td>
+                            {{ amount('amount_eur', price.amount_eur if price else none, t('insurance.configuration.col_amount', year=year), form_id, True) }}
+                            {% if price and price.year != year %}
+                            <div class="form-text">{{ t('insurance.configuration.price_since', year=price.year) }}</div>
+                            {% endif %}
+                        </td>
+                        <td><div class="js-additional">{{ amount('additional_person_amount_eur', price.additional_person_amount_eur if price else none, t('insurance.configuration.col_additional_amount'), form_id, True) }}</div></td>
+                        <td>
+                            <input type="number" name="sort_order" form="{{ form_id }}" class="form-control form-control-sm" value="{{ p.sort_order }}"
+                                   style="width: 80px;" aria-label="{{ t('insurance.configuration.label_sort_order') }}">
+                        </td>
+                        {% else %}
+                        <td>{{ p.name }}</td>
+                        <td>{{ t('insurance.pricing_modes.' ~ price.pricing_mode.value) if price else '–' }}</td>
+                        <td>
+                            {{ price.amount_eur|money if price else '–' }}
+                            {% if price and price.year != year %}
+                            <div class="form-text">{{ t('insurance.configuration.price_since', year=price.year) }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ price.additional_person_amount_eur|money if price and price.additional_person_amount_eur is not none else '–' }}</td>
+                        <td>{{ p.sort_order }}</td>
+                        {% endif %}
+                        <td class="text-end text-nowrap">
+                            {% if can_write %}
+                            <form method="post" id="{{ form_id }}" action="/insurance/configuration/packages/{{ p.id }}/edit" class="d-inline">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="year" value="{{ year }}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary border-0" title="{{ t('insurance.save_button') }}"
+                                        aria-label="{{ t('insurance.save_button') }}"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                            {% endif %}
+                            {% if can_delete %}
+                            {% if price and price.year == year and p.prices|length > 1 %}
+                            <form method="post" action="/insurance/configuration/packages/{{ p.id }}/delete-price" class="d-inline">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="year" value="{{ year }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary border-0" title="{{ t('insurance.configuration.delete_price', year=year) }}"
+                                        aria-label="{{ t('insurance.configuration.delete_price', year=year) }}"><i class="bi bi-arrow-counterclockwise"></i></button>
+                            </form>
+                            {% endif %}
+                            <form method="post" action="/insurance/configuration/packages/{{ p.id }}/delete" class="d-inline">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="year" value="{{ year }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="{{ t('insurance.configuration.delete_package') }}"
+                                        aria-label="{{ t('insurance.configuration.delete_package') }}"
+                                        onclick="return confirm({{ t('insurance.configuration.delete_confirm')|tojson|forceescape }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">{{ t('insurance.configuration.no_packages') }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if can_write %}
+    <div class="card-footer">
+        <form method="post" action="/insurance/configuration/insurances/{{ insurance.id }}/packages/new" class="row g-2 align-items-end js-new-package">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <div class="col-sm-4">
+                <label class="form-label mb-1" style="font-size: 0.85rem;" for="new-name-{{ insurance.id }}">{{ t('insurance.configuration.new_package') }}</label>
+                <input type="text" name="name" id="new-name-{{ insurance.id }}" class="form-control form-control-sm" maxlength="100"
+                       placeholder="{{ t('insurance.configuration.name_placeholder') }}" required>
+            </div>
+            <div class="col-auto">
+                <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_pricing_mode') }}</div>
+                {{ mode_select(none) }}
+            </div>
+            <div class="col-auto">
+                <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_amount', year=year) }}</div>
+                {{ amount('amount_eur', none, t('insurance.configuration.col_amount', year=year), None, True) }}
+            </div>
+            <div class="col-auto js-additional">
+                <div class="mb-1" style="font-size: 0.85rem;">{{ t('insurance.configuration.col_additional_amount') }}</div>
+                {{ amount('additional_person_amount_eur', none, t('insurance.configuration.col_additional_amount'), None, True) }}
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('insurance.configuration.add_package') }}</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="alert alert-info">{{ t('insurance.no_insurances') }}</div>
+{% endfor %}
+
+{% if can_write %}
+<div class="card">
+    <div class="card-header"><i class="bi bi-plus-lg me-2"></i>{{ t('insurance.configuration.new_insurance') }}</div>
+    <div class="card-body">
+        <form method="post" action="/insurance/configuration/insurances/new" class="d-flex gap-2 align-items-end flex-wrap">
+            {{ csrf_field() }}
+            <input type="hidden" name="year" value="{{ year }}">
+            <div>
+                <label class="form-label fw-semibold" for="new-insurance-name" style="font-size: 0.85rem;">{{ t('insurance.configuration.label_name') }}</label>
+                <input type="text" name="name" id="new-insurance-name" class="form-control form-control-sm" maxlength="100"
+                       placeholder="{{ t('insurance.configuration.insurance_placeholder') }}" required>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ t('insurance.configuration.add_insurance') }}</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.querySelectorAll('.js-mode').forEach(function (select) {
+    var additional = select.closest('tr, .js-new-package').querySelector('.js-additional');
+    function update() {
+        var show = select.value === 'per_household';
+        additional.style.display = show ? '' : 'none';
+        additional.querySelector('input').disabled = !show;
+    }
+    select.addEventListener('change', update);
+    update();
+});
+</script>
 {% endblock %}
