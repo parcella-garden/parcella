@@ -1,8 +1,5 @@
 # Členovia {#members}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka opisuje starší stav. Aktuálna je anglická verzia (jazyk prepnete hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
@@ -34,6 +31,12 @@ Otvorte **Členovia** v hlavnom menu. Zoznam ukazuje aktívnych členov,
 zoradených podľa priezviska a potom mena. Päta ukazuje, koľko členov je
 práve v zozname.
 
+Dlhý zoznam je rozdelený na stránky po 100 členoch. Pod tabuľkou sa pomocou
+**Predchádzajúca** a **Ďalšia** prechádza medzi stránkami, „Stránka 2 z 17“
+hovorí, kde ste, a „101–200 z 1612“, ktorých členov vidíte. Vyhľadávanie a
+filtre zostávajú pri listovaní nastavené. Keď sa zo stránky člena vrátite cez
+**Späť**, dostanete sa na stránku zoznamu, na ktorej tento člen je.
+
 ### Tlačidlá hore {#buttons-at-the-top}
 
 | Tlačidlo | Čo robí |
@@ -54,6 +57,7 @@ práve v zozname.
 | **Iba potvrdení aktívni** | Ukáže len aktívnych členov, ktorí majú dátum **Členom od**. Členovia bez dátumu začiatku (zobrazení ako *čakajúci*) sú vynechaní. |
 | **Iba so súhlasom s e-mailom = áno** | Ukáže len členov, ktorí zaškrtli **Môže dostávať informácie e-mailom**. |
 | Rozbaľovací zoznam štítkov (**Všetky štítky**) | Ukáže len členov s vybraným štítkom. Zoznam sa objaví, keď existuje aspoň jeden štítok. Filtrovať môžete naraz podľa jedného štítku. |
+| **– vlastné pole –** | Zobrazí sa, až keď existuje [vlastné pole](../administration/custom-fields.md). Vyberte pole; vedľa potom zvolíte, čo hľadať: **áno**/**nie** pri poli áno/nie alebo skupine, **vyplnené**/**prázdne** pri ostatných typoch, jednu z možností, alebo text, ktorý má pole obsahovať. Kombinuje sa so všetkými ostatnými filtrami, takže ho používajú aj **Vybrať všetkých … zodpovedajúcich filtru**, export a **Napísať vybratým**. |
 | **Hľadať** | Použije hľadaný text. Zaškrtávacie políčka a zoznam štítkov sa uplatnia hneď po zmene. |
 | **Resetovať** | Zruší všetky filtre. Zobrazí sa len, kým je filter aktívny. |
 
@@ -94,22 +98,25 @@ e-mailové informácie, a potom zaškrtnúť 12 z nich.
 
 | Tlačidlo | Čo robí |
 |---|---|
-| **Vybrať všetky** | Zaškrtne každého člena v aktuálnom zozname. |
+| **Vybrať všetky** | Zaškrtne každého člena na aktuálnej stránke. |
+| **Vybrať všetkých *N* zodpovedajúcich filtru** | Zobrazí sa, len keď má zoznam viac ako jednu stránku, po kliknutí na **Vybrať všetky**. Vyberie každého člena, ktorého filter nájde, na všetkých stránkach. Počítadlo potom ukáže „Vybraných všetkých *N*“. |
 | **Zrušiť výber** | Zruší všetky zaškrtnutia. |
 | **Vybraté: *N*** | Počíta zaškrtnutých členov. |
 | **Exportovať vybraté** | Stiahne súbor CSV len so zaškrtnutými členmi. Kým nikoho nezaškrtnete, je neaktívne. |
 | **Napísať vybratým** | Začne nový oznam len zaškrtnutým členom. Zobrazí sa len, kým je zapnutý modul **Oznamy**, a len členom výboru a administrátorom. |
 
-!!! warning "Pri zmene filtra sa zaškrtnutia stratia"
+!!! warning "Pri zmene filtra alebo stránky sa zaškrtnutia stratia"
     Zmena vyhľadávania, zaškrtávacieho políčka alebo zoznamu štítkov
-    stránku znova načíta a vaše zaškrtnutia zmiznú. Najprv nastavte
-    filter, potom zaškrtávajte.
+    stránku znova načíta a vaše zaškrtnutia zmiznú. Rovnako pri prechode na
+    inú stránku. Najprv nastavte filter, potom zaškrtávajte. Pri veľkej
+    skupine zúžte filter (alebo dajte členom štítok a filtrujte podľa neho) a
+    namiesto zaškrtávania po riadkoch použite **Vybrať všetkých *N*
+    zodpovedajúcich filtru**.
 
 Keď použijete odkaz na zoznam členov z oznamu, ktorý bol odoslaný
 vybratým členom, zoznam ukáže len týchto členov s upozornením
 „Zobrazení sú len vybratí členovia (*N*).“ Kliknutím na **Zobraziť celý
-zoznam** sa vrátite k bežnému zoznamu. Naraz môžete vybrať až 2 000
-členov.
+zoznam** sa vrátite k bežnému zoznamu.
 
 ### Export CSV {#csv-export}
 
@@ -127,6 +134,10 @@ Parzellen, Notizen, Tags.
   v jednej bunke, oddelených bodkočiarkami.
 - Štítky sa exportujú s názvom, ktorý ste napísali, nie s prekladom.
 - Či člen odmieta narodeninové darčeky, sa neexportuje.
+
+Potom nasleduje jeden stĺpec za každé
+[vlastné pole](../administration/custom-fields.md) s jeho názvom v nadpise
+(pole v skupine ako „Skupina: Pole“); áno/nie ako „Ja“ alebo „Nein“.
 
 !!! tip
     Export vždy zodpovedá tomu, čo je na obrazovke. Ak chcete exportovať
@@ -182,6 +193,12 @@ obsahuje. Nad každým stĺpcom je rozbaľovací zoznam.
 | Rozbaľovací zoznam pri každom stĺpci | Vyberte pole Parcelly, ku ktorému tento stĺpec patrí: **Meno**, **Priezvisko**, **Ulica**, **PSČ**, **Mesto**, **Dátum narodenia**, **IBAN**, **Členom od**, **Členom do**, **E-mailové upozornenia**, **E-mailové adresy**, **Telefónne čísla**, **Poznámky** -- alebo **— Ignorovať —**, ak chcete stĺpec preskočiť. Parcella predvyberie pole, keď nadpis rozpozná (po anglicky alebo po nemecky, napr. „Nachname“ alebo „Last name“). |
 | **Importovať** | Importuje riadky a vráti vás do zoznamu členov. **Meno** a **Priezvisko** musia byť každé priradené k stĺpcu, inak dostanete „Pred importom prosím priraďte stĺpce mena a priezviska.“ |
 | **Späť** | Vráti sa do zoznamu členov bez importovania čohokoľvek. |
+
+V rozbaľovacích zoznamoch sú aj vaše
+[vlastné polia](../administration/custom-fields.md); stĺpec, ktorý má v
+nadpise názov alebo kľúč poľa, je predvybraný. Hodnotu menia len vyplnené
+bunky; vyplnené pole skupiny skupinu zaškrtne a „Nein“ v stĺpci skupiny jej
+polia vymaže.
 
 ### Čo sa pri importe stane {#what-happens-on-import}
 
@@ -241,7 +258,7 @@ všetko, čo Parcella o členovi vie, a umožňuje priamo pridávať telefónne
 |---|---|
 | **Upraviť** | Otvorí [formulár úprav](#new-member-and-edit-member). Potrebuje oprávnenie na zápis. |
 | **Predchádzajúci** / **Ďalší** | Skočí na predchádzajúceho alebo ďalšieho člena *v zozname, z ktorého ste prišli*, s rovnakým filtrom. Môžete stlačiť aj ++ctrl+left++ a ++ctrl+right++ (nie počas písania do poľa). Na Macu môže systém tieto klávesy používať na prepínanie plôch. |
-| **Späť** | Vráti sa do zoznamu členov s vaším filtrom. |
+| **Späť** | Vráti sa do zoznamu členov s vaším filtrom, na stránku zoznamu, na ktorej tento člen je. |
 
 ### Hlavné údaje {#master-data}
 
@@ -263,6 +280,13 @@ Uvádza štítky člena. Kliknutím na štítok uvidíte každého člena s tým
 
 Odobratie štítku členovi nezanecháva záznam v histórii: štítky sú
 značky na vyhľadávanie ľudí, nie záznamy spolku.
+
+### Ďalšie údaje {#further-details}
+
+Zobrazí sa, až keď existujú
+[vlastné polia](../administration/custom-fields.md): tie vlastné polia, ktoré
+majú pri tomto členovi hodnotu. Skupina sa objaví, len keď je zaškrtnutá, a
+pod ňou jej polia. Hodnoty upravíte vo formulári člena.
 
 ### Telefónne čísla a e-mailové adresy {#phone-numbers-and-email-addresses}
 
@@ -397,6 +421,15 @@ parcely, faktúry za túto parcelu idú sem.
 |---|---|
 | Zaškrtávacie políčka štítkov | Jedno políčko na každý existujúci štítok. Zaškrtnutím alebo odškrtnutím ho pridáte alebo odoberiete. Zobrazí sa, až keď existujú štítky. |
 | **Nové štítky oddelené čiarkou** | Napíšte nové štítky oddelené čiarkami, napr. „zodpovedný za vodu, tím živého plota“. Názov, ktorý už existuje, sa použije znova. |
+
+### Ďalšie údaje {#further-details_1}
+
+Zobrazí sa, až keď existujú
+[vlastné polia](../administration/custom-fields.md). Každé pole má svoj názov,
+jednotku a pomocný text; polia označené * sú povinné. Zaškrtnutím skupiny sa
+ukážu jej polia; zrušením zaškrtnutia sa pri uložení vymažú. Ak hodnota
+nevyhovuje (napr. text v číselnom poli), uloženie sa odmietne s hlásením,
+ktoré pole pomenuje, a nič sa neuloží.
 
 ### Uloženie {#saving}
 

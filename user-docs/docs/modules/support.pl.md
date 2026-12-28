@@ -1,8 +1,5 @@
 # Wsparcie {#support}
 
-!!! warning "Jeszcze nie zaktualizowano"
-    Ta strona opisuje starszą wersję. Aktualna jest wersja angielska (język zmienisz u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -168,6 +165,23 @@ komunikatem „Na tablicy zadań nie ma jeszcze żadnych list”.
     Parcella celowo nie ma pola odpowiedzi. Kliknij **Otwórz w
     {helpdesk}** i odpowiedz tam; nowa wiadomość pojawi się w Parcelli
     przy następnym otwarciu rozmowy.
+
+### Długo trwające zgłoszenia trafiają na tablicę zadań {#long-running-requests}
+
+Jeśli administrator to skonfigurował (zob.
+[Integracje](../administration/integrations.md#support-helpdesk)), otwarta
+rozmowa, która od określonej liczby dni nie była aktualizowana, sama staje
+się kartą na tablicy zadań, jeden raz. Zależnie od ustawienia rozmowa jest
+potem w helpdesku zamykana, ustawiana jako oczekująca albo pozostaje bez
+zmian.
+
+W FreeScout (z wypełnionym polem **ID użytkownika (agenta)**) rozmowa
+otrzymuje też wewnętrzną notatkę z linkiem do karty. Dotyczy to także kart
+utworzonych ręcznie. Klient nigdy nie widzi tej notatki.
+
+Na takiej karcie **Odpowiedz w {helpdesk}** otwiera rozmowę w helpdesku. Gdy
+klient odpisze i rozmowa znów stanie się aktywna, karta otrzymuje komentarz z
+tą informacją, a rozmowa ponownie pojawia się w **Rozmowy wsparcia**.
 
 ## Formularz kontaktowy na stronie {#the-website-contact-form}
 

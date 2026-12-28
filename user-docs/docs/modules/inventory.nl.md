@@ -1,15 +1,12 @@
 # Inventaris {#inventory}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
 De inventaris is het bezitsregister van de vereniging: alles wat de
 vereniging bezit, en spullen die leden persoonlijk bezitten maar op
-verenigingsgrond bewaren. Items worden gegroepeerd in categorieën die u
-zelf vastlegt, hebben een aankoopprijs, huidige waarde en
+verenigingsgrond bewaren. Items worden gegroepeerd in categorieën die u zelf vastlegt, bewaard op opslaglocaties die u ook zelf
+vastlegt, hebben een aankoopprijs, huidige waarde en
 vervangingswaarde, en kunnen met een eenvoudig uitleen- en
 retoursysteem aan leden worden uitgeleend.
 
@@ -21,8 +18,9 @@ retoursysteem aan leden worden uitgeleend.
     - **Lezen** -- de lijst met items, de itempagina's en de actieve
       uitleningen zien.
     - **Schrijven** -- items aanmaken, bewerken en uitfaseren,
-      categorieën beheren, items uitlenen en als geretourneerd markeren.
-    - **Verwijderen** -- items en categorieën definitief verwijderen.
+      categorieën en opslaglocaties beheren, items uitlenen en als geretourneerd markeren.
+    - **Verwijderen** -- items, categorieën en opslaglocaties definitief
+      verwijderen.
 
     De module wordt ingeschakeld met **Inventaris** onder
     [Modules in- en uitschakelen](../administration/modules.md). Ze staat
@@ -43,17 +41,19 @@ De kaarten zijn ingeklapt: klik op de kop van een categorie om haar te openen, e
 |---|---|
 | **Actieve uitleningen** | Opent de [lijst van alles wat nu is uitgeleend](#active-loans). |
 | **Categorieën beheren** | Opent de [categorieën](#inventory-categories). Alleen zichtbaar met schrijfrecht. |
+| **Locaties beheren** | Opent de [opslaglocaties](#storage-locations). Alleen zichtbaar met schrijfrecht. |
 | **Nieuw item** | Opent een leeg [itemformulier](#item-form). Alleen zichtbaar met schrijfrecht. |
 | **Alle categorieën** / een categorie | Toont alleen de items van één categorie. |
+| **Alle locaties** / een locatie | Toont alleen de items op één opslaglocatie. Werkt samen met het categoriefilter. |
 | **Uitgefaseerde items meenemen** | Toont ook [uitgefaseerde](#retiring-and-deleting) items, grijs met een badge **Uitgefaseerd**. Standaard uit. |
 
 | Kolom | Wat ze toont |
 |---|---|
 | **Naam** | Het item, gelinkt aan de pagina ervan. Badges: **Uitgefaseerd**, **Uitleenbaar**. |
 | **Eigenaar** | **Eigendom van vereniging** of **Eigendom van lid**. |
-| **Opslag** | De opslaglocatie. |
+| **Opslag** | De [opslaglocatie](#storage-locations). |
 | **Aantal** | Bij uitleenbare items beschikbaar / in bezit (bijv. **1 / 2** als een van de twee is uitgeleend); anders het aantal in bezit. |
-| **Waarde** | De huidige waarde van alle stuks samen (waarde per stuk × aantal), als die is ingevuld. Bij meer dan één stuk staat de berekening eronder. |
+| **Waarde** | De huidige waarde van alle stuks samen (waarde per stuk × aantal): de ingevulde waarde, anders de berekende. Bij meer dan één stuk staat de berekening eronder. |
 | Oogknop | Opent het item. |
 
 ## Itempagina {#item-page}
@@ -90,10 +90,16 @@ uitgefaseerd -- niet meer in bezit/gebruik.“
 |---|---|
 | **Aankoopdatum** | Wanneer het is gekocht. |
 | **Aankoopprijs** | Wat het kostte. |
-| **Huidige waarde** | De huidige schatting van het bestuur, met „per“ en de datum waarop ze voor het laatst is gecontroleerd, als die is ingevuld. |
+| **Huidige waarde** | Een door het bestuur ingevulde waarde, met „per“ en de datum waarop ze voor het laatst is gecontroleerd; is er geen ingevuld, dan de waarde die uit de [afschrijving](#depreciation) is berekend, gemarkeerd met „(berekend)“. Onder een ingevulde waarde staat ook de berekende. |
 | **Vervangingswaarde** | Wat vervangen zou kosten. |
+| **Gebruiksduur** | Het aantal jaren waarover het item wordt afgeschreven. Alleen getoond als die is ingevuld. |
+| **Jaarlijkse afschrijving** | Aankoopprijs ÷ gebruiksduur. |
+| **Afschrijving tot nu toe** | Alles wat van de aankoopdatum tot vandaag is afgeschreven. |
 
-Alle drie bedragen gelden per stuk. Bij meer dan één stuk staat naast elk bedrag het totaal voor alle stuks.
+De laatste twee worden alleen getoond als het item een gebruiksduur, een
+aankoopprijs en een aankoopdatum heeft.
+
+Alle bedragen gelden per stuk. Bij meer dan één stuk staat naast elk bedrag het totaal voor alle stuks.
 
 Lege velden tonen „-“.
 
@@ -149,7 +155,13 @@ met de titel **Inventarisitem**.
 | **Naam** | Wat het item is. Verplicht. |
 | **Categorie** | Een van uw [categorieën](#inventory-categories), of **Geen categorie**. |
 | **Beschrijving** | Optionele langere beschrijving. |
-| **Opslaglocatie** | Waar het wordt bewaard, bijv. „Gereedschapsschuur“. |
+| **Opslaglocatie** | Een van uw [opslaglocaties](#storage-locations), of **Geen locatie**. Staat los van de categorie. |
+
+Eén item heeft één opslaglocatie. Liggen stuks van hetzelfde op verschillende
+plekken -- bijvoorbeeld twee barbecues in de gereedschapsschuur en één in het
+clubhuis -- voer dan per plek één item in: „Barbecue“ met aantal 2 in de
+schuur en „Barbecue“ met aantal 1 in het clubhuis. Beide kunnen in dezelfde
+categorie staan.
 
 ### Eigendom {#ownership}
 
@@ -161,19 +173,33 @@ met de titel **Inventarisitem**.
 
 ### Financiën {#financials_1}
 
-De huidige waarde wordt met de hand ingevuld telkens wanneer iemand haar
-controleert. Parcella schrijft niets automatisch af.
+Alle bedragen gelden per stuk; totalen worden uit het aantal berekend.
 
 | Veld | Wat het doet |
 |---|---|
 | **Aankoopdatum** | Optioneel. |
 | **Aankoopprijs** | Optioneel. |
-| **Huidige waarde** | Optioneel. Uw huidige beste schatting. |
+| **Huidige waarde** | Optioneel. Laat leeg om de berekende waarde te gebruiken (zie hieronder); een hier ingevulde waarde gaat voor tot u het veld leegmaakt. |
 | **Vervangingswaarde** | Optioneel. |
-| **Waarde laatst gecontroleerd op** | Optionele datum, zodat iedereen ziet hoe actueel de huidige waarde is. |
+| **Waarde laatst gecontroleerd op** | Optionele datum, zodat iedereen ziet hoe actueel een ingevulde waarde is. |
+| **Gebruiksduur (jaren)** | Optioneel, 1 tot 200. Schakelt [afschrijving](#depreciation) in. |
 
 Bedragen zijn alleen getallen: `5`, `2,50` of `2.50`. Tekst, een
 valutateken of een negatief bedrag wordt met een melding geweigerd.
+
+#### Afschrijving {#depreciation}
+
+Met een gebruiksduur, een aankoopprijs en een aankoopdatum schrijft Parcella
+de aankoopprijs in gelijke delen over de gebruiksduur af (lineaire
+afschrijving). Voorbeeld: schuttingdelen van 500 per stuk met een
+gebruiksduur van 50 jaar verliezen 10 per stuk en jaar. De huidige waarde is
+de aankoopprijs min de afschrijving tot nu toe, en komt nooit onder 0.
+
+Hoe het aankoopjaar telt, hangt af van uw belastingrecht of boekhouding.
+Daarom is het een instelling van de vereniging: **Afschrijving: hoe het
+aankoopjaar telt** onder
+[Instellingen → Inventaris](../administration/settings.md#inventory). De
+lopende maand of het lopende jaar telt als afgeschreven.
 
 ### Uitlenen {#lending}
 
@@ -224,6 +250,31 @@ vraagt schrijfrecht. **Terug** brengt u naar de lijst.
 Categorieën kunnen op deze pagina niet worden hernoemd. Om er een te
 hernoemen, maakt u de nieuwe categorie aan, verplaatst u de items door
 ze te bewerken, en verwijdert u de oude.
+
+## Opslaglocaties {#storage-locations}
+
+![Opslaglocaties](../assets/screenshots/inventory/locations.png)
+
+**Locaties beheren** in de inventarislijst opent deze pagina. Ze vraagt
+schrijfrecht. **Terug** brengt u naar de lijst. Opslaglocaties werken als de
+categorieën, maar los daarvan: een item heeft een categorie *en* een locatie.
+
+| Veld / knop | Wat het doet |
+|---|---|
+| Naam (bijv. „gereedschapsschuur, kelder clubhuis“) | De naam van de nieuwe locatie. Verplicht; mag nog niet bestaan („Er bestaat al een locatie met deze naam.“). |
+| **Optionele beschrijving** | Een korte beschrijving, bijv. waar de sleutel ligt. |
+| **Toevoegen** | Maakt de locatie aan. |
+| Kolommen **Naam**, **Beschrijving** | De bestaande locaties. |
+| Prullenbakknop | Verwijdert de locatie na een bevestiging. De items worden **niet** verwijderd -- ze hebben alleen geen locatie meer. Vraagt verwijderrecht. |
+
+Locaties kunnen op deze pagina niet worden hernoemd, net als categorieën.
+
+!!! note "Als u van een oudere versie komt"
+    Vóór versie 7.4 was de opslaglocatie vrije tekst bij elk item. De update
+    maakt van elke verschillende tekst een opslaglocatie op deze pagina en
+    koppelt de items eraan. Teksten die nauwelijks verschilden („Schuur“ en
+    „schuur“) worden twee locaties: verplaats de items naar één ervan en
+    verwijder de andere.
 
 ## Actieve uitleningen {#active-loans}
 

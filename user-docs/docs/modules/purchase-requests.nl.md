@@ -1,8 +1,5 @@
 # Aankoopaanvragen {#purchase-requests}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -18,6 +15,10 @@ direct op haar pagina bespreken.
       **Aankoopaanvragen** geeft (zie [Groepen](../administration/groups.md)).
     - **Aanvragen aanmaken en de leverancier wijzigen:** **Schrijven**
       voor **Aankoopaanvragen**.
+    - **Een aanvraag bewerken of intrekken:** **Schrijven**, en u moet de
+      aanvrager zijn of degene die de aanvraag heeft ingevoerd --
+      bestuursleden en beheerders kunnen elke open aanvraag bewerken of
+      intrekken.
     - **Goedkeuren of afwijzen:** alleen bestuursleden en beheerders, of
       gebruikers in een groep met volledige toegang. Een gewoon
       **Schrijven**-recht is niet genoeg.
@@ -44,11 +45,14 @@ Deze regels gelden altijd, wie de app ook gebruikt:
    iemand anders invoert: hij telt dan als de kant van de aanvrager en
    kan zelf geen van de twee goedkeuringen geven.
 4. **Eén afwijzing is genoeg.** Elk bestuurslid kan een open aanvraag
-   afwijzen, met een reden. De aanvrager kan zijn eigen aanvraag ook
-   afwijzen -- bijvoorbeeld om haar in te trekken.
-5. Is een aanvraag eenmaal **Goedgekeurd** of **Afgewezen**, dan is dat
-   definitief. Er zijn geen goedkeuringen of afwijzingen meer mogelijk,
-   en heropenen kan niet.
+   afwijzen, met een reden.
+5. **Een aanvraag wijzigen wist de goedkeuringen.** Wordt een open aanvraag
+   [bewerkt](#edit-or-withdraw-a-request) en verandert de inhoud echt, dan
+   vervallen alle goedkeuringen en zijn er weer twee nodig -- een goedkeuring
+   geldt alleen voor wat het bestuurslid heeft gezien.
+6. Is een aanvraag eenmaal **Goedgekeurd**, **Afgewezen** of **Ingetrokken**,
+   dan is dat definitief. Goedkeuren, afwijzen en bewerken zijn niet meer
+   mogelijk, en heropenen kan niet.
 
 !!! note
     Goedkeuringen en afwijzingen versturen geen e-mails. Alleen nieuwe
@@ -63,12 +67,12 @@ Deze regels gelden altijd, wie de app ook gebruikt:
 | Veld / knop | Wat het doet |
 |---|---|
 | **Nieuwe aankoopaanvraag** | Opent het [formulier](#new-purchase-request). Alleen zichtbaar met schrijfrecht. |
-| **Open** / **Goedgekeurd** / **Afgewezen** / **Alles** | Toont alleen aanvragen met die status, of allemaal. **Open** is gekozen als u op de pagina komt. |
+| **Open** / **Goedgekeurd** / **Afgewezen** / **Ingetrokken** / **Alles** | Toont alleen aanvragen met die status, of allemaal. **Open** is gekozen als u op de pagina komt. |
 | **Titel** | Wat er gekocht moet worden; linkt naar de aanvraag. |
 | **Aanvrager** | De naam van de aanvrager. Bij een aanvraag namens iemand anders de ingetypte naam (of het e-mailadres als er geen naam is opgegeven). |
 | **Geschatte kosten** | De geschatte kosten, of „–“ als er niets is ingevuld. |
 | **Goedkeuringen** | Bij open aanvragen hoeveel van de twee vereiste goedkeuringen er zijn, bijv. **1 / 2**. „–“ bij afgesloten aanvragen. |
-| **Status** | **Open**, **Goedgekeurd** of **Afgewezen**. |
+| **Status** | **Open**, **Goedgekeurd**, **Afgewezen** of **Ingetrokken**. |
 | Oogknop | Opent de aanvraag. |
 
 ## Nieuwe aankoopaanvraag {#new-purchase-request}
@@ -127,6 +131,17 @@ Onder de gegevens toont een afgesloten aanvraag een balk:
 
 - **Goedgekeurd** -- met datum en tijd van de tweede goedkeuring.
 - **Afgewezen** -- met wie haar afwees, wanneer, en de reden.
+- **Ingetrokken** -- met wie haar introk, en wanneer.
+
+### Een aanvraag bewerken of intrekken {#edit-or-withdraw-a-request}
+
+Zolang een aanvraag **Open** is, zien de aanvrager, degene die haar heeft
+ingevoerd en bestuursleden bovenaan de pagina twee knoppen:
+
+| Knop | Wat het doet |
+|---|---|
+| **Bewerken** | Opent het formulier **Aankoopaanvraag bewerken** met de titel, motivering, link en geschatte kosten. Klik op **Opslaan** om uw wijzigingen te bewaren. Heeft de aanvraag al goedkeuringen, dan waarschuwt het formulier: een echte wijziging opslaan wist ze, en de aanvraag heeft weer twee goedkeuringen nodig. Opslaan zonder wijziging behoudt ze. De aanvrager en de leverancier wijzigt u hier niet (de leverancier heeft op de aanvraagpagina een eigen knop **Opslaan**). |
+| **Intrekken** | Vraagt om bevestiging en zet de aanvraag dan op **Ingetrokken**. Er wordt niets verwijderd: de aanvraag en de discussie blijven zichtbaar onder **Ingetrokken** en **Alles**, maar goedkeuren, bewerken of heropenen kan niet meer. |
 
 ### Discussie {#discussion}
 

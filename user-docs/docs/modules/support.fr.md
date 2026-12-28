@@ -1,8 +1,5 @@
 # Assistance {#support}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version plus ancienne. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -177,6 +174,25 @@ avec « Aucune liste n'existe encore sur le tableau des tâches ».
     **Ouvrir dans {helpdesk}** et répondez là-bas ; le nouveau message
     apparaît dans Parcella la prochaine fois que vous ouvrez la
     conversation.
+
+### Les demandes de longue durée passent au tableau des tâches {#long-running-requests}
+
+Si un administrateur l'a configuré (voir
+[Intégrations](../administration/integrations.md#support-helpdesk)), une
+conversation ouverte qui n'a pas été mise à jour depuis un certain nombre de
+jours devient d'elle-même une carte du tableau des tâches, une seule fois.
+Selon le réglage, la conversation est ensuite fermée ou mise en attente dans
+le helpdesk, ou laissée telle quelle.
+
+Avec FreeScout (et son champ **ID de l'utilisateur (agent)** rempli), la
+conversation reçoit aussi une note interne avec un lien vers la carte. Cela
+vaut également pour les cartes créées à la main. Le client ne voit jamais
+cette note.
+
+Sur une telle carte, **Répondre dans {helpdesk}** ouvre la conversation dans
+le helpdesk. Quand le client répond et que la conversation redevient active,
+la carte reçoit un commentaire qui le signale, et la conversation réapparaît
+dans **Conversations d'assistance**.
 
 ## Le formulaire de contact du site web {#the-website-contact-form}
 

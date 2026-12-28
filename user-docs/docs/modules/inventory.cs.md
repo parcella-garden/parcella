@@ -1,15 +1,12 @@
 # Inventář {#inventory}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší verzi. Aktuální je anglická verze (přepněte jazyk nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
 Inventář je evidence majetku spolku: vše, co spolek vlastní, a věci, které
 členové vlastní osobně, ale mají je uložené na pozemku spolku. Předměty
-jsou seskupené do kategorií, které si sami definujete, nesou nákupní
-cenu, aktuální hodnotu a cenu za náhradu a lze je jednoduchým systémem
+jsou seskupené do kategorií, které si sami definujete, uložené na místech, která si také
+sami definujete, nesou nákupní cenu, aktuální hodnotu a cenu za náhradu a lze je jednoduchým systémem
 půjčování a vracení půjčovat členům.
 
 !!! info "Kdo to může používat"
@@ -19,9 +16,8 @@ půjčování a vracení půjčovat členům.
 
     - **Čtení** -- vidět seznam předmětů, stránky předmětů a aktivní
       výpůjčky.
-    - **Zápis** -- vytvářet, upravovat a vyřazovat předměty, spravovat
-      kategorie, půjčovat předměty a označovat je jako vrácené.
-    - **Mazání** -- trvale mazat předměty a kategorie.
+    - **Zápis** -- vytvářet, upravovat a vyřazovat předměty, spravovat kategorie a místa uložení, půjčovat předměty a označovat je jako vrácené.
+    - **Mazání** -- trvale mazat předměty, kategorie a místa uložení.
 
     Modul se zapíná přepínačem **Inventář** v části
     [Zapínání a vypínání modulů](../administration/modules.md). Ve
@@ -42,17 +38,19 @@ Karty jsou sbalené: kliknutím na záhlaví kategorie ji otevřeš a každá ji
 |---|---|
 | **Aktivní výpůjčky** | Otevře [seznam všeho, co je právě zapůjčeno](#active-loans). |
 | **Spravovat kategorie** | Otevře [kategorie](#inventory-categories). Zobrazí se jen s oprávněním k zápisu. |
+| **Spravovat místa** | Otevře [místa uložení](#storage-locations). Zobrazí se jen s oprávněním k zápisu. |
 | **Nová položka** | Otevře prázdný [formulář předmětu](#item-form). Zobrazí se jen s oprávněním k zápisu. |
 | **Všechny kategorie** / kategorie | Ukáže jen předměty jedné kategorie. |
+| **Všechna místa** / místo | Ukáže jen předměty z jednoho místa uložení. Funguje spolu s filtrem kategorií. |
 | **Zahrnout vyřazené položky** | Vypíše i [vyřazené](#retiring-and-deleting) předměty, šedě s odznakem **Vyřazeno**. Ve výchozím stavu vypnuto. |
 
 | Sloupec | Co ukazuje |
 |---|---|
 | **Název** | Předmět s odkazem na jeho stránku. Odznaky: **Vyřazeno**, **K zapůjčení**. |
 | **Vlastník** | **Vlastnictví klubu** nebo **Vlastnictví člena**. |
-| **Uložení** | Místo uložení. |
+| **Uložení** | [Místo uložení](#storage-locations). |
 | **Množství** | U předmětů k zapůjčení dostupné / vlastněné (např. **1 / 2**, když je jeden ze dvou zapůjčený); jinak vlastněné množství. |
-| **Hodnota** | Aktuální hodnota všech kusů dohromady (hodnota za kus × množství), pokud je zadána. Při více než jednom kusu je výpočet zobrazen pod ní. |
+| **Hodnota** | Aktuální hodnota všech kusů dohromady (hodnota za kus × množství): zadaná, jinak vypočtená. Při více než jednom kusu je výpočet zobrazen pod ní. |
 | Tlačítko s okem | Otevře předmět. |
 
 ## Stránka předmětu {#item-page}
@@ -89,10 +87,16 @@ již ve vlastnictví/provozu.“ (tj. už není ve vlastnictví ani v provozu).
 |---|---|
 | **Datum nákupu** | Kdy byl koupen. |
 | **Nákupní cena** | Kolik stál. |
-| **Aktuální hodnota** | Aktuální odhad výboru, s „k“ a datem poslední kontroly, pokud je zadán. |
+| **Aktuální hodnota** | Hodnota zadaná výborem, s „k“ a datem poslední kontroly; pokud žádná zadaná není, hodnota vypočtená z [odpisů](#depreciation), označená „(vypočteno)“. Pod zadanou hodnotou se ukazuje i vypočtená. |
 | **Cena za náhradu** | Kolik by stálo ho nahradit. |
+| **Doba použitelnosti** | Počet let, po které se předmět odepisuje. Zobrazí se, jen pokud je zadána. |
+| **Roční odpis** | Nákupní cena ÷ doba použitelnosti. |
+| **Dosavadní odpisy** | Vše, co bylo odepsáno od data nákupu do dneška. |
 
-Všechny tři částky jsou za kus. Při více než jednom kusu je vedle každé částky zobrazen součet za všechny kusy.
+Poslední dva řádky se zobrazí, jen když má předmět dobu použitelnosti, nákupní
+cenu a datum nákupu.
+
+Všechny částky jsou za kus. Při více než jednom kusu je vedle každé částky zobrazen součet za všechny kusy.
 
 Prázdná pole ukazují „-“.
 
@@ -146,7 +150,12 @@ titulkem **Položka inventáře**.
 | **Název** | Co je předmět zač. Povinné. |
 | **Kategorie** | Jedna z vašich [kategorií](#inventory-categories), nebo **Žádná kategorie**. |
 | **Popis** | Volitelný delší popis. |
-| **Místo uložení** | Kde je uložen, např. „Kůlna na nářadí“. |
+| **Místo uložení** | Jedno z vašich [míst uložení](#storage-locations), nebo **Žádné místo**. Nezávislé na kategorii. |
+
+Jeden předmět má jedno místo uložení. Pokud jsou kusy téže věci na různých
+místech -- například dva grily v kůlně na nářadí a jeden v klubovně -- zadejte
+pro každé místo jeden předmět: „Gril“ s množstvím 2 v kůlně a „Gril“ s
+množstvím 1 v klubovně. Oba mohou být ve stejné kategorii.
 
 ### Vlastnictví {#ownership}
 
@@ -158,19 +167,32 @@ titulkem **Položka inventáře**.
 
 ### Finance {#financials_1}
 
-Aktuální hodnota se zadává ručně, kdykoli ji někdo zkontroluje.
-Parcella nic automaticky neodepisuje.
+Všechny částky jsou za kus; součty se počítají z množství.
 
 | Pole | Co dělá |
 |---|---|
 | **Datum nákupu** | Volitelné. |
 | **Nákupní cena** | Volitelné. |
-| **Aktuální hodnota** | Volitelné. Váš aktuální nejlepší odhad. |
+| **Aktuální hodnota** | Volitelné. Nechte prázdné, chcete-li použít vypočtenou hodnotu (viz níže); zadaná hodnota má přednost, dokud pole nevymažete. |
 | **Cena za náhradu** | Volitelné. |
-| **Hodnota naposledy zkontrolována** | Volitelné datum, aby všichni viděli, jak aktuální je aktuální hodnota. |
+| **Hodnota naposledy zkontrolována** | Volitelné datum, aby všichni viděli, jak aktuální je zadaná hodnota. |
+| **Doba použitelnosti (roky)** | Volitelné, 1 až 200. Zapne [odpisy](#depreciation). |
 
 Částky jsou jen čísla: `5`, `2,50` nebo `2.50`. Text, symbol měny nebo
 záporná částka se odmítnou se zprávou.
+
+#### Odpisy {#depreciation}
+
+Se zadanou dobou použitelnosti, nákupní cenou a datem nákupu odepisuje
+Parcella nákupní cenu rovnoměrně po celou dobu použitelnosti (lineární
+odpisy). Příklad: plotové dílce koupené po 500 za kus s dobou použitelnosti
+50 let ztrácejí 10 na kus a rok. Aktuální hodnota je nákupní cena minus
+dosavadní odpisy a nikdy neklesne pod 0.
+
+Jak se počítá rok pořízení, závisí na daňovém právu nebo účetnictví, proto je
+to nastavení spolku: **Odpisy: jak se počítá rok pořízení** v části
+[Nastavení → Inventář](../administration/settings.md#inventory). Aktuální
+měsíc nebo rok se počítá jako odepsaný.
 
 ### Půjčování {#lending}
 
@@ -220,6 +242,31 @@ Vyžaduje oprávnění k zápisu. **Zpět** vás vrátí na seznam.
 Kategorie nelze na této stránce přejmenovat. Chcete-li jednu
 přejmenovat, vytvořte novou kategorii, přesuňte do ní předměty jejich
 úpravou a starou smažte.
+
+## Místa uložení {#storage-locations}
+
+![Místa uložení](../assets/screenshots/inventory/locations.png)
+
+**Spravovat místa** v seznamu inventáře otevře tuto stránku. Vyžaduje
+oprávnění k zápisu. **Zpět** vás vrátí na seznam. Místa uložení fungují jako
+kategorie, ale nezávisle na nich: předmět má kategorii *i* místo.
+
+| Pole / tlačítko | Co dělá |
+|---|---|
+| Název (např. „kůlna na nářadí, sklep klubovny“) | Název nového místa. Povinný; nesmí ještě existovat („Místo s tímto názvem již existuje.“). |
+| **Volitelný popis** | Krátký popis, např. kde je klíč. |
+| **Přidat** | Vytvoří místo. |
+| Sloupce **Název**, **Popis** | Existující místa. |
+| Tlačítko s košem | Po potvrzení místo smaže. Jeho předměty se **nesmažou** -- jen nebudou mít žádné místo. Vyžaduje oprávnění k mazání. |
+
+Místa nelze na této stránce přejmenovat, stejně jako kategorie.
+
+!!! note "Přechod ze starší verze"
+    Před verzí 7.4 bylo místo uložení volným textem u každého předmětu.
+    Aktualizace udělá z každého odlišného textu místo uložení na této stránce
+    a předměty k němu přiřadí. Z textů, které se lišily jen nepatrně („Kůlna“
+    a „kůlna“), vzniknou dvě místa: přesuňte předměty do jednoho z nich a
+    druhé smažte.
 
 ## Aktivní výpůjčky {#active-loans}
 

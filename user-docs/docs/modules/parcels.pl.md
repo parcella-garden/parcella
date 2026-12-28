@@ -1,8 +1,5 @@
 # Działki {#parcels}
 
-!!! warning "Jeszcze niezaktualizowane"
-    Ta strona opisuje starszą wersję. Aktualna jest wersja angielska (język zmienisz u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -51,6 +48,11 @@ Otwórz **Działki** w menu głównym. Lista pokazuje każdą działkę,
 posortowaną według numeru działki -- łącznie z usuniętymi, chyba że
 filtrujesz po statusie.
 
+Długa lista jest podzielona na strony po 100 działek, z przyciskami
+**Poprzednia** i **Następna** pod tabelą. Wyszukiwanie i filtr statusu zostają
+ustawione podczas przeglądania stron, a **Wstecz** na stronie działki wraca
+na stronę listy, na której jest ta działka.
+
 ### Przyciski na górze {#buttons-at-the-top}
 
 | Przycisk | Do czego służy |
@@ -65,8 +67,9 @@ filtrujesz po statusie.
 |---|---|
 | **Szukaj numeru działki…** | Znajduje działki, których numer zawiera tekst. Aby znaleźć działkę po nazwisku dzierżawcy, przeszukaj zamiast tego [listę członków](members.md#search-and-filters). |
 | **Wszystkie statusy** | Pokazuje tylko działki z wybranym statusem. Działa od razu po zmianie. |
+| **– własne pole –** | Widoczne dopiero, gdy istnieje [własne pole](../administration/custom-fields.md). Wybierz pole, a potem, czego szukać: **tak**/**nie** dla pola tak/nie lub grupy (np. wszystkie działki z basenem), **wypełnione**/**puste** dla pozostałych typów, jedną z opcji albo tekst, który pole ma zawierać. Działa razem z innymi filtrami, więc korzystają z niego też **Zaznacz wszystkie … pasujące do filtra**, eksport i **Napisz do dzierżawców**. |
 | **Szukaj** | Stosuje tekst wyszukiwania. |
-| **Wyczyść** | Czyści wyszukiwanie i filtr statusu. Widoczny tylko, gdy któryś jest aktywny. |
+| **Wyczyść** | Czyści wyszukiwanie, filtr statusu i filtr własnego pola. Widoczny tylko, gdy któryś jest aktywny. |
 
 Tak jak na liście członków, **Poprzedni**, **Następny** i **Wstecz** na
 stronie działki zachowują filtr, z którego przyszedłeś.
@@ -82,7 +85,7 @@ stronie działki zachowują filtr, z którego przyszedłeś.
 | **Dzierżawca** | Obecni dzierżawcy. Kliknij nazwisko, aby otworzyć członka. Byli i przyszli dzierżawcy nie są tu pokazywani. |
 | Przycisk oka | Otwiera stronę działki. |
 
-Stopka pokazuje liczbę działek na liście i, jeśli powierzchnie są
+Stopka pokazuje liczbę działek na liście (na wszystkich stronach) i, jeśli powierzchnie są
 zapisane, ich łączną powierzchnię -- przydatne do sprawdzenia
 przefiltrowanego wyboru, np. łącznej powierzchni wszystkich aktywnych
 działek.
@@ -95,7 +98,8 @@ zawiadomienie do osób, które je dzierżawią.
 
 | Przycisk | Do czego służy |
 |---|---|
-| **Zaznacz wszystkie** | Zaznacza każdą działkę na bieżącej liście. |
+| **Zaznacz wszystkie** | Zaznacza każdą działkę na bieżącej stronie. |
+| **Zaznacz wszystkie *N* pasujące do filtra** | Widoczne tylko, gdy lista ma więcej niż jedną stronę, po kliknięciu **Zaznacz wszystkie**. Wybiera każdą działkę znalezioną przez wyszukiwanie i filtry, na wszystkich stronach. Licznik pokazuje wtedy „Zaznaczono wszystkie: *N*”. |
 | **Odznacz wszystkie** | Czyści wszystkie zaznaczenia. |
 | **Zaznaczono: *N*** | Liczy zaznaczone działki. |
 | **Eksportuj zaznaczone** | Pobiera plik CSV (zob. niżej) tylko z zaznaczonymi działkami. Nieaktywny, dopóki żadnej nie zaznaczysz. |
@@ -124,8 +128,8 @@ walne zebranie) wysyłaj zamiast tego z [listy członków](members.md).
 
 **Eksport CSV** pobiera plik `parcels.csv`, rozdzielany średnikami, z
 *każdą* działką -- wyszukiwanie i filtr statusu nie są stosowane.
-**Eksportuj zaznaczone** (wyżej) zapisuje ten sam plik tylko z
-zaznaczonymi działkami. Nagłówki kolumn są po niemiecku, aby plik można
+**Eksportuj zaznaczone** (wyżej) zapisuje ten sam plik tylko z zaznaczonymi działkami albo, po **Zaznacz
+wszystkie *N* pasujące do filtra**, z każdą działką pasującą do filtra. Nagłówki kolumn są po niemiecku, aby plik można
 było zaimportować z powrotem:
 
 Gartennummer (numer działki), Fläche (qm) (powierzchnia), Breitengrad
@@ -139,6 +143,9 @@ Notizen (notatki).
   średnikami, najpierw tych oznaczonych jako adres do faktury, z `*` po
   nazwisku.
   <!-- TODO(verify): the members column includes former tenants as well, not only current ones. -->
+- Potem następuje po jednej kolumnie na każde
+  [własne pole](../administration/custom-fields.md), z jego nazwą w nagłówku
+  (pole w grupie jako „Grupa: Pole”); tak/nie jako „Ja” lub „Nein”.
 
 ## Import działek z pliku CSV {#importing-parcels-from-a-csv-file}
 
@@ -177,11 +184,19 @@ nagłówkiem i pierwszymi pięcioma wierszami danych.
 | **Importuj** | Importuje wiersze i wraca na listę działek. **Numer działki** musi być przypisany do kolumny, inaczej dostajesz „Przed importem przypisz kolumnę z numerem działki.” |
 | **Wstecz** | Wraca na listę działek bez importu. |
 
+Twoje [własne pola](../administration/custom-fields.md) też są na listach
+rozwijanych; kolumna z nazwą lub kluczem pola w nagłówku (np. „Basen:
+Średnica”) jest wybrana wstępnie.
+
 ### Co dzieje się przy imporcie {#what-happens-on-import}
 
 - Numery działek są zapisywane wielkimi literami, tak jak w formularzu.
 - Wiersz, którego numer działki **już istnieje, jest pomijany** --
-  import nigdy nie zmienia istniejących działek.
+  import nigdy nie zmienia własnych danych działki. Jej
+  [własne pola](../administration/custom-fields.md) *są* jednak uzupełniane z
+  pliku, co przydaje się przy ankiecie (np. o basenach na działkach). Tylko
+  wypełnione komórki zmieniają wartość; wypełnione pole grupy zaznacza grupę,
+  a „Nein” w kolumnie grupy czyści jej pola.
 - Wiersz bez numeru działki jest ignorowany.
 - Powierzchnia, szerokość i długość geograficzna mogą mieć kropkę lub
   przecinek dziesiętny. Wartość, która nie jest liczbą, zostaje pusta.
@@ -190,8 +205,9 @@ nagłówkiem i pierwszymi pięcioma wierszami danych.
   **aktywna**.
 
 Lista działek pokazuje potem podsumowanie, np. „40 zaimportowanych, 2
-pominiętych”, oraz ile wierszy zignorowano z powodu braku numeru
-działki.
+pominiętych”, oraz ile wierszy zignorowano z powodu braku numeru działki, ile istniejących
+działek otrzymało wartości własnych pól i które wiersze miały wartość
+niepasującą do własnego pola (np. „Wiersz 4: „Średnica” musi być liczbą.”).
 
 ## Strona działki {#parcel-page}
 
@@ -206,7 +222,7 @@ działki, kto ją ma teraz, kto miał ją wcześniej i co się zmieniło.
 |---|---|
 | **Edytuj** | Otwiera [formularz edycji](#new-parcel-and-edit-parcel). Wymaga prawa zapisu. |
 | **Poprzedni** / **Następny** | Przechodzi do poprzedniej lub następnej działki na liście, z której przyszedłeś. Możesz też nacisnąć ++ctrl+left++ i ++ctrl+right++ (nie podczas pisania w polu). |
-| **Wstecz** | Wraca na listę działek, z Twoim filtrem. |
+| **Wstecz** | Wraca na listę działek, z Twoim filtrem, na stronę listy, na której jest ta działka. |
 
 ### Szczegóły działki {#parcel-details}
 
@@ -224,6 +240,13 @@ działki, kto ją ma teraz, kto miał ją wcześniej i co się zmieniło.
 Pod szczegółami karta **Procesy** pokazuje [procesy](processes.md)
 dotyczące tej działki, jeśli moduł jest włączony i możesz widzieć
 procesy. **Rozpocznij proces** uruchamia nowy.
+
+### Dalsze informacje {#further-details}
+
+Widoczne między szczegółami działki a procesami, gdy istnieją
+[własne pola](../administration/custom-fields.md): te własne pola, które mają
+wartość przy tej działce. Grupa (np. **Basen**) pojawia się tylko, gdy jest
+zaznaczona, a pod nią jej pola. Wartości zmieniasz w formularzu działki.
 
 ### Obecni dzierżawcy {#current-tenants}
 
@@ -347,13 +370,15 @@ folder zostanie wycofany i który folder przejmie tego dnia.
 
 Widoczna dopiero, gdy coś zostało zmienione. Każda zmiana numeru
 działki, powierzchni, współrzędnych, statusu, notatki o wypowiedzeniu
-lub notatek jest zapisywana:
+lub notatek jest zapisywana, tak samo jak każda zmiana
+[własnego pola](../administration/custom-fields.md) -- z formularza, importu
+CSV lub API:
 
 | Kolumna | Co pokazuje |
 |---|---|
 | **Data i godzina** | Data i godzina zmiany. |
-| **Pole** | Techniczna nazwa zmienionego pola, np. *status* lub *area_sqm*. |
-| **Stara wartość** / **Nowa wartość** | Wartość przed i po. |
+| **Pole** | Techniczna nazwa zmienionego pola, np. *status* lub *area_sqm*. Własne pole pokazuje swoją nazwę (i jednostkę), np. **Średnica (cm)**. |
+| **Stara wartość** / **Nowa wartość** | Wartość przed i po; zaznaczone pole tak/nie lub grupa jako **Tak**, puste jako „–”. |
 | **Zmienione przez** | Użytkownik, który dokonał zmiany, albo **Nieznany**. |
 
 Zmiany dzierżaw się tu nie pojawiają -- widać je w tabelach dzierżawców
@@ -384,6 +409,15 @@ działki.
 | **Anuluj** | Wychodzi bez zapisywania. |
 
 <!-- TODO(verify): an area or coordinate that isn't a number is silently left empty instead of showing an error. -->
+
+### Dalsze informacje {#further-details_1}
+
+Widoczne dopiero, gdy istnieją
+[własne pola](../administration/custom-fields.md). Każde pole ma swoją nazwę,
+jednostkę i tekst pomocy; pola oznaczone * są wymagane. Zaznaczenie grupy
+(np. **Basen**) pokazuje jej pola; odznaczenie czyści je przy zapisie. Jeśli
+wartość nie pasuje, zapis jest odrzucany z komunikatem wymieniającym pole i
+nic nie zostaje zapisane.
 
 ### Strefa niebezpieczna {#danger-zone}
 

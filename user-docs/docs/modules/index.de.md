@@ -19,7 +19,7 @@ Wer ein eingeschaltetes Modul nutzen darf, legen
 | [Bewerber](applicants.md) | Personen, die sich um eine freie Parzelle beworben haben, ihr Status und die Notizen des Vorstands. | Ja |
 | [Arbeitsstunden](work-hours.md) | Arbeitseinsätze, Anmeldungen und Anwesenheit, Patenschaften, Stundenübertragungen und die Jahresauswertung der Pflichtstunden. | Ja |
 | [Wasser und Strom](metering.md) | Zähler, Ablesungen und Verbrauchsberichte. Wasser und Strom werden getrennt eingeschaltet. | Ja |
-| [Versicherungen](insurance.md) | Sach- und Unfallversicherung je Parzelle und Jahr, mit Jahresbericht. | Ja |
+| [Versicherungen](insurance.md) | Eigene Versicherungen und Pakete je Parzelle, im Voraus mit der Jahresrechnung berechnet. | Ja |
 | [Finanzen](finances/index.md) | Jahresrechnungen je Parzelle, Zahlungen, Mahnungen, Bankkonten, Eingangsrechnungen und Buchhaltung. | Nein |
 | [Einkaufswünsche](purchase-requests.md) | Ausgaben des Vereins, die zwei Vorstandsmitglieder freigeben, bevor Geld ausgegeben wird. | Ja |
 | [Kalender](calendar.md) | Vereinskalender, Geburtstage, Vorstandstermine und -abwesenheiten, eigene Kalender -- jeweils auch als abonnierbarer Kalender-Feed. | Ja |

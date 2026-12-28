@@ -1,8 +1,5 @@
 # Ondersteuning {#support}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -165,6 +162,23 @@ taak met „Er bestaan nog geen lijsten op het takenbord“.
     Parcella heeft bewust geen antwoordveld. Klik op **Openen in
     {helpdesk}** en antwoord daar; het nieuwe bericht verschijnt in
     Parcella de volgende keer dat u het gesprek opent.
+
+### Langlopende vragen gaan naar het takenbord {#long-running-requests}
+
+Heeft een beheerder dit ingesteld (zie
+[Integraties](../administration/integrations.md#support-helpdesk)), dan wordt
+een open gesprek dat een bepaald aantal dagen niet is bijgewerkt, vanzelf een
+kaart op het takenbord, één keer. Afhankelijk van de instelling wordt het
+gesprek daarna in de helpdesk gesloten, op wachtend gezet of gelaten zoals
+het is.
+
+Bij FreeScout (met **Gebruikers-ID (agent)** ingevuld) krijgt het gesprek ook
+een interne notitie met een link naar de kaart. Dat geldt ook voor kaarten die
+met de hand zijn gemaakt. De klant ziet deze notitie nooit.
+
+Op zo'n kaart opent **Antwoorden in {helpdesk}** het gesprek in de helpdesk.
+Schrijft de klant terug en wordt het gesprek weer actief, dan krijgt de kaart
+een opmerking daarover en staat het gesprek weer in **Supportgesprekken**.
 
 ## Het contactformulier van de website {#the-website-contact-form}
 

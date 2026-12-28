@@ -23,7 +23,7 @@ ingeschakelde module mag gebruiken, stelt u in met
 | [Aanmelders](applicants.md) | Mensen die zich voor een vrij perceel hebben aangemeld, hun status en de notities van het bestuur. | Ja |
 | [Werkuren](work-hours.md) | Werksessies, aanmeldingen en aanwezigheid, sponsorschappen, uuroverdrachten en de jaarlijkse evaluatie van de verplichte uren. | Ja |
 | [Water en elektriciteit](metering.md) | Meters, meterstanden en verbruiksoverzichten. Water en elektriciteit worden apart ingeschakeld. | Ja |
-| [Verzekering](insurance.md) | Opstal- en ongevallenverzekering per perceel en jaar, met een jaaroverzicht. | Ja |
+| [Verzekering](insurance.md) | Eigen verzekeringen en pakketten van de vereniging per perceel, vooruit gefactureerd met de jaarfactuur. | Ja |
 | [Financiën](finances/index.md) | Jaarfacturen per perceel, betalingen, herinneringen, bankrekeningen, inkomende facturen en boekhouding. | Nee |
 | [Aankoopaanvragen](purchase-requests.md) | Uitgaven van de vereniging die door twee bestuursleden worden goedgekeurd voordat er geld wordt uitgegeven. | Ja |
 | [Kalender](calendar.md) | Verenigingskalender, verjaardagen, afspraken en afwezigheid van het bestuur, eigen agenda's -- elk ook als abonneerbare agendafeed. | Ja |

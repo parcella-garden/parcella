@@ -22,7 +22,7 @@ korzystać z włączonego modułu, ustala się za pomocą
 | [Kandydaci](applicants.md) | Osoby, które ubiegały się o wolną działkę, ich status i notatki zarządu. | Tak |
 | [Prace społeczne](work-hours.md) | Terminy prac, zgłoszenia i obecność, patronaty, przekazywanie godzin oraz roczne rozliczenie wymaganych godzin. | Tak |
 | [Woda i prąd](metering.md) | Liczniki, odczyty i zestawienia zużycia. Woda i prąd włącza się osobno. | Tak |
-| [Ubezpieczenia](insurance.md) | Ubezpieczenie mienia i od następstw nieszczęśliwych wypadków dla każdej działki i roku, z rocznym zestawieniem. | Tak |
+| [Ubezpieczenia](insurance.md) | Własne ubezpieczenia i pakiety stowarzyszenia dla każdej działki, naliczane z góry z roczną fakturą. | Tak |
 | [Finanse](finances/index.md) | Roczne faktury dla każdej działki, płatności, upomnienia, rachunki bankowe, faktury przychodzące i księgowość. | Nie |
 | [Wnioski zakupowe](purchase-requests.md) | Wydatki stowarzyszenia zatwierdzane przez dwóch członków zarządu, zanim zostaną wydane pieniądze. | Tak |
 | [Kalendarz](calendar.md) | Kalendarz stowarzyszenia, urodziny, terminy i nieobecności zarządu, własne kalendarze -- każdy także jako subskrybowany kanał kalendarza. | Tak |

@@ -23,7 +23,7 @@ peut utiliser un module activé se règle avec les
 | [Candidats](applicants.md) | Les personnes qui ont demandé une parcelle libre, leur statut et les notes du bureau. | Oui |
 | [Heures de travail](work-hours.md) | Sessions de travail, inscriptions et présences, parrainages, transferts d'heures et évaluation annuelle des heures dues. | Oui |
 | [Eau et électricité](metering.md) | Compteurs, relevés et rapports de consommation. L'eau et l'électricité s'activent séparément. | Oui |
-| [Assurances](insurance.md) | Assurance de biens et assurance accidents par parcelle et par année, avec un rapport annuel. | Oui |
+| [Assurances](insurance.md) | Vos propres assurances et forfaits par parcelle, facturés d'avance avec la facture annuelle. | Oui |
 | [Finances](finances/index.md) | Factures annuelles par parcelle, paiements, relances, comptes bancaires, factures reçues et comptabilité. | Non |
 | [Demandes d'achat](purchase-requests.md) | Dépenses de l'association approuvées par deux membres du bureau avant que l'argent soit dépensé. | Oui |
 | [Calendrier](calendar.md) | Calendrier communautaire, anniversaires, rendez-vous et absences du bureau, vos propres calendriers -- chacun aussi sous forme de flux de calendrier auquel s'abonner. | Oui |

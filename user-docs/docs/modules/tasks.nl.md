@@ -1,8 +1,5 @@
 # Takenbord {#task-board}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -149,7 +146,7 @@ opslaan terug naar het bord.
 | **Tags** | Vink een van de [taaklabels](#task-tags) van de vereniging aan. Bestaan er nog geen: **Nog geen labels aangemaakt.** met een link naar **Labels beheren**. U kunt hier geen nieuwe tags typen. |
 | **Lijst** | In welke lijst de kaart staat. Een nieuwe kaart gaat naar de eerste lijst tenzij u een andere kiest; ze wordt achteraan toegevoegd. |
 | **Klaar** | Markeert de kaart als klaar (met datum en tijd). Afgeronde taken worden nooit als achterstallig getoond. Een kaart naar een klaar-lijst verplaatsen markeert hem automatisch als klaar. Vink uit om haar te heropenen. |
-| **Toegewezen aan** | Vink zoveel mensen aan als u wilt. Alleen actieve gebruikersaccounts worden getoond. |
+| **Toegewezen aan** | Vink zoveel mensen aan als u wilt. Alleen actieve gebruikersaccounts worden getoond. Iedereen die u toevoegt krijgt een e-mail met een link naar de kaart, behalve als u uzelf toevoegt. |
 | **Aanmaken** / **Wijzigingen opslaan** | Slaat de kaart op en brengt u terug naar het bord. |
 | **Taak verwijderen** | Alleen bij bestaande kaarten. Verwijdert de kaart met haar reacties na **Deze taak verwijderen? Dit kan niet ongedaan worden gemaakt.** |
 
@@ -174,6 +171,24 @@ Onder de beschrijving toont een rij **Links** elke link uit de
 beschrijving als klikbaar label. In reacties zijn de links direct in
 de tekst klikbaar. Een link naar een agenda-item opent de agenda en
 springt naar het item, zolang het nog moet komen.
+
+### Iemand vermelden {#mentions}
+
+In de beschrijving en in een nieuwe reactie kunt u een andere gebruiker
+vermelden: typ **@** aan het begin van een woord. Een klein menu toont de
+gebruikers die deze kaart kunnen openen. Typ verder om de lijst te verkleinen
+en kies dan met de pijltjestoetsen en Enter, of met een klik. De naam komt als
+`@Naam` in de tekst.
+
+Als u de kaart opslaat of de reactie toevoegt, krijgt iedereen die u nieuw
+hebt vermeld een e-mail met de tekst en een link naar de kaart. Een
+beschrijving opnieuw opslaan verstuurt de e-mail niet nog eens, en voor een
+vermelding van uzelf krijgt u er nooit een. In reacties worden vermeldingen
+gemarkeerd.
+
+Groepsleden die alleen hun eigen kaarten zien, kunt u alleen vermelden op
+kaarten die ze zelf hebben gemaakt of die aan hen zijn toegewezen. Wilt u hen
+erbij betrekken, wijs de kaart dan aan hen toe.
 
 ### Reacties {#comments}
 

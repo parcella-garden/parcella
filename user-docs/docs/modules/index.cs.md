@@ -22,7 +22,7 @@ zapnutý modul používat, se nastavuje pomocí
 | [Uchazeči](applicants.md) | Lidé, kteří se přihlásili o volnou parcelu, jejich stav a poznámky výboru. | Ano |
 | [Pracovní hodiny](work-hours.md) | Pracovní směny, přihlášky a docházka, sponzoringy, převody hodin a roční hodnocení povinných hodin. | Ano |
 | [Voda a elektřina](metering.md) | Měřidla, odečty a přehledy spotřeby. Voda a elektřina se zapínají zvlášť. | Ano |
-| [Pojištění](insurance.md) | Pojištění majetku a úrazové pojištění pro každou parcelu a rok, s ročním přehledem. | Ano |
+| [Pojištění](insurance.md) | Vlastní pojištění a balíčky spolku pro každou parcelu, účtované předem s roční fakturou. | Ano |
 | [Finance](finances/index.md) | Roční faktury pro každou parcelu, platby, upomínky, bankovní účty, přijaté faktury a účetnictví. | Ne |
 | [Žádosti o nákup](purchase-requests.md) | Výdaje spolku schválené dvěma členy výboru dřív, než se utratí peníze. | Ano |
 | [Kalendář](calendar.md) | Kalendář spolku, narozeniny, termíny a nepřítomnost výboru, vaše vlastní kalendáře -- každý také jako odebíratelný kalendářový kanál. | Ano |

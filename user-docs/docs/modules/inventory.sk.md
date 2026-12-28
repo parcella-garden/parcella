@@ -1,15 +1,12 @@
 # Inventár {#inventory}
 
-!!! warning "Zatiaľ neaktualizované"
-    Táto stránka opisuje staršiu verziu. Aktuálna je anglická verzia (prepnite jazyk hore).
-
 !!! note "Strojový preklad"
     Táto stránka bola strojovo preložená z angličtiny a zatiaľ nebola skontrolovaná. Ak je niečo nejasné, platí anglická verzia (jazyk prepnete hore).
 
 Inventár je evidencia majetku spolku: všetko, čo spolok vlastní, a
 veci, ktoré členovia vlastnia osobne, ale majú ich na pozemku spolku.
-Položky sú zoskupené do kategórií, ktoré si definujete sami, majú
-nákupnú cenu, aktuálnu hodnotu a cenu za náhradu a dajú sa požičiavať
+Položky sú zoskupené do kategórií, ktoré si definujete sami, uložené na miestach, ktoré si tiež
+definujete sami, majú nákupnú cenu, aktuálnu hodnotu a cenu za náhradu a dajú sa požičiavať
 členom pomocou jednoduchého systému požičania a vrátenia.
 
 !!! info "Kto to môže používať"
@@ -19,9 +16,8 @@ nákupnú cenu, aktuálnu hodnotu a cenu za náhradu a dajú sa požičiavať
 
     - **Čítanie** -- vidieť zoznam položiek, stránky položiek a aktívne
       výpožičky.
-    - **Zápis** -- vytvárať, upravovať a vyraďovať položky, spravovať
-      kategórie, požičiavať položky a označovať ich ako vrátené.
-    - **Mazanie** -- natrvalo mazať položky a kategórie.
+    - **Zápis** -- vytvárať, upravovať a vyraďovať položky, spravovať kategórie a miesta uloženia, požičiavať položky a označovať ich ako vrátené.
+    - **Mazanie** -- natrvalo mazať položky, kategórie a miesta uloženia.
 
     Modul sa zapína prepínačom **Inventár** v časti
     [Zapínanie a vypínanie modulov](../administration/modules.md).
@@ -42,17 +38,19 @@ Karty sú zbalené: kliknutím na záhlavie kategórie ju otvoríš a každá in
 |---|---|
 | **Aktívne výpožičky** | Otvorí [zoznam všetkého, čo je momentálne požičané](#active-loans). |
 | **Spravovať kategórie** | Otvorí [kategórie](#inventory-categories). Zobrazí sa len s oprávnením na zápis. |
+| **Spravovať miesta** | Otvorí [miesta uloženia](#storage-locations). Zobrazí sa len s oprávnením na zápis. |
 | **Nová položka** | Otvorí prázdny [formulár položky](#item-form). Zobrazí sa len s oprávnením na zápis. |
 | **Všetky kategórie** / kategória | Ukáže len položky jednej kategórie. |
+| **Všetky miesta** / miesto | Ukáže len položky z jedného miesta uloženia. Funguje spolu s filtrom kategórií. |
 | **Zahrnúť vyradené položky** | Uvedie aj [vyradené](#retiring-and-deleting) položky, zobrazené sivo s odznakom **Vyradené**. Predvolene vypnuté. |
 
 | Stĺpec | Čo ukazuje |
 |---|---|
 | **Názov** | Položka s odkazom na jej stránku. Odznaky: **Vyradené**, **Na požičanie**. |
 | **Vlastník** | **Vlastníctvo klubu** alebo **Vlastníctvo člena**. |
-| **Uloženie** | Miesto uloženia. |
+| **Uloženie** | [Miesto uloženia](#storage-locations). |
 | **Množstvo** | Pri položkách na požičanie dostupné / vlastnené (napr. **1 / 2**, keď je jeden z dvoch požičaný); inak vlastnené množstvo. |
-| **Hodnota** | Aktuálna hodnota všetkých kusov spolu (hodnota za kus × množstvo), ak bola zadaná. Pri viac ako jednom kuse je výpočet zobrazený pod ňou. |
+| **Hodnota** | Aktuálna hodnota všetkých kusov spolu (hodnota za kus × množstvo): zadaná, inak vypočítaná. Pri viac ako jednom kuse je výpočet zobrazený pod ňou. |
 | Tlačidlo s okom | Otvorí položku. |
 
 ## Stránka položky {#item-page}
@@ -89,10 +87,16 @@ už nie je vo vlastníctve/prevádzke.“
 |---|---|
 | **Dátum nákupu** | Kedy bola kúpená. |
 | **Nákupná cena** | Koľko stála. |
-| **Aktuálna hodnota** | Aktuálny odhad výboru, s „ku dňu“ a dátumom poslednej kontroly, ak bol zadaný. |
+| **Aktuálna hodnota** | Hodnota zadaná výborom, s „ku dňu“ a dátumom poslednej kontroly; ak žiadna zadaná nie je, hodnota vypočítaná z [odpisov](#depreciation), označená „(vypočítané)“. Pod zadanou hodnotou sa ukazuje aj vypočítaná. |
 | **Cena za náhradu** | Koľko by stála náhrada. |
+| **Doba použiteľnosti** | Počet rokov, počas ktorých sa položka odpisuje. Zobrazí sa, len ak je zadaná. |
+| **Ročný odpis** | Nákupná cena ÷ doba použiteľnosti. |
+| **Doterajšie odpisy** | Všetko, čo bolo odpísané od dátumu nákupu dodnes. |
 
-Všetky tri sumy sú za kus. Pri viac ako jednom kuse je vedľa každej sumy zobrazený súčet za všetky kusy.
+Posledné dva riadky sa zobrazia, len keď má položka dobu použiteľnosti,
+nákupnú cenu a dátum nákupu.
+
+Všetky sumy sú za kus. Pri viac ako jednom kuse je vedľa každej sumy zobrazený súčet za všetky kusy.
 
 Prázdne polia ukazujú „-“.
 
@@ -147,7 +151,12 @@ nadpisom **Položka inventára**.
 | **Názov** | Čo je položka. Povinné. |
 | **Kategória** | Jedna z vašich [kategórií](#inventory-categories) alebo **Bez kategórie**. |
 | **Popis** | Voliteľný dlhší popis. |
-| **Miesto uloženia** | Kde je uložená, napr. „Kôlňa na náradie“. |
+| **Miesto uloženia** | Jedno z vašich [miest uloženia](#storage-locations) alebo **Žiadne miesto**. Nezávislé od kategórie. |
+
+Jedna položka má jedno miesto uloženia. Ak sú kusy tej istej veci na rôznych
+miestach -- napríklad dva grily v kôlni na náradie a jeden v klubovni --
+zadajte pre každé miesto jednu položku: „Gril“ s množstvom 2 v kôlni a „Gril“
+s množstvom 1 v klubovni. Obe môžu byť v tej istej kategórii.
 
 ### Vlastníctvo {#ownership}
 
@@ -159,19 +168,32 @@ nadpisom **Položka inventára**.
 
 ### Financie {#financials_1}
 
-Aktuálna hodnota sa zadáva ručne vždy, keď ju niekto skontroluje.
-Parcella nič automaticky neodpisuje.
+Všetky sumy sú za kus; súčty sa počítajú z množstva.
 
 | Pole | Čo robí |
 |---|---|
 | **Dátum nákupu** | Voliteľné. |
 | **Nákupná cena** | Voliteľné. |
-| **Aktuálna hodnota** | Voliteľné. Váš aktuálny najlepší odhad. |
+| **Aktuálna hodnota** | Voliteľné. Nechajte prázdne, ak chcete použiť vypočítanú hodnotu (pozri nižšie); zadaná hodnota má prednosť, kým pole nevymažete. |
 | **Cena za náhradu** | Voliteľné. |
-| **Hodnota naposledy skontrolovaná** | Voliteľný dátum, aby každý videl, aká aktuálna je aktuálna hodnota. |
+| **Hodnota naposledy skontrolovaná** | Voliteľný dátum, aby každý videl, aká aktuálna je zadaná hodnota. |
+| **Doba použiteľnosti (roky)** | Voliteľné, 1 až 200. Zapne [odpisy](#depreciation). |
 
 Sumy sú len čísla: `5`, `2,50` alebo `2.50`. Text, symbol meny alebo
 záporná suma sa odmietne s hlásením.
+
+#### Odpisy {#depreciation}
+
+So zadanou dobou použiteľnosti, nákupnou cenou a dátumom nákupu odpisuje
+Parcella nákupnú cenu rovnomerne počas celej doby použiteľnosti (lineárne
+odpisy). Príklad: plotové dielce kúpené po 500 za kus s dobou použiteľnosti
+50 rokov strácajú 10 na kus a rok. Aktuálna hodnota je nákupná cena mínus
+doterajšie odpisy a nikdy neklesne pod 0.
+
+Ako sa počíta rok obstarania, závisí od daňového práva alebo účtovníctva,
+preto je to nastavenie spolku: **Odpisy: ako sa počíta rok obstarania** v
+časti [Nastavenia → Inventár](../administration/settings.md#inventory).
+Aktuálny mesiac alebo rok sa počíta ako odpísaný.
 
 ### Požičiavanie {#lending}
 
@@ -221,6 +243,31 @@ Potrebuje oprávnenie na zápis. **Späť** vás vráti do zoznamu.
 Na tejto stránke sa kategórie nedajú premenovať. Ak chcete niektorú
 premenovať, vytvorte novú kategóriu, presuňte do nej položky ich
 úpravou a starú zmažte.
+
+## Miesta uloženia {#storage-locations}
+
+![Miesta uloženia](../assets/screenshots/inventory/locations.png)
+
+**Spravovať miesta** v zozname inventára otvorí túto stránku. Potrebuje
+oprávnenie na zápis. **Späť** vás vráti do zoznamu. Miesta uloženia fungujú
+ako kategórie, ale nezávisle od nich: položka má kategóriu *aj* miesto.
+
+| Pole / tlačidlo | Čo robí |
+|---|---|
+| Názov (napr. „kôlňa na náradie, pivnica klubovne“) | Názov nového miesta. Povinný; nesmie ešte existovať („Miesto s týmto názvom už existuje.“). |
+| **Voliteľný popis** | Krátky popis, napr. kde je kľúč. |
+| **Pridať** | Vytvorí miesto. |
+| Stĺpce **Názov**, **Popis** | Existujúce miesta. |
+| Tlačidlo s košom | Po potvrdení miesto zmaže. Jeho položky sa **nezmažú** -- len nebudú mať žiadne miesto. Potrebuje oprávnenie na mazanie. |
+
+Miesta sa na tejto stránke nedajú premenovať, rovnako ako kategórie.
+
+!!! note "Prechod zo staršej verzie"
+    Pred verziou 7.4 bolo miesto uloženia voľným textom pri každej položke.
+    Aktualizácia urobí z každého odlišného textu miesto uloženia na tejto
+    stránke a položky k nemu priradí. Z textov, ktoré sa líšili len nepatrne
+    („Kôlňa“ a „kôlňa“), vzniknú dve miesta: presuňte položky do jedného z
+    nich a druhé zmažte.
 
 ## Aktívne výpožičky {#active-loans}
 

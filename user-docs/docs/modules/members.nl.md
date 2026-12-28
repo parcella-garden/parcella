@@ -1,8 +1,5 @@
 # Leden {#members}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (taal wisselt u bovenaan).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -35,6 +32,12 @@ Open **Leden** in het hoofdmenu. De lijst toont de actieve leden,
 gesorteerd op achternaam en daarna voornaam. Onderaan staat hoeveel
 leden de lijst nu bevat.
 
+Een lange lijst is verdeeld in pagina's van 100 leden. Onder de tabel gaat u
+met **Vorige** en **Volgende** van pagina naar pagina, „Pagina 2 van 17“ zegt
+waar u bent, en „101–200 van 1612“ welke leden u ziet. De zoekopdracht en de
+filters blijven staan terwijl u bladert. Gaat u van een ledenpagina terug met
+**Terug**, dan komt u op de pagina van de lijst waar dat lid staat.
+
 ### Knoppen bovenaan {#buttons-at-the-top}
 
 | Knop | Wat het doet |
@@ -55,6 +58,7 @@ leden de lijst nu bevat.
 | **Alleen bevestigd actief** | Toont alleen actieve leden die een datum **Lid sinds** hebben. Leden zonder begindatum (getoond als *in afwachting*) vallen weg. |
 | **Alleen met e-mailtoestemming = ja** | Toont alleen leden die **Mag informatie per e-mail ontvangen** hebben aangevinkt. |
 | Tagkeuzelijst (**Alle tags**) | Toont alleen leden met de gekozen tag. De keuzelijst verschijnt zodra er minstens één tag bestaat. U kunt op één tag tegelijk filteren. |
+| **– eigen veld –** | Alleen zichtbaar zodra er een [eigen veld](../administration/custom-fields.md) bestaat. Kies een veld en daarnaast wat u zoekt: **ja**/**nee** voor een ja/nee-veld of groep, **ingevuld**/**leeg** voor de andere typen, een van de keuzes, of een tekst die in het veld moet staan. Werkt samen met alle andere filters, dus ook **Alle … resultaten van het filter selecteren**, de export en **Selectie aanschrijven** gebruiken het. |
 | **Zoeken** | Past de zoektekst toe. De vinkjes en de tagkeuzelijst werken zodra u ze wijzigt. |
 | **Resetten** | Wist alle filters. Alleen zichtbaar zolang er een filter actief is. |
 
@@ -95,22 +99,25 @@ toestaat en daarvan 12 aanvinken.
 
 | Knop | Wat het doet |
 |---|---|
-| **Alles selecteren** | Vinkt elk lid in de huidige lijst aan. |
+| **Alles selecteren** | Vinkt elk lid op de huidige pagina aan. |
+| **Alle *N* resultaten van het filter selecteren** | Alleen zichtbaar als de lijst meer dan één pagina heeft, nadat u op **Alles selecteren** hebt geklikt. Selecteert elk lid dat het filter vindt, op alle pagina's. De teller toont dan „Alle *N* geselecteerd“. |
 | **Niets selecteren** | Wist alle vinkjes. |
 | ***N* geselecteerd** | Telt de aangevinkte leden. |
 | **Selectie exporteren** | Downloadt een CSV-bestand met alleen de aangevinkte leden. Uitgeschakeld tot u iemand aanvinkt. |
 | **Selectie aanschrijven** | Start een nieuwe mededeling aan alleen de aangevinkte leden. Alleen zichtbaar als de module **Mededelingen** aan staat, en alleen voor bestuursleden en beheerders. |
 
-!!! warning "Vinkjes verdwijnen als u het filter wijzigt"
+!!! warning "Vinkjes verdwijnen als u het filter of de pagina wijzigt"
     Een wijziging van de zoekopdracht, een vinkje of de tagkeuzelijst
-    laadt de pagina opnieuw, en uw vinkjes zijn weg. Stel eerst het
-    filter in, vink daarna aan.
+    laadt de pagina opnieuw, en uw vinkjes zijn weg. Dat gebeurt ook als u naar
+    een andere pagina gaat. Stel eerst het filter in, vink daarna aan. Bij een
+    grote groep verfijnt u het filter (of geeft u de leden een tag en filtert
+    u daarop) en gebruikt u **Alle *N* resultaten van het filter selecteren**
+    in plaats van rij voor rij aan te vinken.
 
 Volgt u de link naar de ledenlijst vanuit een mededeling die aan
 gekozen leden is verstuurd, dan toont de lijst alleen die leden, met de
 melding „Alleen de *N* geselecteerde leden worden getoond.“ Klik op
-**Hele lijst tonen** om terug te gaan naar de gewone lijst. U kunt tot
-2.000 leden tegelijk kiezen.
+**Hele lijst tonen** om terug te gaan naar de gewone lijst.
 
 ### CSV-export {#csv-export}
 
@@ -129,6 +136,10 @@ Parzellen, Notizen, Tags.
 - Tags worden geëxporteerd met de naam die u hebt getypt, niet met een
   vertaling.
 - Of een lid geen verjaardagscadeaus wil, wordt niet geëxporteerd.
+
+Daarna volgt één kolom per [eigen veld](../administration/custom-fields.md),
+met de naam ervan als kop (een veld in een groep als „Groep: Veld“); ja/nee
+als „Ja“ of „Nein“.
 
 !!! tip
     De export komt altijd overeen met wat op het scherm staat. Om elk
@@ -184,6 +195,12 @@ staat. Boven elke kolom staat een keuzelijst.
 | Keuzelijst per kolom | Kies het Parcella-veld waar deze kolom bij hoort: **Voornaam**, **Achternaam**, **Straat**, **Postcode**, **Plaats**, **Geboortedatum**, **IBAN**, **Lid sinds**, **Lid tot**, **E-mailmeldingen**, **E-mailadressen**, **Telefoonnummers**, **Notities** -- of **— Negeren —** om de kolom over te slaan. Parcella kiest alvast een veld als het de kop herkent (in het Engels of Duits, bijv. „Nachname“ of „Last name“). |
 | **Importeren** | Importeert de rijen en brengt u terug naar de ledenlijst. **Voornaam** en **Achternaam** moeten elk aan een kolom gekoppeld zijn, anders krijgt u „Koppel eerst zowel voornaam als achternaam voordat u importeert.“ |
 | **Terug** | Terug naar de ledenlijst zonder iets te importeren. |
+
+Ook uw [eigen velden](../administration/custom-fields.md) staan in de
+keuzelijsten; een kolom met de naam of sleutel van een veld als kop is al
+gekozen. Alleen ingevulde cellen wijzigen een waarde; een ingevuld veld van
+een groep vinkt de groep aan, en „Nein“ in de kolom van een groep wist de
+velden ervan.
 
 ### Wat er bij het importeren gebeurt {#what-happens-on-import}
 
@@ -243,7 +260,7 @@ e-mailadressen, tags en percelen toevoegen.
 |---|---|
 | **Bewerken** | Opent het [bewerkformulier](#new-member-and-edit-member). Vraagt schrijfrecht. |
 | **Vorige** / **Volgende** | Springt naar het vorige of volgende lid *in de lijst waar u vandaan kwam*, met hetzelfde filter. U kunt ook ++ctrl+left++ en ++ctrl+right++ gebruiken (niet terwijl u in een veld typt). Op een Mac kan het systeem deze toetsen gebruiken om tussen bureaubladen te wisselen. |
-| **Terug** | Terug naar de ledenlijst, met uw filter. |
+| **Terug** | Terug naar de ledenlijst, met uw filter, op de pagina waar dit lid staat. |
 
 ### Hoofdgegevens {#master-data}
 
@@ -265,6 +282,13 @@ zien.
 
 Een tag bij een lid weghalen laat geen historie achter: tags zijn labels
 om mensen terug te vinden, geen verenigingsadministratie.
+
+### Verdere gegevens {#further-details}
+
+Alleen zichtbaar zodra er [eigen velden](../administration/custom-fields.md)
+bestaan: de eigen velden die bij dit lid een waarde hebben. Een groep staat er
+alleen als die is aangevinkt, met de velden eronder. De waarden wijzigt u in
+het ledenformulier.
 
 ### Telefoonnummers en e-mailadressen {#phone-numbers-and-email-addresses}
 
@@ -402,6 +426,15 @@ hierheen.
 |---|---|
 | Tagvinkjes | Eén vinkje per bestaande tag. Vink aan of uit om de tag toe te voegen of weg te halen. Alleen zichtbaar als er tags bestaan. |
 | **Nieuwe tags, gescheiden door komma's** | Typ nieuwe tags, gescheiden door komma's, bijv. „waterverantwoordelijke, hagenteam“. Een bestaande naam wordt hergebruikt. |
+
+### Verdere gegevens {#further-details_1}
+
+Alleen zichtbaar zodra er [eigen velden](../administration/custom-fields.md)
+bestaan. Elk veld staat er met naam, eenheid en hulptekst; velden met een *
+zijn verplicht. Een groep aanvinken toont de velden ervan; uitvinken wist ze
+bij het opslaan. Past een waarde niet (bijv. tekst in een getalveld), dan
+wordt het opslaan geweigerd met een melding die het veld noemt, en wordt er
+niets opgeslagen.
 
 ### Opslaan {#saving}
 

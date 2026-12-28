@@ -1,8 +1,5 @@
 # Nastavení spolku {#club-settings}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší verzi. Aktuální je anglická verze (přepněte jazyk nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
@@ -109,6 +106,12 @@ Má význam, jen když používáte modul [Uchazeči](../modules/applicants.md).
 | Pole | Co dělá |
 |---|---|
 | **Uchovávat záznamy protokolu e-mailů (dny)** | Jak dlouho [Protokol e-mailů](email-log.md) uchovává své záznamy. Starší se automaticky mažou, protože adresy příjemců jsou osobní údaje. Výchozí 90 dní, možné 1 až 3650. |
+
+## Inventář {#inventory}
+
+| Pole | Použití |
+|---|---|
+| **Odpisy: jak se počítá rok pořízení** | Pro [předměty s dobou použitelnosti](../modules/inventory.md#depreciation). **Měsíčně, poměrně od měsíce pořízení** (výchozí; např. německé daňové právo) počítá každý měsíc od měsíce pořízení. **Celé roky od data nákupu** odepíše rok při každém výročí. **Celý rok za rok pořízení** a **Půl roku za rok pořízení** počítají kalendářní roky. Změna přepočítá všechny předměty; ručně zadané hodnoty zůstanou. |
 
 ## Údaje spolku {#club-data}
 

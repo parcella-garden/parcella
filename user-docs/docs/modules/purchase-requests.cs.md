@@ -1,8 +1,5 @@
 # Žádosti o nákup {#purchase-requests}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší stav. Anglická verze je aktuální (jazyk přepneš nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
@@ -17,6 +14,9 @@ stránce.
       **Čtení** pro **Žádosti o nákup** (viz [Skupiny](../administration/groups.md)).
     - **Vytvářet žádosti a měnit dodavatele:** **Zápis** pro **Žádosti o
       nákup**.
+    - **Upravit nebo stáhnout žádost:** **Zápis**, a navíc musíte být
+      žadatel nebo osoba, která žádost zadala -- členové výboru a
+      administrátoři mohou upravit nebo stáhnout každou otevřenou žádost.
     - **Schvalovat nebo zamítat:** jen členové výboru a administrátoři,
       nebo uživatelé ve skupině s plným přístupem. Běžné oprávnění
       **Zápis** nestačí.
@@ -42,11 +42,14 @@ Tato pravidla platí vždy, ať aplikaci používá kdokoli:
    počítá se na stranu žadatele a nemůže sám dát jedno ze dvou
    schválení.
 4. **Stačí jedno zamítnutí.** Kterýkoli člen výboru může otevřenou
-   žádost zamítnout s uvedením důvodu. Svou vlastní žádost může zamítnout
-   i žadatel -- například aby ji stáhl.
-5. Jakmile je žádost **Schválená** nebo **Zamítnutá**, je to konečné.
-   Další schválení ani zamítnutí už nejsou možná a žádost nelze znovu
-   otevřít.
+   žádost zamítnout s uvedením důvodu.
+5. **Změna žádosti zruší její schválení.** Pokud se otevřená žádost
+   [upraví](#edit-or-withdraw-a-request) a její obsah se skutečně změní,
+   všechna schválení se odstraní a žádost znovu potřebuje dvě -- schválení
+   platí jen pro to, co člen výboru viděl.
+6. Jakmile je žádost **Schválená**, **Zamítnutá** nebo **Stažena**, je to
+   konečné. Další schválení, zamítnutí ani úpravy už nejsou možné a žádost
+   nelze znovu otevřít.
 
 !!! note "Poznámka"
     Schválení a zamítnutí neposílají e-maily. Posílají je jen nové
@@ -61,12 +64,12 @@ Tato pravidla platí vždy, ať aplikaci používá kdokoli:
 | Pole / tlačítko | Co dělá |
 |---|---|
 | **Nová žádost o nákup** | Otevře [formulář](#new-purchase-request). Zobrazí se jen s oprávněním k zápisu. |
-| **Otevřené** / **Schválené** / **Zamítnuté** / **Vše** | Ukáže jen žádosti v daném stavu, nebo všechny. Při příchodu na stránku je vybráno **Otevřené**. |
+| **Otevřené** / **Schválené** / **Zamítnuté** / **Stažené** / **Vše** | Ukáže jen žádosti v daném stavu, nebo všechny. Při příchodu na stránku je vybráno **Otevřené**. |
 | **Název** | Co se má koupit; odkazuje na žádost. |
 | **Žadatel** | Jméno žadatele. U žádosti zadané za někoho jiného zadané jméno (nebo jeho e-mailová adresa, pokud jméno nebylo uvedeno). |
 | **Odhadované náklady** | Odhadované náklady, nebo „–“, pokud nebyly zadány. |
 | **Schválení** | U otevřených žádostí, kolik ze dvou požadovaných schválení existuje, např. **1 / 2**. „–“ u uzavřených žádostí. |
-| **Stav** | **Otevřená**, **Schválená** nebo **Zamítnutá**. |
+| **Stav** | **Otevřená**, **Schválená**, **Zamítnutá** nebo **Stažena**. |
 | Tlačítko s okem | Otevře žádost. |
 
 ## Nová žádost o nákup {#new-purchase-request}
@@ -125,6 +128,17 @@ Pod údaji ukazuje uzavřená žádost pruh:
 
 - **Schválená** -- s datem a časem druhého schválení.
 - **Zamítnutá** -- s tím, kdo ji zamítl, kdy a z jakého důvodu.
+- **Stažena** -- s tím, kdo ji stáhl a kdy.
+
+### Úprava nebo stažení žádosti {#edit-or-withdraw-a-request}
+
+Dokud je žádost **Otevřená**, vidí žadatel, osoba, která ji zadala, a členové
+výboru nahoře na stránce dvě tlačítka:
+
+| Tlačítko | Co dělá |
+|---|---|
+| **Upravit** | Otevře formulář **Upravit žádost o nákup** s názvem, odůvodněním, odkazem a odhadovanými náklady. Změny uložíte tlačítkem **Uložit**. Pokud už žádost má schválení, formulář vás upozorní: uložením skutečné změny se odstraní a žádost znovu potřebuje dvě schválení. Uložením beze změny zůstanou. Žadatel a dodavatel se zde nemění (dodavatel má na stránce žádosti vlastní tlačítko **Uložit**). |
+| **Stáhnout** | Požádá o potvrzení a pak nastaví žádost na **Stažena**. Nic se nesmaže: žádost i její diskuse zůstanou viditelné pod **Stažené** a **Vše**, ale nelze ji schválit, upravit ani znovu otevřít. |
 
 ### Diskuse {#discussion}
 

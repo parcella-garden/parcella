@@ -1,8 +1,5 @@
 # Tableau des tâches {#task-board}
 
-!!! warning "Pas encore mis à jour"
-    Cette page décrit une version antérieure. La version anglaise est à jour (changez de langue en haut).
-
 !!! note "Traduction automatique"
     Cette page a été traduite automatiquement de l'anglais et n'a pas encore été relue. En cas de doute, la version anglaise fait foi (changez de langue en haut de la page).
 
@@ -159,7 +156,7 @@ tableau sans enregistrer.
 | **Étiquettes** | Cochez n'importe quelles [étiquettes de tâches](#task-tags) de l'association. S'il n'en existe encore aucune : **Aucune étiquette définie pour l'instant.** avec un lien vers **Gérer les étiquettes**. Vous ne pouvez pas taper de nouvelles étiquettes ici. |
 | **Liste** | La liste dans laquelle se trouve la carte. Une nouvelle carte va dans la première liste sauf si vous en choisissez une autre ; elle est ajoutée à la fin. |
 | **Terminé** | Marque la carte comme terminée (avec la date et l'heure). Les tâches terminées ne sont jamais affichées en retard. Déplacer une carte dans une liste « terminé » la marque automatiquement comme terminée. Décochez pour la rouvrir. |
-| **Attribuée à** | Cochez un nombre quelconque de personnes. Seuls les comptes utilisateurs actifs sont listés. |
+| **Assignée à** | Cochez un nombre quelconque de personnes. Seuls les comptes utilisateurs actifs sont listés. Chaque personne ajoutée reçoit un e-mail avec un lien vers la carte, sauf si vous vous ajoutez vous-même. |
 | **Créer** / **Enregistrer les modifications** | Enregistre la carte et revient au tableau. |
 | **Supprimer la tâche** | Seulement sur les cartes existantes. Supprime la carte avec ses commentaires après **Supprimer cette tâche ? Cette action est irréversible.** |
 
@@ -186,6 +183,24 @@ description comme une pastille cliquable. Dans les commentaires, les
 liens sont cliquables directement dans le texte. Un lien vers une entrée
 de calendrier ouvre le calendrier et va à l'entrée, tant qu'elle est à
 venir.
+
+### Mentionner quelqu'un {#mentions}
+
+Dans la description et dans un nouveau commentaire, vous pouvez mentionner un
+autre utilisateur : tapez **@** au début d'un mot. Un petit menu liste les
+utilisateurs qui peuvent ouvrir cette carte. Continuez à taper pour affiner,
+puis choisissez avec les flèches et Entrée, ou d'un clic. Le nom est inséré
+dans le texte sous la forme `@Nom`.
+
+Quand vous enregistrez la carte ou ajoutez le commentaire, chaque personne
+nouvellement mentionnée reçoit un e-mail avec le texte et un lien vers la
+carte. Enregistrer de nouveau une description n'envoie pas l'e-mail une
+seconde fois, et vous n'en recevez jamais pour vous être mentionné vous-même.
+Dans les commentaires, les mentions sont mises en évidence.
+
+Les membres d'un groupe qui ne voient que leurs propres cartes ne peuvent être
+mentionnés que sur les cartes qu'ils ont créées ou qui leur sont assignées.
+Pour les associer, assignez-leur la carte.
 
 ### Commentaires {#comments}
 

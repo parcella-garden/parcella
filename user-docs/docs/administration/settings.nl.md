@@ -1,8 +1,5 @@
 # Verenigingsinstellingen {#club-settings}
 
-!!! warning "Nog niet bijgewerkt"
-    Deze pagina beschrijft een oudere versie. De Engelse versie is actueel (wissel bovenaan van taal).
-
 !!! note "Machinevertaling"
     Deze pagina is machinaal vertaald uit het Engels en nog niet nagekeken. Als iets onduidelijk is, geldt de Engelse versie (taal wisselt u bovenaan).
 
@@ -110,6 +107,12 @@ gebruikt.
 | Veld | Wat het doet |
 |---|---|
 | **E-maillogboek bewaren (dagen)** | Hoe lang het [E-maillogboek](email-log.md) zijn regels bewaart. Oudere worden automatisch verwijderd, omdat adressen van ontvangers persoonsgegevens zijn. Standaard 90 dagen, mogelijk 1 tot 3650. |
+
+## Inventaris {#inventory}
+
+| Veld | Gebruikt voor |
+|---|---|
+| **Afschrijving: hoe het aankoopjaar telt** | Voor [voorwerpen met een gebruiksduur](../modules/inventory.md#depreciation). **Maandelijks, naar rato vanaf de aankoopmaand** (standaard; bijv. Duits belastingrecht) telt elke maand vanaf de aankoopmaand. **Volle jaren sinds de aankoopdatum** schrijft bij elke verjaardag een jaar af. **Een vol jaar voor het aankoopjaar** en **Een half jaar voor het aankoopjaar** tellen kalenderjaren. Een wijziging berekent alle voorwerpen opnieuw; met de hand ingevulde waarden blijven staan. |
 
 ## Verenigingsgegevens {#club-data}
 

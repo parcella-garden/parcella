@@ -1,8 +1,5 @@
 # Podpora {#support}
 
-!!! warning "Zatím neaktualizováno"
-    Tato stránka popisuje starší verzi. Aktuální je anglická verze (jazyk přepnete nahoře).
-
 !!! note "Strojový překlad"
     Tato stránka byla strojově přeložena z angličtiny a dosud nebyla zkontrolována. Pokud je něco nejasné, platí anglická verze (jazyk přepnete nahoře).
 
@@ -166,6 +163,22 @@ zprávou „Na nástěnce úkolů zatím nejsou žádné seznamy“.
     Parcella záměrně nemá pole pro odpověď. Klikněte na **Otevřít v
     {helpdesk}** a odpovězte tam; nová zpráva se v Parcelle objeví při
     dalším otevření konverzace.
+
+### Dlouho otevřené žádosti se přesunou na nástěnku úkolů {#long-running-requests}
+
+Pokud to administrátor nastavil (viz
+[Integrace](../administration/integrations.md#support-helpdesk)), stane se z
+otevřené konverzace, která nebyla určitý počet dní aktualizována, sama od
+sebe karta na nástěnce úkolů, jednou. Podle nastavení se pak konverzace v
+helpdesku uzavře, nastaví na čekající, nebo zůstane beze změny.
+
+U FreeScoutu (s vyplněným polem **ID uživatele (agenta)**) dostane konverzace
+také interní poznámku s odkazem na kartu. Platí to i pro karty vytvořené
+ručně. Zákazník tuto poznámku nikdy nevidí.
+
+Na takové kartě otevře **Odpovědět v {helpdesk}** konverzaci v helpdesku. Když
+zákazník odpoví a konverzace je znovu aktivní, dostane karta komentář s touto
+informací a konverzace se znovu objeví v části **Konverzace podpory**.
 
 ## Kontaktní formulář na webu {#the-website-contact-form}
 

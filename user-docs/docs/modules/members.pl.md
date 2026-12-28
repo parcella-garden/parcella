@@ -1,8 +1,5 @@
 # Członkowie {#members}
 
-!!! warning "Jeszcze niezaktualizowane"
-    Ta strona opisuje starszą wersję. Aktualna jest wersja angielska (język zmienisz u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -35,6 +32,13 @@ Otwórz **Członkowie** w menu głównym. Lista pokazuje aktywnych członków,
 posortowanych według nazwiska, a potem imienia. Stopka pokazuje, ilu
 członków jest obecnie na liście.
 
+Długa lista jest podzielona na strony po 100 członków. Pod tabelą
+**Poprzednia** i **Następna** przechodzą między stronami, „Strona 2 z 17”
+mówi, gdzie jesteś, a „101–200 z 1612”, których członków widzisz.
+Wyszukiwanie i filtry zostają ustawione podczas przeglądania stron. Gdy
+wrócisz ze strony członka przyciskiem **Wstecz**, trafisz na stronę listy, na
+której jest ten członek.
+
 ### Przyciski na górze {#buttons-at-the-top}
 
 | Przycisk | Do czego służy |
@@ -55,6 +59,7 @@ członków jest obecnie na liście.
 | **Tylko potwierdzeni aktywni** | Pokazuje tylko aktywnych członków, którzy mają datę **Członek od**. Członkowie bez daty początkowej (pokazywani jako *oczekujący*) są pomijani. |
 | **Tylko ze zgodą na e-mail = tak** | Pokazuje tylko członków, którzy zaznaczyli **Może otrzymywać informacje e-mailem**. |
 | Lista tagów (**Wszystkie tagi**) | Pokazuje tylko członków z wybranym tagiem. Lista pojawia się, gdy istnieje co najmniej jeden tag. Filtrować można po jednym tagu naraz. |
+| **– własne pole –** | Widoczne dopiero, gdy istnieje [własne pole](../administration/custom-fields.md). Wybierz pole; obok wybierasz wtedy, czego szukać: **tak**/**nie** dla pola tak/nie lub grupy, **wypełnione**/**puste** dla pozostałych typów, jedną z opcji albo tekst, który pole ma zawierać. Łączy się ze wszystkimi innymi filtrami, więc korzystają z niego też **Zaznacz wszystkie … pasujące do filtra**, eksport i **Napisz do zaznaczonych**. |
 | **Szukaj** | Stosuje tekst wyszukiwania. Pola wyboru i lista tagów działają, gdy tylko je zmienisz. |
 | **Wyczyść** | Czyści wszystkie filtry. Widoczny tylko, gdy filtr jest aktywny. |
 
@@ -97,21 +102,24 @@ e-mailem, a potem zaznaczyć 12 z nich.
 
 | Przycisk | Do czego służy |
 |---|---|
-| **Zaznacz wszystkich** | Zaznacza każdego członka na bieżącej liście. |
+| **Zaznacz wszystkich** | Zaznacza każdego członka na bieżącej stronie. |
+| **Zaznacz wszystkie *N* pasujące do filtra** | Widoczne tylko, gdy lista ma więcej niż jedną stronę, po kliknięciu **Zaznacz wszystkich**. Wybiera każdego członka znalezionego przez filtr, na wszystkich stronach. Licznik pokazuje wtedy „Zaznaczono wszystkie: *N*”. |
 | **Odznacz wszystkich** | Czyści wszystkie zaznaczenia. |
 | **Zaznaczono: *N*** | Liczy zaznaczonych członków. |
 | **Eksportuj zaznaczonych** | Pobiera plik CSV tylko z zaznaczonymi członkami. Nieaktywny, dopóki nikogo nie zaznaczysz. |
 | **Napisz do zaznaczonych** | Rozpoczyna nowe ogłoszenie tylko do zaznaczonych członków. Widoczny tylko, gdy moduł **Ogłoszenia** jest włączony, i tylko dla członków zarządu i administratorów. |
 
-!!! warning "Zaznaczenia giną przy zmianie filtra"
+!!! warning "Zaznaczenia giną przy zmianie filtra lub strony"
     Zmiana wyszukiwania, pola wyboru lub listy tagów przeładowuje stronę
-    i Twoje zaznaczenia znikają. Najpierw ustaw filtr, potem zaznaczaj.
+    i Twoje zaznaczenia znikają. Tak samo przy przejściu na inną stronę
+    listy. Najpierw ustaw filtr, potem zaznaczaj. Przy dużej grupie zawęź
+    filtr (albo nadaj członkom tag i filtruj po nim) i użyj **Zaznacz
+    wszystkie *N* pasujące do filtra** zamiast zaznaczać wiersz po wierszu.
 
 Gdy przejdziesz za linkiem do listy członków z ogłoszenia wysłanego do
 wybranych członków, lista pokazuje tylko tych członków z notką
 „Wyświetlani są tylko zaznaczeni członkowie (*N*).” Kliknij **Pokaż
-całą listę**, aby wrócić do zwykłej listy. Naraz możesz wybrać do 2000
-członków.
+całą listę**, aby wrócić do zwykłej listy.
 
 ### Eksport CSV {#csv-export}
 
@@ -129,6 +137,10 @@ Parzellen, Notizen, Tags.
   jedną komórkę, rozdzielone średnikami.
 - Tagi są eksportowane z nazwą, którą wpisano, a nie z tłumaczeniem.
 - To, czy członek nie chce prezentów urodzinowych, nie jest eksportowane.
+
+Potem następuje po jednej kolumnie na każde
+[własne pole](../administration/custom-fields.md), z jego nazwą w nagłówku
+(pole w grupie jako „Grupa: Pole”); tak/nie jako „Ja” lub „Nein”.
 
 !!! tip
     Eksport zawsze odpowiada temu, co jest na ekranie. Aby wyeksportować
@@ -185,6 +197,11 @@ widział, co w niej jest. Nad każdą kolumną jest lista rozwijana.
 | Lista rozwijana dla kolumny | Wybierz pole Parcelli, do którego należy ta kolumna: **Imię**, **Nazwisko**, **Ulica**, **Kod pocztowy**, **Miejscowość**, **Data urodzenia**, **IBAN**, **Członek od**, **Członek do**, **Powiadomienia e-mail**, **Adresy e-mail**, **Numery telefonów**, **Notatki** -- albo **— Ignoruj —**, aby pominąć kolumnę. Parcella wybiera pole wstępnie, gdy rozpozna nagłówek (po angielsku lub niemiecku, np. „Nachname” lub „Last name”). |
 | **Importuj** | Importuje wiersze i wraca na listę członków. **Imię** i **Nazwisko** muszą być przypisane do kolumny, inaczej dostajesz „Przed importem przypisz kolumny imienia i nazwiska.” |
 | **Wstecz** | Wraca na listę członków, niczego nie importując. |
+
+Twoje [własne pola](../administration/custom-fields.md) też są na listach
+rozwijanych; kolumna z nazwą lub kluczem pola w nagłówku jest wybrana
+wstępnie. Tylko wypełnione komórki zmieniają wartość; wypełnione pole grupy
+zaznacza grupę, a „Nein” w kolumnie grupy czyści jej pola.
 
 ### Co dzieje się przy imporcie {#what-happens-on-import}
 
@@ -244,7 +261,7 @@ numery telefonów, adresy e-mail, tagi i działki.
 |---|---|
 | **Edytuj** | Otwiera [formularz edycji](#new-member-and-edit-member). Wymaga prawa zapisu. |
 | **Poprzedni** / **Następny** | Przechodzi do poprzedniego lub następnego członka *na liście, z której przyszedłeś*, z tym samym filtrem. Możesz też nacisnąć ++ctrl+left++ i ++ctrl+right++ (nie podczas pisania w polu). Na Macu system może używać tych klawiszy do przełączania biurek. |
-| **Wstecz** | Wraca na listę członków, z Twoim filtrem. |
+| **Wstecz** | Wraca na listę członków, z Twoim filtrem, na stronę listy, na której jest ten członek. |
 
 ### Dane podstawowe {#master-data}
 
@@ -266,6 +283,13 @@ tym tagiem.
 
 Usunięcie tagu z członka nie zostawia wpisu w historii: tagi to
 etykiety do znajdowania osób, a nie dokumentacja stowarzyszenia.
+
+### Dalsze informacje {#further-details}
+
+Widoczne dopiero, gdy istnieją
+[własne pola](../administration/custom-fields.md): te własne pola, które mają
+wartość u tego członka. Grupa pojawia się tylko, gdy jest zaznaczona, a pod
+nią jej pola. Wartości zmieniasz w formularzu członka.
 
 ### Numery telefonów i adresy e-mail {#phone-numbers-and-email-addresses}
 
@@ -402,6 +426,15 @@ faktury działki, faktury za tę działkę trafiają tutaj.
 |---|---|
 | Pola wyboru tagów | Jedno pole wyboru na istniejący tag. Zaznacz lub odznacz, aby go dodać lub usunąć. Widoczne tylko, gdy istnieją tagi. |
 | **Nowe tagi, oddzielone przecinkami** | Wpisz nowe tagi, rozdzielone przecinkami, np. „odpowiedzialny za wodę, zespół żywopłotu”. Istniejąca nazwa jest używana ponownie. |
+
+### Dalsze informacje {#further-details_1}
+
+Widoczne dopiero, gdy istnieją
+[własne pola](../administration/custom-fields.md). Każde pole ma swoją nazwę,
+jednostkę i tekst pomocy; pola oznaczone * są wymagane. Zaznaczenie grupy
+pokazuje jej pola; odznaczenie czyści je przy zapisie. Jeśli wartość nie
+pasuje (np. tekst w polu liczbowym), zapis jest odrzucany z komunikatem
+wymieniającym pole i nic nie zostaje zapisane.
 
 ### Zapisywanie {#saving}
 

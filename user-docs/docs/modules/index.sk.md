@@ -22,7 +22,7 @@ zapnutý modul používať, sa nastavuje pomocou
 | [Uchádzači](applicants.md) | Ľudia, ktorí požiadali o voľnú záhradku, ich stav a poznámky výboru. | Áno |
 | [Pracovné hodiny](work-hours.md) | Pracovné zmeny, prihlášky a dochádzka, sponzorstvá, prevody hodín a ročné hodnotenie povinných hodín. | Áno |
 | [Voda a elektrina](metering.md) | Meradlá, odpočty a prehľady spotreby. Voda a elektrina sa zapínajú samostatne. | Áno |
-| [Poistenie](insurance.md) | Poistenie majetku a úrazové poistenie pre každú parcelu a rok, s ročným prehľadom. | Áno |
+| [Poistenie](insurance.md) | Vlastné poistenia a balíky spolku pre každú parcelu, účtované vopred s ročnou faktúrou. | Áno |
 | [Financie](finances/index.md) | Ročné faktúry za parcely, platby, upomienky, bankové účty, prijaté faktúry a účtovníctvo. | Nie |
 | [Žiadosti o nákup](purchase-requests.md) | Výdavky spolku, ktoré pred minutím peňazí schvália dvaja členovia výboru. | Áno |
 | [Kalendár](calendar.md) | Kalendár spolku, narodeniny, termíny a neprítomnosť výboru, vlastné kalendáre -- každý aj ako odoberateľný kalendárový kanál. | Áno |

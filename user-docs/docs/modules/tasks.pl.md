@@ -1,8 +1,5 @@
 # Tablica zadań {#task-board}
 
-!!! warning "Jeszcze nie zaktualizowano"
-    Ta strona opisuje starszą wersję. Wersja angielska jest aktualna (zmień język u góry).
-
 !!! note "Tłumaczenie maszynowe"
     Ta strona została przetłumaczona maszynowo z języka angielskiego i nie została jeszcze sprawdzona. Jeśli coś jest niejasne, obowiązuje wersja angielska (język zmienisz u góry).
 
@@ -145,7 +142,7 @@ kliknięcie obok) wraca do tablicy bez zapisywania.
 | **Tagi** | Zaznacz dowolne z [tagów zadań](#task-tags) stowarzyszenia. Jeśli jeszcze żadnych nie ma: **Nie zdefiniowano jeszcze tagów.** z linkiem do **Zarządzaj tagami**. Nowych tagów nie można tu wpisywać. |
 | **Lista** | Na której liście jest karta. Nowa karta trafia na pierwszą listę, chyba że wybierzesz inną; jest dodawana na koniec. |
 | **Ukończone** | Oznacza kartę jako ukończoną (z datą i godziną ukończenia). Ukończone zadania nigdy nie są pokazywane jako zaległe. Przeniesienie karty do listy ukończonych automatycznie oznacza ją jako ukończoną. Odznacz, aby ją ponownie otworzyć. |
-| **Przydzielone do** | Zaznacz dowolną liczbę osób. Wymieniane są tylko aktywne konta użytkowników. |
+| **Przypisano do** | Zaznacz dowolną liczbę osób. Wymieniane są tylko aktywne konta użytkowników. Każda dodana osoba dostaje e-mail z linkiem do karty, chyba że dodajesz siebie. |
 | **Utwórz** / **Zapisz zmiany** | Zapisuje kartę i wraca do tablicy. |
 | **Usuń zadanie** | Tylko przy istniejących kartach. Usuwa kartę wraz z komentarzami po **Usunąć to zadanie? Tej operacji nie można cofnąć.** |
 
@@ -169,6 +166,23 @@ Pod opisem wiersz **Linki** pokazuje każdy link z opisu jako klikalną
 etykietę. W komentarzach linki są klikalne bezpośrednio w tekście. Link
 do wpisu w kalendarzu otwiera kalendarz i przewija do wpisu, o ile jest
 on jeszcze przed nami.
+
+### Wspominanie osób {#mentions}
+
+W opisie i w nowym komentarzu możesz oznaczyć innego użytkownika: wpisz
+**@** na początku słowa. Małe menu pokazuje użytkowników, którzy mogą
+otworzyć tę kartę. Pisz dalej, aby zawęzić listę, a potem wybierz strzałkami
+i klawiszem Enter lub kliknięciem. Imię i nazwisko trafia do tekstu jako
+`@Imię`.
+
+Gdy zapiszesz kartę lub dodasz komentarz, każda nowo wspomniana osoba dostaje
+e-mail z tekstem i linkiem do karty. Ponowne zapisanie opisu nie wysyła
+e-maila drugi raz, a za wspomnienie siebie nigdy go nie dostaniesz. W
+komentarzach wspomnienia są wyróżnione.
+
+Członków grupy, którzy widzą tylko własne karty, można wspomnieć tylko na
+kartach, które utworzyli lub do których są przypisani. Aby ich włączyć,
+przypisz ich.
 
 ### Komentarze {#comments}
 
