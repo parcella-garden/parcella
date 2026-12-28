@@ -322,9 +322,9 @@ A selection; the [API reference](https://docs.parcella.org/api/) lists every end
 | GET | `/api/v1/public/parcels` | Public, unauthenticated: parcel list for external CMS forms |
 | POST | `/api/v1/public/work-sessions/signup` | Public signup, requires `X-Parcella-API-Token` header |
 
-Write access (POST/PUT/DELETE) requires the role `admin`, `board`, or
-`treasurer`. Read access is available to all authenticated users
-(including `readonly`).
+The API follows the same permissions as the web interface: admins and the
+board have full access, everyone else gets what their groups grant
+(read, write and delete per module).
 
 ---
 
