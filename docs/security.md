@@ -19,6 +19,8 @@ root rather than opening a public issue.
 | Forgotten passwords | no self-service reset; an admin resets, Parcella generates a one-time password shown once, the user must change it at the next login ([ADR 0109](./ADR/0109-admin-initiated-password-reset.md)) |
 | Login | failure-only throttle per IP and per IP+account ([ADR 0065](./ADR/0065-credential-and-deployment-hardening.md)) |
 | Forged requests | `SameSite=Lax` **plus** a double-submit CSRF token ([ADR 0064](./ADR/0064-csrf-and-security-response-headers.md)) |
+| Settings over the API | writing, and reading more than club master data, needs a system admin, like the admin panel ([ADR 0163](./ADR/0163-settings-api-follows-the-admin-panel.md)) |
+| Request size | capped before anything reads the body, much lower without a login (`app/body_limit.py`) |
 | Response headers | CSP, nosniff, `X-Frame-Options`, referrer policy, HSTS outside development |
 | Untrusted HTML | nh3 (allowlist; bleach until #419), twice: on ingest and again at render (`app/html_sanitizer.py`) |
 | Stored secrets | Fernet, key derived from `SECRET_KEY` (`app/crypto_utils.py`) |
@@ -95,17 +97,17 @@ setting.
   and aren't shared across workers. Behind a proxy they only distinguish
   callers if uvicorn runs with `--proxy-headers` (see
   [operations](./operations.md)).
-- **Sessions can't be revoked.** The session cookie is a stateless
-  signed token: changing a password does not invalidate sessions that
-  are already open, and logging out only clears the cookie on that one
-  browser. Deactivating an account *is* effective immediately (checked
-  on every request). A fix would mean a token version per user, checked
-  on each request.
+- **Logging out ends the session on that browser only.** A password
+  change or an admin reset ends every other session (`session_version`),
+  but a copied cookie survives a plain logout until it expires (8 h, see
+  [ADR 0099](./ADR/0099-security-audit-2026-10.md)). Deactivating an
+  account is effective immediately.
 - **Purchase-request confirmation links still aren't rate limited**
   (`/purchase-requests/confirm/{token}`) -- they do now expire after 30
   days, see item 9 above.
-- **Upload size limits are checked after the body is read**
-  (`app/avatars.py`, `app/routers/announcements.py`).
+- **Per-file upload limits are checked after the body is read**
+  (`app/avatars.py`, `app/routers/announcements.py`). The overall cap in
+  `app/body_limit.py` comes first: 2 MB without a login, 201 MB with one.
 - **`/api/openapi.json` is public.** It exposes the API's shape, not its
   data. (`/api/docs` and `/api/redoc` are gone, ADR 0155.)
 

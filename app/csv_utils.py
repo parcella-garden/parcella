@@ -1,7 +1,8 @@
 """CSV import/export helpers shared across routers.
 
 Also home to the defense against CSV formula injection (see
-docs/security.md): cells that start with `=`, `+`, `-`, or `@` are
+docs/security.md): cells that start with `=`, `+`, `-`, `@`, a tab or a
+carriage return are
 interpreted as formulas by Excel and LibreOffice Calc when the file is
 opened. Any export column that carries user-entered free text needs to
 go through `csv_safe()` before `writer.writerow()`.
@@ -11,7 +12,7 @@ import base64
 import csv
 import io
 
-_FORMULA_TRIGGER_CHARS = ("=", "+", "-", "@")
+_FORMULA_TRIGGER_CHARS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def csv_safe(value) -> str:

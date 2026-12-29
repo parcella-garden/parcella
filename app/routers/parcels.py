@@ -759,7 +759,7 @@ async def parcels_export_csv(
             for z in sorted(p.member_assignments, key=lambda z: (not z.is_invoice_address, z.member.full_name))
         )
         writer.writerow([
-            p.plot_number,
+            csv_safe(p.plot_number),
             str(p.area_sqm).replace(".", ",") if p.area_sqm else "",
             str(p.latitude).replace(".", ",") if p.latitude else "",
             str(p.longitude).replace(".", ",") if p.longitude else "",

@@ -76,7 +76,8 @@ def is_exempt(path: str) -> bool:
 def tokens_match(submitted: str, expected: str) -> bool:
     if not submitted or not expected:
         return False
-    return secrets.compare_digest(submitted, expected)
+    # Bytes: compare_digest raises TypeError on a non-ASCII str.
+    return secrets.compare_digest(submitted.encode(), expected.encode())
 
 
 async def submitted_token(request: Request) -> str:

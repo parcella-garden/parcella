@@ -26,6 +26,7 @@ from app import settings_cache
 from app.nav_order import load_nav_order
 from app.i18n import load_translations, load_current_language, translate, t_for
 from app import csrf
+from app.body_limit import BodyLimitMiddleware
 from app.security_headers import security_headers
 from app.l10n import load_current_region, load_current_currency
 from app.branding import load_branding
@@ -437,6 +438,11 @@ async def private_uploads_blocked(request: Request, call_next):
         if path == _PRIVATE_UPLOADS_PREFIX or path.startswith(_PRIVATE_UPLOADS_PREFIX + "/"):
             return PlainTextResponse("Not Found", status_code=404)
     return await call_next(request)
+
+
+# In front of everything that reads a body (CSRF above, the routes), but
+# inside the security headers so a 413 carries them too.
+app.add_middleware(BodyLimitMiddleware)
 
 
 @app.middleware("http")
