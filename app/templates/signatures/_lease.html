@@ -8,6 +8,7 @@
     <div class="card-header"><i class="bi bi-file-earmark-text me-2"></i>{{ t('signatures.lease.header') }}</div>
     <div class="card-body">
         {% if lease.sent %}<div class="alert alert-success py-2">{{ t('signatures.lease.sent') }}</div>{% endif %}
+        {% if lease.still_open %}<div class="alert alert-info py-2">{{ t('signatures.card.still_open') }}</div>{% endif %}
         {% if lease.error %}<div class="alert alert-danger py-2">{{ t(lease.error) }}</div>{% endif %}
         {% if lease.documents %}
         <form method="post" action="{{ lease_action }}" class="row g-2 align-items-end mb-2">
@@ -48,6 +49,12 @@
             {% for f in r.files or [] %}
             <a href="/signatures/requests/{{ r.id }}/files/{{ loop.index0 }}" class="me-3"><i class="bi bi-file-earmark-pdf me-1"></i>{{ t('signatures.card.file_' ~ f.kind) }}</a>
             {% endfor %}
+            {% if r.status.value == 'SENT' and has_perm(request, 'members_parcels', 'write') and (has_perm(request, 'applicants', 'write') or not r.signers|selectattr('applicant_id')|list) %}
+            <form method="post" action="/signatures/requests/{{ r.id }}/check" class="mt-1">
+                {{ csrf_field() }}
+                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>{{ t('signatures.card.check_status') }}</button>
+            </form>
+            {% endif %}
             {% if r.filing_error %}<div class="text-danger">{{ t('signatures.card.filing_failed', reason=r.filing_error) }}</div>{% endif %}
         </div>
         {% endfor %}

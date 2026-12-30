@@ -33,8 +33,8 @@ and you tick boxes or set **Email consent** by hand, as before.
 
 4. The card now shows the **Webhook address**. In DocuSeal, open
    Settings → Webhooks, add a webhook with that address and tick the
-   event `form.completed` (and, if you like, `form.declined` and
-   `submission.expired`). Copy its **HMAC secret** (it starts with
+   events `form.completed` and `submission.completed` (and, if you like,
+   `form.declined` and `submission.expired`). Copy its **HMAC secret** (it starts with
    `whsec_`) into **Webhook secret** and click **Save**.
 5. Click **Test connection**.
 
@@ -201,6 +201,12 @@ application page, the **Signatures** card:
 DocuSeal emails the document to the person. The prefilled values can
 still be corrected there. The card lists every document sent, with its
 status: **Sent**, **Signed**, **Declined** or **Expired**.
+
+If a document stays on **Sent** although everyone has signed, click
+**Check status**: Parcella asks DocuSeal, updates the status and files the
+signed PDF. The button is on the member's, applicant's or (for a lease)
+plot's page. If you need it often, check the webhook's address, secret and
+events in [Setting it up](#setting-it-up).
 
 ## When it's signed
 

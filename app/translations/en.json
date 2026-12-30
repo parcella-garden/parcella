@@ -4328,6 +4328,8 @@
       "pending_header": "From signed documents",
       "pending_help": "Taken over into the member's data at “Assign a parcel”.",
       "send_again": "Send again",
+      "check_status": "Check status",
+      "still_open": "The signing service says this document is still open: not everyone has signed yet.",
       "choose_board": "Who signs for the board? Choose {count}."
     },
     "status": {
@@ -4361,6 +4363,7 @@
       "document_not_offered": "This document can't be sent to this person.",
       "no_email": "There's no email address to send to.",
       "send_failed": "The signing service didn't accept the document. Check the settings under Integrations → Signatures.",
+      "check_failed": "The signing service couldn't be asked. Check the settings under Integrations → Signatures.",
       "request_not_found": "Signature request not found.",
       "applicant_not_found": "Applicant not found.",
       "difference_not_found": "There's nothing to apply for this field.",
@@ -4423,7 +4426,7 @@
     "providers": {
       "docuseal": {
         "name": "DocuSeal",
-        "desc": "DocuSeal, self-hosted or in the cloud. Use its public address (the one in DocuSeal's emails). Create an API token under Settings → API, and a webhook under Settings → Webhooks (address below, event “form.completed”, and “form.declined” and “submission.expired” if you like).",
+        "desc": "DocuSeal, self-hosted or in the cloud. Use its public address (the one in DocuSeal's emails). Create an API token under Settings → API, and a webhook under Settings → Webhooks (address below, events “form.completed” and “submission.completed”, and “form.declined” and “submission.expired” if you like).",
         "fields": {
           "base_url": "DocuSeal address",
           "api_token": "API token",

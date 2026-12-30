@@ -132,6 +132,15 @@ copy archived when the request ends (`file_in_background`,
 (main signer: values + write-back; completes unless the board signs),
 `submission.completed` -> "completed".
 
+**Missed webhooks (#552).** `submission.completed` only arrives if the admin
+ticked it in DocuSeal, so a board member's `form.completed` ends the request
+too when its `submission.status` is `completed` (`SignatureEvent.all_signed`).
+Only for the board, who signs last: with parallel leaseholders the last
+webhook can overtake another's, whose values would then be lost.
+"Check status" (`POST /signatures/requests/{id}/check`) reads
+`GET /api/submissions/{id}` as the events the webhooks would have sent
+(`submission_events()`) and runs them through `handle_event`.
+
 **Several board members (#550).** `board_signature_2` ... `_9` (and
 `board_date_N`) are further board places, numbered without gaps
 (`M.board_place()`, checked by `master_for()`). `board_signing_email` holds

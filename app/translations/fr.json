@@ -4328,6 +4328,8 @@
       "pending_header": "Issu des documents signés",
       "pending_help": "Repris dans les données du membre lors de « Attribuer une parcelle ».",
       "send_again": "Renvoyer",
+      "check_status": "Vérifier le statut",
+      "still_open": "Selon le service de signature, ce document est encore ouvert : tout le monde n'a pas encore signé.",
       "choose_board": "Qui signe pour le bureau ? Choisissez-en {count}."
     },
     "status": {
@@ -4361,6 +4363,7 @@
       "document_not_offered": "Ce document ne peut pas être envoyé à cette personne.",
       "no_email": "Il n'y a pas d'adresse e-mail à laquelle envoyer.",
       "send_failed": "Le service de signature n'a pas accepté le document. Vérifiez les réglages dans Intégrations → Signatures.",
+      "check_failed": "Le service de signature n'a pas pu être interrogé. Vérifiez les réglages dans Intégrations → Signatures.",
       "request_not_found": "Demande de signature introuvable.",
       "applicant_not_found": "Candidat introuvable.",
       "difference_not_found": "Rien à appliquer pour ce champ.",
@@ -4423,7 +4426,7 @@
     "providers": {
       "docuseal": {
         "name": "DocuSeal",
-        "desc": "DocuSeal, auto-hébergé ou dans le cloud. Utilisez son adresse publique (celle des e-mails de DocuSeal). Créez un jeton API dans Paramètres → API et un webhook dans Paramètres → Webhooks (adresse ci-dessous, événement « form.completed », et si vous le souhaitez « form.declined » et « submission.expired »).",
+        "desc": "DocuSeal, auto-hébergé ou dans le cloud. Utilisez son adresse publique (celle des e-mails de DocuSeal). Créez un jeton API dans Paramètres → API et un webhook dans Paramètres → Webhooks (adresse ci-dessous, événements « form.completed » et « submission.completed », et si vous le souhaitez « form.declined » et « submission.expired »).",
         "fields": {
           "base_url": "Adresse de DocuSeal",
           "api_token": "Jeton API",

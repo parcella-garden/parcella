@@ -16,6 +16,9 @@
         {% if signatures.sent %}
         <div class="alert alert-success py-2">{{ t('signatures.card.sent') }}</div>
         {% endif %}
+        {% if signatures.still_open %}
+        <div class="alert alert-info py-2">{{ t('signatures.card.still_open') }}</div>
+        {% endif %}
         {% if signatures.error %}
         <div class="alert alert-danger py-2">
             {{ t(signatures.error) }}
@@ -81,6 +84,12 @@
                 <div class="text-danger mt-1" style="font-size: 0.85rem;"><i class="bi bi-exclamation-triangle me-1"></i>{{ t('signatures.card.filing_failed', reason=r.filing_error) }}</div>
                 {% endif %}
 
+                {% if r.status.value == 'SENT' and signatures.can_send %}
+                <form method="post" action="/signatures/requests/{{ r.id }}/check" class="mt-1">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>{{ t('signatures.card.check_status') }}</button>
+                </form>
+                {% endif %}
                 {% for d in signatures.differences.get(r.id, []) %}
                 <div class="alert alert-warning py-2 mt-2 mb-0 d-flex justify-content-between align-items-center flex-wrap gap-2" style="font-size: 0.88rem;">
                     <span>{{ t('signatures.card.difference', field=t('signatures.sources.' ~ d.source), current=d.current or '–', returned=d.returned) }}</span>

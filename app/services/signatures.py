@@ -675,11 +675,13 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
     if event.request_id:
         request = await db.scalar(
             select(SignatureRequest).options(*options).where(SignatureRequest.id == event.request_id).with_for_update()
+            .execution_options(populate_existing=True)  # the status as of the lock, not an earlier read
         )
     if request is None and event.submission_id:
         request = await db.scalar(
             select(SignatureRequest).options(*options)
             .where(SignatureRequest.provider_submission_id == event.submission_id).with_for_update()
+            .execution_options(populate_existing=True)
         )
     if request is None or request.status != S.SENT:
         return None, None
@@ -691,10 +693,15 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
             signer.status = request.status
         await db.commit()
         return request, "archive"
-    if event.kind == "signed" and request.parcel_id:
+    if event.kind == "signed" and (event.signer or "").startswith("board"):
+        # The board signs last. "completed" reports the whole too, but only if
+        # the admin ticked that event in the service (issue #552).
+        if not event.all_signed:
+            return None, None
+    elif event.kind == "signed" and request.parcel_id:
         signer = await _lease_signer(db, request, event.signer)
         if signer is None or signer.status != S.SENT:
-            return None, None  # the board's part, or a repeat
+            return None, None  # a repeat
         signer.status, signer.completed_at = S.COMPLETED, _now()
         signer.returned_values = [
             {"field": name, "value": value, "source": source}
@@ -710,8 +717,6 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
             await db.commit()
             return None, None  # others still sign; "completed" reports the whole
     elif event.kind == "signed":
-        if event.signer != "main":
-            return None, None  # the board's part; the whole is reported by "completed"
         if request.returned_values is None:
             # Only mapped fields: the rest (signature images, the signing date)
             # carries no member data, and image values are expiring links.
@@ -738,6 +743,24 @@ async def handle_event(db: AsyncSession, event: SignatureEvent) -> tuple[Optiona
         # A checkbox in a process waits for this signature (issue #282 part 2).
         await tick_signed(db, request.process_field_id, f"✓ {request.document.name}")
     return request, "file"
+
+
+async def check_status(db: AsyncSession, provider: SignatureProvider, request: SignatureRequest) -> Optional[str]:
+    """Asks the service where a request stands and applies what a webhook
+    should have reported. Returns handle_event's action, None if it's still open."""
+    if request.status != S.SENT or not request.provider_submission_id:
+        return None
+    try:
+        events = await provider.submission_events(request.provider_submission_id)
+    except SignatureError as e:
+        raise ServiceError(_ERR + "check_failed", reason=str(e))
+    request_id = request.id
+    for event in events:
+        event.request_id = request_id  # only ever this request, whatever the service says
+        _, action = await handle_event(db, event)
+        if action:
+            return action
+    return None
 
 
 # -- values back into member data ---------------------------------------------------

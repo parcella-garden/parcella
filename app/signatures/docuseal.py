@@ -178,6 +178,13 @@ class DocuSealProvider(SignatureProvider):
         # Bytes: compare_digest raises TypeError on a non-ASCII str.
         return hmac.compare_digest(expected.encode(), signature.encode())
 
+    @staticmethod
+    def _values(submitter: dict) -> Dict[str, str]:
+        return {
+            str(v.get("field")): "" if v.get("value") is None else str(v.get("value"))
+            for v in submitter.get("values") or [] if v.get("field") and not isinstance(v.get("value"), (list, dict))
+        }
+
     def parse_webhook(self, payload: dict) -> Optional[SignatureEvent]:
         event_type = payload.get("event_type")
         data = payload.get("data") or {}
@@ -186,17 +193,14 @@ class DocuSealProvider(SignatureProvider):
             downloads = [("document", d["url"]) for d in data.get("documents") or [] if d.get("url")]
             if data.get("audit_log_url"):
                 downloads.append(("audit_log", data["audit_log_url"]))
-            values = {
-                str(v.get("field")): "" if v.get("value") is None else str(v.get("value"))
-                for v in data.get("values") or [] if v.get("field") and not isinstance(v.get("value"), (list, dict))
-            }
             # Our external_id is the request id; the board's carries "#board".
             request_id, _, signer = (data.get("external_id") or "").partition("#")
             return SignatureEvent(
                 kind="signed" if event_type == "form.completed" else "declined",
                 request_id=request_id or None, signer=signer or "main",
                 submission_id=str(data.get("submission_id") or submission.get("id") or "") or None,
-                values=values if event_type == "form.completed" else {},
+                values=self._values(data) if event_type == "form.completed" else {},
+                all_signed=event_type == "form.completed" and submission.get("status") == "completed",
                 downloads=downloads if event_type == "form.completed" else [],
             )
         if event_type == "submission.completed":
@@ -218,6 +222,21 @@ class DocuSealProvider(SignatureProvider):
                 submission_id=str(data.get("id")) if data.get("id") is not None else None,
             )
         return None
+
+    async def submission_events(self, submission_id: str) -> List[SignatureEvent]:
+        data = self._json(await self._request("GET", f"/api/submissions/{submission_id}"))
+        events = []
+        for s in data.get("submitters") or []:
+            kind = "declined" if s.get("declined_at") else "signed" if s.get("completed_at") else None
+            if kind:
+                request_id, _, signer = (s.get("external_id") or "").partition("#")
+                events.append(SignatureEvent(
+                    kind=kind, request_id=request_id or None, signer=signer or "main", submission_id=submission_id,
+                    values=self._values(s) if kind == "signed" else {},
+                ))
+        if data.get("status") in ("completed", "expired"):
+            events.append(SignatureEvent(kind=data["status"], request_id=None, submission_id=submission_id))
+        return events
 
     # -- files -------------------------------------------------------------------
 

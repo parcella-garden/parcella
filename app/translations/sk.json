@@ -4328,6 +4328,8 @@
       "pending_header": "Z podpísaných dokumentov",
       "pending_help": "Prevezme sa do údajov člena pri „Prideliť parcelu“.",
       "send_again": "Odoslať znova",
+      "check_status": "Skontrolovať stav",
+      "still_open": "Podľa podpisovej služby je dokument stále otvorený: ešte nepodpísali všetci.",
       "choose_board": "Kto podpisuje za výbor? Vyberte: {count}."
     },
     "status": {
@@ -4361,6 +4363,7 @@
       "document_not_offered": "Tento dokument nemožno poslať tejto osobe.",
       "no_email": "Chýba e-mailová adresa na odoslanie.",
       "send_failed": "Podpisová služba dokument neprijala. Skontrolujte nastavenia v Integrácie → Podpisy.",
+      "check_failed": "Podpisovej služby sa nepodarilo opýtať. Skontrolujte nastavenia v Integrácie → Podpisy.",
       "request_not_found": "Žiadosť o podpis sa nenašla.",
       "applicant_not_found": "Uchádzač sa nenašiel.",
       "difference_not_found": "Pre toto pole nie je čo prevziať.",
@@ -4423,7 +4426,7 @@
     "providers": {
       "docuseal": {
         "name": "DocuSeal",
-        "desc": "DocuSeal, na vlastnom serveri alebo v cloude. Použite jeho verejnú adresu (tú z e-mailov DocuSealu). API token vytvorte v Nastavenia → API a webhook v Nastavenia → Webhooks (adresa nižšie, udalosť „form.completed“, prípadne aj „form.declined“ a „submission.expired“).",
+        "desc": "DocuSeal, na vlastnom serveri alebo v cloude. Použite jeho verejnú adresu (tú z e-mailov DocuSealu). API token vytvorte v Nastavenia → API a webhook v Nastavenia → Webhooks (adresa nižšie, udalosti „form.completed“ a „submission.completed“, prípadne aj „form.declined“ a „submission.expired“).",
         "fields": {
           "base_url": "Adresa DocuSealu",
           "api_token": "API token",
