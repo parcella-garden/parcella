@@ -34,6 +34,11 @@ and fields (type, position as page fractions, default, read-only) via
 - **The board** signs from a club setting (`board_signing_email`), after the
   person (DocuSeal order 1). A request completes on `submission.completed`
   (or on the person's signature if the board doesn't sign).
+- **Several board members** (issue #550, 2026-12-30): numbered placeholders
+  (`{{board_signature_2}}`), one signing role each, asked in parallel. The
+  setting lists everyone who may sign; the sender picks per document if there
+  are more than places ("any two of four"). Rejected: always the first n
+  addresses, because it needs an admin whenever someone is away.
 
 Rejected: forms as notes in a top folder of the notes folder (the first
 version, replaced 2026-12-01). It tied the forms to the notes module and

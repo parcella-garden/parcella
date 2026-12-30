@@ -9,7 +9,8 @@ template and places the fields itself (app/services/signatures.py).
 
 Placeholders: `{{first_name}}` ... (see PERSON_KEYS), optionally with a width,
 `{{street:9cm}}`; `{{signature}}`, `{{date}}`; `{{plot_number}}`;
-`{{board_signature}}`, `{{board_date}}`; and the leaseholder slot block
+`{{board_signature}}`, `{{board_date}}`, for further board members numbered
+`{{board_signature_2}}`, `{{board_date_2}}` ...; and the leaseholder slot block
 `{{#leaseholders}} ... {{/leaseholders}}`, repeated `slots` times, hidden in
 the master: Parcella fills the slots it needs at send time, the rest stays
 blank paper.
@@ -31,7 +32,7 @@ from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date")
-BOARD_KEYS = ("board_signature", "board_date")
+BOARD_KEYS = ("board_signature", "board_date")  # + "_2" ... "_9", see board_place()
 PLOT_KEYS = ("plot_number",)
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
 FIELD_TYPES = {"signature": "signature", "board_signature": "signature", "date": "date", "board_date": "date",
@@ -40,8 +41,22 @@ DEFAULT_WIDTH = {"signature": "7cm", "board_signature": "7cm", "date": "3.5cm", 
                  "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm"}
 HEIGHT = {"signature": "2cm", "board_signature": "2cm"}
 
-_PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
+_PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
+_BOARD_KEY = re.compile(r"(board_signature|board_date)(?:_([2-9]))?")
+
+
+def board_place(key: str) -> Optional[int]:
+    """Which board member a placeholder belongs to: 1 for "board_date", 2 for
+    "board_date_2"; None if it isn't the board's."""
+    match = _BOARD_KEY.fullmatch(key)
+    return int(match.group(2) or 1) if match else None
+
+
+def _base(key: str) -> str:
+    """"board_date_2" looks and behaves like "board_date"."""
+    match = _BOARD_KEY.fullmatch(key)
+    return match.group(1) if match else key
 
 EXTRA_CSS = """
 .ph { display: inline-block; height: 1.3em; border-bottom: 0.6pt dotted #9ca3af; vertical-align: bottom; }
@@ -64,12 +79,12 @@ def _tokenize(markdown: str, scope: str, problems: List[str], counter: list) -> 
 
     def replace(match):
         key, width = match.group(1), match.group(2)
-        if key not in ALL_KEYS:
+        if _base(key) not in ALL_KEYS:
             problems.append(f"Unknown placeholder {{{{{key}}}}}")
             return match.group(0)
         counter[0] += 1
         token = f"PHTOKEN{counter[0]}X"
-        tokens[token] = {"key": key, "width": (width or DEFAULT_WIDTH.get(key, "6cm")).replace(" ", ""), "scope": scope}
+        tokens[token] = {"key": key, "width": (width or DEFAULT_WIDTH.get(_base(key), "6cm")).replace(" ", ""), "scope": scope}
         return token
 
     return _PLACEHOLDER.sub(replace, markdown), tokens
@@ -77,7 +92,7 @@ def _tokenize(markdown: str, scope: str, problems: List[str], counter: list) -> 
 
 def _spans(html: str, tokens: dict, suffix: str) -> str:
     for token, info in tokens.items():
-        key = info["key"]
+        key = _base(info["key"])
         kind = "signature" if key in ("signature", "board_signature") else "field"
         span = (f'<span class="ph ph-{kind}" id="ph-{escape(token)}{suffix}" '
                 f'style="width:{escape(info["width"])};height:{HEIGHT.get(key, "1.3em")}"></span>')
@@ -175,7 +190,7 @@ def render_template(
     for token, info in tokens.items():
         position = anchors.get(f"ph-{token}")  # slot tokens already carry their "-<slot>" suffix
         if position:
-            layout.append({"key": info["key"], "type": FIELD_TYPES.get(info["key"], "text"),
+            layout.append({"key": info["key"], "type": FIELD_TYPES.get(_base(info["key"]), "text"),
                            "slot": info.get("slot"), **position})
     for label in labels:
         if label["id"] in anchors:

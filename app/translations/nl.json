@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Maandelijks, naar rato vanaf de aankoopmaand",
       "depreciation_method_anniversary": "Volle jaren sinds de aankoopdatum",
       "depreciation_method_calendar_full": "Een vol jaar voor het aankoopjaar",
-      "depreciation_method_calendar_half": "Een half jaar voor het aankoopjaar"
+      "depreciation_method_calendar_half": "Een half jaar voor het aankoopjaar",
+      "board_signing_email_help": "Scheid meerdere adressen met komma's: zijn er meer adressen dan bestuursplaatsen in het formulier, dan kiest de verzender wie tekent."
     },
     "integrations": {
       "title": "Integraties",
@@ -4326,7 +4327,8 @@
       "ignore": "Negeren",
       "pending_header": "Uit ondertekende documenten",
       "pending_help": "Wordt bij „Perceel toewijzen” in de ledengegevens overgenomen.",
-      "send_again": "Opnieuw versturen"
+      "send_again": "Opnieuw versturen",
+      "choose_board": "Wie tekent namens het bestuur? Kies er {count}."
     },
     "status": {
       "SENT": "Verzonden",
@@ -4382,7 +4384,10 @@
       "template_missing": "Het formulierbestand ontbreekt.",
       "templates_unreachable": "De sjablonenmap in de cloudopslag kan niet worden gelezen.",
       "template_not_markdown": "Upload een Markdown-bestand (.md, UTF-8).",
-      "template_too_large": "Het bestand is te groot (maximaal 1 MB)."
+      "template_too_large": "Het bestand is te groot (maximaal 1 MB).",
+      "too_few_board_emails": "Het formulier heeft meer bestuursplaatsen dan er e-mailadressen van het bestuur zijn (Instellingen → verenigingsgegevens).",
+      "choose_board": "Kies precies zoveel bestuursleden als het formulier bestuursplaatsen heeft.",
+      "board_places": "Nummer de bestuursplaatsen zonder gaten, elk met een eigen handtekening: board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "Er is nog geen .md-bestand. Upload er een in stap 1.",
       "upload_file": "Formulier uploaden (.md)",
       "upload_file_button": "Uploaden",
-      "upload_file_help": "Komt in de sjablonenmap. Een bestand met dezelfde naam wordt vervangen. Sla dit over als het bestand er al staat."
+      "upload_file_help": "Komt in de sjablonenmap. Een bestand met dezelfde naam wordt vervangen. Sla dit over als het bestand er al staat.",
+      "board_places_help": "Als meerdere bestuursleden tekenen, nummer dan hun plaatsen:"
     },
     "lease": {
       "header": "Huurovereenkomst",

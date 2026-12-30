@@ -8,7 +8,7 @@ hint where to set it up -- never a button that can't work.
 """
 import logging
 from datetime import date
-from typing import Optional
+from typing import List, Optional
 from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -72,7 +72,8 @@ async def signature_panel(request: Request, db: AsyncSession, user: Optional[Use
     return {
         "configured": configured,
         "can_send": configured and _perm(request, module, "write"),
-        "documents": await svc.documents_for(db, audience) if configured else [],
+        "documents": (documents := await svc.documents_for(db, audience) if configured else []),
+        "board": await svc.board_choice(db, documents),
         "requests": requests,
         "differences": {r.id: svc.differences(member, r) for r in requests} if member else {},
         # Leases this person signs (issue #282 part 3): their own row of each.
@@ -118,22 +119,25 @@ async def _send(db: AsyncSession, user: User, base: str, document_id: str, **sub
 
 @router.post("/members/{member_id}/send")
 async def send_to_member(member_id: str, request: Request, document_id: str = Form(...),
-                         email: str = Form(""), db: AsyncSession = Depends(get_db)):
+                         email: str = Form(""), board_emails: List[str] = Form([]),
+                         db: AsyncSession = Depends(get_db)):
     user = await require_permission(request, db, "members_parcels", "write")
     member = await svc._load_member(db, member_id)
     if member is None:
         raise HTTPException(status_code=404, detail=t_for(request, "members.errors.member_not_found"))
-    return await _send(db, user, f"/members/{member_id}", document_id, member=member, email=email or None)
+    return await _send(db, user, f"/members/{member_id}", document_id, member=member, email=email or None,
+                       board_emails=board_emails)
 
 
 @router.post("/applicants/{applicant_id}/send")
 async def send_to_applicant(applicant_id: str, request: Request, document_id: str = Form(...),
-                            db: AsyncSession = Depends(get_db)):
+                            board_emails: List[str] = Form([]), db: AsyncSession = Depends(get_db)):
     user = await require_permission(request, db, "applicants", "write")
     applicant = await db.get(Applicant, applicant_id)
     if applicant is None:
         raise HTTPException(status_code=404, detail=t_for(request, "signatures.errors.applicant_not_found"))
-    return await _send(db, user, f"/applicants/{applicant_id}", document_id, applicant=applicant)
+    return await _send(db, user, f"/applicants/{applicant_id}", document_id, applicant=applicant,
+                       board_emails=board_emails)
 
 
 async def _request_for(request: Request, db: AsyncSession, request_id: str, level: str):
@@ -206,18 +210,24 @@ async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Opt
     plot's lease requests. None while the module is off or not set up."""
     if not getattr(request.state, "module_flags", {}).get("signatures") or not await svc.is_configured(db):
         return None
-    return {"documents": await svc.lease_documents(db), "requests": await svc.lease_requests_for_parcel(db, parcel_id),
+    documents = await svc.lease_documents(db)
+    # The board's addresses only for those who may send (readers see this card too).
+    can_send = _perm(request, "members_parcels", "write")
+    return {"documents": documents, "board": await svc.board_choice(db, documents if can_send else []),
+            "requests": await svc.lease_requests_for_parcel(db, parcel_id),
             "sent": request.query_params.get("signature_sent") == "1",
             "error": error if (error := request.query_params.get("signature_error") or "").startswith(_ERR) else None}
 
 
-async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str, parcel, people: list):
+async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str, parcel, people: list,
+                      board_emails: List[str]):
     provider = await get_signature_provider(db)
     if provider is None:
         return _back(base, error=ServiceError(_ERR + "not_configured"), anchor="lease")
     try:
         document = await svc.get_document(db, document_id)
-        await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user)
+        await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user,
+                             board_emails=board_emails)
     except ServiceError as e:
         await db.rollback()
         return _back(base, error=e, anchor="lease")
@@ -228,7 +238,7 @@ async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str,
 
 @router.post("/parcels/{parcel_id}/lease")
 async def send_lease_from_plot(parcel_id: str, request: Request, document_id: str = Form(...),
-                               db: AsyncSession = Depends(get_db)):
+                               board_emails: List[str] = Form([]), db: AsyncSession = Depends(get_db)):
     """To the plot's current and upcoming leaseholders (a change to an
     existing tenancy)."""
     user = await require_permission(request, db, "members_parcels", "write")
@@ -237,7 +247,8 @@ async def send_lease_from_plot(parcel_id: str, request: Request, document_id: st
     if parcel is None:
         raise HTTPException(status_code=404, detail="Not found")
     people = [await svc._load_member(db, a.member_id) for a in parcel.member_assignments if not a.is_former]
-    return await _send_lease(db, user, f"/parcels/{parcel_id}", document_id, parcel, [p for p in people if p])
+    return await _send_lease(db, user, f"/parcels/{parcel_id}", document_id, parcel, [p for p in people if p],
+                             board_emails)
 
 
 @router.post("/handover/{applicant_id}/lease")
@@ -263,7 +274,7 @@ async def send_lease_from_handover(applicant_id: str, request: Request, db: Asyn
     except ServiceError as e:
         return _back(base, error=e, anchor="lease")
     return await _send_lease(db, user, base, form.get("document_id") or "", plan.parcel,
-                             [t.applicant for t in plan.incoming])
+                             [t.applicant for t in plan.incoming], form.getlist("board_emails"))
 
 
 # -- processes: a checkbox ticked by a signature (issue #282 part 2) --------------------
@@ -291,6 +302,7 @@ async def process_signature_fields(request: Request, db: AsyncSession, user: Opt
         audience = SignatureAudience.MEMBER if process.member_id else SignatureAudience.APPLICANT
         result[f.id] = {
             "document": document, "request": latest.get(f.id),
+            "board": await svc.board_choice(db, [document]),
             "can_send": may_send and document.offered_to(audience) and not f.value_bool
             and f.stage.position <= process.current_position,
         }
@@ -317,7 +329,8 @@ async def send_from_process(field_id: str, request: Request, db: AsyncSession = 
         subject = {"applicant": await db.get(Applicant, process.applicant_id)}
     else:
         return _back(base, error=ServiceError(_ERR + "no_email"))
-    return await _send(db, user, base, field.signature_document_id, process_field_id=field.id, **subject)
+    return await _send(db, user, base, field.signature_document_id, process_field_id=field.id,
+                       board_emails=(await request.form()).getlist(f"board-{field.id}"), **subject)
 
 
 # -- admin: the documents ----------------------------------------------------------
@@ -391,7 +404,7 @@ async def _render_markdown_document(request: Request, db: AsyncSession, user: Us
         "files_error": files_error, "folder": await svc.templates_folder(db),
         "cloud": storage is not None,
         "audiences": [a.value for a in SignatureAudience], "templates": templates_list or [],
-        "board_email": await svc.board_signing_email(db), "error": error,
+        "board_emails": await svc.board_signing_emails(db), "error": error,
         "saved": request.query_params.get("saved") == "1",
     }, status_code=status_code)
 

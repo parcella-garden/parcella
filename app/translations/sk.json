@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Mesačne, pomerne od mesiaca obstarania",
       "depreciation_method_anniversary": "Celé roky od dátumu nákupu",
       "depreciation_method_calendar_full": "Celý rok za rok obstarania",
-      "depreciation_method_calendar_half": "Pol roka za rok obstarania"
+      "depreciation_method_calendar_half": "Pol roka za rok obstarania",
+      "board_signing_email_help": "Viac adries oddeľte čiarkami: ak je adries viac ako miest pre výbor vo formulári, pri odoslaní sa vyberie, kto podpíše."
     },
     "integrations": {
       "title": "Integrácie",
@@ -4326,7 +4327,8 @@
       "ignore": "Ignorovať",
       "pending_header": "Z podpísaných dokumentov",
       "pending_help": "Prevezme sa do údajov člena pri „Prideliť parcelu“.",
-      "send_again": "Odoslať znova"
+      "send_again": "Odoslať znova",
+      "choose_board": "Kto podpisuje za výbor? Vyberte: {count}."
     },
     "status": {
       "SENT": "Odoslané",
@@ -4382,7 +4384,10 @@
       "template_missing": "Súbor formulára chýba.",
       "templates_unreachable": "Priečinok šablón v cloudovom úložisku sa nedá načítať.",
       "template_not_markdown": "Nahrajte prosím súbor Markdown (.md, UTF-8).",
-      "template_too_large": "Súbor je príliš veľký (max. 1 MB)."
+      "template_too_large": "Súbor je príliš veľký (max. 1 MB).",
+      "too_few_board_emails": "Formulár má viac miest pre výbor, ako je e-mailov výboru (Nastavenia → údaje spolku).",
+      "choose_board": "Vyberte presne toľko členov výboru, koľko má formulár miest pre výbor.",
+      "board_places": "Očíslujte miesta výboru bez medzier, každé s vlastným podpisom: board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "Zatiaľ tu nie je žiadny súbor .md. Nahrajte ho v kroku 1.",
       "upload_file": "Nahrať formulár (.md)",
       "upload_file_button": "Nahrať",
-      "upload_file_help": "Uloží sa do priečinka šablón. Súbor s rovnakým názvom bude nahradený. Ak tam súbor už je, tento krok preskočte."
+      "upload_file_help": "Uloží sa do priečinka šablón. Súbor s rovnakým názvom bude nahradený. Ak tam súbor už je, tento krok preskočte.",
+      "board_places_help": "Ak podpisuje viac členov výboru, očíslujte ich miesta:"
     },
     "lease": {
       "header": "Nájomná zmluva",

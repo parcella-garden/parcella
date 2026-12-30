@@ -1037,3 +1037,93 @@ async def test_handover_lease_download_needs_applicants_read(client, admin_user,
     assert (await client.get(f"/signatures/requests/{request.id}/files/0")).status_code == 403
     # Allowed through; the dummy file just doesn't exist.
     assert (await client.get(f"/signatures/requests/{plot_request.id}/files/0")).status_code == 404
+
+
+# -- several board members on one document (issue #550) ------------------------------------
+
+TWO_BOARD = "\n{{board_date}} {{board_signature}}\n\n{{board_date_2}} {{board_signature_2}}\n"
+
+
+async def _board_addresses(value: str):
+    async with AsyncSessionLocal() as db:
+        await db.merge(ClubSetting(key="board_signing_email", value=value, description="test"))
+        await db.commit()
+
+
+async def test_board_places_must_be_numbered_without_gaps(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    for body, ok in ((TWO_BOARD, True), ("{{board_signature}} {{board_signature_3}}", False),
+                     ("{{board_signature}} {{board_date_2}}", False)):
+        document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n" + body), board_signs="1")
+        page = await client.get(f"/admin/signatures/documents/{document_id}")
+        assert ("without gaps" not in page.text) is ok, body
+
+
+async def test_sender_chooses_which_board_members_sign(client, admin_user, fake_docuseal):
+    await _enable()
+    member_id = await _member()
+    await web_login(client)
+    document_id = await _markdown_document(client, _template_file(CONSENT_MD + TWO_BOARD), board_signs="1")
+    await _upload(client, document_id)
+
+    async def send(*board_emails):
+        response = await client.post(f"/signatures/members/{member_id}/send",
+                                     data={"document_id": document_id, "board_emails": list(board_emails)})
+        return response.headers["location"]
+
+    await _board_addresses("a@example.org")
+    assert "errors.too_few_board_emails" in await send()
+    await _board_addresses("a@example.org, b@example.org; c@example.org")
+    page = await client.get(f"/members/{member_id}")
+    assert "Choose 2." in page.text and 'name="board_emails" value="c@example.org"' in page.text
+    assert "errors.choose_board" in await send("a@example.org")
+    # Only addresses from the setting, never one made up in the form.
+    assert "errors.choose_board" in await send("a@example.org", "evil@example.com")
+    assert not await _requests()
+
+    assert "signature_sent=1" in await send("c@example.org", "a@example.org")
+    configure = next(x for x in fake_docuseal if "configure" in x)
+    assert configure["roles"] == [("Signer", 0), ("Board", 1), ("Board 2", 1)]
+    fields = {f["name"]: (f["role"], f["type"]) for f in configure["fields"]}
+    assert fields["board_signature"] == ("Board", "signature") and fields["board_date"] == ("Board", "date")
+    assert fields["board_signature_2"] == ("Board 2", "signature") and fields["board_date_2"] == ("Board 2", "date")
+    (request,) = await _requests()
+    signers = next(x for x in fake_docuseal if "send_signers" in x)["signers"]
+    assert [(s["email"], s["order"], s["external_id"]) for s in signers[1:]] == [
+        ("a@example.org", 1, f"{request.id}#board"), ("c@example.org", 1, f"{request.id}#board2")]
+
+    # The person and one board member signed: still waiting for the other.
+    for body in (_completed(request.id, {}, submission_id="950"), _completed(f"{request.id}#board2", {}, submission_id="950")):
+        await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))
+    assert (await _requests())[0].status == S.SENT
+
+    # As many addresses as places: nothing to choose.
+    await _board_addresses("a@example.org b@example.org")
+    assert "Who signs for the board?" not in (await client.get(f"/members/{member_id}")).text
+    assert "signature_sent=1" in await send()
+
+
+async def test_lease_and_process_ask_who_signs_for_the_board(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    lease_id = await _lease_document(client)
+    await _board_addresses("a@example.org, b@example.org")
+    parcel_id, member_ids = await _plot_with_tenants(1)
+    assert "Choose 1." in (await client.get(f"/parcels/{parcel_id}")).text
+    url = f"/signatures/parcels/{parcel_id}/lease"
+    response = await client.post(url, data={"document_id": lease_id})
+    assert "errors.choose_board" in response.headers["location"]
+    response = await client.post(url, data={"document_id": lease_id, "board_emails": "b@example.org"})
+    assert "signature_sent=1" in response.headers["location"]
+    async with AsyncSessionLocal() as db:
+        board = (await db.scalars(select(SignatureSigner).where(SignatureSigner.role == SignerRole.BOARD))).all()
+        assert [s.email for s in board] == ["b@example.org"]
+
+    document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n{{board_signature}}\n"), board_signs="1")
+    await _upload(client, document_id)
+    process_id, field_id = await _process(member_ids[0], document_id)
+    page = await client.get(f"/processes/{process_id}")
+    assert f'name="board-{field_id}" value="a@example.org"' in page.text
+    response = await client.post(f"/signatures/process-fields/{field_id}/send", data={f"board-{field_id}": "a@example.org"})
+    assert "signature_sent=1" in response.headers["location"]

@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Monatlich, anteilig ab dem Anschaffungsmonat",
       "depreciation_method_anniversary": "Volle Jahre seit dem Kaufdatum",
       "depreciation_method_calendar_full": "Ein volles Jahr für das Anschaffungsjahr",
-      "depreciation_method_calendar_half": "Ein halbes Jahr für das Anschaffungsjahr"
+      "depreciation_method_calendar_half": "Ein halbes Jahr für das Anschaffungsjahr",
+      "board_signing_email_help": "Mehrere Adressen mit Komma trennen: Gibt es mehr Adressen, als das Formular Vorstandsplätze hat, wird beim Senden ausgewählt, wer unterschreibt."
     },
     "integrations": {
       "title": "Integrationen",
@@ -4326,7 +4327,8 @@
       "ignore": "Ignorieren",
       "pending_header": "Aus unterschriebenen Dokumenten",
       "pending_help": "Wird bei „Parzelle zuweisen“ in die Mitgliedsdaten übernommen.",
-      "send_again": "Erneut senden"
+      "send_again": "Erneut senden",
+      "choose_board": "Wer unterschreibt für den Vorstand? Wähl {count} aus."
     },
     "status": {
       "SENT": "Gesendet",
@@ -4382,7 +4384,10 @@
       "template_missing": "Die Formular-Datei fehlt.",
       "templates_unreachable": "Der Vorlagen-Ordner im Cloud-Speicher kann nicht gelesen werden.",
       "template_not_markdown": "Bitte lade eine Markdown-Datei hoch (.md, UTF-8).",
-      "template_too_large": "Die Datei ist zu groß (höchstens 1 MB)."
+      "template_too_large": "Die Datei ist zu groß (höchstens 1 MB).",
+      "too_few_board_emails": "Das Formular hat mehr Vorstandsplätze, als es Vorstands-E-Mails gibt (Einstellungen → Vereinsdaten).",
+      "choose_board": "Wähl genau so viele Vorstandsmitglieder aus, wie das Formular Vorstandsplätze hat.",
+      "board_places": "Nummerier die Vorstandsplätze lückenlos, jeden mit eigener Unterschrift: board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "Noch keine .md-Datei vorhanden. Lade in Schritt 1 eine hoch.",
       "upload_file": "Formular hochladen (.md)",
       "upload_file_button": "Hochladen",
-      "upload_file_help": "Landet im Vorlagen-Ordner. Eine Datei mit gleichem Namen wird ersetzt. Überspring das, wenn die Datei schon dort liegt."
+      "upload_file_help": "Landet im Vorlagen-Ordner. Eine Datei mit gleichem Namen wird ersetzt. Überspring das, wenn die Datei schon dort liegt.",
+      "board_places_help": "Unterschreiben mehrere Vorstandsmitglieder, nummerier ihre Plätze:"
     },
     "lease": {
       "header": "Pachtvertrag",

@@ -44,6 +44,7 @@
                 </select>
             </div>
             {% endif %}
+            {% with board = signatures.board %}{% include "signatures/_board_choice.html" %}{% endwith %}
             <div class="col-sm-auto">
                 <button type="submit" class="btn btn-sm btn-primary" {% if not signatures.emails %}disabled{% endif %}>
                     <i class="bi bi-send me-1"></i>{{ t('signatures.card.send') }}

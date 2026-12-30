@@ -132,6 +132,16 @@ copy archived when the request ends (`file_in_background`,
 (main signer: values + write-back; completes unless the board signs),
 `submission.completed` -> "completed".
 
+**Several board members (#550).** `board_signature_2` ... `_9` (and
+`board_date_N`) are further board places, numbered without gaps
+(`M.board_place()`, checked by `master_for()`). `board_signing_email` holds
+one or more addresses; `board_signers()` picks who signs, only ever from that
+setting: all of them if there are as many as places, else exactly the ones
+the sender ticked (`signatures/_board_choice.html`, field `board_emails`, in a
+process `board-<field id>`). Roles `Board`, `Board 2` ..., all order 1,
+`external_id` `<request>#board`, `#board2` ...; the request completes on
+`submission.completed` as before.
+
 ## Leases (#282 part 3)
 
 A MARKDOWN document of kind LEASE has a `{{#leaseholders}}` block; the
@@ -151,6 +161,8 @@ handover) and the plot page (`/signatures/parcels/{id}/lease`).
 
 ## Known gaps
 
+- Parcella doesn't show which board members have signed already: a lease
+  lists them, but only leaseholders' status is updated.
 - Hand-built templates (source TEMPLATE) still have one signer.
 - No reminders from Parcella (DocuSeal CE has none either); a request
   stays SENT until signed, declined or expired.

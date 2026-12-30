@@ -19,6 +19,7 @@
                     {% for d in lease.documents %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
                 </select>
             </div>
+            {% with board = lease.board %}{% include "signatures/_board_choice.html" %}{% endwith %}
             <div class="col-sm-auto">
                 <button type="submit" class="btn btn-sm btn-primary" {% if not lease_people %}disabled{% endif %}>
                     <i class="bi bi-send me-1"></i>{{ t('signatures.lease.send') }}
@@ -40,7 +41,7 @@
             <ul class="list-unstyled mb-1 mt-1">
                 {% for s in r.signers %}
                 {#- An applicant's name only for those who may read applicants (ADR 0091). -#}
-                <li>{% if s.role.value == 'BOARD' %}{{ t('signatures.lease.board') }}{% elif s.applicant_id and not has_perm(request, 'applicants', 'read') %}{{ t('signatures.lease.applicant') }}{% else %}{{ s.name or s.email }}{% endif %}:
+                <li>{% if s.role.value == 'BOARD' %}{{ t('signatures.lease.board') }}{% if has_perm(request, 'members_parcels', 'write') %} ({{ s.email }}){% endif %}{% elif s.applicant_id and not has_perm(request, 'applicants', 'read') %}{{ t('signatures.lease.applicant') }}{% else %}{{ s.name or s.email }}{% endif %}:
                     <span class="text-muted">{{ t('signatures.status.' ~ s.status.value) }}</span></li>
                 {% endfor %}
             </ul>

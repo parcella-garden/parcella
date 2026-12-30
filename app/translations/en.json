@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Monthly, pro rata from the month of purchase",
       "depreciation_method_anniversary": "Full years since the purchase date",
       "depreciation_method_calendar_full": "A full year for the year of purchase",
-      "depreciation_method_calendar_half": "Half a year for the year of purchase"
+      "depreciation_method_calendar_half": "Half a year for the year of purchase",
+      "board_signing_email_help": "Several addresses, separated by commas: whoever sends a document chooses who signs, if there are more addresses than the form has board places."
     },
     "integrations": {
       "title": "Integrations",
@@ -4326,7 +4327,8 @@
       "ignore": "Ignore",
       "pending_header": "From signed documents",
       "pending_help": "Taken over into the member's data at “Assign a parcel”.",
-      "send_again": "Send again"
+      "send_again": "Send again",
+      "choose_board": "Who signs for the board? Choose {count}."
     },
     "status": {
       "SENT": "Sent",
@@ -4382,7 +4384,10 @@
       "template_missing": "The form file is missing.",
       "templates_unreachable": "The templates folder in the cloud storage can't be read.",
       "template_not_markdown": "Please upload a Markdown file (.md, UTF-8).",
-      "template_too_large": "The file is too large (1 MB at most)."
+      "template_too_large": "The file is too large (1 MB at most).",
+      "too_few_board_emails": "The form has more board places than there are board email addresses (Settings → club data).",
+      "choose_board": "Choose exactly as many board members as the form has board places.",
+      "board_places": "Number the board's places without gaps, each with its own signature: board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "There's no .md file yet. Upload one in step 1.",
       "upload_file": "Upload a form (.md)",
       "upload_file_button": "Upload",
-      "upload_file_help": "Goes into the templates folder. A file with the same name is replaced. Skip this if the file is already there."
+      "upload_file_help": "Goes into the templates folder. A file with the same name is replaced. Skip this if the file is already there.",
+      "board_places_help": "If several board members sign, number their places:"
     },
     "lease": {
       "header": "Lease",

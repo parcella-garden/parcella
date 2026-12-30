@@ -135,7 +135,8 @@ class SignatureRequest(Base):
         String(36), ForeignKey("process_fields.id", ondelete="SET NULL"), nullable=True, index=True
     )
     # MARKDOWN: the per-sending copy of the master in the signing service
-    # (archived when the request ends), and the board's address if it signs too.
+    # (archived when the request ends), and the board's (first) address if it
+    # signs too; a lease lists every board member in `signers`.
     provider_template_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     board_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     # Set when filing failed (e.g. cloud unreachable): shown to the board.
