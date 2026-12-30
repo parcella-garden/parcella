@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "New form from a Markdown file",
-      "settings_header": "Settings",
+      "settings_header": "Choose the file and save the settings",
       "board_signs": "The board signs too (after the person)",
       "board_signs_help": "The board signs with {email} (Settings → club data).",
       "board_email_missing": "No board email address yet: set it under Settings → club data.",
@@ -4457,8 +4457,10 @@
       "download": "Download the PDF for DocuSeal",
       "version": "version {version}",
       "upload_step": "In DocuSeal, upload the PDF as a new template and leave it as it is: no fields, and don't send it from DocuSeal.",
-      "pick_step": "Back here, choose that template and click Uploaded. Then send the form from a member's or applicant's Signatures card: Parcella copies the template for each person and places the fields on the copy.",
-      "confirm_upload": "Uploaded",
+      "pick_step": "Back here, reload this page, choose that template below and click “I've uploaded it”. Then send the form from a member's or applicant's Signatures card: Parcella copies the template for each person and places the fields on the copy.",
+      "confirm_upload": "I've uploaded it",
+      "template_label": "DocuSeal template (the PDF you uploaded)",
+      "save_first": "Save step 2 first. Steps 3 to 5 then appear here.",
       "add": "Form from a Markdown file",
       "upload_badge": "upload needed",
       "templates_folder_header": "Templates folder",
@@ -4472,11 +4474,11 @@
       "file": "Form file (.md)",
       "choose_file": "Choose a file",
       "file_help_cloud": "The .md files in the folder “{folder}” of your cloud storage. Write the form there in Markdown, with placeholders.",
-      "file_help_local": "No cloud storage is set up, so Parcella keeps the forms itself. Upload the .md file below.",
-      "no_files": "There's no .md file yet. Upload one below.",
+      "file_help_local": "No cloud storage is set up, so Parcella keeps the forms itself. Upload the .md file in step 1.",
+      "no_files": "There's no .md file yet. Upload one in step 1.",
       "upload_file": "Upload a form (.md)",
       "upload_file_button": "Upload",
-      "upload_file_help": "Goes into the templates folder. A file with the same name is replaced."
+      "upload_file_help": "Goes into the templates folder. A file with the same name is replaced. Skip this if the file is already there."
     },
     "lease": {
       "header": "Lease",

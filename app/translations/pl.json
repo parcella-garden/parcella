@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Nowy formularz z pliku Markdown",
-      "settings_header": "Ustawienia",
+      "settings_header": "Wybierz plik i zapisz ustawienia",
       "board_signs": "Zarząd też podpisuje (po osobie)",
       "board_signs_help": "Zarząd podpisuje z {email} (Ustawienia → dane stowarzyszenia).",
       "board_email_missing": "Brak adresu e-mail zarządu: ustaw go w Ustawienia → dane stowarzyszenia.",
@@ -4457,8 +4457,10 @@
       "download": "Pobierz PDF dla DocuSeal",
       "version": "wersja {version}",
       "upload_step": "W DocuSeal prześlij PDF jako nowy szablon i zostaw go bez zmian: bez pól i nie wysyłaj go z DocuSeal.",
-      "pick_step": "Następnie wybierz tutaj ten szablon i kliknij Przesłano. Potem wyślij formularz z karty Podpisy członka lub kandydata: Parcella kopiuje szablon dla każdej osoby i umieszcza pola na kopii.",
-      "confirm_upload": "Przesłano",
+      "pick_step": "Następnie odśwież tę stronę, wybierz poniżej ten szablon i kliknij „PDF został przesłany”. Potem wyślij formularz z karty Podpisy członka lub kandydata: Parcella kopiuje szablon dla każdej osoby i umieszcza pola na kopii.",
+      "confirm_upload": "PDF został przesłany",
+      "template_label": "Szablon DocuSeal (przesłany PDF)",
+      "save_first": "Najpierw zapisz krok 2. Potem pojawią się tu kroki od 3 do 5.",
       "add": "Formularz z pliku Markdown",
       "upload_badge": "trzeba przesłać",
       "templates_folder_header": "Folder szablonów",
@@ -4472,11 +4474,11 @@
       "file": "Plik formularza (.md)",
       "choose_file": "Wybierz plik",
       "file_help_cloud": "Pliki .md w folderze „{folder}” w Twojej chmurze. Napisz tam formularz w Markdown, z symbolami zastępczymi.",
-      "file_help_local": "Nie skonfigurowano chmury, więc Parcella przechowuje formularze sama. Prześlij plik .md poniżej.",
-      "no_files": "Nie ma jeszcze pliku .md. Prześlij go poniżej.",
+      "file_help_local": "Nie skonfigurowano chmury, więc Parcella przechowuje formularze sama. Prześlij plik .md w kroku 1.",
+      "no_files": "Nie ma jeszcze pliku .md. Prześlij go w kroku 1.",
       "upload_file": "Prześlij formularz (.md)",
       "upload_file_button": "Prześlij",
-      "upload_file_help": "Trafia do folderu szablonów. Plik o tej samej nazwie zostanie zastąpiony."
+      "upload_file_help": "Trafia do folderu szablonów. Plik o tej samej nazwie zostanie zastąpiony. Pomiń ten krok, jeśli plik już tam jest."
     },
     "lease": {
       "header": "Umowa dzierżawy",

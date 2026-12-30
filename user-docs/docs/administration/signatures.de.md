@@ -102,16 +102,22 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
 
 3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
-   **Formular aus einer Markdown-Datei**, gib einen Namen, wähl die Datei
-   und speichere. Hak **Der Vorstand unterschreibt mit** an, wenn die Datei
+   **Formular aus einer Markdown-Datei**. Die Seite nummeriert ihre
+   Schritte: Lade die Datei hoch (Schritt 1; überspring ihn, wenn sie schon
+   im Ordner liegt), wähl sie dann aus, gib dem Formular einen Namen und
+   speichere (Schritt 2). Eine gerade hochgeladene Datei ist schon
+   ausgewählt. Hak **Der Vorstand unterschreibt mit** an, wenn die Datei
    `{{board_signature}}` hat; der Vorstand unterschreibt mit der
    **Vorstands-E-Mail (für Unterschriften)** aus den
    [Einstellungen](settings.md).
-4. Unter **Formular für DocuSeal**: **PDF für DocuSeal herunterladen**, in
-   DocuSeal als neue Vorlage hochladen und so lassen: keine Felder, und
+4. Unter **Formular für DocuSeal** (Schritte 3 bis 5 auf der Seite):
+   **PDF für DocuSeal herunterladen**, in DocuSeal als neue Vorlage hochladen und so lassen: keine Felder, und
    nicht aus DocuSeal verschicken (sie hat keine Felder, die Person könnte
-   nichts ausfüllen). Dann diese Vorlage hier wählen und **Hochgeladen**
-   klicken.
+   nichts ausfüllen). Lade danach die Seite in Parcella neu, wähl die
+   Vorlage unter **DocuSeal-Vorlage (das hochgeladene PDF)** und klick auf
+   **Ich habe es hochgeladen**. Diese Liste zeigt die Vorlagen in DocuSeal,
+   nie deine `.md`-Dateien; eine Vorlage, deren Name die Version des PDFs
+   enthält, ist schon ausgewählt.
 5. Verschick es aus Parcella, über die Karte **Unterschriften** eines
    Mitglieds oder Bewerbers. Jede Versendung bekommt ihre eigene Kopie der
    Vorlage mit den Feldern darauf.

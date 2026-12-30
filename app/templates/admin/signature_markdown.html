@@ -18,8 +18,22 @@
 
 <div class="row g-3" style="max-width: 1100px;">
 <div class="col-lg-6">
+<div class="card mb-3">
+    <div class="card-header">1. {{ t('signatures.markdown.upload_file') }}</div>
+    <div class="card-body">
+        <form method="post" action="/admin/signatures/templates/upload" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            {% if document %}<input type="hidden" name="document_id" value="{{ document.id }}">{% endif %}
+            <div class="d-flex gap-2">
+                <input type="file" name="file" id="md-upload" aria-label="{{ t('signatures.markdown.upload_file') }}" class="form-control" accept=".md,text/markdown" required>
+                <button type="submit" class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload me-1"></i>{{ t('signatures.markdown.upload_file_button') }}</button>
+            </div>
+            <div class="form-text">{{ t('signatures.markdown.upload_file_help') }}</div>
+        </form>
+    </div>
+</div>
 <div class="card">
-    <div class="card-header">{{ t('signatures.markdown.settings_header') }}</div>
+    <div class="card-header">2. {{ t('signatures.markdown.settings_header') }}</div>
     <div class="card-body">
         <form method="post" action="/admin/signatures/documents/markdown/save">
             {{ csrf_field() }}
@@ -33,7 +47,7 @@
                 <select name="template_file" id="md-file" class="form-select" required>
                     <option value="">{{ t('signatures.markdown.choose_file') }}</option>
                     {% for f in files %}
-                    <option value="{{ f }}" {% if document and document.template_file == f %}selected{% endif %}>{{ f }}</option>
+                    <option value="{{ f }}" {% if selected_file == f %}selected{% endif %}>{{ f }}</option>
                     {% endfor %}
                 </select>
                 <div class="form-text">{{ t('signatures.markdown.file_help_cloud', folder=folder) if cloud else t('signatures.markdown.file_help_local') }}</div>
@@ -78,43 +92,17 @@
             </div>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ t('signatures.admin.save') }}</button>
         </form>
-        <hr>
-        <form method="post" action="/admin/signatures/templates/upload" enctype="multipart/form-data">
-            {{ csrf_field() }}
-            {% if document %}<input type="hidden" name="document_id" value="{{ document.id }}">{% endif %}
-            <label class="form-label fw-semibold" for="md-upload">{{ t('signatures.markdown.upload_file') }}</label>
-            <div class="d-flex gap-2">
-                <input type="file" name="file" id="md-upload" class="form-control" accept=".md,text/markdown" required>
-                <button type="submit" class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload me-1"></i>{{ t('signatures.markdown.upload_file_button') }}</button>
-            </div>
-            <div class="form-text">{{ t('signatures.markdown.upload_file_help') }}</div>
-        </form>
     </div>
 </div>
 </div>
 
 <div class="col-lg-6">
-<div class="card mb-3">
-    <div class="card-header">{{ t('signatures.markdown.placeholders_header') }}</div>
-    <div class="card-body" style="font-size: 0.88rem;">
-        <p class="mb-2">{{ t('signatures.markdown.placeholders_help') }}</p>
-        <code>{{ '{{' }}first_name{{ '}}' }}</code> <code>{{ '{{' }}last_name{{ '}}' }}</code> <code>{{ '{{' }}full_name{{ '}}' }}</code>
-        <code>{{ '{{' }}email{{ '}}' }}</code> <code>{{ '{{' }}phone{{ '}}' }}</code> <code>{{ '{{' }}date_of_birth{{ '}}' }}</code>
-        <code>{{ '{{' }}street{{ '}}' }}</code> <code>{{ '{{' }}postal_code{{ '}}' }}</code> <code>{{ '{{' }}city{{ '}}' }}</code>
-        <code>{{ '{{' }}signature{{ '}}' }}</code> <code>{{ '{{' }}date{{ '}}' }}</code>
-        <code>{{ '{{' }}board_signature{{ '}}' }}</code> <code>{{ '{{' }}board_date{{ '}}' }}</code>
-        <div class="mt-2">{{ t('signatures.markdown.lease_placeholders') }}
-            <code>{{ '{{' }}plot_number{{ '}}' }}</code>
-            <code>{{ '{{' }}#leaseholders{{ '}}' }} … {{ '{{' }}/leaseholders{{ '}}' }}</code></div>
-        <div class="form-text mt-2">{{ t('signatures.markdown.width_help') }}</div>
-    </div>
-</div>
-
-{% if document %}
-<div class="card" id="master">
+<div class="card mb-3" id="master">
     <div class="card-header">{{ t('signatures.markdown.master_header') }}</div>
     <div class="card-body">
-        {% if master.problems %}
+        {% if not document or selected_file != document.template_file %}
+        <p class="text-muted mb-0">{{ t('signatures.markdown.save_first') }}</p>
+        {% elif master.problems %}
         <div class="alert alert-danger py-2">
             <div class="fw-semibold">{{ t('signatures.markdown.problems') }}</div>
             <ul class="mb-0">{% for p in master.problems %}<li>{{ p }}</li>{% endfor %}</ul>
@@ -138,25 +126,43 @@
             <div style="font-size: 0.88rem;" class="mt-1">{{ t('signatures.markdown.old_version_in_use') }}</div>
             {% endif %}
         </div>
-        <ol class="mb-3" style="font-size: 0.9rem;">
+        <ol start="3" class="mb-3" style="font-size: 0.9rem;">
             <li><a href="/admin/signatures/documents/{{ document.id }}/master.pdf">{{ t('signatures.markdown.download') }}</a>
                 <span class="text-muted">({{ t('signatures.markdown.version', version=master.rendered.fingerprint[:8]) }})</span></li>
             <li>{{ t('signatures.markdown.upload_step') }}</li>
             <li>{{ t('signatures.markdown.pick_step') }}</li>
         </ol>
-        <form method="post" action="/admin/signatures/documents/{{ document.id }}/uploaded" class="d-flex gap-2 flex-wrap">
+        <form method="post" action="/admin/signatures/documents/{{ document.id }}/uploaded">
             {{ csrf_field() }}
             <input type="hidden" name="fingerprint" value="{{ master.rendered.fingerprint[:8] }}">
-            <select name="template_id" class="form-select" style="max-width: 22rem;" required aria-label="{{ t('signatures.admin.template') }}">
+            <label class="form-label fw-semibold" for="md-template">{{ t('signatures.markdown.template_label') }}</label>
+            <div class="d-flex gap-2 flex-wrap">
+            <select name="template_id" class="form-select" style="max-width: 22rem;" required id="md-template">
                 <option value="">{{ t('signatures.admin.choose_template') }}</option>
-                {% for tpl in templates %}<option value="{{ tpl.id }}">{{ tpl.name }}</option>{% endfor %}
+                {% for tpl in templates %}<option value="{{ tpl.id }}" {% if master.rendered.fingerprint[:8] in tpl.name %}selected{% endif %}>{{ tpl.name }}</option>{% endfor %}
             </select>
             <button type="submit" class="btn btn-primary">{{ t('signatures.markdown.confirm_upload') }}</button>
+            </div>
         </form>
         {% endif %}
     </div>
 </div>
-{% endif %}
+
+<div class="card">
+    <div class="card-header">{{ t('signatures.markdown.placeholders_header') }}</div>
+    <div class="card-body" style="font-size: 0.88rem;">
+        <p class="mb-2">{{ t('signatures.markdown.placeholders_help') }}</p>
+        <code>{{ '{{' }}first_name{{ '}}' }}</code> <code>{{ '{{' }}last_name{{ '}}' }}</code> <code>{{ '{{' }}full_name{{ '}}' }}</code>
+        <code>{{ '{{' }}email{{ '}}' }}</code> <code>{{ '{{' }}phone{{ '}}' }}</code> <code>{{ '{{' }}date_of_birth{{ '}}' }}</code>
+        <code>{{ '{{' }}street{{ '}}' }}</code> <code>{{ '{{' }}postal_code{{ '}}' }}</code> <code>{{ '{{' }}city{{ '}}' }}</code>
+        <code>{{ '{{' }}signature{{ '}}' }}</code> <code>{{ '{{' }}date{{ '}}' }}</code>
+        <code>{{ '{{' }}board_signature{{ '}}' }}</code> <code>{{ '{{' }}board_date{{ '}}' }}</code>
+        <div class="mt-2">{{ t('signatures.markdown.lease_placeholders') }}
+            <code>{{ '{{' }}plot_number{{ '}}' }}</code>
+            <code>{{ '{{' }}#leaseholders{{ '}}' }} … {{ '{{' }}/leaseholders{{ '}}' }}</code></div>
+        <div class="form-text mt-2">{{ t('signatures.markdown.width_help') }}</div>
+    </div>
+</div>
 </div>
 </div>
 {% endblock %}

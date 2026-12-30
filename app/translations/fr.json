@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Nouveau formulaire à partir d'un fichier Markdown",
-      "settings_header": "Réglages",
+      "settings_header": "Choisir le fichier et enregistrer les réglages",
       "board_signs": "Le bureau signe aussi (après la personne)",
       "board_signs_help": "Le bureau signe avec {email} (Paramètres → données de l'association).",
       "board_email_missing": "Pas encore d'e-mail du bureau : à définir dans Paramètres → données de l'association.",
@@ -4457,8 +4457,10 @@
       "download": "Télécharger le PDF pour DocuSeal",
       "version": "version {version}",
       "upload_step": "Dans DocuSeal, téléversez le PDF comme nouveau modèle et laissez-le tel quel : aucun champ, et ne l'envoyez pas depuis DocuSeal.",
-      "pick_step": "Revenez ici, choisissez ce modèle et cliquez sur Téléversé. Envoyez ensuite le formulaire depuis la carte Signatures d'un membre ou d'un candidat : Parcella copie le modèle pour chaque personne et place les champs sur la copie.",
-      "confirm_upload": "Téléversé",
+      "pick_step": "Revenez ici, rechargez cette page, choisissez ce modèle ci-dessous et cliquez sur « Je l'ai téléversé ». Envoyez ensuite le formulaire depuis la carte Signatures d'un membre ou d'un candidat : Parcella copie le modèle pour chaque personne et place les champs sur la copie.",
+      "confirm_upload": "Je l'ai téléversé",
+      "template_label": "Modèle DocuSeal (le PDF téléversé)",
+      "save_first": "Enregistrez d'abord l'étape 2. Les étapes 3 à 5 apparaîtront ensuite ici.",
       "add": "Formulaire à partir d'un fichier Markdown",
       "upload_badge": "à téléverser",
       "templates_folder_header": "Dossier des modèles",
@@ -4472,11 +4474,11 @@
       "file": "Fichier du formulaire (.md)",
       "choose_file": "Choisir un fichier",
       "file_help_cloud": "Les fichiers .md du dossier « {folder} » de votre stockage cloud. Rédigez-y le formulaire en Markdown, avec des espaces réservés.",
-      "file_help_local": "Aucun stockage cloud n'est configuré : Parcella conserve donc les formulaires elle-même. Téléversez le fichier .md ci-dessous.",
-      "no_files": "Il n'y a pas encore de fichier .md. Téléversez-en un ci-dessous.",
+      "file_help_local": "Aucun stockage cloud n'est configuré : Parcella conserve donc les formulaires elle-même. Téléversez le fichier .md à l'étape 1.",
+      "no_files": "Il n'y a pas encore de fichier .md. Téléversez-en un à l'étape 1.",
       "upload_file": "Téléverser un formulaire (.md)",
       "upload_file_button": "Téléverser",
-      "upload_file_help": "Va dans le dossier des modèles. Un fichier du même nom est remplacé."
+      "upload_file_help": "Va dans le dossier des modèles. Un fichier du même nom est remplacé. Passez cette étape si le fichier s'y trouve déjà."
     },
     "lease": {
       "header": "Bail",
