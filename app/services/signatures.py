@@ -16,7 +16,7 @@ import unicodedata
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Sequence
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -196,7 +196,7 @@ def prefill_values(document: SignatureDocument, *, member: Optional[Member] = No
 async def send_request(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, user: Optional[User],
     member: Optional[Member] = None, applicant: Optional[Applicant] = None, email: Optional[str] = None,
-    process_field_id: Optional[str] = None,
+    process_field_id: Optional[str] = None, board_emails: Sequence[str] = (),
 ) -> SignatureRequest:
     audience = SignatureAudience.MEMBER if member else SignatureAudience.APPLICANT
     if not document.offered_to(audience):
@@ -211,25 +211,23 @@ async def send_request(
     if not email:
         raise ServiceError(_ERR + "no_email")
 
-    board_email = None
+    board = []
     if document.source == SignatureSource.MARKDOWN:
         if not document.template_id or not document.layout:
             raise ServiceError(_ERR + "not_uploaded")
-        if any(f["key"] in M.BOARD_KEYS for f in document.layout):
-            board_email = await board_signing_email(db)
-            if not board_email:
-                raise ServiceError(_ERR + "no_board_email")
+        board = await board_signers(db, document, board_emails)
 
     request = SignatureRequest(
         document=document, member_id=member.id if member else None,
-        applicant_id=applicant.id if applicant else None, email=email, board_email=board_email,
+        applicant_id=applicant.id if applicant else None, email=email, board_email=board[0] if board else None,
         status=S.SENT, sent_by_id=user.id if user else None, sent_at=_now(), process_field_id=process_field_id,
     )
     db.add(request)
     await db.flush()
     try:
         if document.source == SignatureSource.MARKDOWN:
-            await _send_markdown(db, provider, document, request, name=name, member=member, applicant=applicant)
+            await _send_markdown(db, provider, document, request, name=name, member=member, applicant=applicant,
+                                 board=board)
         else:
             request.provider_submission_id = await provider.send(
                 document.template_id, email=email, name=name, request_id=request.id,
@@ -271,7 +269,7 @@ def _person_value(key: str, person, email: str) -> Optional[str]:
 
 async def send_lease(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, parcel: Parcel,
-    people: list, user: Optional[User],
+    people: list, user: Optional[User], board_emails: Sequence[str] = (),
 ) -> SignatureRequest:
     """One lease for all leaseholders of a plot (members, or applicants at a
     handover), then the board (leasehold law, ADR 0150): a copy of the
@@ -290,14 +288,11 @@ async def send_lease(
         if not email:
             raise ServiceError(_ERR + "no_email")
         emails.append(email)
-    board_email = None
-    if any(f["key"] in M.BOARD_KEYS for f in document.layout):
-        board_email = await board_signing_email(db)
-        if not board_email:
-            raise ServiceError(_ERR + "no_board_email")
+    board = await board_signers(db, document, board_emails)
 
     request = SignatureRequest(
-        document=document, parcel_id=parcel.id, email=emails[0], board_email=board_email, status=S.SENT,
+        document=document, parcel_id=parcel.id, email=emails[0], board_email=board[0] if board else None,
+        status=S.SENT,
         sent_by_id=user.id if user else None, sent_at=_now(),
     )
     for position, (person, email) in enumerate(zip(people, emails), start=1):
@@ -307,8 +302,8 @@ async def send_lease(
             member_id=member.id if member else None, applicant_id=None if member else person.id,
             name=member.full_name if member else F.applicant_value(person, "full_name"),
         ))
-    if board_email:
-        request.signers.append(SignatureSigner(position=0, role=SignerRole.BOARD, email=board_email, status=S.SENT))
+    for address in board:
+        request.signers.append(SignatureSigner(position=0, role=SignerRole.BOARD, email=address, status=S.SENT))
     db.add(request)
     await db.flush()
 
@@ -321,7 +316,7 @@ async def send_lease(
             slot = item.get("slot")
             if slot and slot > len(people):
                 continue  # unused slot: blank paper
-            role = (BOARD_ROLE if item["key"] in M.BOARD_KEYS else f"Leaseholder {slot or 1}")
+            role = _board_role(place) if (place := M.board_place(item["key"])) else f"Leaseholder {slot or 1}"
             if item["key"] == "label":
                 labels[slot] = labels.get(slot, 0) + 1
                 fields.append({"name": f"label {slot}.{labels[slot]}", "role": role, "type": "text", "readonly": True,
@@ -339,14 +334,12 @@ async def send_lease(
                 index = int(role.split(" ")[1])
                 if (value := _person_value(item["key"], people[index - 1], emails[index - 1])):
                     values[index][name] = value
-        roles = [(f"Leaseholder {k}", 0) for k in range(1, len(people) + 1)] + ([(BOARD_ROLE, 1)] if board_email else [])
+        roles = [(f"Leaseholder {k}", 0) for k in range(1, len(people) + 1)] + _board_roles(board)
         await provider.configure_template(request.provider_template_id, roles, fields)
         signers = [{"role": f"Leaseholder {k}", "email": emails[k - 1], "name": request.signers[k - 1].name,
                     "order": 0, "external_id": f"{request.id}#s{k}", "values": values[k]}
                    for k in range(1, len(people) + 1)]
-        if board_email:
-            signers.append({"role": BOARD_ROLE, "email": board_email, "name": None, "order": 1,
-                            "external_id": f"{request.id}#board"})
+        signers += _board_submitters(request, board)
         request.provider_submission_id = await provider.send_signers(request.provider_template_id, signers)
     except SignatureError as e:
         copy = request.provider_template_id
@@ -366,9 +359,58 @@ DEFAULT_TEMPLATES_FOLDER = "Signature templates"
 SIGNER_ROLE, BOARD_ROLE = "Signer", "Board"
 
 
-async def board_signing_email(db: AsyncSession) -> Optional[str]:
+async def board_signing_emails(db: AsyncSession) -> List[str]:
+    """Everyone who may sign for the board: one or more addresses in one setting."""
     value = await db.scalar(select(ClubSetting.value).where(ClubSetting.key == BOARD_EMAIL_SETTING))
-    return (value or "").strip() or None
+    unique = {address.lower(): address for address in re.split(r"[,;\s]+", value or "") if address}
+    return list(unique.values())
+
+
+def board_places(document: SignatureDocument) -> int:
+    """How many board members sign the uploaded version (numbered without
+    gaps, master_for() checks that)."""
+    return max((M.board_place(f["key"]) or 0 for f in document.layout or []), default=0)
+
+
+async def board_signers(db: AsyncSession, document: SignatureDocument, chosen: Sequence[str]) -> List[str]:
+    """The addresses that sign for the board, in the setting's order. Only
+    addresses from the setting count: `chosen` comes from a form."""
+    places = board_places(document)
+    if not places:
+        return []
+    emails = await board_signing_emails(db)
+    if not emails:
+        raise ServiceError(_ERR + "no_board_email")
+    if len(emails) < places:
+        raise ServiceError(_ERR + "too_few_board_emails")
+    if len(emails) > places:
+        emails = [address for address in emails if address in chosen]
+        if len(emails) != places:
+            raise ServiceError(_ERR + "choose_board")
+    return emails
+
+
+async def board_choice(db: AsyncSession, documents: List[SignatureDocument]) -> dict:
+    """For the send forms: the board's addresses, and {document_id: places}
+    for the documents where the sender has to choose among them."""
+    emails = await board_signing_emails(db)
+    return {"emails": emails,
+            "places": {d.id: places for d in documents if 0 < (places := board_places(d)) < len(emails)}}
+
+
+def _board_role(place: int) -> str:
+    return BOARD_ROLE if place == 1 else f"{BOARD_ROLE} {place}"
+
+
+def _board_roles(board: List[str]) -> List[tuple]:
+    return [(_board_role(place), 1) for place in range(1, len(board) + 1)]
+
+
+def _board_submitters(request: SignatureRequest, board: List[str]) -> List[dict]:
+    """All asked at the same time, after the others (order 1)."""
+    return [{"role": _board_role(place), "email": address, "name": None, "order": 1,
+             "external_id": f"{request.id}#board{place if place > 1 else ''}"}
+            for place, address in enumerate(board, start=1)]
 
 
 async def templates_folder(db: AsyncSession) -> str:
@@ -479,7 +521,11 @@ async def master_for(db: AsyncSession, document: SignatureDocument, language: st
         problems.append(translate(_ERR + "no_slots_in_lease", language))
     if document.board_signs and "board_signature" not in keys:
         problems.append(translate(_ERR + "board_signature_missing", language))
-    if not document.board_signs and keys & set(M.BOARD_KEYS):
+    places = {M.board_place(k) for k in keys if k.startswith("board_signature")}
+    dated = {M.board_place(k) for k in keys if k.startswith("board_date")}
+    if document.board_signs and 1 in places and places | dated != set(range(1, len(places) + 1)):
+        problems.append(translate(_ERR + "board_places", language))
+    if not document.board_signs and places | dated:
         problems.append(translate(_ERR + "board_not_signing", language))
     if "signature" not in keys:
         problems.append(translate(_ERR + "signature_missing", language))
@@ -524,7 +570,7 @@ def _signer_value(key: str, member: Optional[Member], applicant: Optional[Applic
 
 async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document: SignatureDocument,
                          request: SignatureRequest, *, name: Optional[str], member: Optional[Member],
-                         applicant: Optional[Applicant]) -> None:
+                         applicant: Optional[Applicant], board: List[str]) -> None:
     """One sending of a Markdown form: copy the uploaded master, give the
     copy its signer (+ the board) and the fields from the stored layout,
     send. The copy is archived when the request ends."""
@@ -537,19 +583,17 @@ async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document
             continue  # leaseholder slots: leases only
         seen[item["key"]] = seen.get(item["key"], 0) + 1
         field_name = item["key"] if seen[item["key"]] == 1 else f"{item['key']} {seen[item['key']]}"
-        board = item["key"] in M.BOARD_KEYS
-        fields.append({"name": field_name, "role": BOARD_ROLE if board else SIGNER_ROLE, "type": item["type"],
+        place = M.board_place(item["key"])
+        fields.append({"name": field_name, "role": _board_role(place) if place else SIGNER_ROLE, "type": item["type"],
                        "readonly": item["key"] == "plot_number",
                        **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
-        if not board and (value := _signer_value(item["key"], member, applicant, request.email)):
+        if not place and (value := _signer_value(item["key"], member, applicant, request.email)):
             values[field_name] = value
-    roles = [(SIGNER_ROLE, 0)] + ([(BOARD_ROLE, 1)] if request.board_email else [])
+    roles = [(SIGNER_ROLE, 0)] + _board_roles(board)
     await provider.configure_template(request.provider_template_id, roles, fields)
     signers = [{"role": SIGNER_ROLE, "email": request.email, "name": name, "order": 0,
                 "external_id": request.id, "values": values}]
-    if request.board_email:
-        signers.append({"role": BOARD_ROLE, "email": request.board_email, "name": None, "order": 1,
-                        "external_id": f"{request.id}#board"})
+    signers += _board_submitters(request, board)
     request.provider_submission_id = await provider.send_signers(request.provider_template_id, signers)
 
 

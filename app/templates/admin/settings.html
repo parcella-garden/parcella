@@ -356,6 +356,7 @@
                     <label class="form-label fw-semibold">{{ label }}</label>
                     <input type="text" name="{{ key }}" class="form-control"
                            value="{{ settings_map.get(key, '') or '' }}">
+                    {% if key == 'board_signing_email' %}<div class="form-text">{{ t('admin.settings.board_signing_email_help') }}</div>{% endif %}
                 </div>
                 {% endfor %}
             </div>

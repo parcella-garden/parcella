@@ -98,6 +98,7 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     | `{{street}}`, `{{postal_code}}`, `{{city}}` | der Adresse |
     | `{{signature}}`, `{{date}}` | Unterschrift und Datum |
     | `{{board_signature}}`, `{{board_date}}` | der Unterschrift des Vorstands, nach der Person |
+    | `{{board_signature_2}}`, `{{board_date_2}}`, … | einem zweiten Vorstandsmitglied und so weiter (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
 
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
 
@@ -130,6 +131,38 @@ neben dem Dokument **hochladen nötig** und auf der Seite des Dokuments, was
 sich geändert hat (neue, entfernte, verschobene Felder oder nur Text). Bis du
 das neue PDF hochlädst, wird die bisherige Version gesendet, sodass nie eine
 halbfertige Änderung rausgeht.
+
+### Mehrere Vorstandsmitglieder {#several-board-members}
+
+Müssen zwei oder mehr Vorstandsmitglieder gemeinsam unterschreiben, gib
+jedem einen Platz im Formular, lückenlos nummeriert (bis 9):
+
+```
+| Datum            | Für den Vorstand      |
+|------------------|-----------------------|
+| {{board_date}}   | {{board_signature}}   |
+| {{board_date_2}} | {{board_signature_2}} |
+```
+
+Trag unter **Vorstands-E-Mail (für Unterschriften)** in den
+[Einstellungen](settings.md) die Adressen aller ein, die für den Vorstand
+unterschreiben dürfen, mit Komma getrennt.
+
+- **Mehr Adressen als Plätze:** Wer das Dokument sendet, wählt unter **Wer
+  unterschreibt für den Vorstand?** aus, wer unterschreibt. Das geht auf der
+  Karte eines Mitglieds oder Bewerbers, in einem Vorgang und beim
+  Pachtvertrag gleich.
+- **So viele Adressen wie Plätze:** Es gibt nichts auszuwählen, alle
+  unterschreiben.
+- **Weniger Adressen als Plätze:** Parcella sendet das Dokument nicht und
+  sagt das.
+
+Die Plätze folgen der Reihenfolge der Adressen in den Einstellungen: Die
+erste ausgewählte Person bekommt `{{board_signature}}`, die nächste
+`{{board_signature_2}}`. Jede bekommt ihre eigene E-Mail von DocuSeal, alle
+gleichzeitig, sobald die Person (oder alle Pächter) unterschrieben hat, und
+jede hat ihr eigenes Datum. Das Dokument ist abgeschlossen, wenn alle
+unterschrieben haben.
 
 ## Pachtverträge {#leases}
 

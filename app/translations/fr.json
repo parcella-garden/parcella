@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Mensuel, au prorata à partir du mois d'achat",
       "depreciation_method_anniversary": "Années complètes depuis la date d'achat",
       "depreciation_method_calendar_full": "Une année entière pour l'année d'achat",
-      "depreciation_method_calendar_half": "Une demi-année pour l'année d'achat"
+      "depreciation_method_calendar_half": "Une demi-année pour l'année d'achat",
+      "board_signing_email_help": "Séparez plusieurs adresses par des virgules : s'il y a plus d'adresses que de places pour le bureau dans le formulaire, la personne qui envoie choisit qui signe."
     },
     "integrations": {
       "title": "Intégrations",
@@ -4326,7 +4327,8 @@
       "ignore": "Ignorer",
       "pending_header": "Issu des documents signés",
       "pending_help": "Repris dans les données du membre lors de « Attribuer une parcelle ».",
-      "send_again": "Renvoyer"
+      "send_again": "Renvoyer",
+      "choose_board": "Qui signe pour le bureau ? Choisissez-en {count}."
     },
     "status": {
       "SENT": "Envoyé",
@@ -4382,7 +4384,10 @@
       "template_missing": "Le fichier du formulaire est introuvable.",
       "templates_unreachable": "Le dossier des modèles du stockage cloud est illisible.",
       "template_not_markdown": "Veuillez téléverser un fichier Markdown (.md, UTF-8).",
-      "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum)."
+      "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum).",
+      "too_few_board_emails": "Le formulaire a plus de places pour le bureau qu'il n'y a d'adresses e-mail du bureau (Paramètres → données de l'association).",
+      "choose_board": "Choisissez exactement autant de membres du bureau que le formulaire a de places pour le bureau.",
+      "board_places": "Numérotez les places du bureau sans interruption, chacune avec sa propre signature : board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "Il n'y a pas encore de fichier .md. Téléversez-en un à l'étape 1.",
       "upload_file": "Téléverser un formulaire (.md)",
       "upload_file_button": "Téléverser",
-      "upload_file_help": "Va dans le dossier des modèles. Un fichier du même nom est remplacé. Passez cette étape si le fichier s'y trouve déjà."
+      "upload_file_help": "Va dans le dossier des modèles. Un fichier du même nom est remplacé. Passez cette étape si le fichier s'y trouve déjà.",
+      "board_places_help": "Si plusieurs membres du bureau signent, numérotez leurs places :"
     },
     "lease": {
       "header": "Bail",

@@ -19,6 +19,7 @@
     </span>
     {% endif %}
     {% if sig.can_send %}
+    {% with board = sig.board, board_field = 'board-' ~ field.id %}{% include "signatures/_board_choice.html" %}{% endwith %}
     <button type="submit" formaction="/signatures/process-fields/{{ field.id }}/send" formnovalidate
             class="btn btn-sm btn-outline-primary py-0">
         {{ t('signatures.card.send_again') if sig.request else t('signatures.card.send') }}

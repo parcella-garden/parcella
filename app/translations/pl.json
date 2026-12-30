@@ -385,7 +385,8 @@
       "depreciation_method_monthly": "Miesięcznie, proporcjonalnie od miesiąca zakupu",
       "depreciation_method_anniversary": "Pełne lata od daty zakupu",
       "depreciation_method_calendar_full": "Pełny rok za rok zakupu",
-      "depreciation_method_calendar_half": "Pół roku za rok zakupu"
+      "depreciation_method_calendar_half": "Pół roku za rok zakupu",
+      "board_signing_email_help": "Kilka adresów rozdziel przecinkami: jeśli adresów jest więcej niż miejsc dla zarządu w formularzu, osoba wysyłająca wybiera, kto podpisuje."
     },
     "integrations": {
       "title": "Integracje",
@@ -4326,7 +4327,8 @@
       "ignore": "Pomiń",
       "pending_header": "Z podpisanych dokumentów",
       "pending_help": "Zostanie przeniesione do danych członka przy „Przydziel działkę”.",
-      "send_again": "Wyślij ponownie"
+      "send_again": "Wyślij ponownie",
+      "choose_board": "Kto podpisuje w imieniu zarządu? Wybierz: {count}."
     },
     "status": {
       "SENT": "Wysłano",
@@ -4382,7 +4384,10 @@
       "template_missing": "Brak pliku formularza.",
       "templates_unreachable": "Nie można odczytać folderu szablonów w chmurze.",
       "template_not_markdown": "Prześlij plik Markdown (.md, UTF-8).",
-      "template_too_large": "Plik jest za duży (maks. 1 MB)."
+      "template_too_large": "Plik jest za duży (maks. 1 MB).",
+      "too_few_board_emails": "Formularz ma więcej miejsc dla zarządu niż jest adresów e-mail zarządu (Ustawienia → dane stowarzyszenia).",
+      "choose_board": "Wybierz dokładnie tylu członków zarządu, ile miejsc dla zarządu ma formularz.",
+      "board_places": "Ponumeruj miejsca zarządu bez przerw, każde z własnym podpisem: board_signature, board_signature_2, board_signature_3."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4478,7 +4483,8 @@
       "no_files": "Nie ma jeszcze pliku .md. Prześlij go w kroku 1.",
       "upload_file": "Prześlij formularz (.md)",
       "upload_file_button": "Prześlij",
-      "upload_file_help": "Trafia do folderu szablonów. Plik o tej samej nazwie zostanie zastąpiony. Pomiń ten krok, jeśli plik już tam jest."
+      "upload_file_help": "Trafia do folderu szablonów. Plik o tej samej nazwie zostanie zastąpiony. Pomiń ten krok, jeśli plik już tam jest.",
+      "board_places_help": "Jeśli podpisuje kilku członków zarządu, ponumeruj ich miejsca:"
     },
     "lease": {
       "header": "Umowa dzierżawy",

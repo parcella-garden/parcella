@@ -1,0 +1,33 @@
+{#- Who signs for the board, where Settings has more addresses than the
+    document has board places (issue #550). Expects `board` from
+    app/services/signatures.py:board_choice(); `board_field` names the
+    checkboxes (default "board_emails"). With a document drop-down in the
+    form only the chosen document's block is shown and submitted. -#}
+{% for document_id, places in board.places.items() %}
+<fieldset class="col-12" data-board-for="{{ document_id }}">
+    <legend class="form-label mb-1" style="font-size: inherit;">{{ t('signatures.card.choose_board', count=places) }}</legend>
+    {% for address in board.emails %}
+    <label class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="{{ board_field|default('board_emails') }}" value="{{ address }}">
+        <span class="form-check-label">{{ address }}</span>
+    </label>
+    {% endfor %}
+</fieldset>
+{% endfor %}
+{% if board.places %}
+<script>
+(function () {
+    const form = document.currentScript.closest('form');
+    const select = form.querySelector('select[name="document_id"]');
+    if (!select) return;
+    function sync() {
+        form.querySelectorAll('fieldset[data-board-for]').forEach(function (block) {
+            block.hidden = block.disabled = block.dataset.boardFor !== select.value;
+        });
+    }
+    select.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+})();
+</script>
+{% endif %}

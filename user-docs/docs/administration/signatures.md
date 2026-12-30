@@ -92,6 +92,7 @@ place a field there.
     | `{{street}}`, `{{postal_code}}`, `{{city}}` | their address |
     | `{{signature}}`, `{{date}}` | their signature and the signing date |
     | `{{board_signature}}`, `{{board_date}}` | the board's signature, after the person |
+    | `{{board_signature_2}}`, `{{board_date_2}}`, … | a second board member, and so on (see [Several board members](#several-board-members)) |
 
     A width can follow a colon: `{{street:9cm}}`.
 
@@ -122,6 +123,34 @@ back, as for any document.
 document on the Signatures card, and on the document's page what changed
 (fields added, removed, moved, or only the text). Until you upload the new
 PDF, the previous version is sent, so a half-finished edit never goes out.
+
+### Several board members {#several-board-members}
+
+If two or more board members have to sign together, give each one a place
+in the form, numbered without gaps (up to 9):
+
+```
+| Date             | For the board         |
+|------------------|-----------------------|
+| {{board_date}}   | {{board_signature}}   |
+| {{board_date_2}} | {{board_signature_2}} |
+```
+
+Under **Board email (for signatures)** in [Settings](settings.md), enter the
+addresses of everyone who may sign for the board, separated by commas.
+
+- **More addresses than places:** whoever sends the document chooses who
+  signs, under **Who signs for the board?**. That works the same on a
+  member's or applicant's card, in a process and for a lease.
+- **As many addresses as places:** nothing to choose, everyone signs.
+- **Fewer addresses than places:** Parcella doesn't send the document and
+  says so.
+
+The places follow the order of the addresses in Settings: the first
+one chosen gets `{{board_signature}}`, the next one `{{board_signature_2}}`.
+Each gets their own email from DocuSeal, all at the same time, once the
+person (or all leaseholders) signed, and each has their own date. The
+document is completed when all of them have signed.
 
 ## Leases
 
