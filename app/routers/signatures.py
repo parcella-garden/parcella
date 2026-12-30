@@ -85,20 +85,21 @@ async def signature_panel(request: Request, db: AsyncSession, user: Optional[Use
         "emails": [e.address for e in member.email_addresses] if member else [applicant.email],
         "base": f"/members/{member.id}" if member else f"/applicants/{applicant.id}",
         "sent": request.query_params.get("signature_sent") == "1",
+        "still_open": request.query_params.get("signature_open") == "1",
         # Only our own error keys: the query string is user-controlled.
         "error": error if (error := request.query_params.get("signature_error") or "").startswith(_ERR) else None,
     }
 
 
 def _back(base: str, *, error: Optional[ServiceError] = None, sent: bool = False,
-          anchor: str = "signatures") -> RedirectResponse:
+          still_open: bool = False, anchor: str = "signatures") -> RedirectResponse:
     if error is not None:
         if error.params.get("reason"):
             # The service's own words go to the log, not into a URL.
             logger.warning("Signature request failed (%s): %s", error.key, error.params["reason"])
         query = f"signature_error={quote(error.key)}"
     else:
-        query = "signature_sent=1" if sent else "signature_saved=1"
+        query = "signature_sent=1" if sent else "signature_open=1" if still_open else "signature_saved=1"
     return RedirectResponse(f"{base}{'&' if '?' in base else '?'}{query}#{anchor}", status_code=303)
 
 
@@ -168,6 +169,34 @@ async def download(request_id: str, index: int, request: Request, db: AsyncSessi
                     headers={"Content-Disposition": content_disposition(name)})
 
 
+@router.post("/requests/{request_id}/check")
+async def check_status(request_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Asks the signing service now, in case its webhook never arrived."""
+    signature_request = await _request_for(request, db, request_id, "write")
+    if signature_request.parcel_id:
+        base, anchor = f"/parcels/{signature_request.parcel_id}", "lease"
+    elif signature_request.member_id:
+        base, anchor = f"/members/{signature_request.member_id}", "signatures"
+    else:
+        base, anchor = f"/applicants/{signature_request.applicant_id}", "signatures"
+    provider = await get_signature_provider(db)
+    if provider is None:
+        return _back(base, error=ServiceError(_ERR + "not_configured"), anchor=anchor)
+    try:
+        action = await svc.check_status(db, provider, signature_request)
+    except ServiceError as e:
+        await db.rollback()
+        return _back(base, error=e, anchor=anchor)
+    finally:
+        await provider.aclose()
+    # Not a background task: the page that follows should show the files.
+    if action == "file":
+        await svc.file_in_background(request_id, [])
+    elif action == "archive":
+        await svc.archive_copy_in_background(request_id)
+    return _back(base, still_open=action is None, anchor=anchor)
+
+
 @router.post("/requests/{request_id}/differences/{source}")
 async def settle(request_id: str, source: str, request: Request, action: str = Form(...),
                  db: AsyncSession = Depends(get_db)):
@@ -216,6 +245,7 @@ async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Opt
     return {"documents": documents, "board": await svc.board_choice(db, documents if can_send else []),
             "requests": await svc.lease_requests_for_parcel(db, parcel_id),
             "sent": request.query_params.get("signature_sent") == "1",
+            "still_open": request.query_params.get("signature_open") == "1",
             "error": error if (error := request.query_params.get("signature_error") or "").startswith(_ERR) else None}
 
 

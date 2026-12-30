@@ -4328,6 +4328,8 @@
       "pending_header": "Uit ondertekende documenten",
       "pending_help": "Wordt bij „Perceel toewijzen” in de ledengegevens overgenomen.",
       "send_again": "Opnieuw versturen",
+      "check_status": "Status controleren",
+      "still_open": "Volgens de ondertekeningsdienst staat dit document nog open: nog niet iedereen heeft ondertekend.",
       "choose_board": "Wie tekent namens het bestuur? Kies er {count}."
     },
     "status": {
@@ -4361,6 +4363,7 @@
       "document_not_offered": "Dit document kan niet naar deze persoon worden verstuurd.",
       "no_email": "Er is geen e-mailadres om naar te versturen.",
       "send_failed": "De ondertekeningsdienst heeft het document niet aangenomen. Controleer de instellingen onder Integraties → Handtekeningen.",
+      "check_failed": "De ondertekeningsdienst kon niet worden bevraagd. Controleer de instellingen onder Integraties → Handtekeningen.",
       "request_not_found": "Ondertekeningsverzoek niet gevonden.",
       "applicant_not_found": "Aanmelder niet gevonden.",
       "difference_not_found": "Voor dit veld is er niets over te nemen.",
@@ -4423,7 +4426,7 @@
     "providers": {
       "docuseal": {
         "name": "DocuSeal",
-        "desc": "DocuSeal, zelf gehost of in de cloud. Gebruik het openbare adres (dat uit de e-mails van DocuSeal). Maak een API-token aan onder Instellingen → API en een webhook onder Instellingen → Webhooks (adres hieronder, gebeurtenis „form.completed”, eventueel ook „form.declined” en „submission.expired”).",
+        "desc": "DocuSeal, zelf gehost of in de cloud. Gebruik het openbare adres (dat uit de e-mails van DocuSeal). Maak een API-token aan onder Instellingen → API en een webhook onder Instellingen → Webhooks (adres hieronder, gebeurtenissen „form.completed” en „submission.completed”, eventueel ook „form.declined” en „submission.expired”).",
         "fields": {
           "base_url": "DocuSeal-adres",
           "api_token": "API-token",

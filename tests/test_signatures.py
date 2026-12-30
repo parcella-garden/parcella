@@ -1127,3 +1127,109 @@ async def test_lease_and_process_ask_who_signs_for_the_board(client, admin_user,
     assert f'name="board-{field_id}" value="a@example.org"' in page.text
     response = await client.post(f"/signatures/process-fields/{field_id}/send", data={f"board-{field_id}": "a@example.org"})
     assert "signature_sent=1" in response.headers["location"]
+
+
+# -- a request must not hang on "Sent" when a webhook is missing (issue #552) ---------
+
+def _submission_api(monkeypatch, data, status_code=200):
+    async def request(self, method, path, **kwargs):
+        if status_code != 200:
+            raise SignatureError(f"DocuSeal returned HTTP {status_code}")
+        if path.endswith("/documents"):
+            return httpx.Response(200, json={"documents": [{"name": "x", "url": f"{BASE}/file/doc"}]})
+        assert (method, path) == ("GET", "/api/submissions/950")
+        return httpx.Response(200, json={"id": 950, "audit_log_url": f"{BASE}/file/log", **data})
+
+    monkeypatch.setattr(DocuSealProvider, "_request", request)
+
+
+async def _sent_with_board(client) -> tuple:
+    await _enable()
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="board_signing_email", value="vorstand@example.org", description="test"))
+        await db.commit()
+    member_id = await _member()
+    await web_login(client)
+    document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n{{board_signature}}\n"), board_signs="1")
+    await _upload(client, document_id)
+    await client.post(f"/signatures/members/{member_id}/send", data={"document_id": document_id})
+    (request,) = await _requests()
+    assert request.status == S.SENT
+    return member_id, request.id
+
+
+async def test_boards_signature_completes_without_submission_completed(client, admin_user, fake_docuseal):
+    _, request_id = await _sent_with_board(client)
+
+    async def signed(external_id, status):
+        body = json.dumps({"event_type": "form.completed", "data": {
+            "external_id": external_id, "submission_id": 950, "submission": {"id": 950, "status": status},
+            "documents": [{"name": "x", "url": f"{BASE}/file/doc"}], "audit_log_url": f"{BASE}/file/log"}}).encode()
+        await client.post("/api/v1/signatures/webhook/docuseal", content=body, headers=_signed(body))
+        return (await _requests())[0]
+
+    assert (await signed(request_id, "pending")).status == S.SENT
+    assert (await signed(f"{request_id}#board", "pending")).status == S.SENT  # another board member still signs
+    request = await signed(f"{request_id}#board2", "completed")
+    assert request.status == S.COMPLETED and len(request.files) == 2
+
+
+async def test_check_status_recovers_a_request_whose_webhooks_never_came(
+        client, admin_user, fake_docuseal, monkeypatch):
+    member_id, request_id = await _sent_with_board(client)
+    url = f"/signatures/requests/{request_id}/check"
+    assert url in (await client.get(f"/members/{member_id}")).text
+    main = {"external_id": request_id, "completed_at": "2026-12-30T12:00:00Z",
+            "values": [{"field": "city", "value": "Leipzig"}]}
+    board = {"external_id": f"{request_id}#board", "completed_at": None}
+
+    _submission_api(monkeypatch, {}, status_code=500)
+    assert "signatures.errors.check_failed" in (await client.post(url)).headers["location"]
+
+    _submission_api(monkeypatch, {"status": "pending", "submitters": [main, board]})
+    response = await client.post(url)
+    assert response.headers["location"] == f"/members/{member_id}?signature_open=1#signatures"
+    assert "not everyone has signed yet" in (await client.get(response.headers["location"])).text
+    assert (await _requests())[0].status == S.SENT
+
+    _submission_api(monkeypatch, {"status": "completed", "submitters": [
+        main, {**board, "completed_at": "2026-12-30T13:00:00Z"}]})
+    assert "signature_saved=1" in (await client.post(url)).headers["location"]
+    (request,) = await _requests()
+    assert request.status == S.COMPLETED and [f["kind"] for f in request.files] == ["document", "audit_log"]
+    async with AsyncSessionLocal() as db:
+        assert (await db.get(Member, member_id)).city == "Leipzig"  # what the member entered came back
+    assert url not in (await client.get(f"/members/{member_id}")).text
+
+
+async def test_check_status_reports_a_declined_request(client, admin_user, fake_docuseal, monkeypatch):
+    _, request_id = await _sent_with_board(client)
+    _submission_api(monkeypatch, {"status": "declined", "submitters": [
+        {"external_id": request_id, "completed_at": "2026-12-30T12:00:00Z", "values": []},
+        {"external_id": f"{request_id}#board", "declined_at": "2026-12-30T13:00:00Z"}]})
+    await client.post(f"/signatures/requests/{request_id}/check")
+    assert (await _requests())[0].status == S.DECLINED and {"archive": "77"} in fake_docuseal
+
+
+async def test_check_status_recovers_a_lease_and_needs_write_access(client, admin_user, fake_docuseal, monkeypatch):
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, slots=3)
+    parcel_id, member_ids = await _plot_with_tenants(2)
+    await client.post(f"/signatures/parcels/{parcel_id}/lease", data={"document_id": document_id})
+    (request,) = await _requests()
+    url = f"/signatures/requests/{request.id}/check"
+    assert url in (await client.get(f"/parcels/{parcel_id}")).text
+    at = {"completed_at": "2026-12-30T12:00:00Z"}
+    _submission_api(monkeypatch, {"status": "completed", "submitters": [
+        {"external_id": f"{request.id}#s1", "values": [{"field": "street 1", "value": "Weg 1"}], **at},
+        {"external_id": f"{request.id}#s2", "values": [{"field": "street 2", "value": "Weg 2"}], **at},
+        {"external_id": f"{request.id}#board", **at}]})
+    client.cookies.clear()
+    assert (await client.post(url)).status_code in (302, 303, 401, 403)
+    assert (await _requests())[0].status == S.SENT
+    await web_login(client)
+    assert (await client.post(url)).headers["location"] == f"/parcels/{parcel_id}?signature_saved=1#lease"
+    assert (await _requests())[0].status == S.COMPLETED
+    async with AsyncSessionLocal() as db:
+        assert [(await db.get(Member, m)).street for m in member_ids] == ["Weg 1", "Weg 2"]

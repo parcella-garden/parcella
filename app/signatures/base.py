@@ -32,6 +32,8 @@ class SignatureEvent:
     downloads: List[tuple] = field(default_factory=list)
     # Who signed, for "signed": "main" (the person the request is for) or "board".
     signer: Optional[str] = None
+    # For "signed": the service says this was the last signature.
+    all_signed: bool = False
 
 
 class SignatureProvider:
@@ -81,6 +83,11 @@ class SignatureProvider:
 
     def parse_webhook(self, payload: dict) -> Optional[SignatureEvent]:
         """None for events Parcella doesn't act on."""
+        raise NotImplementedError
+
+    async def submission_events(self, submission_id: str) -> List[SignatureEvent]:
+        """Where a submission stands now, as the events its webhooks would
+        have sent -- for when one never arrived."""
         raise NotImplementedError
 
     async def download(self, url: str) -> bytes:

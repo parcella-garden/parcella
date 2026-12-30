@@ -4328,6 +4328,8 @@
       "pending_header": "Aus unterschriebenen Dokumenten",
       "pending_help": "Wird bei „Parzelle zuweisen“ in die Mitgliedsdaten übernommen.",
       "send_again": "Erneut senden",
+      "check_status": "Status prüfen",
+      "still_open": "Laut Signaturdienst ist das Dokument noch offen: Es haben noch nicht alle unterschrieben.",
       "choose_board": "Wer unterschreibt für den Vorstand? Wähl {count} aus."
     },
     "status": {
@@ -4361,6 +4363,7 @@
       "document_not_offered": "Dieses Dokument kann nicht an diese Person gesendet werden.",
       "no_email": "Es gibt keine E-Mail-Adresse zum Senden.",
       "send_failed": "Der Signaturdienst hat das Dokument nicht angenommen. Prüf die Einstellungen unter Integrationen → Unterschriften.",
+      "check_failed": "Der Signaturdienst ließ sich nicht abfragen. Prüf die Einstellungen unter Integrationen → Unterschriften.",
       "request_not_found": "Unterschriftsanfrage nicht gefunden.",
       "applicant_not_found": "Bewerbung nicht gefunden.",
       "difference_not_found": "Für dieses Feld gibt es nichts zu übernehmen.",
@@ -4423,7 +4426,7 @@
     "providers": {
       "docuseal": {
         "name": "DocuSeal",
-        "desc": "DocuSeal, selbst gehostet oder in der Cloud. Nimm die öffentliche Adresse (die aus den E-Mails von DocuSeal). Leg unter Einstellungen → API ein API-Token an und unter Einstellungen → Webhooks einen Webhook (Adresse unten, Ereignis „form.completed“, gern auch „form.declined“ und „submission.expired“).",
+        "desc": "DocuSeal, selbst gehostet oder in der Cloud. Nimm die öffentliche Adresse (die aus den E-Mails von DocuSeal). Leg unter Einstellungen → API ein API-Token an und unter Einstellungen → Webhooks einen Webhook (Adresse unten, Ereignisse „form.completed“ und „submission.completed“, gern auch „form.declined“ und „submission.expired“).",
         "fields": {
           "base_url": "DocuSeal-Adresse",
           "api_token": "API-Token",

@@ -33,7 +33,9 @@ and fields (type, position as page fractions, default, read-only) via
   has no fields at all.
 - **The board** signs from a club setting (`board_signing_email`), after the
   person (DocuSeal order 1). A request completes on `submission.completed`
-  (or on the person's signature if the board doesn't sign).
+  or on the last board member's `form.completed` (issue #552: the first
+  event is off unless the admin ticks it), or on the person's signature if
+  the board doesn't sign.
 - **Several board members** (issue #550, 2026-12-30): numbered placeholders
   (`{{board_signature_2}}`), one signing role each, asked in parallel. The
   setting lists everyone who may sign; the sender picks per document if there

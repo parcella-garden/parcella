@@ -35,8 +35,8 @@ Hand.
 
 4. Die Karte zeigt jetzt die **Webhook-Adresse**. Öffne in DocuSeal
    Einstellungen → Webhooks, leg einen Webhook mit dieser Adresse an und
-   hak das Ereignis `form.completed` an (gern auch `form.declined` und
-   `submission.expired`). Kopier sein **HMAC-Secret** (beginnt mit
+   hak die Ereignisse `form.completed` und `submission.completed` an (gern
+   auch `form.declined` und `submission.expired`). Kopier sein **HMAC-Secret** (beginnt mit
    `whsec_`) in **Webhook-Secret** und klick **Speichern**.
 5. Klick **Verbindung testen**.
 
@@ -217,6 +217,13 @@ DocuSeal schickt das Dokument per E-Mail an die Person. Die
 vorausgefüllten Werte lassen sich dort noch korrigieren. Die Karte
 listet jedes gesendete Dokument mit seinem Status: **Gesendet**,
 **Unterschrieben**, **Abgelehnt** oder **Abgelaufen**.
+
+Bleibt ein Dokument auf **Gesendet**, obwohl alle unterschrieben haben,
+klick auf **Status prüfen**: Parcella fragt bei DocuSeal nach, setzt den
+Status und legt das unterschriebene PDF ab. Der Knopf steht auf der Seite
+des Mitglieds, des Bewerbers oder (bei einem Pachtvertrag) der Parzelle.
+Brauchst du ihn öfter, prüf Adresse, Secret und Ereignisse des Webhooks
+unter [Einrichten](#setting-it-up).
 
 ## Wenn es unterschrieben ist {#when-its-signed}
 
