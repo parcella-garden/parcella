@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Nový formulár zo súboru Markdown",
-      "settings_header": "Nastavenia",
+      "settings_header": "Vyberte súbor a uložte nastavenia",
       "board_signs": "Podpisuje aj výbor (po osobe)",
       "board_signs_help": "Výbor podpisuje s {email} (Nastavenia → údaje spolku).",
       "board_email_missing": "Zatiaľ chýba e-mail výboru: nastavte ho v Nastavenia → údaje spolku.",
@@ -4457,8 +4457,10 @@
       "download": "Stiahnuť PDF pre DocuSeal",
       "version": "verzia {version}",
       "upload_step": "V DocuSeale nahrajte PDF ako novú šablónu a nechajte ju tak: bez polí a neodosielajte ju z DocuSealu.",
-      "pick_step": "Potom tu vyberte túto šablónu a kliknite na Nahraté. Formulár potom odošlite z karty Podpisy člena alebo uchádzača: Parcella šablónu pre každú osobu skopíruje a polia umiestni do kópie.",
-      "confirm_upload": "Nahraté",
+      "pick_step": "Potom túto stránku znova načítajte, nižšie vyberte túto šablónu a kliknite na „PDF je nahraté“. Formulár potom odošlite z karty Podpisy člena alebo uchádzača: Parcella šablónu pre každú osobu skopíruje a polia umiestni do kópie.",
+      "confirm_upload": "PDF je nahraté",
+      "template_label": "Šablóna v DocuSeale (nahraté PDF)",
+      "save_first": "Najprv uložte krok 2. Potom sa tu zobrazia kroky 3 až 5.",
       "add": "Formulár zo súboru Markdown",
       "upload_badge": "treba nahrať",
       "templates_folder_header": "Priečinok šablón",
@@ -4472,11 +4474,11 @@
       "file": "Súbor formulára (.md)",
       "choose_file": "Vyberte súbor",
       "file_help_cloud": "Súbory .md v priečinku „{folder}“ vášho cloudového úložiska. Formulár tam napíšte v Markdowne so zástupnými symbolmi.",
-      "file_help_local": "Cloudové úložisko nie je nastavené, Parcella preto formuláre uchováva sama. Nahrajte súbor .md nižšie.",
-      "no_files": "Zatiaľ tu nie je žiadny súbor .md. Nahrajte ho nižšie.",
+      "file_help_local": "Cloudové úložisko nie je nastavené, Parcella preto formuláre uchováva sama. Nahrajte súbor .md v kroku 1.",
+      "no_files": "Zatiaľ tu nie je žiadny súbor .md. Nahrajte ho v kroku 1.",
       "upload_file": "Nahrať formulár (.md)",
       "upload_file_button": "Nahrať",
-      "upload_file_help": "Uloží sa do priečinka šablón. Súbor s rovnakým názvom bude nahradený."
+      "upload_file_help": "Uloží sa do priečinka šablón. Súbor s rovnakým názvom bude nahradený. Ak tam súbor už je, tento krok preskočte."
     },
     "lease": {
       "header": "Nájomná zmluva",

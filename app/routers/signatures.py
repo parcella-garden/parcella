@@ -380,12 +380,15 @@ async def _render_markdown_document(request: Request, db: AsyncSession, user: Us
         templates_list, list_error = await _template_choices(db)
         error = error or list_error
     files, files_error = await svc.template_files(db)
+    # Just uploaded: preselected, but not saved yet.
+    uploaded = request.query_params.get("file")
     storage = await svc.templates_storage(db)
     if storage is not None:
         await storage.aclose()
     return templates.TemplateResponse(request, "admin/signature_markdown.html", {
         "request": request, "user": user, "document": document, "master": master,
-        "files": files, "files_error": files_error, "folder": await svc.templates_folder(db),
+        "files": files, "selected_file": uploaded if uploaded in files else document.template_file if document else None,
+        "files_error": files_error, "folder": await svc.templates_folder(db),
         "cloud": storage is not None,
         "audiences": [a.value for a in SignatureAudience], "templates": templates_list or [],
         "board_email": await svc.board_signing_email(db), "error": error,
@@ -423,11 +426,11 @@ async def markdown_template_upload(request: Request, document_id: str = Form("")
     user = await require_system_admin(request, db)
     document = await _document_or_404(request, db, document_id or None)
     try:
-        await svc.store_template(db, file.filename or "", await file.read(svc.MAX_TEMPLATE_BYTES + 1))
+        name = await svc.store_template(db, file.filename or "", await file.read(svc.MAX_TEMPLATE_BYTES + 1))
     except ServiceError as e:
         return await _render_markdown_document(request, db, user, document, error=e.key, status_code=400)
-    target = f"/admin/signatures/documents/{document.id}" if document else "/admin/signatures/documents/new?source=MARKDOWN"
-    return RedirectResponse(target, status_code=303)
+    target = f"/admin/signatures/documents/{document.id}?" if document else "/admin/signatures/documents/new?source=MARKDOWN&"
+    return RedirectResponse(f"{target}file={quote(name)}", status_code=303)
 
 
 @admin_router.get("/documents/{document_id}/master.pdf")

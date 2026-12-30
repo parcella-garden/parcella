@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Neues Formular aus einer Markdown-Datei",
-      "settings_header": "Einstellungen",
+      "settings_header": "Datei wählen und Einstellungen speichern",
       "board_signs": "Der Vorstand unterschreibt mit (nach der Person)",
       "board_signs_help": "Der Vorstand unterschreibt mit {email} (Einstellungen → Vereinsdaten).",
       "board_email_missing": "Noch keine Vorstands-E-Mail: unter Einstellungen → Vereinsdaten eintragen.",
@@ -4457,8 +4457,10 @@
       "download": "PDF für DocuSeal herunterladen",
       "version": "Version {version}",
       "upload_step": "Lade das PDF in DocuSeal als neue Vorlage hoch und lass sie, wie sie ist: keine Felder, und verschick sie nicht aus DocuSeal.",
-      "pick_step": "Wähl danach hier diese Vorlage und klick auf Hochgeladen. Verschick das Formular dann über die Karte Unterschriften eines Mitglieds oder Bewerbers: Parcella kopiert die Vorlage für jede Person und setzt die Felder in die Kopie.",
-      "confirm_upload": "Hochgeladen",
+      "pick_step": "Lade danach diese Seite neu, wähl unten diese Vorlage und klick auf „Ich habe es hochgeladen“. Verschick das Formular dann über die Karte Unterschriften eines Mitglieds oder Bewerbers: Parcella kopiert die Vorlage für jede Person und setzt die Felder in die Kopie.",
+      "confirm_upload": "Ich habe es hochgeladen",
+      "template_label": "DocuSeal-Vorlage (das hochgeladene PDF)",
+      "save_first": "Speichere zuerst Schritt 2. Danach erscheinen hier die Schritte 3 bis 5.",
       "add": "Formular aus einer Markdown-Datei",
       "upload_badge": "hochladen nötig",
       "templates_folder_header": "Vorlagen-Ordner",
@@ -4472,11 +4474,11 @@
       "file": "Formular-Datei (.md)",
       "choose_file": "Datei wählen",
       "file_help_cloud": "Die .md-Dateien im Ordner „{folder}“ deines Cloud-Speichers. Schreib das Formular dort in Markdown, mit Platzhaltern.",
-      "file_help_local": "Es ist kein Cloud-Speicher eingerichtet, deshalb bewahrt Parcella die Formulare selbst auf. Lade die .md-Datei unten hoch.",
-      "no_files": "Noch keine .md-Datei vorhanden. Lade unten eine hoch.",
+      "file_help_local": "Es ist kein Cloud-Speicher eingerichtet, deshalb bewahrt Parcella die Formulare selbst auf. Lade die .md-Datei in Schritt 1 hoch.",
+      "no_files": "Noch keine .md-Datei vorhanden. Lade in Schritt 1 eine hoch.",
       "upload_file": "Formular hochladen (.md)",
       "upload_file_button": "Hochladen",
-      "upload_file_help": "Landet im Vorlagen-Ordner. Eine Datei mit gleichem Namen wird ersetzt."
+      "upload_file_help": "Landet im Vorlagen-Ordner. Eine Datei mit gleichem Namen wird ersetzt. Überspring das, wenn die Datei schon dort liegt."
     },
     "lease": {
       "header": "Pachtvertrag",

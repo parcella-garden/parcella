@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Nový formulář ze souboru Markdown",
-      "settings_header": "Nastavení",
+      "settings_header": "Vyberte soubor a uložte nastavení",
       "board_signs": "Podepisuje i výbor (po osobě)",
       "board_signs_help": "Výbor podepisuje s {email} (Nastavení → údaje spolku).",
       "board_email_missing": "Zatím chybí e-mail výboru: nastavte ho v Nastavení → údaje spolku.",
@@ -4457,8 +4457,10 @@
       "download": "Stáhnout PDF pro DocuSeal",
       "version": "verze {version}",
       "upload_step": "V DocuSealu nahrajte PDF jako novou šablonu a nechte ji, jak je: bez polí a neodesílejte ji z DocuSealu.",
-      "pick_step": "Pak zde vyberte tuto šablonu a klikněte na Nahráno. Formulář potom odešlete z karty Podpisy člena nebo uchazeče: Parcella šablonu pro každou osobu zkopíruje a pole umístí do kopie.",
-      "confirm_upload": "Nahráno",
+      "pick_step": "Pak tuto stránku znovu načtěte, níže vyberte tuto šablonu a klikněte na „PDF je nahráno“. Formulář potom odešlete z karty Podpisy člena nebo uchazeče: Parcella šablonu pro každou osobu zkopíruje a pole umístí do kopie.",
+      "confirm_upload": "PDF je nahráno",
+      "template_label": "Šablona v DocuSealu (nahrané PDF)",
+      "save_first": "Nejprve uložte krok 2. Poté se zde zobrazí kroky 3 až 5.",
       "add": "Formulář ze souboru Markdown",
       "upload_badge": "nutno nahrát",
       "templates_folder_header": "Složka šablon",
@@ -4472,11 +4474,11 @@
       "file": "Soubor formuláře (.md)",
       "choose_file": "Vyberte soubor",
       "file_help_cloud": "Soubory .md ve složce „{folder}“ vašeho cloudového úložiště. Formulář tam napište v Markdownu se zástupnými symboly.",
-      "file_help_local": "Cloudové úložiště není nastaveno, Parcella proto formuláře uchovává sama. Nahrajte soubor .md níže.",
-      "no_files": "Zatím zde není žádný soubor .md. Nahrajte ho níže.",
+      "file_help_local": "Cloudové úložiště není nastaveno, Parcella proto formuláře uchovává sama. Nahrajte soubor .md v kroku 1.",
+      "no_files": "Zatím zde není žádný soubor .md. Nahrajte ho v kroku 1.",
       "upload_file": "Nahrát formulář (.md)",
       "upload_file_button": "Nahrát",
-      "upload_file_help": "Uloží se do složky šablon. Soubor se stejným názvem bude nahrazen."
+      "upload_file_help": "Uloží se do složky šablon. Soubor se stejným názvem bude nahrazen. Pokud tam soubor už je, tento krok přeskočte."
     },
     "lease": {
       "header": "Nájemní smlouva",

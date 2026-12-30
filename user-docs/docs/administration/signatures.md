@@ -96,14 +96,22 @@ place a field there.
     A width can follow a colon: `{{street:9cm}}`.
 
 3. Under **Integrations → Signatures → Documents**, click
-   **Form from a Markdown file**, give it a name, choose the file and save.
+   **Form from a Markdown file**. The page numbers its steps: upload the
+   file (step 1; skip it if the file is already in the folder), then choose
+   it, give the form a name and save (step 2). A file you just uploaded is
+   already chosen.
    Tick **The board signs too** if the file has `{{board_signature}}`; the
    board signs with the **Board email (for signatures)** from
    [Settings](settings.md).
-4. Under **Form for DocuSeal**: **Download the PDF for DocuSeal**, upload it
-   in DocuSeal as a new template and leave it as it is: no fields, and
+4. Under **Form for DocuSeal** (steps 3 to 5 on the page):
+   **Download the PDF for DocuSeal**, upload it in DocuSeal as a new
+   template and leave it as it is: no fields, and
    don't send it from DocuSeal (it has no fields, so the person couldn't
-   fill anything in). Then choose that template here and click **Uploaded**.
+   fill anything in). Then reload the page in Parcella, choose the template
+   under **DocuSeal template (the PDF you uploaded)** and click
+   **I've uploaded it**. That list shows the templates in DocuSeal, never
+   your `.md` files; a template whose name contains the PDF's version is
+   already chosen.
 5. Send it from Parcella, on a member's or applicant's **Signatures** card.
    Each sending gets its own copy of the template with the fields on it.
 

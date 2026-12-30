@@ -119,7 +119,11 @@ returns `(pdf, layout, fingerprint, problems)`. `master_for()` adds checks
 leases) and `field_changes()`; `documents_needing_upload()` drives the
 "upload needed" badge. Admin routes: `/admin/signatures/documents/new?source=MARKDOWN`,
 `/{id}/master.pdf` (fingerprint in the file name), `/{id}/uploaded`
-(checks the fingerprint, stores layout). Sending (`_send_markdown`):
+(checks the fingerprint, stores layout). The page numbers its steps 1-5; an
+upload redirects with `?file=` so step 2 preselects the file, and steps 3-5
+stay hidden until that choice is saved (else they'd offer the old file's
+PDF). Step 5 preselects the template whose name contains the fingerprint.
+Sending (`_send_markdown`):
 `clone_template` -> `configure_template` (roles `Signer` order 0, `Board`
 order 1; fields named after their placeholder, `street 2` for repeats) ->
 `send_signers` (external_id = request id, `#board` for the board) ->

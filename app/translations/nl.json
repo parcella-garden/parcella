@@ -4437,7 +4437,7 @@
     },
     "markdown": {
       "new_title": "Nieuw formulier uit een Markdown-bestand",
-      "settings_header": "Instellingen",
+      "settings_header": "Kies het bestand en sla de instellingen op",
       "board_signs": "Het bestuur tekent ook (na de persoon)",
       "board_signs_help": "Het bestuur tekent met {email} (Instellingen → verenigingsgegevens).",
       "board_email_missing": "Nog geen e-mailadres van het bestuur: stel het in onder Instellingen → verenigingsgegevens.",
@@ -4457,8 +4457,10 @@
       "download": "Pdf voor DocuSeal downloaden",
       "version": "versie {version}",
       "upload_step": "Upload de pdf in DocuSeal als nieuw sjabloon en laat het zoals het is: geen velden, en verstuur het niet vanuit DocuSeal.",
-      "pick_step": "Kies daarna hier dat sjabloon en klik op Geüpload. Verstuur het formulier vervolgens via de kaart Handtekeningen van een lid of aanmelder: Parcella kopieert het sjabloon voor elke persoon en plaatst de velden op de kopie.",
-      "confirm_upload": "Geüpload",
+      "pick_step": "Laad daarna deze pagina opnieuw, kies hieronder dat sjabloon en klik op ‘Ik heb het geüpload’. Verstuur het formulier vervolgens via de kaart Handtekeningen van een lid of aanmelder: Parcella kopieert het sjabloon voor elke persoon en plaatst de velden op de kopie.",
+      "confirm_upload": "Ik heb het geüpload",
+      "template_label": "DocuSeal-sjabloon (de geüploade pdf)",
+      "save_first": "Sla eerst stap 2 op. Daarna verschijnen hier stap 3 tot en met 5.",
       "add": "Formulier uit een Markdown-bestand",
       "upload_badge": "uploaden nodig",
       "templates_folder_header": "Sjablonenmap",
@@ -4472,11 +4474,11 @@
       "file": "Formulierbestand (.md)",
       "choose_file": "Kies een bestand",
       "file_help_cloud": "De .md-bestanden in de map ‘{folder}’ van je cloudopslag. Schrijf het formulier daar in Markdown, met plaatshouders.",
-      "file_help_local": "Er is geen cloudopslag ingesteld, dus Parcella bewaart de formulieren zelf. Upload het .md-bestand hieronder.",
-      "no_files": "Er is nog geen .md-bestand. Upload er hieronder een.",
+      "file_help_local": "Er is geen cloudopslag ingesteld, dus Parcella bewaart de formulieren zelf. Upload het .md-bestand in stap 1.",
+      "no_files": "Er is nog geen .md-bestand. Upload er een in stap 1.",
       "upload_file": "Formulier uploaden (.md)",
       "upload_file_button": "Uploaden",
-      "upload_file_help": "Komt in de sjablonenmap. Een bestand met dezelfde naam wordt vervangen."
+      "upload_file_help": "Komt in de sjablonenmap. Een bestand met dezelfde naam wordt vervangen. Sla dit over als het bestand er al staat."
     },
     "lease": {
       "header": "Huurovereenkomst",

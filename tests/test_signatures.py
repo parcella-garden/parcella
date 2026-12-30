@@ -650,6 +650,33 @@ async def test_markdown_document_upload_flow_and_hint(client, admin_user, fake_d
     assert stale.status_code == 409
 
 
+async def test_markdown_page_preselects_the_uploaded_file_and_the_matching_template(
+        client, admin_user, fake_docuseal, monkeypatch):
+    await _enable()
+    await web_login(client)
+    document_id = await _markdown_document(client, _template_file())
+    url = f"/admin/signatures/documents/{document_id}"
+    version = (await client.get(url)).text.split('name="fingerprint" value="')[1].split('"')[0]
+
+    async def list_templates(self):
+        return [TemplateInfo(id="7", name="einwilligung-00000000", fields=[]),
+                TemplateInfo(id="8", name=f"einwilligung-{version}", fields=[])]
+
+    monkeypatch.setattr(DocuSealProvider, "list_templates", list_templates)
+    page = await client.get(url)
+    assert '<option value="8" selected>' in page.text and '<option value="7" selected>' not in page.text
+
+    # Another file uploaded: preselected, and no PDF of the old one on offer until it's saved.
+    response = await client.post("/admin/signatures/templates/upload", data={"document_id": document_id},
+                                 files={"file": ("neu.md", CONSENT_MD.encode(), "text/markdown")})
+    page = await client.get(response.headers["location"])
+    assert '<option value="neu.md" selected>' in page.text
+    assert "Save step 2 first." in page.text and "master.pdf" not in page.text
+    # A name that isn't in the folder is ignored.
+    page = await client.get(f"{url}?file=nope.md")
+    assert '<option value="einwilligung.md" selected>' in page.text and "master.pdf" in page.text
+
+
 async def test_markdown_send_copies_the_master_and_places_fields(client, admin_user, fake_docuseal):
     await _enable()
     member_id = await _member(street="Gartenweg 1")
@@ -718,7 +745,8 @@ async def test_markdown_form_uploaded_into_parcella_without_cloud(client, admin_
     await web_login(client)
     response = await client.post("/admin/signatures/templates/upload",
                                  files={"file": ("Einverständnis Ä.md", CONSENT_MD.encode(), "text/markdown")})
-    assert response.status_code == 303 and response.headers["location"].endswith("source=MARKDOWN")
+    assert response.status_code == 303
+    assert response.headers["location"].endswith("source=MARKDOWN&file=einverstaendnis-ae.md")
     assert (svc.LOCAL_TEMPLATES_DIR / "einverstaendnis-ae.md").read_text(encoding="utf-8") == CONSENT_MD
     page = await client.get("/admin/signatures/documents/new?source=MARKDOWN")
     assert "einverstaendnis-ae.md" in page.text and "No cloud storage is set up" in page.text
