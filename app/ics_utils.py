@@ -71,7 +71,8 @@ async def regenerate_ics_token(db: AsyncSession) -> str:
 def verify_ics_token(provided: Optional[str], actual: str) -> bool:
     if not provided:
         return False
-    return secrets.compare_digest(provided, actual)
+    # Bytes: compare_digest raises TypeError on a non-ASCII str.
+    return secrets.compare_digest(provided.encode(), actual.encode())
 
 
 def _new_calendar(name: str) -> Calendar:

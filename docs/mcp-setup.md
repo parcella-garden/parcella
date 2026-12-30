@@ -21,7 +21,7 @@ released for it** and never anything else in Parcella.
    review those.
 
 The tag names can be changed with the club settings `mcp_release_tag`
-and `mcp_created_tag` (`PUT /api/v1/club-settings/<key>`).
+and `mcp_created_tag` (`PUT /api/v1/club-settings/<key>`, system admins only).
 
 Endpoint: `https://<your-parcella>/api/v1/mcp`, with the header
 `Authorization: Bearer <token>`.

@@ -288,8 +288,8 @@ A selection; the [API reference](https://docs.parcella.org/api/) lists every end
 | PUT | `/api/v1/parcels/{id}` | Update parcel (also status/termination) |
 | POST | `/api/v1/parcels/{id}/assignments` | Assign a member |
 | DELETE | `/api/v1/parcels/{id}/assignments/{aid}` | Remove assignment |
-| GET | `/api/v1/club-settings` | Retrieve club settings |
-| PUT | `/api/v1/club-settings/{key}` | Set a setting (admin/board only) |
+| GET | `/api/v1/club-settings` | Retrieve club master data (system admins: all settings except credentials) |
+| PUT | `/api/v1/club-settings/{key}` | Set a setting (system admins only) |
 | GET/PUT | `/api/v1/work-hours/configuration/{year}` | Work-hours configuration |
 | GET/POST/PUT/DELETE | `/api/v1/work-hours/club-roles` | Club roles + assignments |
 | GET/POST/PUT/DELETE | `/api/v1/work-hours/sessions` | Work sessions + participations |

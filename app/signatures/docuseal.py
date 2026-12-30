@@ -175,7 +175,8 @@ class DocuSealProvider(SignatureProvider):
         expected = hmac.new(
             self.webhook_secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256,
         ).hexdigest()
-        return hmac.compare_digest(expected, signature)
+        # Bytes: compare_digest raises TypeError on a non-ASCII str.
+        return hmac.compare_digest(expected.encode(), signature.encode())
 
     def parse_webhook(self, payload: dict) -> Optional[SignatureEvent]:
         event_type = payload.get("event_type")

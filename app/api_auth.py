@@ -29,7 +29,7 @@ from app.database import get_db
 from app.models import User, UserRole
 from app.auth import verify_password
 from app.i18n import t_for
-from app.permissions import get_user_permissions, has_permission, is_full_access_user
+from app.permissions import is_system_admin_user, get_user_permissions, has_permission, is_full_access_user
 from app.services import api_tokens
 
 JWT_ALGORITHM = "HS256"
@@ -177,5 +177,17 @@ async def require_api_full_access(
     *stricter* than HTML, not looser.
     """
     if not await is_full_access_user(db, user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=t_for(request, "errors.no_permission"))
+    return user
+
+
+async def require_api_system_admin(
+    request: Request,
+    user: User = Depends(get_current_api_user),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    """API counterpart to app.auth.require_system_admin (ADR 0041): the
+    ADMIN role or a grants_system_admin group. BOARD is not enough."""
+    if not await is_system_admin_user(db, user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=t_for(request, "errors.no_permission"))
     return user

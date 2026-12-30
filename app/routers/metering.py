@@ -547,7 +547,7 @@ def create_metering_router(
             z = a.current_meter
             writer.writerow([
                 a.type.value,
-                a.parcel.plot_number if a.parcel else "",
+                csv_safe(a.parcel.plot_number if a.parcel else ""),
                 csv_safe(a.label or ""),
                 csv_safe(z.number if z else ""),
                 z.installed_at.isoformat() if z and z.installed_at else "",
@@ -947,7 +947,7 @@ def create_metering_router(
             entry = next((zs for zs in z.readings if zs.year == year), None)
             writer.writerow([
                 a.type.value,
-                a.parcel.plot_number if a.parcel else "",
+                csv_safe(a.parcel.plot_number if a.parcel else ""),
                 csv_safe(a.label or ""),
                 csv_safe(z.number),
                 year,
