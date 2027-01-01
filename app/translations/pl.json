@@ -4378,6 +4378,8 @@
       "no_board_email": "Brak adresu e-mail zarządu (Ustawienia → dane stowarzyszenia).",
       "slots_in_personal": "{{#leaseholders}} należy tylko do umów dzierżawy.",
       "no_slots_in_lease": "Umowa dzierżawy potrzebuje bloku {{#leaseholders}} … {{/leaseholders}}.",
+      "slots_in_table": "{{#leaseholders}} nie działa w tabeli: umieść zamiast tego całą tabelę w bloku.",
+      "slots_indented": "Tekst w {{#leaseholders}} jest wcięty i zostałby wydrukowany jako kod: zaczynaj każdy wiersz przy lewej krawędzi.",
       "board_signature_missing": "„Zarząd też podpisuje” jest zaznaczone, ale notatka nie ma {{board_signature}}.",
       "board_not_signing": "Notatka ma symbole zarządu, ale „Zarząd też podpisuje” nie jest zaznaczone.",
       "signature_missing": "Notatka nie ma {{signature}}.",

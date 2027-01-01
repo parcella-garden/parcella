@@ -596,6 +596,34 @@ async def test_wrapped_slot_text_is_placed_line_by_line():
         assert box["type"] == "checkbox" and box["x"] + box["w"] <= lines[0]["x"] + 0.001
 
 
+async def test_every_leaseholder_block_keeps_its_own_text():
+    """Issue #562: a second block's text was placed over the first one's."""
+    note = ("{{#leaseholders}}\n\nAnschrift: {{street}}\n\n{{/leaseholders}}\n\nDazwischen.\n\n{{#leaseholders}}\n\n"
+            "| Pächter | Unterschrift |\n|---|---|\n| {{full_name:5cm}} | {{signature:6cm}} |\n\n{{/leaseholders}}\n")
+    rendered = M.render_template("L", note, _footer(), None, "en", slots=2)
+    assert rendered.problems == []
+    for slot in (1, 2):
+        at = {f.get("text") or f["key"]: f for f in rendered.layout if f["slot"] == slot}
+        assert set(at) == {"Anschrift:", "street", "Pächter", "Unterschrift", "full_name", "signature"}
+        assert at["Anschrift:"]["y"] == at["street"]["y"] < at["Pächter"]["y"] == at["Unterschrift"]["y"] < at["signature"]["y"]
+        assert at["Pächter"]["x"] < at["Unterschrift"]["x"]
+
+
+async def test_slot_text_after_a_line_break_stays_on_its_line():
+    note = "{{#leaseholders}}\n{{street:9cm}} {{city:8cm}}\nTelefon: {{phone}}\n{{signature}}\n{{/leaseholders}}\n"
+    layout = M.render_template("L", note, _footer(), None, "en", slots=1).layout
+    at = {f.get("text") or f["key"]: f for f in layout}
+    assert at["Telefon:"]["y"] == at["phone"]["y"] > at["city"]["y"] and at["Telefon:"]["w"] > 0.05
+
+
+async def test_leaseholder_block_in_a_table_or_indented_is_reported():
+    for note, problem in (
+            ("| A |\n|---|\n| {{#leaseholders}}{{signature}}{{/leaseholders}} |\n", "doesn't work inside a table"),
+            ("    {{#leaseholders}}\n        {{signature}}\n    {{/leaseholders}}\n", "is indented")):
+        (found,) = M.render_template("L", note, _footer(), None, "en", slots=1).problems
+        assert problem in found
+
+
 async def test_markdown_render_never_fetches_urls_from_the_note():
     """Security review: a note can't make the server fetch a URL (blind SSRF).
     The render's fetcher only serves data: URIs; a URL from the note is refused."""

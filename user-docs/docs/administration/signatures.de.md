@@ -198,6 +198,26 @@ Das PDF reserviert für diesen Block **Pächter-Plätze** (Standard 6), auf dem
 Papier unsichtbar. Jeder Versand füllt genau so viele Plätze, wie es Pächter
 gibt; der Rest bleibt leer.
 
+Du kannst den Block mehrmals verwenden, zum Beispiel oben für die Angaben
+aller Pächter und am Ende für die Unterschriften:
+
+```
+{{#leaseholders}}
+
+| Pächter | Datum | Unterschrift |
+|---|---|---|
+| {{full_name:5cm}} | {{date:2.5cm}} | {{signature:6cm}} |
+
+{{/leaseholders}}
+```
+
+- **Tabellen:** Setz die ganze Tabelle in den Block, nie den Block in eine
+  Tabelle.
+- **Nicht einrücken:** Fang jede Zeile am linken Rand an. Zeilen, die um vier
+  oder mehr Leerzeichen eingerückt sind, werden als Code gedruckt.
+
+Die Seite des Formulars meldet beide Fehler.
+
 Außerhalb des Blocks kann ein Pachtvertrag auch Daten der Parzelle drucken.
 Die Unterzeichnenden können sie nicht ändern:
 

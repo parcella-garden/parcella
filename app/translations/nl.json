@@ -4378,6 +4378,8 @@
       "no_board_email": "Er is geen e-mailadres van het bestuur (Instellingen → verenigingsgegevens).",
       "slots_in_personal": "{{#leaseholders}} hoort alleen in huurovereenkomsten.",
       "no_slots_in_lease": "Een huurovereenkomst heeft een blok {{#leaseholders}} … {{/leaseholders}} nodig.",
+      "slots_in_table": "{{#leaseholders}} werkt niet in een tabel: zet in plaats daarvan de hele tabel in het blok.",
+      "slots_indented": "De tekst in {{#leaseholders}} is ingesprongen en zou als code worden afgedrukt: begin elke regel aan de linkerkant.",
       "board_signature_missing": "„Het bestuur tekent ook” is aangevinkt, maar de notitie heeft geen {{board_signature}}.",
       "board_not_signing": "De notitie heeft bestuursaanduidingen, maar „Het bestuur tekent ook” is niet aangevinkt.",
       "signature_missing": "De notitie heeft geen {{signature}}.",
