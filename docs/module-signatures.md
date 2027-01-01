@@ -168,6 +168,13 @@ still applicants, else `<signatures folder>/plot_<n>`. Sent from the
 handover preview (`/signatures/handover/{applicant}/lease`, re-plans the
 handover) and the plot page (`/signatures/parcels/{id}/lease`).
 
+**Plot data (#556).** `M.PLOT_KEYS` are read-only fields filled by
+`_plot_values()`: `plot_area` (regional format, no unit) and `lease_start`
+(the handover date; from the plot page the tenancies' shared
+`assigned_from`). A missing area or start, or differing start dates, refuses
+the sending: no contract with a blank or a guessed date. `master_for()`
+reports these keys in a PERSONAL form, which has no plot.
+
 ## Known gaps
 
 - Parcella doesn't show which board members have signed already: a lease

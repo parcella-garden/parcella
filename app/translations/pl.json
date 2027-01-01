@@ -4390,7 +4390,10 @@
       "template_too_large": "Plik jest za duży (maks. 1 MB).",
       "too_few_board_emails": "Formularz ma więcej miejsc dla zarządu niż jest adresów e-mail zarządu (Ustawienia → dane stowarzyszenia).",
       "choose_board": "Wybierz dokładnie tylu członków zarządu, ile miejsc dla zarządu ma formularz.",
-      "board_places": "Ponumeruj miejsca zarządu bez przerw, każde z własnym podpisem: board_signature, board_signature_2, board_signature_3."
+      "board_places": "Ponumeruj miejsca zarządu bez przerw, każde z własnym podpisem: board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "Formularz drukuje powierzchnię działki, ale działka jej nie ma. Wpisz ją na stronie działki.",
+      "no_lease_start": "Formularz drukuje początek dzierżawy, ale daty „Od” dzierżawców na stronie działki są puste lub różne.",
+      "plot_in_personal": "plot_number, plot_area i lease_start należą tylko do umów dzierżawy."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

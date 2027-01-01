@@ -14,7 +14,7 @@ import shutil
 from dataclasses import dataclass
 import unicodedata
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import List, Optional, Sequence
 
@@ -35,6 +35,7 @@ from app.parcel_cloud_folders import (
 )
 from app.branding import load_branding
 from app.i18n import translate
+from app.l10n import format_number, load_current_region
 from app.pdf_chrome import load_org_footer_context
 from app.services.errors import ServiceError
 from app.services.processes import cloud_folder_for, tick_signed
@@ -267,9 +268,27 @@ def _person_value(key: str, person, email: str) -> Optional[str]:
     return F.member_value(person, key, email) if isinstance(person, Member) else F.applicant_value(person, key)
 
 
+async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Parcel,
+                       lease_start: Optional[date]) -> dict:
+    """What a lease prints for M.PLOT_KEYS. A value the form needs but the
+    plot doesn't have stops the sending: no contract with a blank."""
+    used = {item["key"] for item in document.layout}
+    values = {"plot_number": parcel.plot_number}
+    if "plot_area" in used:
+        if not parcel.area_sqm:
+            raise ServiceError(_ERR + "no_plot_area")
+        decimals = 0 if parcel.area_sqm % 1 == 0 else 2
+        values["plot_area"] = format_number(parcel.area_sqm, await load_current_region(db), decimals)
+    if "lease_start" in used:
+        if not lease_start:
+            raise ServiceError(_ERR + "no_lease_start")
+        values["lease_start"] = lease_start.strftime("%d.%m.%Y")
+    return values
+
+
 async def send_lease(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, parcel: Parcel,
-    people: list, user: Optional[User], board_emails: Sequence[str] = (),
+    people: list, user: Optional[User], board_emails: Sequence[str] = (), lease_start: Optional[date] = None,
 ) -> SignatureRequest:
     """One lease for all leaseholders of a plot (members, or applicants at a
     handover), then the board (leasehold law, ADR 0150): a copy of the
@@ -288,6 +307,7 @@ async def send_lease(
         if not email:
             raise ServiceError(_ERR + "no_email")
         emails.append(email)
+    plot_values = await _plot_values(db, document, parcel, lease_start)
     board = await board_signers(db, document, board_emails)
 
     request = SignatureRequest(
@@ -325,10 +345,10 @@ async def send_lease(
             name = item["key"] if not slot else f"{item['key']} {slot}"
             if any(f["name"] == name for f in fields):
                 name = f"{name}.{sum(1 for f in fields if f['name'].startswith(name))}"
-            field = {"name": name, "role": role, "type": item["type"], "readonly": item["key"] == "plot_number",
+            field = {"name": name, "role": role, "type": item["type"], "readonly": item["key"] in M.PLOT_KEYS,
                      **{k: item[k] for k in ("page", "x", "y", "w", "h")}}
-            if item["key"] == "plot_number":
-                field["default_value"] = parcel.plot_number
+            if item["key"] in M.PLOT_KEYS:
+                field["default_value"] = plot_values[item["key"]]
             fields.append(field)
             if role.startswith("Leaseholder"):
                 index = int(role.split(" ")[1])
@@ -517,6 +537,8 @@ async def master_for(db: AsyncSession, document: SignatureDocument, language: st
     has_slots = any(f.get("slot") for f in rendered.layout)
     if document.kind == SignatureKind.PERSONAL and has_slots:
         problems.append(translate(_ERR + "slots_in_personal", language))
+    if document.kind == SignatureKind.PERSONAL and keys & set(M.PLOT_KEYS):
+        problems.append(translate(_ERR + "plot_in_personal", language))
     if document.kind == SignatureKind.LEASE and not has_slots:
         problems.append(translate(_ERR + "no_slots_in_lease", language))
     if document.board_signs and "board_signature" not in keys:
@@ -585,7 +607,7 @@ async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document
         field_name = item["key"] if seen[item["key"]] == 1 else f"{item['key']} {seen[item['key']]}"
         place = M.board_place(item["key"])
         fields.append({"name": field_name, "role": _board_role(place) if place else SIGNER_ROLE, "type": item["type"],
-                       "readonly": item["key"] == "plot_number",
+                       "readonly": item["key"] in M.PLOT_KEYS,
                        **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
         if not place and (value := _signer_value(item["key"], member, applicant, request.email)):
             values[field_name] = value

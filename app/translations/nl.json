@@ -4390,7 +4390,10 @@
       "template_too_large": "Het bestand is te groot (maximaal 1 MB).",
       "too_few_board_emails": "Het formulier heeft meer bestuursplaatsen dan er e-mailadressen van het bestuur zijn (Instellingen → verenigingsgegevens).",
       "choose_board": "Kies precies zoveel bestuursleden als het formulier bestuursplaatsen heeft.",
-      "board_places": "Nummer de bestuursplaatsen zonder gaten, elk met een eigen handtekening: board_signature, board_signature_2, board_signature_3."
+      "board_places": "Nummer de bestuursplaatsen zonder gaten, elk met een eigen handtekening: board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "Het formulier drukt de oppervlakte van het perceel af, maar die is niet ingevuld. Vul die in op de pagina van het perceel.",
+      "no_lease_start": "Het formulier drukt het begin van de huur af, maar de datums bij \"Sinds\" van de huurders op de pagina van het perceel ontbreken of verschillen.",
+      "plot_in_personal": "plot_number, plot_area en lease_start horen alleen in huurovereenkomsten."
     },
     "admin": {
       "edit_title": "Document: {name}",

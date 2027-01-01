@@ -4390,7 +4390,10 @@
       "template_too_large": "Le fichier est trop volumineux (1 Mo au maximum).",
       "too_few_board_emails": "Le formulaire a plus de places pour le bureau qu'il n'y a d'adresses e-mail du bureau (Paramètres → données de l'association).",
       "choose_board": "Choisissez exactement autant de membres du bureau que le formulaire a de places pour le bureau.",
-      "board_places": "Numérotez les places du bureau sans interruption, chacune avec sa propre signature : board_signature, board_signature_2, board_signature_3."
+      "board_places": "Numérotez les places du bureau sans interruption, chacune avec sa propre signature : board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "Le formulaire imprime la superficie de la parcelle, mais elle n'est pas renseignée. Saisissez-la sur la page de la parcelle.",
+      "no_lease_start": "Le formulaire imprime le début du bail, mais les dates « Depuis » des locataires sur la page de la parcelle manquent ou diffèrent.",
+      "plot_in_personal": "plot_number, plot_area et lease_start ne vont que dans les baux."
     },
     "admin": {
       "edit_title": "Document : {name}",

@@ -4390,7 +4390,10 @@
       "template_too_large": "The file is too large (1 MB at most).",
       "too_few_board_emails": "The form has more board places than there are board email addresses (Settings → club data).",
       "choose_board": "Choose exactly as many board members as the form has board places.",
-      "board_places": "Number the board's places without gaps, each with its own signature: board_signature, board_signature_2, board_signature_3."
+      "board_places": "Number the board's places without gaps, each with its own signature: board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "The form prints the plot's area, but the plot has none. Enter it on the plot's page.",
+      "no_lease_start": "The form prints the start of the lease, but the leaseholders' \"Since\" dates on the plot's page are missing or differ.",
+      "plot_in_personal": "plot_number, plot_area and lease_start belong in leases only."
     },
     "admin": {
       "edit_title": "Document: {name}",

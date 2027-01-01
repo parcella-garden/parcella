@@ -250,14 +250,14 @@ async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Opt
 
 
 async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str, parcel, people: list,
-                      board_emails: List[str]):
+                      board_emails: List[str], lease_start: Optional[date]):
     provider = await get_signature_provider(db)
     if provider is None:
         return _back(base, error=ServiceError(_ERR + "not_configured"), anchor="lease")
     try:
         document = await svc.get_document(db, document_id)
         await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user,
-                             board_emails=board_emails)
+                             board_emails=board_emails, lease_start=lease_start)
     except ServiceError as e:
         await db.rollback()
         return _back(base, error=e, anchor="lease")
@@ -276,9 +276,12 @@ async def send_lease_from_plot(parcel_id: str, request: Request, document_id: st
         selectinload(Parcel.member_assignments).selectinload(MemberParcel.member)))
     if parcel is None:
         raise HTTPException(status_code=404, detail="Not found")
-    people = [await svc._load_member(db, a.member_id) for a in parcel.member_assignments if not a.is_former]
+    tenancies = [a for a in parcel.member_assignments if not a.is_former]
+    people = [await svc._load_member(db, a.member_id) for a in tenancies]
+    # One contract, one start: with several dates Parcella can't know which one is meant.
+    starts = {a.assigned_from for a in tenancies}
     return await _send_lease(db, user, f"/parcels/{parcel_id}", document_id, parcel, [p for p in people if p],
-                             board_emails)
+                             board_emails, starts.pop() if len(starts) == 1 else None)
 
 
 @router.post("/handover/{applicant_id}/lease")
@@ -304,7 +307,7 @@ async def send_lease_from_handover(applicant_id: str, request: Request, db: Asyn
     except ServiceError as e:
         return _back(base, error=e, anchor="lease")
     return await _send_lease(db, user, base, form.get("document_id") or "", plan.parcel,
-                             [t.applicant for t in plan.incoming], form.getlist("board_emails"))
+                             [t.applicant for t in plan.incoming], form.getlist("board_emails"), plan.handover_date)
 
 
 # -- processes: a checkbox ticked by a signature (issue #282 part 2) --------------------

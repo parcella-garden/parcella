@@ -4390,7 +4390,10 @@
       "template_too_large": "Soubor je příliš velký (max. 1 MB).",
       "too_few_board_emails": "Formulář má víc míst pro výbor, než je e-mailů výboru (Nastavení → údaje spolku).",
       "choose_board": "Vyberte přesně tolik členů výboru, kolik má formulář míst pro výbor.",
-      "board_places": "Očíslujte místa výboru bez mezer, každé s vlastním podpisem: board_signature, board_signature_2, board_signature_3."
+      "board_places": "Očíslujte místa výboru bez mezer, každé s vlastním podpisem: board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "Formulář tiskne rozlohu parcely, ale u parcely žádná není. Zadejte ji na stránce parcely.",
+      "no_lease_start": "Formulář tiskne začátek nájmu, ale data „Od“ nájemců na stránce parcely chybí nebo se liší.",
+      "plot_in_personal": "plot_number, plot_area a lease_start patří jen do nájemních smluv."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
