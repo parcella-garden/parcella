@@ -93,7 +93,8 @@ place a field there.
     | `{{signature}}`, `{{date}}` | their signature and the signing date |
     | `{{confirm}}` | a checkbox the person must tick to sign; write what they confirm next to it |
     | `{{board_signature}}`, `{{board_date}}` | the board's signature, after the person |
-    | `{{board_signature_2}}`, `{{board_date_2}}`, … | a second board member, and so on (see [Several board members](#several-board-members)) |
+    | `{{board_name}}` | the name of the board member who signs (see [Several board members](#several-board-members)) |
+    | `{{board_signature_2}}`, `{{board_date_2}}`, `{{board_name_2}}`, … | a second board member, and so on (see [Several board members](#several-board-members)) |
 
     A width can follow a colon: `{{street:9cm}}`. Dates are printed as
     `02.01.2027`.
@@ -132,10 +133,10 @@ If two or more board members have to sign together, give each one a place
 in the form, numbered without gaps (up to 9):
 
 ```
-| Date             | For the board         |
-|------------------|-----------------------|
-| {{board_date}}   | {{board_signature}}   |
-| {{board_date_2}} | {{board_signature_2}} |
+| Date             | Name             | For the board         |
+|------------------|------------------|-----------------------|
+| {{board_date}}   | {{board_name}}   | {{board_signature}}   |
+| {{board_date_2}} | {{board_name_2}} | {{board_signature_2}} |
 ```
 
 Under **Board email (for signatures)** in [Settings](settings.md), enter the
@@ -153,6 +154,10 @@ one chosen gets `{{board_signature}}`, the next one `{{board_signature_2}}`.
 Each gets their own email from DocuSeal, all at the same time, once the
 person (or all leaseholders) signed, and each has their own date. The
 document is completed when all of them have signed.
+
+`{{board_name}}` prints the name of the member with that address. If no
+member has it, or more than one, the signer must type their name before
+signing.
 
 ## Leases
 

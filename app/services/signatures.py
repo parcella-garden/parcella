@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.cloud_storage import CloudStorageError, get_cloud_storage_provider
-from app.database import AsyncSessionLocal
+from app.database import AsyncSessionLocal, active_member_filter
 from app.models import (
     Applicant, ClubSetting, Member, MemberEmail, MemberParcel, MemberPhone, SignatureAudience,
     Parcel, SignatureDocument, SignatureKind, SignatureRequest, SignatureRequestStatus as S, SignatureSigner,
@@ -311,6 +311,7 @@ async def send_lease(
         raise ServiceError(_ERR + "shared_email")
     plot_values = await _plot_values(db, document, parcel, lease_start)
     board = await board_signers(db, document, board_emails)
+    board_names = await _board_names(db, board)
 
     request = SignatureRequest(
         document=document, parcel_id=parcel.id, email=emails[0], board_email=board[0] if board else None,
@@ -348,7 +349,7 @@ async def send_lease(
             if any(f["name"] == name for f in fields):
                 name = f"{name}.{sum(1 for f in fields if f['name'].startswith(name))}"
             field = {"name": name, "role": role, "type": item["type"], "readonly": item["key"] in M.PLOT_KEYS,
-                     **{k: item[k] for k in ("page", "x", "y", "w", "h")}}
+                     **{k: item[k] for k in ("page", "x", "y", "w", "h")}, **_board_name_field(item["key"], board_names)}
             if item["key"] in M.PLOT_KEYS:
                 field["default_value"] = plot_values[item["key"]]
             if item["key"] == "phone":
@@ -420,6 +421,24 @@ async def board_choice(db: AsyncSession, documents: List[SignatureDocument]) -> 
     emails = await board_signing_emails(db)
     return {"emails": emails,
             "places": {d.id: places for d in documents if 0 < (places := board_places(d)) < len(emails)}}
+
+
+async def _board_names(db: AsyncSession, board: List[str]) -> List[Optional[str]]:
+    """The member behind each address; None unless it's exactly one."""
+    names = []
+    for address in board:
+        members = (await db.scalars(select(Member).where(active_member_filter(), Member.id.in_(
+            select(MemberEmail.member_id).where(func.lower(MemberEmail.address) == address.lower()))))).all()
+        names.append(members[0].full_name if len(members) == 1 else None)
+    return names
+
+
+def _board_name_field(key: str, names: List[Optional[str]]) -> dict:
+    """{{board_name}}: fixed if Parcella knows it, else typed by the signer."""
+    if not key.startswith("board_name"):
+        return {}
+    name = names[M.board_place(key) - 1]
+    return {"readonly": True, "default_value": name} if name else {"required": True}
 
 
 def _board_role(place: int) -> str:
@@ -550,7 +569,7 @@ async def master_for(db: AsyncSession, document: SignatureDocument, language: st
     if document.board_signs and "board_signature" not in keys:
         problems.append(translate(_ERR + "board_signature_missing", language))
     places = {M.board_place(k) for k in keys if k.startswith("board_signature")}
-    dated = {M.board_place(k) for k in keys if k.startswith("board_date")}
+    dated = {M.board_place(k) for k in keys if k.startswith(("board_date", "board_name"))}
     if document.board_signs and 1 in places and places | dated != set(range(1, len(places) + 1)):
         problems.append(translate(_ERR + "board_places", language))
     if not document.board_signs and places | dated:
@@ -602,6 +621,7 @@ async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document
     """One sending of a Markdown form: copy the uploaded master, give the
     copy its signer (+ the board) and the fields from the stored layout,
     send. The copy is archived when the request ends."""
+    board_names = await _board_names(db, board)
     request.provider_template_id = await provider.clone_template(
         document.template_id, f"{document.name} · {request.id[:8]}")
     seen: dict = {}
@@ -614,7 +634,7 @@ async def _send_markdown(db: AsyncSession, provider: SignatureProvider, document
         place = M.board_place(item["key"])
         fields.append({"name": field_name, "role": _board_role(place) if place else SIGNER_ROLE, "type": item["type"],
                        "readonly": item["key"] in M.PLOT_KEYS,
-                       **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
+                       **{k: item[k] for k in ("page", "x", "y", "w", "h")}, **_board_name_field(item["key"], board_names)})
         if not place and (value := _signer_value(item["key"], member, applicant, request.email)):
             values[field_name] = value
     roles = [(SIGNER_ROLE, 0)] + _board_roles(board)
