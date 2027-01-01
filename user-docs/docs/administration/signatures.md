@@ -173,7 +173,20 @@ For the club: {{board_signature}} {{board_date}}
 
 The PDF reserves **Leaseholder slots** for this block (default 6), invisible
 on paper. Each sending fills exactly as many slots as there are leaseholders;
-the rest stays blank. `{{plot_number}}` prints the plot's number.
+the rest stays blank.
+
+Outside that block, a lease can also print data of the plot. The signers
+can't change it:
+
+| Placeholder | Prints |
+|---|---|
+| `{{plot_number}}` | the plot's number |
+| `{{plot_area}}` | the plot's area, just the number: write `{{plot_area}} m²` |
+| `{{lease_start}}` | the start of the lease: the handover date, or for an existing tenancy the leaseholders' **Since** date on the plot's page |
+
+If the form prints the area or the start and Parcella doesn't have it, the
+lease isn't sent and Parcella says why. That includes leaseholders whose
+**Since** dates differ: Parcella can't know which one the contract means.
 
 **Sending:**
 

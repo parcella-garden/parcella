@@ -186,7 +186,21 @@ Für den Verein: {{board_signature}} {{board_date}}
 
 Das PDF reserviert für diesen Block **Pächter-Plätze** (Standard 6), auf dem
 Papier unsichtbar. Jeder Versand füllt genau so viele Plätze, wie es Pächter
-gibt; der Rest bleibt leer. `{{plot_number}}` druckt die Parzellennummer.
+gibt; der Rest bleibt leer.
+
+Außerhalb des Blocks kann ein Pachtvertrag auch Daten der Parzelle drucken.
+Die Unterzeichnenden können sie nicht ändern:
+
+| Platzhalter | Druckt |
+|---|---|
+| `{{plot_number}}` | die Parzellennummer |
+| `{{plot_area}}` | die Fläche der Parzelle, nur die Zahl: schreib `{{plot_area}} m²` |
+| `{{lease_start}}` | den Pachtbeginn: das Übergabedatum oder bei einer bestehenden Pacht das **Seit**-Datum der Pächter auf der Seite der Parzelle |
+
+Druckt das Formular die Fläche oder den Pachtbeginn und Parcella hat den Wert
+nicht, wird der Vertrag nicht gesendet und Parcella sagt, warum. Das gilt auch,
+wenn die **Seit**-Daten der Pächter verschieden sind: Parcella kann nicht
+wissen, welches der Vertrag meint.
 
 **Senden:**
 

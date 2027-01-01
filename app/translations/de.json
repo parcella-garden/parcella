@@ -4390,7 +4390,10 @@
       "template_too_large": "Die Datei ist zu groß (höchstens 1 MB).",
       "too_few_board_emails": "Das Formular hat mehr Vorstandsplätze, als es Vorstands-E-Mails gibt (Einstellungen → Vereinsdaten).",
       "choose_board": "Wähl genau so viele Vorstandsmitglieder aus, wie das Formular Vorstandsplätze hat.",
-      "board_places": "Nummerier die Vorstandsplätze lückenlos, jeden mit eigener Unterschrift: board_signature, board_signature_2, board_signature_3."
+      "board_places": "Nummerier die Vorstandsplätze lückenlos, jeden mit eigener Unterschrift: board_signature, board_signature_2, board_signature_3.",
+      "no_plot_area": "Das Formular druckt die Fläche der Parzelle, aber bei der Parzelle ist keine eingetragen. Trag sie auf der Seite der Parzelle ein.",
+      "no_lease_start": "Das Formular druckt den Pachtbeginn, aber die „Seit“-Daten der Pächter auf der Seite der Parzelle fehlen oder sind verschieden.",
+      "plot_in_personal": "plot_number, plot_area und lease_start gehören nur in Pachtverträge."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

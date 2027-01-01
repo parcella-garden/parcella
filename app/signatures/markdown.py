@@ -8,7 +8,8 @@ signing service once per version; for each sending Parcella copies that
 template and places the fields itself (app/services/signatures.py).
 
 Placeholders: `{{first_name}}` ... (see PERSON_KEYS), optionally with a width,
-`{{street:9cm}}`; `{{signature}}`, `{{date}}`; `{{plot_number}}`;
+`{{street:9cm}}`; `{{signature}}`, `{{date}}`; for leases `{{plot_number}}`,
+`{{plot_area}}` and `{{lease_start}}`;
 `{{board_signature}}`, `{{board_date}}`, for further board members numbered
 `{{board_signature_2}}`, `{{board_date_2}}` ...; and the leaseholder slot block
 `{{#leaseholders}} ... {{/leaseholders}}`, repeated `slots` times, hidden in
@@ -33,12 +34,13 @@ from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date")
 BOARD_KEYS = ("board_signature", "board_date")  # + "_2" ... "_9", see board_place()
-PLOT_KEYS = ("plot_number",)
+PLOT_KEYS = ("plot_number", "plot_area", "lease_start")  # leases only, read-only
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
 FIELD_TYPES = {"signature": "signature", "board_signature": "signature", "date": "date", "board_date": "date",
                "date_of_birth": "date"}
 DEFAULT_WIDTH = {"signature": "7cm", "board_signature": "7cm", "date": "3.5cm", "board_date": "3.5cm",
-                 "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm"}
+                 "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm",
+                 "plot_area": "2.5cm", "lease_start": "3.5cm"}
 HEIGHT = {"signature": "2cm", "board_signature": "2cm"}
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")

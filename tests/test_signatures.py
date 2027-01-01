@@ -872,8 +872,8 @@ Für den Verein: {{board_signature}}
 """
 
 
-async def _lease_document(client, *, slots=3) -> str:
-    template_file = _template_file(LEASE_NOTE, "pachtvertrag.md")
+async def _lease_document(client, *, slots=3, note=LEASE_NOTE) -> str:
+    template_file = _template_file(note, "pachtvertrag.md")
     response = await client.post("/admin/signatures/documents/markdown/save", data={
         "name": "Pachtvertrag", "template_file": template_file, "audience": "BOTH", "kind": "LEASE",
         "max_signers": str(slots), "board_signs": "1"})
@@ -951,6 +951,66 @@ async def test_lease_from_the_plot_fills_exactly_n_slots_then_the_board(client, 
     assert request.status == S.COMPLETED and len(request.files) == 2
     page = await client.get(f"/members/{member_ids[0]}")
     assert "Lease" in page.text and "Plot 12" in page.text
+
+
+PLOT_NOTE = LEASE_NOTE.replace("{{plot_number}}", "{{plot_number}}, {{plot_area}} m², ab {{lease_start}}")
+
+
+def _plot_fields(calls) -> dict:
+    fields = [x for x in calls if "configure" in x][-1]["fields"]
+    return {f["name"]: f["default_value"] for f in fields if f["name"] in M.PLOT_KEYS and f["readonly"]}
+
+
+async def test_lease_prints_area_and_start_or_isnt_sent(client, admin_user, fake_docuseal):
+    """Issue #556: a missing area, or a missing or ambiguous start, is refused instead of left blank."""
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, note=PLOT_NOTE)
+    parcel_id, member_ids = await _plot_with_tenants(2)
+
+    async def send(area, *starts) -> str:
+        async with AsyncSessionLocal() as db:
+            (await db.get(Parcel, parcel_id)).area_sqm = area
+            for member_id, start in zip(member_ids, starts):
+                (await db.scalar(select(MemberParcel).where(MemberParcel.member_id == member_id))).assigned_from = start
+            await db.commit()
+        response = await client.post(f"/signatures/parcels/{parcel_id}/lease", data={"document_id": document_id})
+        return response.headers["location"]
+
+    day, other = date(2026, 3, 1), date(2026, 4, 1)
+    assert "signatures.errors.no_plot_area" in await send(None, day, day)
+    assert "signatures.errors.no_lease_start" in await send(250, None, None)
+    assert "signatures.errors.no_lease_start" in await send(250, day, other)
+    assert "signatures.errors.no_lease_start" in await send(250, day, None)
+    assert not await _requests() and not any("clone" in x for x in fake_docuseal)
+    assert "signature_sent=1" in await send(1250.5, day, day)
+    assert _plot_fields(fake_docuseal) == {"plot_number": "12", "plot_area": "1.250,50", "lease_start": "01.03.2026"}
+    assert "signature_sent=1" in await send(250, day, day)
+    assert _plot_fields(fake_docuseal)["plot_area"] == "250"
+
+
+async def test_lease_start_is_the_handover_date(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, note=PLOT_NOTE)
+    async with AsyncSessionLocal() as db:
+        parcel = Parcel(plot_number="7", area_sqm=300, status=ParcelStatus.TERMINATED)
+        anna = Applicant(email="anna@example.com", first_name="Anna", last_name="Neu")
+        db.add_all([parcel, anna])
+        await db.commit()
+        parcel_id, anna_id = parcel.id, anna.id
+    response = await client.post(f"/signatures/handover/{anna_id}/lease", data={
+        "parcel_id": parcel_id, "handover_date": "2030-05-01", "document_id": document_id})
+    assert "signature_sent=1" in response.headers["location"]
+    assert _plot_fields(fake_docuseal) == {"plot_number": "7", "plot_area": "300", "lease_start": "01.05.2030"}
+
+
+async def test_plot_placeholders_are_reported_in_a_personal_form(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n{{lease_start}}\n"))
+    page = await client.get(f"/admin/signatures/documents/{document_id}")
+    assert "plot_number, plot_area and lease_start belong in leases only." in page.text
 
 
 async def test_lease_refuses_more_leaseholders_than_slots(client, admin_user, fake_docuseal):
