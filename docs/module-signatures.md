@@ -150,6 +150,9 @@ the sender ticked (`signatures/_board_choice.html`, field `board_emails`, in a
 process `board-<field id>`). Roles `Board`, `Board 2` ..., all order 1,
 `external_id` `<request>#board`, `#board2` ...; the request completes on
 `submission.completed` as before.
+`{{board_name}}` / `board_name_N` (#560) is the name of the one active member
+with that address (`_board_names()`), read-only; without a clear match it's
+a required field the signer fills in.
 
 ## Leases (#282 part 3)
 

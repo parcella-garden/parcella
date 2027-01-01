@@ -11,7 +11,7 @@ Placeholders: `{{first_name}}` ... (see PERSON_KEYS), optionally with a width,
 `{{street:9cm}}`; `{{confirm}}` (a checkbox the signer must tick);
 `{{signature}}`, `{{date}}`; for leases `{{plot_number}}`, `{{plot_area}}`
 and `{{lease_start}}`;
-`{{board_signature}}`, `{{board_date}}`, for further board members numbered
+`{{board_signature}}`, `{{board_date}}`, `{{board_name}}`, for further board members numbered
 `{{board_signature_2}}`, `{{board_date_2}}` ...; and the leaseholder slot block
 `{{#leaseholders}} ... {{/leaseholders}}`, repeated `slots` times, hidden in
 the master: Parcella fills the slots it needs at send time, the rest stays
@@ -34,7 +34,7 @@ from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date", "confirm")
-BOARD_KEYS = ("board_signature", "board_date")  # + "_2" ... "_9", see board_place()
+BOARD_KEYS = ("board_signature", "board_date", "board_name")  # + "_2" ... "_9", see board_place()
 PLOT_KEYS = ("plot_number", "plot_area", "lease_start")  # leases only, read-only
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
 FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature": "signature",
@@ -49,7 +49,7 @@ HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
 _WORD_SPAN = re.compile(r'<span id="lbl-\d+-\d+-w\d+">([^<]*)</span>')
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
-_BOARD_KEY = re.compile(r"(board_signature|board_date)(?:_([2-9]))?")
+_BOARD_KEY = re.compile(r"(board_signature|board_date|board_name)(?:_([2-9]))?")
 
 
 def board_place(key: str) -> Optional[int]:

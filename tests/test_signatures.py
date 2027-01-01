@@ -1130,7 +1130,7 @@ async def test_board_places_must_be_numbered_without_gaps(client, admin_user, fa
     await _enable()
     await web_login(client)
     for body, ok in ((TWO_BOARD, True), ("{{board_signature}} {{board_signature_3}}", False),
-                     ("{{board_signature}} {{board_date_2}}", False)):
+                     ("{{board_signature}} {{board_date_2}}", False), ("{{board_signature}} {{board_name_2}}", False)):
         document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n" + body), board_signs="1")
         page = await client.get(f"/admin/signatures/documents/{document_id}")
         assert ("without gaps" not in page.text) is ok, body
@@ -1203,6 +1203,39 @@ async def test_lease_and_process_ask_who_signs_for_the_board(client, admin_user,
     assert f'name="board-{field_id}" value="a@example.org"' in page.text
     response = await client.post(f"/signatures/process-fields/{field_id}/send", data={f"board-{field_id}": "a@example.org"})
     assert "signature_sent=1" in response.headers["location"]
+
+
+async def test_board_name_is_the_members_or_typed_by_the_signer(client, admin_user, fake_docuseal):
+    """Issue #560: printed only if exactly one active member has the address, never guessed."""
+    await _enable()
+    await web_login(client)
+    named = TWO_BOARD.replace("{{board_date}}", "{{board_date}} {{board_name}}").replace(
+        "{{board_date_2}}", "{{board_date_2}} {{board_name_2}}")
+    member_id = await _member()
+    form_id = await _markdown_document(client, _template_file(CONSENT_MD + named), board_signs="1")
+    await _upload(client, form_id)
+    lease_id = await _lease_document(client, note=LEASE_NOTE + named.replace("{{board_signature}}", ""))
+    async with AsyncSessionLocal() as db:
+        parcel_id = (await db.scalar(select(Parcel))).id
+        for first_name, address, until in (("Petra", "Petra@example.org", None), ("Old", "petra@example.org", date(2020, 1, 1)),
+                                           ("Uwe", "shared@example.org", None), ("Ute", "shared@example.org", None)):
+            member = Member(first_name=first_name, last_name="Vorstand", member_until=until)
+            db.add(member)
+            await db.flush()
+            db.add(MemberEmail(member_id=member.id, address=address, is_primary=True))
+        await db.commit()
+
+    for second in ("shared@example.org", "nobody@example.org"):
+        await _board_addresses(f"petra@example.org, {second}")
+        for url, document_id in ((f"/signatures/members/{member_id}/send", form_id),
+                                 (f"/signatures/parcels/{parcel_id}/lease", lease_id)):
+            response = await client.post(url, data={"document_id": document_id})
+            assert "signature_sent=1" in response.headers["location"]
+            fields = {f["name"]: f for f in [x for x in fake_docuseal if "configure" in x][-1]["fields"]}
+            first, other = fields["board_name"], fields["board_name_2"]
+            assert (first["role"], first["readonly"], first["default_value"]) == ("Board", True, "Petra Vorstand")
+            assert (other["role"], other["readonly"], other["required"]) == ("Board 2", False, True)
+            assert "default_value" not in other
 
 
 # -- a request must not hang on "Sent" when a webhook is missing (issue #552) ---------

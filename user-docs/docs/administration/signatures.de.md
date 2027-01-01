@@ -99,7 +99,8 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     | `{{signature}}`, `{{date}}` | Unterschrift und Datum |
     | `{{confirm}}` | einem Kästchen, das die Person ankreuzen muss, um zu unterschreiben; schreib daneben, was sie bestätigt |
     | `{{board_signature}}`, `{{board_date}}` | der Unterschrift des Vorstands, nach der Person |
-    | `{{board_signature_2}}`, `{{board_date_2}}`, … | einem zweiten Vorstandsmitglied und so weiter (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
+    | `{{board_name}}` | dem Namen des Vorstandsmitglieds, das unterschreibt (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
+    | `{{board_signature_2}}`, `{{board_date_2}}`, `{{board_name_2}}`, … | einem zweiten Vorstandsmitglied und so weiter (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
 
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`. Daten werden als
     `02.01.2027` gedruckt.
@@ -140,10 +141,10 @@ Müssen zwei oder mehr Vorstandsmitglieder gemeinsam unterschreiben, gib
 jedem einen Platz im Formular, lückenlos nummeriert (bis 9):
 
 ```
-| Datum            | Für den Vorstand      |
-|------------------|-----------------------|
-| {{board_date}}   | {{board_signature}}   |
-| {{board_date_2}} | {{board_signature_2}} |
+| Datum            | Name             | Für den Vorstand      |
+|------------------|------------------|-----------------------|
+| {{board_date}}   | {{board_name}}   | {{board_signature}}   |
+| {{board_date_2}} | {{board_name_2}} | {{board_signature_2}} |
 ```
 
 Trag unter **Vorstands-E-Mail (für Unterschriften)** in den
@@ -165,6 +166,10 @@ erste ausgewählte Person bekommt `{{board_signature}}`, die nächste
 gleichzeitig, sobald die Person (oder alle Pächter) unterschrieben hat, und
 jede hat ihr eigenes Datum. Das Dokument ist abgeschlossen, wenn alle
 unterschrieben haben.
+
+`{{board_name}}` druckt den Namen des Mitglieds mit dieser Adresse. Hat sie
+kein Mitglied oder mehr als eines, muss die Person ihren Namen vor dem
+Unterschreiben eintippen.
 
 ## Pachtverträge {#leases}
 
