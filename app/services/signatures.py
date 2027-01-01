@@ -307,6 +307,8 @@ async def send_lease(
         if not email:
             raise ServiceError(_ERR + "no_email")
         emails.append(email)
+    if len({email.lower() for email in emails}) < len(emails):
+        raise ServiceError(_ERR + "shared_email")
     plot_values = await _plot_values(db, document, parcel, lease_start)
     board = await board_signers(db, document, board_emails)
 
@@ -349,6 +351,8 @@ async def send_lease(
                      **{k: item[k] for k in ("page", "x", "y", "w", "h")}}
             if item["key"] in M.PLOT_KEYS:
                 field["default_value"] = plot_values[item["key"]]
+            if item["key"] == "phone":
+                field["required"] = True  # the club must be able to reach every leaseholder
             fields.append(field)
             if role.startswith("Leaseholder"):
                 index = int(role.split(" ")[1])
@@ -541,6 +545,8 @@ async def master_for(db: AsyncSession, document: SignatureDocument, language: st
         problems.append(translate(_ERR + "plot_in_personal", language))
     if document.kind == SignatureKind.LEASE and not has_slots:
         problems.append(translate(_ERR + "no_slots_in_lease", language))
+    if document.kind == SignatureKind.LEASE and any(f["key"] == "confirm" and not f["slot"] for f in rendered.layout):
+        problems.append(translate(_ERR + "confirm_outside_slots", language))
     if document.board_signs and "board_signature" not in keys:
         problems.append(translate(_ERR + "board_signature_missing", language))
     places = {M.board_place(k) for k in keys if k.startswith("board_signature")}

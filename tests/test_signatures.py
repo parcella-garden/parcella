@@ -580,6 +580,22 @@ async def test_markdown_render_places_fields_and_hides_slots():
     assert M.field_changes(rendered.layout, other.layout)["removed"] == ["date_of_birth"]
 
 
+CONFIRM = ("Ich habe den Vertrag vollständig gelesen und weiß, dass ich gemeinsam mit allen anderen Pächtern "
+           "für die gesamte Pacht und alle weiteren Pflichten aus diesem Vertrag hafte.")
+
+
+async def test_wrapped_slot_text_is_placed_line_by_line():
+    """Issue #558: an anchor only covers a text run's first line."""
+    note = "{{#leaseholders}}\n{{confirm}} " + CONFIRM + "\n\n{{signature}}\n{{/leaseholders}}\n"
+    layout = M.render_template("L", note, _footer(), None, "de", slots=2).layout
+    for slot in (1, 2):
+        lines = [f for f in layout if f["key"] == "label" and f["slot"] == slot]
+        assert len(lines) == 2 and " ".join(f["text"] for f in lines) == CONFIRM
+        assert lines[0]["y"] < lines[1]["y"] and all(f["x"] + f["w"] < 1 for f in lines)
+        (box,) = [f for f in layout if f["key"] == "confirm" and f["slot"] == slot]
+        assert box["type"] == "checkbox" and box["x"] + box["w"] <= lines[0]["x"] + 0.001
+
+
 async def test_markdown_render_never_fetches_urls_from_the_note():
     """Security review: a note can't make the server fetch a URL (blind SSRF).
     The render's fetcher only serves data: URIs; a URL from the note is refused."""
@@ -1293,3 +1309,61 @@ async def test_check_status_recovers_a_lease_and_needs_write_access(client, admi
     assert (await _requests())[0].status == S.COMPLETED
     async with AsyncSessionLocal() as db:
         assert [(await db.get(Member, m)).street for m in member_ids] == ["Weg 1", "Weg 2"]
+
+
+# -- each leaseholder for themselves (issue #558) ------------------------------------------
+
+async def test_docuseal_requires_checkboxes_and_what_it_is_told_to(monkeypatch):
+    sent = {}
+
+    async def request(self, method, path, **kw):
+        sent.update(kw.get("json") or {})
+        return httpx.Response(200, json={"documents": [{"uuid": "d"}]})
+
+    monkeypatch.setattr(DocuSealProvider, "_request", request)
+    provider = DocuSealProvider(BASE, API_TOKEN, SECRET)
+    spot = {"role": "A", "page": 0, "x": 0, "y": 0, "w": 1, "h": 1}
+    await provider.configure_template("7", [("A", 0)], [
+        {"name": "confirm", "type": "checkbox", **spot}, {"name": "signature", "type": "signature", **spot},
+        {"name": "phone", "type": "text", "required": True, **spot}, {"name": "city", "type": "text", **spot},
+        {"name": "date", "type": "date", **spot}])
+    await provider.aclose()
+    assert {f["name"]: f["required"] for f in sent["template"]["fields"]} == {
+        "confirm": True, "signature": True, "phone": True, "city": False, "date": False}
+    assert {f["name"]: f["preferences"] for f in sent["template"]["fields"] if "preferences" in f} == {
+        "date": {"format": "DD.MM.YYYY"}}
+
+
+async def test_lease_needs_phone_confirmation_and_an_address_per_person(client, admin_user, fake_docuseal):
+    note = LEASE_NOTE.replace("{{signature}}", "{{phone}}\n\n{{confirm}} Gelesen.\n\n{{signature}}")
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, note=note)
+    parcel_id, member_ids = await _plot_with_tenants(2)
+
+    async def set_address(address):
+        async with AsyncSessionLocal() as db:
+            (await db.scalar(select(MemberEmail).where(MemberEmail.member_id == member_ids[1]))).address = address
+            await db.commit()
+        response = await client.post(f"/signatures/parcels/{parcel_id}/lease", data={"document_id": document_id})
+        return response.headers["location"]
+
+    assert "signatures.errors.shared_email" in await set_address("P1@example.com")
+    assert not await _requests() and not any("clone" in x for x in fake_docuseal)
+    assert "signature_sent=1" in await set_address("p2@example.com")
+    fields = {f["name"]: f for f in next(x for x in fake_docuseal if "configure" in x)["fields"]}
+    for k in (1, 2):
+        assert fields[f"phone {k}"]["required"] and fields[f"confirm {k}"]["type"] == "checkbox"
+        assert fields[f"confirm {k}"]["role"] == f"Leaseholder {k}"
+    signers = next(x for x in fake_docuseal if "send_signers" in x)["signers"]
+    assert not any(name.startswith("confirm") for s in signers for name in s.get("values", {}))  # never pre-ticked
+
+
+async def test_confirmation_outside_the_leaseholder_block_is_reported(client, admin_user, fake_docuseal):
+    await _enable()
+    await web_login(client)
+    response = await client.post("/admin/signatures/documents/markdown/save", data={
+        "name": "L", "template_file": _template_file(LEASE_NOTE + "\n{{confirm}} Gelesen.\n"), "audience": "BOTH",
+        "kind": "LEASE", "max_signers": "2", "board_signs": "1"})
+    page = await client.get(response.headers["location"])
+    assert "otherwise only the first leaseholder confirms" in page.text

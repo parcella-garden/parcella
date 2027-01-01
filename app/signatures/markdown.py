@@ -8,8 +8,9 @@ signing service once per version; for each sending Parcella copies that
 template and places the fields itself (app/services/signatures.py).
 
 Placeholders: `{{first_name}}` ... (see PERSON_KEYS), optionally with a width,
-`{{street:9cm}}`; `{{signature}}`, `{{date}}`; for leases `{{plot_number}}`,
-`{{plot_area}}` and `{{lease_start}}`;
+`{{street:9cm}}`; `{{confirm}}` (a checkbox the signer must tick);
+`{{signature}}`, `{{date}}`; for leases `{{plot_number}}`, `{{plot_area}}`
+and `{{lease_start}}`;
 `{{board_signature}}`, `{{board_date}}`, for further board members numbered
 `{{board_signature_2}}`, `{{board_date_2}}` ...; and the leaseholder slot block
 `{{#leaseholders}} ... {{/leaseholders}}`, repeated `slots` times, hidden in
@@ -32,18 +33,21 @@ from app.pdf_chrome import OrgFooterContext, org_footer_html, wrap_document
 from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
 
-PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date")
+PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date", "confirm")
 BOARD_KEYS = ("board_signature", "board_date")  # + "_2" ... "_9", see board_place()
 PLOT_KEYS = ("plot_number", "plot_area", "lease_start")  # leases only, read-only
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
-FIELD_TYPES = {"signature": "signature", "board_signature": "signature", "date": "date", "board_date": "date",
+FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature": "signature",
+               "date": "date", "board_date": "date",
                "date_of_birth": "date"}
-DEFAULT_WIDTH = {"signature": "7cm", "board_signature": "7cm", "date": "3.5cm", "board_date": "3.5cm",
+DEFAULT_WIDTH = {"confirm": "0.45cm", "signature": "7cm", "board_signature": "7cm",
+                 "date": "3.5cm", "board_date": "3.5cm",
                  "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm",
                  "plot_area": "2.5cm", "lease_start": "3.5cm"}
-HEIGHT = {"signature": "2cm", "board_signature": "2cm"}
+HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
+_WORD_SPAN = re.compile(r'<span id="lbl-\d+-\d+-w\d+">([^<]*)</span>')
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
 _BOARD_KEY = re.compile(r"(board_signature|board_date)(?:_([2-9]))?")
 
@@ -96,8 +100,9 @@ def _spans(html: str, tokens: dict, suffix: str) -> str:
     for token, info in tokens.items():
         key = _base(info["key"])
         kind = "signature" if key in ("signature", "board_signature") else "field"
+        border = ";border:0.8pt solid #374151" if key == "confirm" else ""
         span = (f'<span class="ph ph-{kind}" id="ph-{escape(token)}{suffix}" '
-                f'style="width:{escape(info["width"])};height:{HEIGHT.get(key, "1.3em")}"></span>')
+                f'style="width:{escape(info["width"])};height:{HEIGHT.get(key, "1.3em")}{border}"></span>')
         html = html.replace(token, span)
     return html
 
@@ -105,7 +110,8 @@ def _spans(html: str, tokens: dict, suffix: str) -> str:
 class _LabelWrapper(HTMLParser):
     """Wraps every visible text run of a leaseholder slot in a span with an
     id, so its position is known and it can be placed as read-only text for
-    the slots actually used."""
+    the slots actually used. Every word gets one too: an anchor only covers a
+    run's first line, so wrapped text is put together again per line."""
 
     def __init__(self, slot: int):
         super().__init__(convert_charrefs=True)
@@ -126,8 +132,29 @@ class _LabelWrapper(HTMLParser):
             self.out.append(escape(data))
             return
         label_id = f"lbl-{self.slot}-{len(self.labels)}"
-        self.labels.append({"id": label_id, "text": text})
-        self.out.append(f'<span id="{label_id}">{escape(data)}</span>')
+        self.labels.append({"id": label_id, "text": text, "data": data})
+        words = (part if part.isspace() else f'<span id="{label_id}-w{i}">{escape(part)}</span>'
+                 for i, part in enumerate(re.split(r"(\s+)", data)) if part)
+        self.out.append(f'<span id="{label_id}">{"".join(words)}</span>')
+
+
+def _label_lines(label: dict, anchors: dict) -> List[dict]:
+    """A label as it was laid out: one entry per line."""
+    box = anchors.get(label["id"])
+    if box is None:
+        return []
+    words = [(anchors[key], word) for i, word in enumerate(re.split(r"(\s+)", label["data"]))
+             if (key := f"{label['id']}-w{i}") in anchors]
+    lines: List[list] = []
+    for word in words:
+        if lines and (lines[-1][0][0]["page"], lines[-1][0][0]["y"]) == (word[0]["page"], word[0]["y"]):
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    if len(lines) < 2:
+        return [{"text": label["text"], **box}]
+    return [{"text": " ".join(word for _, word in line), **line[0][0],
+             "w": round(line[-1][0]["x"] + line[-1][0]["w"] - line[0][0]["x"], 5)} for line in lines]
 
 
 def _body_html(markdown: str, slots: int, problems: List[str]) -> tuple[str, dict, list]:
@@ -195,11 +222,11 @@ def render_template(
             layout.append({"key": info["key"], "type": FIELD_TYPES.get(_base(info["key"]), "text"),
                            "slot": info.get("slot"), **position})
     for label in labels:
-        if label["id"] in anchors:
-            layout.append({"key": "label", "type": "text", "slot": label["slot"], "text": label["text"],
-                           **anchors[label["id"]]})
+        layout.extend({"key": "label", "type": "text", "slot": label["slot"], **line}
+                      for line in _label_lines(label, anchors))
     layout.sort(key=lambda f: (f["slot"] or 0, f["page"], f["y"], f["x"]))
-    digest = hashlib.sha256((html_doc + json.dumps(layout, sort_keys=True)).encode()).hexdigest()
+    # Without the word spans: they only measure, so forms uploaded before they existed stay up to date.
+    digest = hashlib.sha256((_WORD_SPAN.sub(r"\1", html_doc) + json.dumps(layout, sort_keys=True)).encode()).hexdigest()
     return Rendered(pdf=document.write_pdf(), layout=layout, fingerprint=digest, problems=problems)
 
 

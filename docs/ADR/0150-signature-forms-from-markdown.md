@@ -42,6 +42,13 @@ and fields (type, position as page fractions, default, read-only) via
   are more than places ("any two of four"). Rejected: always the first n
   addresses, because it needs an admin whenever someone is away.
 
+- **One lease, not one contract per leaseholder** (issue #558, 2027-01-02):
+  everyone already gets their own email and signs their own block. Separate
+  contracts for one plot would blur the joint liability, could end up signed
+  by only some, and would have to be changed and terminated in step. What a
+  contract per person was meant to ensure is done inside the one lease: own
+  email address, required phone, a confirmation to tick.
+
 Rejected: forms as notes in a top folder of the notes folder (the first
 version, replaced 2026-12-01). It tied the forms to the notes module and
 its folder, against the rule that storage stays backend-agnostic and that

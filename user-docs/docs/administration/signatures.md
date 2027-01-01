@@ -91,10 +91,12 @@ place a field there.
     | `{{email}}`, `{{phone}}`, `{{date_of_birth}}` | their contact data, date of birth |
     | `{{street}}`, `{{postal_code}}`, `{{city}}` | their address |
     | `{{signature}}`, `{{date}}` | their signature and the signing date |
+    | `{{confirm}}` | a checkbox the person must tick to sign; write what they confirm next to it |
     | `{{board_signature}}`, `{{board_date}}` | the board's signature, after the person |
     | `{{board_signature_2}}`, `{{board_date_2}}`, … | a second board member, and so on (see [Several board members](#several-board-members)) |
 
-    A width can follow a colon: `{{street:9cm}}`.
+    A width can follow a colon: `{{street:9cm}}`. Dates are printed as
+    `02.01.2027`.
 
 3. Under **Integrations → Signatures → Documents**, click
    **Form from a Markdown file**. The page numbers its steps: upload the
@@ -163,7 +165,10 @@ leaseholder fills in and signs into one block:
 {{#leaseholders}}
 **Leaseholder:** {{full_name}}, born {{date_of_birth}}
 
-Address: {{street}}, {{postal_code}} {{city}}
+Address: {{street}}, {{postal_code}} {{city}}, phone: {{phone}}
+
+{{confirm}} I have read the contract and know that I am liable for the whole rent
+together with the other leaseholders.
 
 {{signature}} {{date}}
 {{/leaseholders}}
@@ -195,6 +200,16 @@ lease isn't sent and Parcella says why. That includes leaseholders whose
   picked, then to the board.
 - **For an existing tenancy**, from the plot's page: the card **Lease** sends
   it to its current and upcoming leaseholders, then to the board.
+
+Everyone gets their own email with the whole contract and signs for
+themselves:
+
+- **Own email address:** each leaseholder needs one. If one is missing or two
+  people share the same address, Parcella doesn't send the lease and says so.
+- **Phone number:** with `{{phone}}` in the block, nobody can sign without
+  entering one.
+- **Having read it:** with `{{confirm}}` in the block, nobody can sign without
+  ticking the sentence next to it.
 
 All leaseholders sign at the same time; the board only gets the email once
 all of them have signed. What each leaseholder fills in goes into **their
