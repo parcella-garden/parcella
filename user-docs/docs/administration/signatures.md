@@ -95,7 +95,8 @@ place a field there.
     | `{{board_signature}}`, `{{board_date}}` | the board's signature, after the person |
     | `{{board_signature_2}}`, `{{board_date_2}}`, … | a second board member, and so on (see [Several board members](#several-board-members)) |
 
-    A width can follow a colon: `{{street:9cm}}`.
+    A width can follow a colon: `{{street:9cm}}`. Dates are printed as
+    `02.01.2027`.
 
 3. Under **Integrations → Signatures → Documents**, click
    **Form from a Markdown file**. The page numbers its steps: upload the

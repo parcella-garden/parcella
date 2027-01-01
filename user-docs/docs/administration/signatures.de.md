@@ -101,7 +101,8 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     | `{{board_signature}}`, `{{board_date}}` | der Unterschrift des Vorstands, nach der Person |
     | `{{board_signature_2}}`, `{{board_date_2}}`, … | einem zweiten Vorstandsmitglied und so weiter (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
 
-    Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`.
+    Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`. Daten werden als
+    `02.01.2027` gedruckt.
 
 3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
    **Formular aus einer Markdown-Datei**. Die Seite nummeriert ihre

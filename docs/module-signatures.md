@@ -181,6 +181,8 @@ it); `{{phone}}` is required in leases; `send_lease()` refuses two people
 with the same address. Slot text that wraps is placed line by line: an
 anchor covers only the first line of a run, so every word has a measuring
 span (`_label_lines()`), left out of the fingerprint.
+`configure_template()` fixes the date format to DD.MM.YYYY; otherwise
+DocuSeal picks it by its account's language.
 
 ## Known gaps
 

@@ -142,6 +142,8 @@ class DocuSealProvider(SignatureProvider):
             "uuid": str(uuid.uuid4()), "submitter_uuid": role_uuid[f["role"]], "name": f["name"], "type": f["type"],
             "readonly": bool(f.get("readonly")), "required": f.get("required", f["type"] in ("signature", "checkbox")),
             **({"default_value": f["default_value"]} if f.get("default_value") is not None else {}),
+            # Else DocuSeal goes by its account's language: 01/02/2027 for 2 January.
+            **({"preferences": {"format": "DD.MM.YYYY"}} if f["type"] == "date" else {}),
             "areas": [{"uuid": str(uuid.uuid4()), "attachment_uuid": attachment, "page": f["page"],
                        "x": f["x"], "y": f["y"], "w": f["w"], "h": f["h"]}],
         } for f in fields]

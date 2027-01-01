@@ -1325,10 +1325,13 @@ async def test_docuseal_requires_checkboxes_and_what_it_is_told_to(monkeypatch):
     spot = {"role": "A", "page": 0, "x": 0, "y": 0, "w": 1, "h": 1}
     await provider.configure_template("7", [("A", 0)], [
         {"name": "confirm", "type": "checkbox", **spot}, {"name": "signature", "type": "signature", **spot},
-        {"name": "phone", "type": "text", "required": True, **spot}, {"name": "city", "type": "text", **spot}])
+        {"name": "phone", "type": "text", "required": True, **spot}, {"name": "city", "type": "text", **spot},
+        {"name": "date", "type": "date", **spot}])
     await provider.aclose()
     assert {f["name"]: f["required"] for f in sent["template"]["fields"]} == {
-        "confirm": True, "signature": True, "phone": True, "city": False}
+        "confirm": True, "signature": True, "phone": True, "city": False, "date": False}
+    assert {f["name"]: f["preferences"] for f in sent["template"]["fields"] if "preferences" in f} == {
+        "date": {"format": "DD.MM.YYYY"}}
 
 
 async def test_lease_needs_phone_confirmation_and_an_address_per_person(client, admin_user, fake_docuseal):
