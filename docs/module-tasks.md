@@ -239,9 +239,9 @@ for priority, tag, owner (assignee), and due month/year sit above the
 board. All of it is client-side JS over `data-*` attributes already
 rendered on each card -- see [ADR 0049](./ADR/0049-task-board-search-and-filter-client-side.md)
 for why (the board is a single all-at-once page, same as admin
-settings' own card search) and for why card dragging is disabled while
-any filter is active (position ambiguity among hidden siblings) while
-column/list dragging stays unaffected. `board()`'s query gained
+settings' own card search). Cards can be dragged while a filter is active
+(issue #554): hidden cards stay in the page, so the posted index among all
+siblings is right. `board()`'s query gained
 `selectinload(Task.comments)` to make comment text searchable -- the
 one server-side change this needed, since everything else the search/
 filter reads was already loaded for some other reason (assignees for
@@ -255,8 +255,8 @@ the due-month filter, not exact day) or priority (High -> Medium ->
 Low, no-priority last), or back to "Manual" (drag order). Purely
 visual, client-side, and never touches `Task.position` -- see
 [ADR 0050](./ADR/0050-task-board-sort-client-side-visual-only.md) for
-why sorting doesn't persist and, like an active filter, disables card
-dragging while it's non-manual (there's no meaningful `position` to
+why sorting doesn't persist and disables card dragging while it's
+non-manual (there's no meaningful `position` to
 write while the board isn't showing manual order).
 
 ## Done lists and `completed_at` (issue #257)

@@ -44,3 +44,4 @@ and by priority.
    dragging immediately. Filter-active and sort-active are independent
    flags (`filtersActive`/`sortActive`) that both gate the same
    `dragstart` guard -- either one alone is enough to disable dragging.
+   *(Since issue #554 only the sort does; see ADR 0049's update.)*

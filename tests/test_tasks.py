@@ -1250,6 +1250,20 @@ async def test_board_page_contains_every_card_of_a_long_list(client, admin_user)
     assert html.count("data-task-id=") == 25
 
 
+async def test_cards_can_be_dragged_while_filtered(client, admin_user):
+    """Issue #554: a search or filter used to switch dragging off. The drag
+    itself is browser code, so this only guards the one condition that may
+    block it: a non-manual sort."""
+    token = await login(client, "admin@example.com")
+    await _enable_module(client, auth_header(token))
+    await _seed_lists()
+    await web_login(client, "admin@example.com")
+
+    html = (await client.get("/tasks/")).text
+    guard = html.split("addEventListener('dragstart', (event) => {")[1].split("preventDefault")[0]
+    assert "sortActive" in guard and "filter" not in guard.lower()
+
+
 async def test_board_renders_sort_dropdown(client, admin_user):
     """Issue #120: sort by due date / priority is purely client-side JS
     reordering the same data-priority/data-due-month attributes the

@@ -99,12 +99,11 @@ gespeichert. Schlägt das Speichern fehl, lädt die Seite neu und zeigt den
 tatsächlichen Stand.
 
 !!! note "Wenn das Ziehen abgeschaltet ist"
-    Solange eine Suche, ein Filter oder eine andere Sortierung als
-    **Manuell (Ziehreihenfolge)** aktiv ist, lassen sich Karten nicht
-    ziehen, weil das Board dann nicht jede Karte in ihrer echten
-    Reihenfolge zeigt. Klick auf **Filter zurücksetzen** und stell die
-    Sortierung wieder auf **Manuell (Ziehreihenfolge)**. Ganze Listen
-    verschieben geht weiterhin.
+    Solange eine andere Sortierung als **Manuell (Ziehreihenfolge)** aktiv ist,
+    lassen sich Karten nicht ziehen, weil das Board sie dann nicht in ihrer
+    echten Reihenfolge zeigt. Stell die Sortierung wieder auf **Manuell
+    (Ziehreihenfolge)**. Karten, die du über Suche oder Filter gefunden hast,
+    kannst du ziehen, und ganze Listen verschieben geht immer.
 
 ### Suche, Filter und Sortierung {#search-filters-and-sort}
 

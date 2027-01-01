@@ -97,11 +97,11 @@ seznamu, změníte její místo. Pořadí se ukládá okamžitě. Pokud se ulož
 nezdaří, stránka se znovu načte a ukáže skutečný stav.
 
 !!! note "Kdy je přetahování vypnuté"
-    Dokud je aktivní vyhledávání, filtr nebo jiné řazení než **Ručně
-    (pořadí přetažení)**, karty nelze přetahovat, protože tabule pak
-    neukazuje každou kartu v jejím skutečném pořadí. Klikněte na
-    **Zrušit filtry** a nastavte řazení zpět na **Ručně (pořadí
-    přetažení)**. Přesouvání celých seznamů funguje i nadále.
+    Dokud je aktivní jiné řazení než **Ručně (pořadí přetažení)**, karty nelze
+    přetahovat, protože je tabule pak neukazuje v jejich skutečném pořadí.
+    Nastavte řazení zpět na **Ručně (pořadí přetažení)**. Karty nalezené
+    vyhledáváním nebo filtrem přetahovat lze a přesouvání celých seznamů
+    funguje vždy.
 
 ### Hledání, filtry a řazení {#search-filters-and-sort}
 
