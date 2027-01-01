@@ -92,11 +92,10 @@ change its place. The order is saved straight away. If saving fails,
 the page reloads to show the real state.
 
 !!! note "When dragging is switched off"
-    While a search, a filter or a sort other than **Manual (drag order)**
-    is active, cards can't be dragged, because the board then isn't
-    showing every card in its real order. Click **Clear filters** and
-    set the sort back to **Manual (drag order)**. Moving whole lists
-    still works.
+    While a sort other than **Manual (drag order)** is active, cards can't be
+    dragged, because the board then isn't showing them in their real order.
+    Set the sort back to **Manual (drag order)**. Cards found by a search or
+    filter can be dragged, and moving whole lists always works.
 
 ### Search, filters and sort
 

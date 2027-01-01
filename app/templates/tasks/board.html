@@ -685,22 +685,17 @@
     // since the cookie itself is HttpOnly (see app/csrf.py).
     const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').content;
     let draggedCard = null;
-    // Search/filter (issue #119): while any filter is active, card
-    // reordering is disabled rather than attempted -- with some cards
-    // hidden, "insert before this visible card" has no single correct
-    // absolute position among the full (including hidden) sibling set,
-    // so dragging could silently write a wrong position server-side.
-    // Column drag/reorder is unaffected (it never depends on cards).
-    let filtersActive = false;
-    // Sort (issue #120): same reasoning -- a non-manual sort order
-    // isn't stored as `position`, so dragging under it would just be
-    // silently undone (or worse, write a position that doesn't match
-    // what's on screen) the moment the sort re-applies.
+    // Sort (issue #120): a non-manual sort order isn't stored as
+    // `position`, so dragging under it would just be silently undone (or
+    // worse, write a position that doesn't match what's on screen) the
+    // moment the sort re-applies. Dragging under a search or filter is
+    // fine (issue #554): the hidden cards keep their place in the page,
+    // so the index among all siblings stays right.
     let sortActive = false;
 
     document.querySelectorAll('.kanban-card').forEach(card => {
         card.addEventListener('dragstart', (event) => {
-            if (filtersActive || sortActive) { event.preventDefault(); return; }
+            if (sortActive) { event.preventDefault(); return; }
             event.stopPropagation();
             draggedCard = card;
             card.classList.add('dragging');
@@ -753,6 +748,7 @@
             const newListId = column.dataset.listId;
             const cardIds = [...cardsContainer.querySelectorAll('.kanban-card')].map(c => c.dataset.taskId);
             const newPosition = cardIds.indexOf(draggedCard.dataset.taskId);
+            rememberManualOrder();
 
             try {
                 const response = await fetch(`/tasks/${draggedCard.dataset.taskId}/move`, {
@@ -893,7 +889,6 @@
         const assignee = assigneeFilter.value;
         const dueMonth = dueMonthFilter.value;
         const overdueOnly = overdueFilter.checked;
-        filtersActive = !!(term || priority || tag || assignee || dueMonth || overdueOnly);
 
         let anyVisible = false;
         cards.forEach(function (card) {
@@ -937,7 +932,8 @@
 
     // Sort (issue #120): purely visual re-ordering of each column's
     // cards, never touching the stored `position` -- "Manual" restores
-    // the original drag-order DOM sequence captured below at page load.
+    // the drag-order DOM sequence captured below, at page load and after
+    // each drop.
     // Due date sorts by data-due-month (a "YYYY-MM" string, so plain
     // string comparison is already chronological -- same granularity
     // as the due-month filter dropdown's "Month YYYY" values, not exact
@@ -948,9 +944,12 @@
     // board currently looks like.
     const sortSelect = document.getElementById('task-sort');
     const originalOrderByList = new Map();
-    document.querySelectorAll('.kanban-cards').forEach(function (container) {
-        originalOrderByList.set(container, Array.prototype.slice.call(container.querySelectorAll('.kanban-card')));
-    });
+    function rememberManualOrder() {
+        document.querySelectorAll('.kanban-cards').forEach(function (container) {
+            originalOrderByList.set(container, Array.prototype.slice.call(container.querySelectorAll('.kanban-card')));
+        });
+    }
+    rememberManualOrder();
 
     const PRIORITY_RANK = { high: 0, medium: 1, low: 2, '': 3 };
 

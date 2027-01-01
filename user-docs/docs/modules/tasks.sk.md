@@ -98,11 +98,11 @@ aby ste zmenili jej miesto. Poradie sa uloží hneď. Ak sa uloženie
 nepodarí, stránka sa znova načíta a ukáže skutočný stav.
 
 !!! note "Keď je ťahanie vypnuté"
-    Kým je aktívne vyhľadávanie, filter alebo iné zoradenie ako
-    **Ručne (poradie ťahania)**, karty sa nedajú ťahať, pretože
-    nástenka potom neukazuje každú kartu v jej skutočnom poradí.
-    Kliknite na **Zrušiť filtre** a nastavte zoradenie späť na **Ručne
-    (poradie ťahania)**. Presúvanie celých zoznamov funguje aj tak.
+    Kým je aktívne iné zoradenie ako **Ručne (poradie ťahania)**, karty sa
+    nedajú ťahať, pretože ich nástenka potom neukazuje v ich skutočnom
+    poradí. Nastavte zoradenie späť na **Ručne (poradie ťahania)**. Karty
+    nájdené vyhľadávaním alebo filtrom sa ťahať dajú a presúvanie celých
+    zoznamov funguje vždy.
 
 ### Vyhľadávanie, filtre a zoradenie {#search-filters-and-sort}
 

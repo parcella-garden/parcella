@@ -100,12 +100,11 @@ Mislukt het opslaan, dan laadt de pagina opnieuw om de echte stand te
 tonen.
 
 !!! note "Wanneer slepen is uitgeschakeld"
-    Zolang een zoekopdracht, een filter of een andere sortering dan
-    **Handmatig (sleepvolgorde)** actief is, kunnen kaarten niet worden
-    gesleept, omdat het bord dan niet elke kaart in haar echte volgorde
-    toont. Klik op **Filters wissen** en zet de sortering terug op
-    **Handmatig (sleepvolgorde)**. Hele lijsten verplaatsen werkt nog
-    steeds.
+    Zolang een andere sortering dan **Handmatig (sleepvolgorde)** actief is,
+    kunnen kaarten niet worden gesleept, omdat het bord ze dan niet in hun
+    echte volgorde toont. Zet de sortering terug op **Handmatig
+    (sleepvolgorde)**. Kaarten die via zoeken of een filter zijn gevonden,
+    kunnen wel worden gesleept, en hele lijsten verplaatsen werkt altijd.
 
 ### Zoeken, filters en sorteren {#search-filters-and-sort}
 

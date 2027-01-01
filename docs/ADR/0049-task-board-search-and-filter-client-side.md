@@ -35,7 +35,8 @@ the task board.
    `docs/module-tasks.md`'s tags section). An option nothing currently
    matches would be actively misleading in a filter UI.
 
-4. **Card dragging is disabled while any filter is active, rather than
+4. *(Superseded by issue #554, see the update at the end.)*
+   **Card dragging is disabled while any filter is active, rather than
    trying to keep it correct.** `position` is a dense 0-based index
    over *all* cards in a list (`app/task_board.py`); with some cards
    hidden by a filter, "drop this card here, before that visible one"
@@ -62,3 +63,12 @@ already uses to name months on the birthday calendar PDF, so this
 doesn't introduce a second month-naming mechanism. The option `value`
 stays `YYYY-MM` (unchanged from the native input), so the existing
 `data-due-month` comparison in the filter JS needed no changes at all.
+
+**Update (issue #554, 2027-01-01) -- cards can be dragged while a search
+or filter is active.** Point 4's reasoning was wrong: filtered-out cards
+are only hidden, they stay in the page in their real order. The drop
+inserts the card in front of a visible one and posts its index among
+*all* siblings, which is exactly one position. Below the last visible
+card, it goes to the end of the list. Only a non-manual sort still
+switches dragging off (ADR 0050 point 5), because there the page order
+isn't the stored order.

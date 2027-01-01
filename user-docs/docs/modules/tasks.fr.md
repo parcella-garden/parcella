@@ -109,12 +109,12 @@ immédiatement. Si l'enregistrement échoue, la page se recharge pour
 montrer l'état réel.
 
 !!! note "Quand le glisser-déposer est désactivé"
-    Tant qu'une recherche, un filtre ou un tri autre que **Manuel (ordre
-    de glisser-déposer)** est actif, les cartes ne peuvent pas être
-    déplacées, car le tableau n'affiche alors pas chaque carte dans son
-    ordre réel. Cliquez sur **Réinitialiser les filtres** et remettez le
-    tri sur **Manuel (ordre de glisser-déposer)**. Déplacer des listes
-    entières fonctionne toujours.
+    Tant qu'un tri autre que **Manuel (ordre de glisser-déposer)** est actif,
+    les cartes ne peuvent pas être déplacées, car le tableau ne les affiche
+    alors pas dans leur ordre réel. Remettez le tri sur **Manuel (ordre de
+    glisser-déposer)**. Les cartes trouvées par une recherche ou un filtre
+    peuvent être déplacées, et déplacer des listes entières fonctionne
+    toujours.
 
 ### Recherche, filtres et tri {#search-filters-and-sort}
 

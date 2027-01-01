@@ -97,12 +97,11 @@ aby zmienić jej miejsce. Kolejność jest zapisywana od razu. Jeśli zapis
 się nie uda, strona przeładowuje się, aby pokazać rzeczywisty stan.
 
 !!! note "Gdy przeciąganie jest wyłączone"
-    Gdy aktywne jest wyszukiwanie, filtr albo sortowanie inne niż
-    **Ręcznie (kolejność przeciągania)**, kart nie można przeciągać, bo
-    tablica nie pokazuje wtedy każdej karty w jej rzeczywistej
-    kolejności. Kliknij **Wyczyść filtry** i ustaw sortowanie z powrotem
-    na **Ręcznie (kolejność przeciągania)**. Przenoszenie całych list
-    nadal działa.
+    Gdy aktywne jest sortowanie inne niż **Ręcznie (kolejność przeciągania)**,
+    kart nie można przeciągać, bo tablica nie pokazuje ich wtedy w rzeczywistej
+    kolejności. Ustaw sortowanie z powrotem na **Ręcznie (kolejność
+    przeciągania)**. Karty znalezione przez wyszukiwanie lub filtr można
+    przeciągać, a przenoszenie całych list działa zawsze.
 
 ### Wyszukiwanie, filtry i sortowanie {#search-filters-and-sort}
 
