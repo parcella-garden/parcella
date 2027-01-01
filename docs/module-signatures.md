@@ -175,6 +175,13 @@ handover) and the plot page (`/signatures/parcels/{id}/lease`).
 the sending: no contract with a blank or a guessed date. `master_for()`
 reports these keys in a PERSONAL form, which has no plot.
 
+**Each leaseholder for themselves (#558).** `{{confirm}}` is a required
+checkbox (leases: only inside the slot block, else `master_for()` reports
+it); `{{phone}}` is required in leases; `send_lease()` refuses two people
+with the same address. Slot text that wraps is placed line by line: an
+anchor covers only the first line of a run, so every word has a measuring
+span (`_label_lines()`), left out of the fingerprint.
+
 ## Known gaps
 
 - Parcella doesn't show which board members have signed already: a lease

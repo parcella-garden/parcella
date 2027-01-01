@@ -97,6 +97,7 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     | `{{email}}`, `{{phone}}`, `{{date_of_birth}}` | Kontaktdaten, Geburtsdatum |
     | `{{street}}`, `{{postal_code}}`, `{{city}}` | der Adresse |
     | `{{signature}}`, `{{date}}` | Unterschrift und Datum |
+    | `{{confirm}}` | einem Kästchen, das die Person ankreuzen muss, um zu unterschreiben; schreib daneben, was sie bestätigt |
     | `{{board_signature}}`, `{{board_date}}` | der Unterschrift des Vorstands, nach der Person |
     | `{{board_signature_2}}`, `{{board_date_2}}`, … | einem zweiten Vorstandsmitglied und so weiter (siehe [Mehrere Vorstandsmitglieder](#several-board-members)) |
 
@@ -176,7 +177,10 @@ Block:
 {{#leaseholders}}
 **Pächter:** {{full_name}}, geboren {{date_of_birth}}
 
-Anschrift: {{street}}, {{postal_code}} {{city}}
+Anschrift: {{street}}, {{postal_code}} {{city}}, Telefon: {{phone}}
+
+{{confirm}} Ich habe den Vertrag gelesen und weiß, dass ich gemeinsam mit den
+anderen Pächtern für die gesamte Pacht hafte.
 
 {{signature}} {{date}}
 {{/leaseholders}}
@@ -210,6 +214,16 @@ wissen, welches der Vertrag meint.
 - **Für eine bestehende Pacht**, auf der Seite der Parzelle: Die Karte
   **Pachtvertrag** schickt ihn an die aktuellen und künftigen Pächter,
   danach an den Vorstand.
+
+Jeder bekommt eine eigene E-Mail mit dem ganzen Vertrag und unterschreibt
+selbst:
+
+- **Eigene E-Mail-Adresse:** Jeder Pächter braucht eine. Fehlt eine oder haben
+  zwei Personen dieselbe, sendet Parcella den Vertrag nicht und sagt das.
+- **Telefonnummer:** Steht `{{phone}}` im Block, kann niemand unterschreiben,
+  ohne eine einzutragen.
+- **Gelesen:** Steht `{{confirm}}` im Block, kann niemand unterschreiben, ohne
+  den Satz daneben anzukreuzen.
 
 Alle Pächter unterschreiben gleichzeitig; der Vorstand bekommt die E-Mail
 erst, wenn alle unterschrieben haben. Was jeder Pächter einträgt, geht in
