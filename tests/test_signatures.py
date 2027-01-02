@@ -609,6 +609,15 @@ async def test_every_leaseholder_block_keeps_its_own_text():
         assert at["Pächter"]["x"] < at["Unterschrift"]["x"]
 
 
+async def test_slot_text_keeps_bold():
+    """Issue #564: bold text and table headings were printed like any other text."""
+    note = ("{{#leaseholders}}\n\n**Telefon:** {{phone}} oder so\n\n| Pächter |\n|---|\n| {{signature}} |\n\n"
+            "{{/leaseholders}}\n")
+    layout = M.render_template("L", note, _footer(), None, "en", slots=1).layout
+    assert {f["text"]: f.get("bold", False) for f in layout if f["key"] == "label"} == {
+        "Telefon:": True, "oder so": False, "Pächter": True}
+
+
 async def test_slot_text_after_a_line_break_stays_on_its_line():
     note = "{{#leaseholders}}\n{{street:9cm}} {{city:8cm}}\nTelefon: {{phone}}\n{{signature}}\n{{/leaseholders}}\n"
     layout = M.render_template("L", note, _footer(), None, "en", slots=1).layout
@@ -1387,12 +1396,15 @@ async def test_docuseal_requires_checkboxes_and_what_it_is_told_to(monkeypatch):
     await provider.configure_template("7", [("A", 0)], [
         {"name": "confirm", "type": "checkbox", **spot}, {"name": "signature", "type": "signature", **spot},
         {"name": "phone", "type": "text", "required": True, **spot}, {"name": "city", "type": "text", **spot},
-        {"name": "date", "type": "date", **spot}])
+        {"name": "date", "type": "date", **spot},
+        {"name": "label 1.1", "type": "text", "label": True, "bold": True, "readonly": True, "required": False, **spot},
+        {"name": "label 1.2", "type": "text", "label": True, "bold": False, "readonly": True, "required": False, **spot}])
     await provider.aclose()
     assert {f["name"]: f["required"] for f in sent["template"]["fields"]} == {
-        "confirm": True, "signature": True, "phone": True, "city": False, "date": False}
+        "confirm": True, "signature": True, "phone": True, "city": False, "date": False,
+        "label 1.1": False, "label 1.2": False}
     assert {f["name"]: f["preferences"] for f in sent["template"]["fields"] if "preferences" in f} == {
-        "date": {"format": "DD.MM.YYYY"}}
+        "date": {"format": "DD.MM.YYYY"}, "label 1.1": {"font_size": 11, "font_type": "bold"}, "label 1.2": {"font_size": 11}}
 
 
 async def test_lease_needs_phone_confirmation_and_an_address_per_person(client, admin_user, fake_docuseal):

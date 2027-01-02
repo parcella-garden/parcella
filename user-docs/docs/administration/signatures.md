@@ -168,9 +168,9 @@ leaseholder fills in and signs into one block:
 
 ```
 {{#leaseholders}}
-**Leaseholder:** {{full_name}}, born {{date_of_birth}}
+**Leaseholder:** {{full_name}}, **born** {{date_of_birth}}
 
-Address: {{street}}, {{postal_code}} {{city}}, phone: {{phone}}
+**Address:** {{street}}, {{postal_code}} {{city}}, **phone:** {{phone}}
 
 {{confirm}} I have read the contract and know that I am liable for the whole rent
 together with the other leaseholders.

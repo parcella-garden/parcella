@@ -343,7 +343,8 @@ async def send_lease(
             if item["key"] == "label":
                 labels[slot] = labels.get(slot, 0) + 1
                 fields.append({"name": f"label {slot}.{labels[slot]}", "role": role, "type": "text", "readonly": True,
-                               "default_value": item.get("text", ""), **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
+                               "label": True, "bold": bool(item.get("bold")), "default_value": item.get("text", ""),
+                               **{k: item[k] for k in ("page", "x", "y", "w", "h")}})
                 continue
             name = item["key"] if not slot else f"{item['key']} {slot}"
             if any(f["name"] == name for f in fields):

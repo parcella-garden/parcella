@@ -27,6 +27,8 @@ SIGNATURE_HEADER = "x-docuseal-signature"
 TOLERANCE_SECONDS = 5 * 60
 # Field types the signer fills in but that carry no member data.
 _NON_DATA_TYPES = {"signature", "initials", "stamp", "image", "file", "payment", "heading", "verification", "kba"}
+LABEL_FONT_SIZE = 11  # pt, what DocuSeal uses for filled-in values
+LABEL_SLACK = 0.006  # of the page width: its font mustn't wrap a text that fitted in ours
 
 
 class DocuSealProvider(SignatureProvider):
@@ -130,6 +132,16 @@ class DocuSealProvider(SignatureProvider):
             raise SignatureError("DocuSeal didn't return the copied template.")
         return str(data["id"])
 
+    @staticmethod
+    def _preferences(f: dict) -> dict:
+        if f["type"] == "date":
+            # Else DocuSeal goes by its account's language: 01/02/2027 for 2 January.
+            return {"format": "DD.MM.YYYY"}
+        if f.get("label"):
+            # Without a size DocuSeal shrinks text that is a little higher than its box.
+            return {"font_size": LABEL_FONT_SIZE, **({"font_type": "bold"} if f.get("bold") else {})}
+        return {}
+
     async def configure_template(self, template_id: str, roles: List[tuple], fields: List[dict]) -> None:
         template = self._json(await self._request("GET", f"/api/templates/{template_id}"))
         documents = template.get("documents") or []
@@ -142,10 +154,9 @@ class DocuSealProvider(SignatureProvider):
             "uuid": str(uuid.uuid4()), "submitter_uuid": role_uuid[f["role"]], "name": f["name"], "type": f["type"],
             "readonly": bool(f.get("readonly")), "required": f.get("required", f["type"] in ("signature", "checkbox")),
             **({"default_value": f["default_value"]} if f.get("default_value") is not None else {}),
-            # Else DocuSeal goes by its account's language: 01/02/2027 for 2 January.
-            **({"preferences": {"format": "DD.MM.YYYY"}} if f["type"] == "date" else {}),
+            **({"preferences": preferences} if (preferences := self._preferences(f)) else {}),
             "areas": [{"uuid": str(uuid.uuid4()), "attachment_uuid": attachment, "page": f["page"],
-                       "x": f["x"], "y": f["y"], "w": f["w"], "h": f["h"]}],
+                       "x": f["x"], "y": f["y"], "w": f["w"] + (LABEL_SLACK if f.get("label") else 0), "h": f["h"]}],
         } for f in fields]
         await self._request("PUT", f"/api/templates/{template_id}",
                             json={"template": {"submitters": submitters, "fields": payload}})

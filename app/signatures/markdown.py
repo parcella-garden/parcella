@@ -49,6 +49,7 @@ HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
 _WORD_SPAN = re.compile(r'<span id="lbl-\d+-\d+-w\d+">([^<]*)</span>')
+_BOLD_TAGS = ("strong", "b", "th", "h1", "h2", "h3", "h4", "h5", "h6")
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
 _BLOCK_MARKER = re.compile(r"(\{\{\s*[#/]leaseholders\s*\}\})")
 _BOARD_KEY = re.compile(r"(board_signature|board_date|board_name)(?:_([2-9]))?")
@@ -119,14 +120,17 @@ class _LabelWrapper(HTMLParser):
     def __init__(self, slot: int, first: int):
         super().__init__(convert_charrefs=True)
         self.slot, self.first, self.out, self.labels = slot, first, [], []
+        self.bold = 0  # open tags that print bold
 
     def handle_starttag(self, tag, attrs):
+        self.bold += tag in _BOLD_TAGS
         self.out.append(self.get_starttag_text())
 
     def handle_startendtag(self, tag, attrs):
         self.out.append(self.get_starttag_text())
 
     def handle_endtag(self, tag):
+        self.bold -= tag in _BOLD_TAGS
         self.out.append(f"</{tag}>")
 
     def handle_data(self, data):
@@ -135,7 +139,7 @@ class _LabelWrapper(HTMLParser):
             self.out.append(escape(data))
             return
         label_id = f"lbl-{self.slot}-{self.first + len(self.labels)}"
-        self.labels.append({"id": label_id, "text": text, "data": data})
+        self.labels.append({"id": label_id, "text": text, "data": data, "bold": bool(self.bold)})
         words = (part if part.isspace() else f'<span id="{label_id}-w{i}">{escape(part)}</span>'
                  for i, part in enumerate(re.split(r"(\s+)", data)) if part)
         self.out.append(f'<span id="{label_id}">{"".join(words)}</span>')
@@ -230,7 +234,8 @@ def render_template(
             layout.append({"key": info["key"], "type": FIELD_TYPES.get(_base(info["key"]), "text"),
                            "slot": info.get("slot"), **position})
     for label in labels:
-        layout.extend({"key": "label", "type": "text", "slot": label["slot"], **line}
+        bold = {"bold": True} if label["bold"] else {}
+        layout.extend({"key": "label", "type": "text", "slot": label["slot"], **bold, **line}
                       for line in _label_lines(label, anchors))
     layout.sort(key=lambda f: (f["slot"] or 0, f["page"], f["y"], f["x"]))
     # Without the word spans: they only measure, so forms uploaded before they existed stay up to date.

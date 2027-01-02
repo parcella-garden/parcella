@@ -181,9 +181,9 @@ Block:
 
 ```
 {{#leaseholders}}
-**Pächter:** {{full_name}}, geboren {{date_of_birth}}
+**Pächter:** {{full_name}}, **geboren** {{date_of_birth}}
 
-Anschrift: {{street}}, {{postal_code}} {{city}}, Telefon: {{phone}}
+**Anschrift:** {{street}}, {{postal_code}} {{city}}, **Telefon:** {{phone}}
 
 {{confirm}} Ich habe den Vertrag gelesen und weiß, dass ich gemeinsam mit den
 anderen Pächtern für die gesamte Pacht hafte.
