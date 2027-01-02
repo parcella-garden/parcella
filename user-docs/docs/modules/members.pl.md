@@ -346,6 +346,8 @@ Dzierżawa zaczyna się bez daty. Aby ustawić datę początkową lub
 zakończyć dzierżawę, użyj strony działki -- zob.
 [Obecni dzierżawcy](parcels.md#current-tenants).
 
+Pod tabelą widać [ustalenia indywidualne](parcels.md#special-agreements) dotyczące działek członka. Zmienia się je na stronie działki.
+
 ### Procesy {#processes}
 
 Jeśli moduł [Procesy](processes.md) jest włączony i możesz widzieć

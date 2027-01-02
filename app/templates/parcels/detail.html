@@ -310,6 +310,8 @@
     });
     </script>
 
+    <div class="col-12">{% include "parcels/_agreements.html" %}</div>
+
     <!-- Pächter-Historie -->
     {% if lease %}
     {% set lease_action = "/signatures/parcels/" ~ parcel.id ~ "/lease" %}

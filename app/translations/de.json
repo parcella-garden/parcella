@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Parcel nicht gefunden",
       "assignment_not_found": "Zuordnung nicht gefunden"
+    },
+    "agreements": {
+      "title": "Individuelle Vereinbarungen",
+      "intro": "Sie gelten für alle Pächter dieser Parzelle gemeinsam und enden, wenn die Pächter wechseln.",
+      "none": "Keine individuellen Vereinbarungen.",
+      "text": "Vereinbarung",
+      "valid_from": "Gilt ab",
+      "ended_on": "Beendet am",
+      "ended_on_help": "Leer lassen, solange sie gilt.",
+      "add": "Vereinbarung hinzufügen",
+      "edit": "Bearbeiten",
+      "from": "ab {date}",
+      "until": "bis {date}",
+      "former": "Frühere Vereinbarungen",
+      "handover_title": "Individuelle Vereinbarungen mit den neuen Pächtern",
+      "handover_help": "Sie gelten ab dem Übergabedatum. Vereinbarungen mit den bisherigen Pächtern enden dann.",
+      "errors": {
+        "text_missing": "Gib den Text der Vereinbarung ein.",
+        "too_long": "Die Vereinbarung ist zu lang (höchstens 2.000 Zeichen).",
+        "ended_before_start": "Das Ende kann nicht vor dem Beginn liegen.",
+        "not_found": "Diese Vereinbarung gibt es nicht."
+      },
+      "handover_ending": "Diese enden am Übergabedatum. Ist eine für die neuen Pächter gedacht, korrigiere ihren Beginn auf der Parzellenseite:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Nummerier die Vorstandsplätze lückenlos, jeden mit eigener Unterschrift: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Das Formular druckt die Fläche der Parzelle, aber bei der Parzelle ist keine eingetragen. Trag sie auf der Seite der Parzelle ein.",
       "no_lease_start": "Das Formular druckt den Pachtbeginn, aber die „Seit“-Daten der Pächter auf der Seite der Parzelle fehlen oder sind verschieden.",
-      "plot_in_personal": "plot_number, plot_area und lease_start gehören nur in Pachtverträge."
+      "plot_in_personal": "plot_number, plot_area, lease_start und agreements gehören nur in Pachtverträge.",
+      "agreements_too_long": "Die individuellen Vereinbarungen passen nicht in den Platz im Vertrag (etwa acht Zeilen). Kürze sie oder leg sie in eine Anlage."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Noch kein Pachtvertrag aus einer Markdown-Datei hochgeladen (Integrationen → Unterschriften).",
       "board": "Vorstand",
       "plot": "Parzelle {plot}",
-      "applicant": "Ein Bewerber"
+      "applicant": "Ein Bewerber",
+      "no_agreements": "Keine.",
+      "agreements_unprinted": "Diese Formulare drucken die individuellen Vereinbarungen nicht: {names}"
     }
   },
   "inspections": {

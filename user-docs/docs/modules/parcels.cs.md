@@ -318,6 +318,12 @@ externích kontaktů a smíte číst kontakty. Přidáváte a odebíráte je na
 stránce člena. Když nájemce odejde, zmizí z parcely i jeho kontaktní
 osoby.
 
+### Zvláštní ujednání {#special-agreements}
+
+Co bylo dohodnuto jen s nájemci této parcely, například že strom může zůstat. Ujednání platí pro všechny nájemce společně a je vidět i na stránce každého z nich. **Přidat ujednání** uloží nový záznam, **Upravit** umožní opravit text a datum nebo ujednání ukončit (**Ukončeno dne**). Ujednání se nikdy nemažou: ukončená zůstávají pod **Dřívější ujednání**.
+
+Když odejde poslední nájemce nebo se parcela předá, ujednání sama skončí, takže je další nájemci nepřevezmou. Ujednání s novými nájemci se zadávají v náhledu [přidělení parcely](applicants.md#step-2-check-the-preview).
+
 ### Bývalí nájemci {#former-tenants}
 
 Zobrazí se, jen pokud parcela dříve měla nájemce. Vypisuje každý

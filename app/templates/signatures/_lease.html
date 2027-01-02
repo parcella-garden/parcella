@@ -27,6 +27,7 @@
                 </button>
             </div>
         </form>
+        {% if lease.agreements_unprinted %}<div class="alert alert-warning py-2">{{ t('signatures.lease.agreements_unprinted', names=lease.agreements_unprinted|join(', ')) }}</div>{% endif %}
         <div class="form-text mb-3">{{ t('signatures.lease.goes_to', people=lease_people|join(', ') or '–') }}</div>
         {% else %}
         <p class="text-muted" style="font-size: 0.9rem;">{{ t('signatures.lease.no_documents') }}</p>

@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Nie znaleziono działki",
       "assignment_not_found": "Nie znaleziono przypisania"
+    },
+    "agreements": {
+      "title": "Ustalenia indywidualne",
+      "intro": "Obowiązują wszystkich dzierżawców tej działki łącznie i kończą się ze zmianą dzierżawców.",
+      "none": "Brak ustaleń indywidualnych.",
+      "text": "Ustalenie",
+      "valid_from": "Obowiązuje od",
+      "ended_on": "Zakończone dnia",
+      "ended_on_help": "Pozostaw puste, dopóki obowiązuje.",
+      "add": "Dodaj ustalenie",
+      "edit": "Edytuj",
+      "from": "od {date}",
+      "until": "do {date}",
+      "former": "Wcześniejsze ustalenia",
+      "handover_title": "Ustalenia indywidualne z nowymi dzierżawcami",
+      "handover_help": "Obowiązują od daty przekazania. Ustalenia z dotychczasowymi dzierżawcami wtedy się kończą.",
+      "errors": {
+        "text_missing": "Wpisz treść ustalenia.",
+        "too_long": "Ustalenie jest za długie (najwyżej 2000 znaków).",
+        "ended_before_start": "Koniec nie może być przed początkiem.",
+        "not_found": "To ustalenie nie istnieje."
+      },
+      "handover_ending": "Te kończą się w dniu przekazania. Jeśli któreś dotyczy nowych dzierżawców, popraw jego początek na stronie działki:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Ponumeruj miejsca zarządu bez przerw, każde z własnym podpisem: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formularz drukuje powierzchnię działki, ale działka jej nie ma. Wpisz ją na stronie działki.",
       "no_lease_start": "Formularz drukuje początek dzierżawy, ale daty „Od” dzierżawców na stronie działki są puste lub różne.",
-      "plot_in_personal": "plot_number, plot_area i lease_start należą tylko do umów dzierżawy."
+      "plot_in_personal": "plot_number, plot_area, lease_start i agreements należą tylko do umów dzierżawy.",
+      "agreements_too_long": "Ustalenia indywidualne nie mieszczą się w miejscu przewidzianym w umowie (około ośmiu wierszy). Skróć je albo umieść w załączniku."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Nie przesłano jeszcze umowy dzierżawy z pliku Markdown (Integracje → Podpisy).",
       "board": "Zarząd",
       "plot": "Działka {plot}",
-      "applicant": "Kandydat"
+      "applicant": "Kandydat",
+      "no_agreements": "Brak.",
+      "agreements_unprinted": "Te formularze nie drukują ustaleń indywidualnych: {names}"
     }
   },
   "inspections": {

@@ -44,6 +44,7 @@ from app.services.inspections import latest_for_parcel as latest_inspection
 from app.models import CustomFieldTarget
 from app.paging import page_of, paginate, with_page
 from app.services.external_contacts import contact_person_links
+from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
 from app.services.parcels import (
     filtered_parcels_query,
     create_parcel, update_parcel, assign_member, update_assignment,
@@ -304,6 +305,10 @@ async def parcel_detail(
         {
             # One lease for all leaseholders + the board (issue #282 part 3).
             "lease": await lease_panel(request, db, parcel.id),
+            "agreements": await agreements_for(db, [parcel.id]),
+            "agreement_error": error if (error := request.query_params.get("agreement_error") or "").startswith(
+                "parcels.agreements.errors.") else None,
+            "today": date.today(),
             "request": request,
             "user": user,
             "parcel": parcel,
@@ -606,6 +611,33 @@ async def former_assignment_delete(
 # and app/parcel_cloud_folders.py. Board/admin only -- member access to
 # the actual files is granted separately, directly in Nextcloud.
 # ---------------------------------------------------------------------------
+
+def _form_date(value: str) -> Optional[date]:
+    try:
+        return date.fromisoformat(value) if value.strip() else None
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid date")
+
+
+@router.post("/{parcel_id}/agreements")
+@router.post("/{parcel_id}/agreements/{agreement_id}")
+async def parcel_agreement_save(
+    parcel_id: str, request: Request, agreement_id: str = "", text: str = Form(""),
+    valid_from: str = Form(""), ended_on: str = Form(""), db: AsyncSession = Depends(get_db),
+):
+    """Adds a special agreement or changes one, also to end it (ADR 0164)."""
+    user = await require_permission(request, db, "members_parcels", "write")
+    if await db.get(Parcel, parcel_id) is None:
+        raise HTTPException(status_code=404, detail=t_for(request, "parcels.errors.parcel_not_found"))
+    try:
+        agreement = await get_agreement(db, parcel_id, agreement_id) if agreement_id else None
+        await save_agreement(db, parcel_id, text=text, valid_from=_form_date(valid_from),
+                             ended_on=_form_date(ended_on), user_id=user.id, agreement=agreement)
+    except ServiceError as e:
+        return RedirectResponse(f"/parcels/{parcel_id}?agreement_error={e.key}#agreements", status_code=303)
+    await db.commit()
+    return RedirectResponse(f"/parcels/{parcel_id}#agreements", status_code=303)
+
 
 @router.post("/{parcel_id}/cloud-folder", dependencies=[Depends(require_module("cloud_storage"))])
 async def parcel_cloud_folder_set(

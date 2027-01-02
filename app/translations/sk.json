@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Záhradka nenájdená",
       "assignment_not_found": "Priradenie nenájdené"
+    },
+    "agreements": {
+      "title": "Osobitné dojednania",
+      "intro": "Platia pre všetkých nájomcov tejto parcely spoločne a končia sa, keď sa nájomcovia zmenia.",
+      "none": "Žiadne osobitné dojednania.",
+      "text": "Dojednanie",
+      "valid_from": "Platí od",
+      "ended_on": "Ukončené dňa",
+      "ended_on_help": "Nechajte prázdne, kým platí.",
+      "add": "Pridať dojednanie",
+      "edit": "Upraviť",
+      "from": "od {date}",
+      "until": "do {date}",
+      "former": "Skoršie dojednania",
+      "handover_title": "Osobitné dojednania s novými nájomcami",
+      "handover_help": "Platia od dátumu odovzdania. Dojednania s doterajšími nájomcami sa tým končia.",
+      "errors": {
+        "text_missing": "Zadajte text dojednania.",
+        "too_long": "Dojednanie je príliš dlhé (najviac 2000 znakov).",
+        "ended_before_start": "Koniec nemôže byť pred začiatkom.",
+        "not_found": "Toto dojednanie neexistuje."
+      },
+      "handover_ending": "Tieto sa končia dňom odovzdania. Ak je niektoré určené novým nájomcom, opravte jeho začiatok na stránke parcely:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Očíslujte miesta výboru bez medzier, každé s vlastným podpisom: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formulár tlačí rozlohu parcely, ale parcela žiadnu nemá. Zadajte ju na stránke parcely.",
       "no_lease_start": "Formulár tlačí začiatok nájmu, ale dátumy „Od“ nájomcov na stránke parcely chýbajú alebo sa líšia.",
-      "plot_in_personal": "plot_number, plot_area a lease_start patria len do nájomných zmlúv."
+      "plot_in_personal": "plot_number, plot_area, lease_start a agreements patria len do nájomných zmlúv.",
+      "agreements_too_long": "Osobitné dojednania sa nezmestia do miesta v zmluve (asi osem riadkov). Skráťte ich alebo ich dajte do prílohy."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Zatiaľ nebola nahraná žiadna nájomná zmluva zo súboru Markdown (Integrácie → Podpisy).",
       "board": "Výbor",
       "plot": "Parcela {plot}",
-      "applicant": "Uchádzač"
+      "applicant": "Uchádzač",
+      "no_agreements": "Žiadne.",
+      "agreements_unprinted": "Tieto formuláre osobitné dojednania netlačia: {names}"
     }
   },
   "inspections": {

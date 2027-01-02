@@ -333,6 +333,12 @@ module voor externe contacten aanstaat en u contacten mag lezen. U voegt
 ze toe en verwijdert ze op de pagina van het lid. Vertrekt een huurder,
 dan verdwijnen ook diens contactpersonen van het perceel.
 
+### Bijzondere afspraken {#special-agreements}
+
+Wat alleen met de huurders van dit perceel is afgesproken, bijvoorbeeld dat een boom mag blijven. Een afspraak geldt voor alle huurders samen en staat ook op de pagina van elk van hen. **Afspraak toevoegen** slaat een nieuwe afspraak op, met **Bewerken** verbeter je de tekst en de datum of beëindig je de afspraak (**Beëindigd op**). Afspraken worden nooit verwijderd: beëindigde blijven staan onder **Vroegere afspraken**.
+
+Als de laatste huurder vertrekt of het perceel wordt overgedragen, eindigen de afspraken vanzelf; de volgende huurders nemen ze dus niet over. Afspraken met de nieuwe huurders vul je in bij het voorbeeld van [perceel toewijzen](applicants.md#step-2-check-the-preview).
+
 ### Voormalige huurders {#former-tenants}
 
 Alleen zichtbaar als het perceel eerder huurders had. Toont elke

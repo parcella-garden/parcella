@@ -35,7 +35,7 @@ from app.parcel_cloud_folders import (
     InvalidCloudPathError, get_active_folder, get_scheduled_folder, sanitize_relative_path,
 )
 from app.branding import load_branding
-from app.i18n import translate
+from app.i18n import load_current_language, translate
 from app.l10n import format_number, load_current_region
 from app.pdf_chrome import load_org_footer_context
 from app.services.errors import ServiceError
@@ -270,7 +270,7 @@ def _person_value(key: str, person, email: str) -> Optional[str]:
 
 
 async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Parcel,
-                       lease_start: Optional[date]) -> dict:
+                       lease_start: Optional[date], agreements: str) -> dict:
     """What a lease prints for M.PLOT_KEYS. A value the form needs but the
     plot doesn't have stops the sending: no contract with a blank."""
     used = {item["key"] for item in document.layout}
@@ -284,12 +284,18 @@ async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Pa
         if not lease_start:
             raise ServiceError(_ERR + "no_lease_start")
         values["lease_start"] = lease_start.strftime("%d.%m.%Y")
+    if "agreements" in used:
+        width = min(item["w"] for item in document.layout if item["key"] == "agreements")
+        if len(agreements) > 2000 or not await asyncio.to_thread(M.agreements_fit, agreements, width):
+            raise ServiceError(_ERR + "agreements_too_long")
+        values["agreements"] = agreements or translate("signatures.lease.no_agreements", await load_current_language(db))
     return values
 
 
 async def send_lease(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, parcel: Parcel,
     people: list, user: Optional[User], board_emails: Sequence[str] = (), lease_start: Optional[date] = None,
+    agreements: str = "",
 ) -> SignatureRequest:
     """One lease for all leaseholders of a plot (members, or applicants at a
     handover), then the board (leasehold law, ADR 0150): a copy of the
@@ -310,7 +316,8 @@ async def send_lease(
         emails.append(email)
     if len({email.lower() for email in emails}) < len(emails):
         raise ServiceError(_ERR + "shared_email")
-    plot_values = await _plot_values(db, document, parcel, lease_start)
+    agreements = "\n".join(" ".join(line.split()) for line in agreements.splitlines()).strip()
+    plot_values = await _plot_values(db, document, parcel, lease_start, agreements)
     board = await board_signers(db, document, board_emails)
     board_names = await _board_names(db, board)
 
@@ -357,6 +364,7 @@ async def send_lease(
                      **{k: item[k] for k in ("page", "x", "y", "w", "h")}, **_board_name_field(item["key"], board_names)}
             if item["key"] in M.PLOT_KEYS:
                 field["default_value"] = plot_values[item["key"]]
+                field["multiline"] = item["key"] == "agreements"
             if item["key"] == "phone":
                 field["required"] = True  # the club must be able to reach every leaseholder
             fields.append(field)

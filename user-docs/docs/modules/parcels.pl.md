@@ -327,6 +327,12 @@ kontaktów zewnętrznych jest włączony i możesz czytać kontakty. Dodajesz je
 i usuwasz na stronie członka. Gdy dzierżawca odchodzi, z działki znikają
 też jego osoby kontaktowe.
 
+### Ustalenia indywidualne {#special-agreements}
+
+Co uzgodniono tylko z dzierżawcami tej działki, na przykład że drzewo może zostać. Ustalenie obowiązuje wszystkich dzierżawców łącznie i jest widoczne także na stronie każdego z nich. **Dodaj ustalenie** zapisuje nowy wpis, **Edytuj** pozwala poprawić tekst i datę albo zakończyć ustalenie (**Zakończone dnia**). Ustaleń nigdy się nie usuwa: zakończone pozostają pod **Wcześniejsze ustalenia**.
+
+Gdy odejdzie ostatni dzierżawca albo działka zostanie przekazana, ustalenia kończą się same, więc następni dzierżawcy ich nie przejmują. Ustalenia z nowymi dzierżawcami wpisuje się w podglądzie [przydzielania działki](applicants.md#step-2-check-the-preview).
+
 ### Byli dzierżawcy {#former-tenants}
 
 Widoczne tylko, jeśli działka miała wcześniej dzierżawców. Pokazuje

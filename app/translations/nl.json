@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Perceel niet gevonden",
       "assignment_not_found": "Toewijzing niet gevonden"
+    },
+    "agreements": {
+      "title": "Bijzondere afspraken",
+      "intro": "Ze gelden voor alle huurders van dit perceel samen en eindigen als de huurders wisselen.",
+      "none": "Geen bijzondere afspraken.",
+      "text": "Afspraak",
+      "valid_from": "Geldt vanaf",
+      "ended_on": "Beëindigd op",
+      "ended_on_help": "Leeg laten zolang de afspraak geldt.",
+      "add": "Afspraak toevoegen",
+      "edit": "Bewerken",
+      "from": "vanaf {date}",
+      "until": "tot {date}",
+      "former": "Vroegere afspraken",
+      "handover_title": "Bijzondere afspraken met de nieuwe huurders",
+      "handover_help": "Ze gelden vanaf de overdrachtsdatum. Afspraken met de vorige huurders eindigen dan.",
+      "errors": {
+        "text_missing": "Vul de tekst van de afspraak in.",
+        "too_long": "De afspraak is te lang (hoogstens 2000 tekens).",
+        "ended_before_start": "Het einde kan niet voor het begin liggen.",
+        "not_found": "Deze afspraak bestaat niet."
+      },
+      "handover_ending": "Deze eindigen op de overdrachtsdatum. Is er een voor de nieuwe huurders bedoeld, verbeter dan het begin op de pagina van het perceel:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Nummer de bestuursplaatsen zonder gaten, elk met een eigen handtekening: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Het formulier drukt de oppervlakte van het perceel af, maar die is niet ingevuld. Vul die in op de pagina van het perceel.",
       "no_lease_start": "Het formulier drukt het begin van de huur af, maar de datums bij \"Sinds\" van de huurders op de pagina van het perceel ontbreken of verschillen.",
-      "plot_in_personal": "plot_number, plot_area en lease_start horen alleen in huurovereenkomsten."
+      "plot_in_personal": "plot_number, plot_area, lease_start en agreements horen alleen in huurovereenkomsten.",
+      "agreements_too_long": "De bijzondere afspraken passen niet in de ruimte in de overeenkomst (ongeveer acht regels). Kort ze in of zet ze in een bijlage."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Nog geen pachtcontract uit een Markdown-bestand geüpload (Integraties → Handtekeningen).",
       "board": "Bestuur",
       "plot": "Perceel {plot}",
-      "applicant": "Een aanmelder"
+      "applicant": "Een aanmelder",
+      "no_agreements": "Geen.",
+      "agreements_unprinted": "Deze formulieren drukken de bijzondere afspraken niet af: {names}"
     }
   },
   "inspections": {

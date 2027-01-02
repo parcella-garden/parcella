@@ -178,6 +178,14 @@ handover) and the plot page (`/signatures/parcels/{id}/lease`).
 the sending: no contract with a blank or a guessed date. `master_for()`
 reports these keys in a PERSONAL form, which has no plot.
 
+**Special agreements (#568).** `{{agreements}}` prints the plot's agreements
+(ADR 0164, `lease_text()` in `app/services/parcel_agreements.py`; none:
+"None." in the club's language). The box is fixed (`HEIGHT`, eight of
+DocuSeal's 15 pt lines); `agreements_fit()` lays the text out in our font and
+`send_lease()` refuses one that doesn't fit. The Lease card warns when a form
+lacks the placeholder while the plot has agreements. Table rows of a lease
+never split between pages (`LEASE_CSS`).
+
 **Each leaseholder for themselves (#558).** `{{confirm}}` is a required
 checkbox (leases: only inside the slot block, else `master_for()` reports
 it); `{{phone}}` is required in leases; `send_lease()` refuses two people

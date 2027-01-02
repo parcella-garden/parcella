@@ -366,6 +366,8 @@ Le bail commence sans date. Pour définir une date de début, ou pour
 terminer un bail, utilisez la page de la parcelle -- voir
 [Locataires actuels](parcels.md#current-tenants).
 
+Sous le tableau figurent les [accords particuliers](parcels.md#special-agreements) valables pour les parcelles du membre. Ils se modifient sur la page de la parcelle.
+
 ### Procédures {#processes}
 
 Si le module [Procédures](processes.md) est activé et que vous pouvez

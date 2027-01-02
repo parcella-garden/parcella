@@ -182,6 +182,33 @@
             </div>
         </div>
     </form>
+    <div class="card mt-3" id="agreements">
+        <div class="card-header"><i class="bi bi-pencil-square me-2"></i>{{ t('parcels.agreements.handover_title') }}</div>
+        <div class="card-body">
+            {% if agreement_error %}<div class="alert alert-danger py-2">{{ t(agreement_error) }}</div>{% endif %}
+            <p class="text-muted small">{{ t('parcels.agreements.handover_help') }}</p>
+            {% set new_agreements = open_agreements|selectattr('valid_from', 'ge', plan.handover_date)|list %}
+            {% set ending = open_agreements|selectattr('valid_from', 'lt', plan.handover_date)|list %}
+            {% if ending %}
+            <div class="small text-muted">{{ t('parcels.agreements.handover_ending') }} <a href="/parcels/{{ plan.parcel.id }}#agreements">{{ plan.parcel.plot_number }}</a>
+                <ul>{% for a in ending %}<li style="white-space: pre-line;">{{ a.text }}</li>{% endfor %}</ul></div>
+            {% endif %}
+            {% if new_agreements %}
+            <ul>{% for a in new_agreements %}<li><span style="white-space: pre-line;">{{ a.text }}</span>
+                <span class="text-muted small">({{ t('parcels.agreements.from', date=a.valid_from.strftime('%d.%m.%Y')) }})</span></li>{% endfor %}</ul>
+            {% endif %}
+            <form method="post" action="/applicants/{{ applicant.id }}/assign-parcel/agreement">
+                {{ csrf_field() }}
+                <input type="hidden" name="parcel_id" value="{{ plan.parcel.id }}">
+                <input type="hidden" name="handover_date" value="{{ plan.handover_date.isoformat() }}">
+                <input type="hidden" name="new_folder_path" value="{{ plan.new_folder_path or '' }}">
+                {% for incoming in plan.incoming[1:] %}<input type="hidden" name="co_applicant_ids" value="{{ incoming.applicant.id }}">{% endfor %}
+                <label class="form-label" for="agreement-text">{{ t('parcels.agreements.text') }}</label>
+                <textarea name="text" id="agreement-text" class="form-control form-control-sm mb-2" rows="3" maxlength="2000" required></textarea>
+                <button type="submit" class="btn btn-sm btn-outline-primary">{{ t('parcels.agreements.add') }}</button>
+            </form>
+        </div>
+    </div>
     {#- The lease, before the handover: to the applicants above and the board. -#}
     {% set lease_action = "/signatures/handover/" ~ applicant.id ~ "/lease" %}
     {% set ns = namespace(hidden=[("parcel_id", plan.parcel.id), ("handover_date", plan.handover_date.isoformat())]) %}

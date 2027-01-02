@@ -344,6 +344,8 @@ De huur begint zonder datum. Om een begindatum in te stellen of een huur
 te beëindigen, gebruikt u de perceelpagina -- zie
 [Huidige huurders](parcels.md#current-tenants).
 
+Onder de tabel staan de [bijzondere afspraken](parcels.md#special-agreements) die voor de percelen van het lid gelden. Je wijzigt ze op de pagina van het perceel.
+
 ### Processen {#processes}
 
 Staat de module [Processen](processes.md) aan en mag u processen zien,

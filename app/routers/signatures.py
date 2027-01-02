@@ -28,6 +28,7 @@ from app.module_flags import require_module
 from app.permissions import require_permission
 from app.security_headers import content_disposition
 from app.services import processes as process_svc
+from app.services.parcel_agreements import lease_text
 from app.services.parcel_handover import plan_handover
 from app.services import signatures as svc
 from app.services.errors import ServiceError
@@ -234,7 +235,8 @@ async def settle_signer(signer_id: str, source: str, request: Request, action: s
 
 # -- leases: all leaseholders of a plot + the board (issue #282 part 3) ----------------
 
-async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Optional[dict]:
+async def lease_panel(request: Request, db: AsyncSession, parcel_id: str,
+                      handover_date: Optional[date] = None) -> Optional[dict]:
     """For the plot page and the handover preview: lease documents and the
     plot's lease requests. None while the module is off or not set up."""
     if not getattr(request.state, "module_flags", {}).get("signatures") or not await svc.is_configured(db):
@@ -242,7 +244,11 @@ async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Opt
     documents = await svc.lease_documents(db)
     # The board's addresses only for those who may send (readers see this card too).
     can_send = _perm(request, "members_parcels", "write")
-    return {"documents": documents, "board": await svc.board_choice(db, documents if can_send else []),
+    return {"documents": documents,
+            # Forms that would leave out what was agreed.
+            "agreements_unprinted": [d.name for d in documents if not any(f["key"] == "agreements" for f in d.layout)]
+            if await lease_text(db, parcel_id, handover_date) else [],
+            "board": await svc.board_choice(db, documents if can_send else []),
             "requests": await svc.lease_requests_for_parcel(db, parcel_id),
             "sent": request.query_params.get("signature_sent") == "1",
             "still_open": request.query_params.get("signature_open") == "1",
@@ -250,14 +256,15 @@ async def lease_panel(request: Request, db: AsyncSession, parcel_id: str) -> Opt
 
 
 async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str, parcel, people: list,
-                      board_emails: List[str], lease_start: Optional[date]):
+                      board_emails: List[str], lease_start: Optional[date], handover_date: Optional[date] = None):
     provider = await get_signature_provider(db)
     if provider is None:
         return _back(base, error=ServiceError(_ERR + "not_configured"), anchor="lease")
     try:
         document = await svc.get_document(db, document_id)
         await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user,
-                             board_emails=board_emails, lease_start=lease_start)
+                             board_emails=board_emails, lease_start=lease_start,
+                             agreements=await lease_text(db, parcel.id, handover_date))
     except ServiceError as e:
         await db.rollback()
         return _back(base, error=e, anchor="lease")
@@ -307,7 +314,8 @@ async def send_lease_from_handover(applicant_id: str, request: Request, db: Asyn
     except ServiceError as e:
         return _back(base, error=e, anchor="lease")
     return await _send_lease(db, user, base, form.get("document_id") or "", plan.parcel,
-                             [t.applicant for t in plan.incoming], form.getlist("board_emails"), plan.handover_date)
+                             [t.applicant for t in plan.incoming], form.getlist("board_emails"), plan.handover_date,
+                             plan.handover_date)
 
 
 # -- processes: a checkbox ticked by a signature (issue #282 part 2) --------------------

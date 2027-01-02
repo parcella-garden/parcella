@@ -36,7 +36,7 @@ from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date", "confirm")
 BOARD_KEYS = ("board_signature", "board_date", "board_name")  # + "_2" ... "_9", see board_place()
-PLOT_KEYS = ("plot_number", "plot_area", "lease_start")  # leases only, read-only
+PLOT_KEYS = ("plot_number", "plot_area", "lease_start", "agreements")  # leases only, read-only
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
 FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature": "signature",
                "date": "date", "board_date": "date",
@@ -44,8 +44,9 @@ FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature
 DEFAULT_WIDTH = {"confirm": "0.45cm", "signature": "7cm", "board_signature": "7cm",
                  "date": "3.5cm", "board_date": "3.5cm",
                  "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm",
-                 "plot_area": "2.5cm", "lease_start": "3.5cm"}
-HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
+                 "plot_area": "2.5cm", "lease_start": "3.5cm", "agreements": "100%"}
+HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm", "agreements": "4.35cm"}
+AGREEMENT_LINES = 8  # what fits into that height: DocuSeal's lines are 15 pt high
 
 # DocuSeal's font against ours, measured: values 6 % narrower to 1.4 % wider, bold text 5 to 20 % narrower.
 _FONT_RATIO, _BOLD_RATIO = 1.005, 0.95
@@ -77,6 +78,8 @@ EXTRA_CSS = """
 .ph-signature { border-bottom: 0.8pt solid #374151; }
 .slot { visibility: hidden; margin-bottom: 0.4cm; page-break-inside: avoid; }
 """
+# Leases only: any change here makes every form that has it "upload needed".
+LEASE_CSS = "tr { page-break-inside: avoid; }"  # a signature stays on the page of its name
 
 
 @dataclass
@@ -108,7 +111,7 @@ def _spans(html: str, tokens: dict, suffix: str) -> str:
     for token, info in tokens.items():
         key = _base(info["key"])
         kind = "signature" if key in ("signature", "board_signature") else "field"
-        border = ";border:0.8pt solid #374151" if key == "confirm" else ""
+        border = {"confirm": ";border:0.8pt solid #374151", "agreements": ";border:none"}.get(key, "")
         span = (f'<span class="ph ph-{kind}" id="ph-{escape(token)}{suffix}" '
                 f'style="width:{escape(info["width"])};height:{HEIGHT.get(key, "1.3em")}{border}"></span>')
         html = html.replace(token, span)
@@ -197,6 +200,21 @@ def _text_widths(texts: List[str]) -> List[float]:
             for _, box in sorted(page.anchors.items(), key=lambda anchor: int(anchor[0][1:]))]
 
 
+def agreements_fit(text: str, width: float) -> bool:
+    """Whether DocuSeal can print `text` into the {{agreements}} box of that
+    width (share of the page's). Its lines are laid out with our font, a
+    little narrower to be on the safe side."""
+    width = (width - _BOX_SLACK) / 1.02
+    if max(_text_widths(text.split()), default=0) > width:
+        return False  # a word wider than the box
+    css = (f"{page_css('en')} @page {{ size: 21cm 500cm }} "
+           f"#a {{ width: {width * 21:.3f}cm; line-height: 10pt; white-space: pre-wrap }}")
+    document = HTML(string=f'<style>{css}</style><div id="a">{escape(text)}</div>',
+                    url_fetcher=data_uri_only_fetcher()).render()
+    x1, y1, x2, y2 = document.pages[0].anchors["a"]
+    return len(document.pages) == 1 and round((y2 - y1) * 0.75 / 10) <= AGREEMENT_LINES
+
+
 def close_gaps(items: List[dict], values: dict) -> List[dict]:
     """One slot's layout with every known value ({key: text}) as wide as its
     text, and what follows on the same line moved up to it. The last one on a
@@ -279,7 +297,7 @@ def render_template(
     if "<h1" not in body:
         body = f"<h1>{escape(title)}</h1>{body}"
     html_doc = wrap_document(body, footer_context.club_name, logo_path, org_footer_html(footer_context, language),
-                             language, extra_css=EXTRA_CSS)
+                             language, extra_css=EXTRA_CSS + (LEASE_CSS if slots else ""))
     # Embedded data only, never a URL from the note (blind SSRF, see app/pdf_utils.py).
     document = HTML(string=html_doc, url_fetcher=data_uri_only_fetcher()).render()
     anchors = {}

@@ -302,6 +302,14 @@ what will happen:
   and which one takes over. If you can't manage folders yourself, a
   note says that someone with full access sets the new folder later.
 
+Below the preview, in the card **Special agreements with the new
+leaseholders**, you can enter what applies only to them. It is kept on the
+parcel and applies from the handover date; agreements with the previous
+leaseholders end then, and the card lists them. If you move the handover to a
+later date afterwards, also correct the start of the agreements you already
+entered, on the parcel page. See
+[Special agreements](parcels.md#special-agreements).
+
 If something is wrong -- the parcel isn't terminated, an applicant's
 application is already closed or has no name -- an error message
 explains it and nothing happens.

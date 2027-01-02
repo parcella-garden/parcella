@@ -319,6 +319,30 @@ external contacts module is on and you may read contacts. You add and
 remove them on the member's page. When a tenant leaves, their contact
 persons disappear from the parcel too.
 
+### Special agreements
+
+What you agreed with the leaseholders of this parcel only, for example that
+a tree may stay. An agreement applies to all leaseholders together and is
+also shown on each one's member page.
+
+| Field / button | What it does |
+|---|---|
+| **Agreement** | The text. |
+| **Applies from** | The first day it applies. |
+| **Add agreement** | Saves it as a new entry. |
+| **Edit** | Opens the entry. Correct the text or the date, or enter **Ended on** to end the agreement. |
+
+Agreements are never deleted: ended ones stay under **Former agreements**,
+and every change is in the [change history](#change-history).
+
+When the last leaseholder leaves or the parcel is handed over, the agreements
+end by themselves, so the next leaseholders never take them over. For new
+leaseholders, enter them in the preview of
+[Assign a parcel](applicants.md#step-2-check-the-preview).
+
+To print them in the lease, see
+[Signatures](../administration/signatures.md#special-agreements).
+
 ### Former tenants
 
 Only shown if the parcel had tenants before. Lists every tenancy that

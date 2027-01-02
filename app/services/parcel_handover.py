@@ -36,6 +36,7 @@ from app.parcel_cloud_folders import (
 )
 from app.services.errors import ServiceError
 from app.services.members import add_email, add_phone, create_member
+from app.services.parcel_agreements import end_agreements
 from app.services.parcels import assign_member, update_parcel
 
 
@@ -228,6 +229,7 @@ async def hand_over_parcel(db: AsyncSession, plan: HandoverPlan, *, acting_user:
             applicant.status_changed_at = datetime.now(timezone.utc)
         await tracker.commit(db, acting_user.id)
 
+    await end_agreements(db, plan.parcel.id, day, user_id=acting_user.id)
     # Never vacant in between, so deactivate_if_vacant() can't catch this
     # turnover -- the new tenants must not inherit the old folder.
     await schedule_handover_folders(

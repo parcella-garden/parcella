@@ -324,6 +324,31 @@ Modul für externe Kontakte eingeschaltet ist und du Kontakte lesen darfst.
 Hinzufügen und entfernen kannst du sie auf der Seite des Mitglieds. Geht
 ein Pächter, verschwinden auch seine Kontaktpersonen von der Parzelle.
 
+### Individuelle Vereinbarungen {#special-agreements}
+
+Was du nur mit den Pächtern dieser Parzelle vereinbart hast, zum Beispiel
+dass ein Baum bleiben darf. Eine Vereinbarung gilt für alle Pächter gemeinsam
+und steht auch auf der Mitgliederseite jedes Pächters.
+
+| Feld / Schaltfläche | Was es bewirkt |
+|---|---|
+| **Vereinbarung** | Der Text. |
+| **Gilt ab** | Der erste Tag, an dem sie gilt. |
+| **Vereinbarung hinzufügen** | Speichert sie als neuen Eintrag. |
+| **Bearbeiten** | Öffnet den Eintrag. Korrigiere Text oder Datum, oder trag **Beendet am** ein, um die Vereinbarung zu beenden. |
+
+Vereinbarungen werden nie gelöscht: Beendete bleiben unter **Frühere
+Vereinbarungen**, und jede Änderung steht in der
+[Änderungshistorie](#change-history).
+
+Geht der letzte Pächter oder wird die Parzelle übergeben, enden die
+Vereinbarungen von selbst; die nächsten Pächter übernehmen sie also nie. Für
+neue Pächter trägst du sie in der Vorschau von
+[Parzelle zuweisen](applicants.md#step-2-check-the-preview) ein.
+
+Wie sie in den Pachtvertrag kommen, steht unter
+[Unterschriften](../administration/signatures.md#special-agreements).
+
 ### Frühere Pächter {#former-tenants}
 
 Erscheint nur, wenn die Parzelle früher Pächter hatte. Listet jede beendete

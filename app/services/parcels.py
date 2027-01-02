@@ -44,6 +44,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.change_tracker import ChangeTracker
 from app.models import MemberParcel, Parcel, ParcelStatus, User
 from app.services.errors import ServiceError
+from app.services.parcel_agreements import end_agreements_if_vacant
 from app.models import CustomFieldTarget
 from app.services.custom_fields import clean_filter, filter_condition
 
@@ -153,6 +154,7 @@ async def assign_member(
     if assignment is not None and assignment.assigned_until is None:
         return assignment, False  # already actively assigned, nothing to do
 
+    await end_agreements_if_vacant(db, parcel_id, assigned_from)  # a new tenant never inherits them (ADR 0164)
     created = assignment is None
     if created:
         # Brand-new assignment: an unspecified start date stays NULL
@@ -208,6 +210,7 @@ async def delete_assignment_history(db: AsyncSession, assignment: MemberParcel) 
     end_assignment() first, so this can't be used as a bypass for that."""
     if assignment.assigned_until is None:
         raise ServiceError("parcels.detail.cannot_delete_active_assignment", http_status=400)
+    await end_agreements_if_vacant(db, assignment.parcel_id)  # while its end date is still known
     await db.delete(assignment)
     await db.flush()
 

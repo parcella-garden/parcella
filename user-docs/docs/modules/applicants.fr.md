@@ -346,6 +346,8 @@ Vous arrivez ensuite sur la page de la parcelle.
     comme pour tout nouveau membre ; décochez-le s'il ne veut que du
     papier.
 
+Sous l'aperçu, la carte **Accords particuliers avec les nouveaux locataires** permet de saisir ce qui ne vaut que pour eux. Voir [accords particuliers](parcels.md#special-agreements).
+
 ## Candidatures depuis votre site web {#applications-from-your-website}
 
 La plupart des candidatures arrivent par un formulaire sur le site web

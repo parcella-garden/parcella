@@ -20,10 +20,11 @@ from app.api_auth import require_api_permission
 from app.i18n import t_for
 from app.parcel_cloud_folders import deactivate_if_vacant
 from app.services.errors import ServiceError
+from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
 from app.services.parcels import create_parcel, update_parcel, assign_member, remove_assignment
 from app.schemas import (
     ParcelOut, ParcelDetailOut, ParcelCreate, ParcelUpdate, ParcelAssignmentBrief,
-    AssignmentCreate, AssignmentOut,
+    AssignmentCreate, AssignmentOut, ParcelAgreementIn, ParcelAgreementOut, ParcelAgreementUpdate,
 )
 
 router = APIRouter(prefix="/api/v1/parcels", tags=["API: Parcels"])
@@ -230,3 +231,53 @@ async def assignment_remove(
     await remove_assignment(db, assignment)
     await db.commit()
     await deactivate_if_vacant(db, parcel_id)
+
+
+# ---------------------------------------------------------------------------
+# Special agreements (ADR 0164)
+# ---------------------------------------------------------------------------
+
+def _agreement_error(request: Request, e: ServiceError) -> HTTPException:
+    return HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
+
+
+@router.get("/{parcel_id}/agreements", response_model=List[ParcelAgreementOut], summary="List a parcel's special agreements")
+async def agreements_list(
+    parcel_id: str, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "read")),
+):
+    await _get_parcel_or_404(db, parcel_id)
+    return await agreements_for(db, [parcel_id])
+
+
+@router.post("/{parcel_id}/agreements", response_model=ParcelAgreementOut, status_code=status.HTTP_201_CREATED,
+             summary="Add a special agreement")
+async def agreement_create(
+    parcel_id: str, data: ParcelAgreementIn, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    await _get_parcel_or_404(db, parcel_id)
+    try:
+        agreement = await save_agreement(db, parcel_id, **data.model_dump(), user_id=user.id)
+    except ServiceError as e:
+        raise _agreement_error(request, e)
+    await db.commit()
+    return agreement
+
+
+@router.put("/{parcel_id}/agreements/{agreement_id}", response_model=ParcelAgreementOut,
+            summary="Change or end a special agreement", description="Only the fields provided are changed.")
+async def agreement_update(
+    parcel_id: str, agreement_id: str, data: ParcelAgreementUpdate, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    try:
+        agreement = await get_agreement(db, parcel_id, agreement_id)
+        values = {"text": agreement.text, "valid_from": agreement.valid_from, "ended_on": agreement.ended_on,
+                  **data.model_dump(exclude_unset=True)}
+        values["text"] = values["text"] or ""
+        agreement = await save_agreement(db, parcel_id, **values, user_id=user.id, agreement=agreement)
+    except ServiceError as e:
+        raise _agreement_error(request, e)
+    await db.commit()
+    return agreement
