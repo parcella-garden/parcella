@@ -487,6 +487,11 @@ why this is a deliberate, user-confirmed reopening of ADR 0059's
 reconciliation-is-out-of-scope stance, not a general auto-matching
 feature.
 
+**Deposits** (module `deposits`, `app/routers/deposits.py`) are matched in the
+same step and appear in an account's bookings, but never in the accounting
+statement or the club-wide bookings, see
+[ADR 0166](./ADR/0166-deposits-are-money-held-not-income.md).
+
 ## Key decisions
 
 **Person-scoped billing is not a special case of parcel billing** --

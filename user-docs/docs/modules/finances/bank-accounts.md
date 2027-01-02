@@ -89,7 +89,7 @@ anything.
 | **Search** | Finds bookings whose reference, description or sender/recipient contains this text. |
 | **From** / **To** | Only bookings on or between these dates. |
 | **Min. amount** / **Max. amount** | Only bookings with an amount in this range. Remember that outgoing money is negative: to find expenses of 100 or more, set **Max. amount** to `-100`. |
-| **Assigned** | **All**, **Assigned to an invoice** (invoice payments) or **Not assigned** (other bookings). Handy to find bank lines that still need checking. |
+| **Assigned** | **All**, **Assigned** (invoice payments) or **Not assigned** (other bookings). Handy to find bank lines that still need checking. Deposit payments booked to this account count as assigned and link to the plot; while the module **Deposits** is on, the matching step also suggests deposits. See [Deposits](deposits.md). |
 | **Filter** / **Reset** | Applies the filter / clears it. |
 | **Export CSV** | Downloads the bookings that match the current filter as a CSV file (semicolon-separated: date, amount, reference, description, counterparty). Needs only read permission. |
 | **Import CSV** | Opens the import dialog, see [Importing a bank statement](#importing-a-bank-statement). Needs write permission. |
@@ -109,10 +109,8 @@ anything.
 If the account has no bookings: "No bookings yet."
 
 After an import or a match, a green message at the top tells you what
-happened, e.g. "12 imported, 1 skipped.", "3 booking(s) matched to an
-existing invoice.", "2 member IBAN(s) filled in from the import." or,
-after a single booking, "Recorded as a payment against the matched
-invoice."
+happened, e.g. "12 imported, 1 skipped.", "3 booking(s) matched.", "2 member IBAN(s) filled in from the import." or,
+after a single booking, "Recorded as a payment."
 
 ## Adding a booking by hand
 

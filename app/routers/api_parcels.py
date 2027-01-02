@@ -22,12 +22,14 @@ from app.module_flags import require_module
 from app.parcel_cloud_folders import deactivate_if_vacant
 from app.services.errors import ServiceError
 from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
-from app.services.parcel_deposits import calculated_deposit, deposits_for, get_deposit, save_deposit
+from app.services.parcel_deposits import (
+    add_payment, calculated_deposit, delete_payment, deposit_states, deposits_for, get_deposit, save_deposit,
+)
 from app.services.parcels import create_parcel, update_parcel, assign_member, remove_assignment
 from app.schemas import (
     ParcelOut, ParcelDetailOut, ParcelCreate, ParcelUpdate, ParcelAssignmentBrief,
     AssignmentCreate, AssignmentOut, ParcelAgreementIn, ParcelAgreementOut, ParcelAgreementUpdate,
-    ParcelDepositIn, ParcelDepositOut, ParcelDepositUpdate,
+    ParcelDepositIn, ParcelDepositOut, ParcelDepositUpdate, DepositPaymentIn, DepositPaymentOut,
 )
 
 router = APIRouter(prefix="/api/v1/parcels", tags=["API: Parcels"])
@@ -332,3 +334,50 @@ async def deposit_update(
         raise _term_error(request, e)
     await db.commit()
     return deposit
+
+
+_PAYMENTS = "/{parcel_id}/deposits/{deposit_id}/payments"
+
+
+@router.get(_PAYMENTS, dependencies=[Depends(require_module("deposits"))],
+            response_model=List[DepositPaymentOut], summary="List the payments for a deposit")
+async def deposit_payments_list(
+    parcel_id: str, deposit_id: str, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("finances", "read")),
+):
+    try:
+        await get_deposit(db, parcel_id, deposit_id)
+    except ServiceError as e:
+        raise _term_error(request, e)
+    [state] = await deposit_states(db, deposit_id=deposit_id)
+    return state.payments
+
+
+@router.post(_PAYMENTS, dependencies=[Depends(require_module("deposits"))],
+             response_model=DepositPaymentOut, status_code=status.HTTP_201_CREATED,
+             summary="Record money received, paid back or kept back for a deposit")
+async def deposit_payment_create(
+    parcel_id: str, deposit_id: str, data: DepositPaymentIn, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("finances", "write")),
+):
+    try:
+        await get_deposit(db, parcel_id, deposit_id)
+        payment = await add_payment(db, deposit_id, **data.model_dump(), user_id=user.id)
+    except ServiceError as e:
+        raise _term_error(request, e)
+    await db.commit()
+    return payment
+
+
+@router.delete(_PAYMENTS + "/{payment_id}", dependencies=[Depends(require_module("deposits"))],
+               status_code=status.HTTP_204_NO_CONTENT, summary="Delete a payment recorded by mistake")
+async def deposit_payment_delete(
+    parcel_id: str, deposit_id: str, payment_id: str, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("finances", "delete")),
+):
+    try:
+        await get_deposit(db, parcel_id, deposit_id)
+        await delete_payment(db, deposit_id, payment_id)
+    except ServiceError as e:
+        raise _term_error(request, e)
+    await db.commit()

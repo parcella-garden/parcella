@@ -47,6 +47,7 @@ Staat de module aan en mag u haar lezen, dan toont de zijbalk een groep
 | **Uitgaande facturen** | De lijst met factuurrondes, zie [Factuurrondes](invoice-runs.md). |
 | **Herinneringen** | De lijst met achterstallige facturen, zie [Facturen, betalingen en herinneringen](invoices.md#reminders). |
 | **Inkomende facturen** | Rekeningen die de vereniging heeft ontvangen, zie [Inkomende facturen](incoming-invoices.md). |
+| **Waarborgsommen** | Alleen met de module **Waarborgsommen**: de waarborgsommen die de vereniging bewaart, zie [Waarborgsommen](deposits.md). |
 
 Al het andere (rekeningen, categorieën, artikelcatalogus, boekingen,
 overzicht, begroting) bereikt u via de kaarten van het dashboard.

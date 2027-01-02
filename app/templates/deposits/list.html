@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.deposits') }}{% endblock %}
+{% block page_title %}{{ t('nav.deposits') }}{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    {% for label, amount in (('held', held), ('outstanding', outstanding), ('pay_back', pay_back)) %}
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">{{ t('parcels.deposit.totals.' ~ label) }}</div>
+            <div class="fs-3 fw-bold">{{ amount|money }}</div>
+        </div></div>
+    </div>
+    {% endfor %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-muted small">{{ t('parcels.deposit.list_help') }}</p>
+                <form method="get" class="d-flex gap-2 align-items-center">
+                    <label class="form-label mb-0" for="deposit-status">{{ t('parcels.deposit.status_label') }}</label>
+                    <select name="status" id="deposit-status" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <option value="">{{ t('parcels.deposit.status.open') }}</option>
+                        {% for key in statuses %}<option value="{{ key }}"{% if key == status %} selected{% endif %}>{{ t('parcels.deposit.status.' ~ key) }}</option>{% endfor %}
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-primary">{{ t('finances.account_bookings.filter_button') }}</button></noscript>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr>
+                        <th>{{ t('parcels.deposit.plot') }}</th>
+                        <th>{{ t('parcels.deposit.leaseholders') }}</th>
+                        <th>{{ t('parcels.deposit.status_label') }}</th>
+                        <th class="text-end">{{ t('parcels.deposit.request.agreed') }}</th>
+                        <th class="text-end">{{ t('parcels.deposit.kinds.RECEIVED') }}</th>
+                        <th class="text-end">{{ t('parcels.deposit.kinds.PAID_BACK') }}</th>
+                        <th class="text-end">{{ t('parcels.deposit.kinds.KEPT') }}</th>
+                        <th class="text-end">{{ t('parcels.deposit.held') }}</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for s in states %}
+                        <tr>
+                            <td><a href="/parcels/{{ s.deposit.parcel_id }}#deposit">{{ s.plot_number }}</a></td>
+                            <td>{{ s.names|join(', ') or '—' }}</td>
+                            <td>{% include "deposits/_status.html" %}</td>
+                            {% for amount in (s.deposit.amount, s.received, s.paid_back, s.kept, s.held) %}
+                            <td class="text-end text-nowrap">{{ amount|money }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted py-3">{{ t('parcels.deposit.list_empty') }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

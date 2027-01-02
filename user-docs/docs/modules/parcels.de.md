@@ -371,6 +371,10 @@ selbst und bleibt unter **Frühere Kautionen** stehen.
 Im Pachtvertrag druckst du sie mit `{{deposit}}`, siehe
 [Unterschriften](../administration/signatures.md#leases).
 
+Wer **Finanzen** lesen darf, sieht hier auch, ob die Kaution bezahlt ist, und
+kann mit Schreibrecht Zahlungen eintragen, siehe
+[Kautionen](finances/deposits.md).
+
 ### Frühere Pächter {#former-tenants}
 
 Erscheint nur, wenn die Parzelle früher Pächter hatte. Listet jede beendete

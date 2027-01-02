@@ -17,6 +17,8 @@ from app.models.parcels import (  # noqa: F401
     ParcelStatus,
     Parcel,
     MemberParcel,
+    DepositPayment,
+    DepositPaymentKind,
     ParcelAgreement,
     ParcelCloudFolder,
     ParcelDeposit,

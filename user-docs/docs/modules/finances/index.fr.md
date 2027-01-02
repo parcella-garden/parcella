@@ -48,6 +48,7 @@ barre latérale affiche un groupe **Finances** avec quatre entrées :
 | **Factures émises** | La liste des séries de factures, voir [Séries de factures](invoice-runs.md). |
 | **Relances** | La liste des factures en retard, voir [Factures, paiements et relances](invoices.md#reminders). |
 | **Factures reçues** | Les factures reçues par l'association, voir [Factures reçues](incoming-invoices.md). |
+| **Cautions** | Seulement avec le module **Cautions** : les cautions que l'association détient, voir [Cautions](deposits.md). |
 
 Tout le reste (comptes, catégories, catalogue d'articles, écritures,
 état comptable, budget) est accessible depuis les cartes du tableau de

@@ -334,6 +334,8 @@ Jedna kaucia pre všetkých nájomcov parcely spoločne. Parcella ju vypočíta 
 
 Odovzdanie parcely zapíše kauciu samo; pri súčasných nájomcoch zadajte dohodnutú sumu a kliknite na **Uložiť**. Uložená suma sa so sadzbami nemení a končí sa, keď sa nájomcovia zmenia.
 
+S právom čítať **Financie** tu vidíte aj to, či je kaucia zaplatená, pozri [Kaucie](finances/deposits.md).
+
 ### Bývalí nájomcovia {#former-tenants}
 
 Zobrazí sa len vtedy, ak parcela mala predtým nájomcov. Uvádza každý

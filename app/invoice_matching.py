@@ -13,13 +13,14 @@ invoice I already know about").
 """
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import List
+from typing import List, Sequence
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models import IncomingInvoice, Invoice
+from app.services.parcel_deposits import DepositState
 
 MAX_MATCH_SUGGESTIONS = 5
 AMOUNT_TOLERANCE = Decimal("0.01")
@@ -27,7 +28,7 @@ AMOUNT_TOLERANCE = Decimal("0.01")
 
 @dataclass
 class InvoiceMatch:
-    kind: str  # "invoice" | "incoming_invoice"
+    kind: str  # "invoice" | "incoming_invoice" | "deposit"
     id: str
     label: str
     amount_due: float
@@ -48,10 +49,33 @@ def _names_overlap(a: str, b: str) -> bool:
     return bool(set(a.split()) & set(b.split()))
 
 
-async def find_matching_invoices(db: AsyncSession, amount: Decimal, counterparty: str) -> List[InvoiceMatch]:
+def _deposit_matches(states: Sequence[DepositState], amount: Decimal, counterparty: str, description: str) -> List[InvoiceMatch]:
+    """Deposits this booking pays (ADR 0166): money in against what is
+    outstanding, money out against what an ended one still holds."""
+    matches = []
+    for state in states:
+        if amount > 0:
+            due = state.outstanding
+        else:
+            due = state.held if state.deposit.ended_on else Decimal("0")
+        if due > 0 and due == abs(amount):
+            matches.append(InvoiceMatch(
+                kind="deposit", id=state.deposit.id,
+                label=f"{state.reference} — {', '.join(state.names)}" if state.names else state.reference,
+                amount_due=float(due),
+                name_matches=state.mentioned_in(description) or any(_names_overlap(counterparty, n) for n in state.names),
+            ))
+    return matches
+
+
+async def find_matching_invoices(
+    db: AsyncSession, amount: Decimal, counterparty: str, description: str = "",
+    deposits: Sequence[DepositState] = (),
+) -> List[InvoiceMatch]:
     """amount is the booking's signed amount -- positive (money coming
     into the account) looks for a still-owed outgoing Invoice;
-    negative (money going out) looks for a still-owed IncomingInvoice."""
+    negative (money going out) looks for a still-owed IncomingInvoice.
+    `deposits` are the ones to look through as well."""
     abs_amount = abs(amount)
     matches: List[InvoiceMatch] = []
 
@@ -86,6 +110,7 @@ async def find_matching_invoices(db: AsyncSession, amount: Decimal, counterparty
                     amount_due=float(due), name_matches=_names_overlap(counterparty, incoming.sender),
                 ))
 
+    matches += _deposit_matches(deposits, amount, counterparty, description)
     matches.sort(key=lambda m: not m.name_matches)
     return matches[:MAX_MATCH_SUGGESTIONS]
 

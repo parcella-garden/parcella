@@ -117,12 +117,13 @@
                                 <td>
                                     {% if r.invoice_id %}<a href="/finances/invoices/{{ r.invoice_id }}">{{ r.reference }}</a>
                                     {% elif r.incoming_invoice_id %}<a href="/finances/incoming-invoices/{{ r.incoming_invoice_id }}">{{ r.reference or '—' }}</a>
+                                    {% elif r.deposit_parcel_id %}<a href="/parcels/{{ r.deposit_parcel_id }}#deposit">{{ t('parcels.deposit.title') }} {{ r.reference }}</a>
                                     {% else %}{{ r.reference or '—' }}{% endif %}
                                 </td>
                                 <td class="text-muted">{{ r.description or '' }}</td>
                                 <td class="text-muted">{{ r.counterparty or '—' }}</td>
                                 <td class="text-end">
-                                    {% if r.source not in ('invoice_payment', 'incoming_invoice_payment') and has_perm(request, 'finances', 'delete') %}
+                                    {% if r.source not in ('invoice_payment', 'incoming_invoice_payment', 'deposit_payment') and has_perm(request, 'finances', 'delete') %}
                                     <form method="post" action="/finances/accounts/{{ account.id }}/bookings/{{ r.id }}/delete" class="d-inline">
                                         {{ csrf_field() }}
                                         <button type="submit" class="btn btn-sm btn-outline-danger border-0"

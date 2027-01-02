@@ -41,6 +41,7 @@ When the module is on and you may read it, the sidebar shows a
 | **Outgoing Invoices** | The list of invoice runs, see [Invoice runs](invoice-runs.md). |
 | **Reminders** | The list of overdue invoices, see [Invoices, payments and reminders](invoices.md#reminders). |
 | **Incoming Invoices** | Bills the club received, see [Incoming invoices](incoming-invoices.md). |
+| **Deposits** | Only with the module **Deposits**: the deposits the club holds, see [Deposits](deposits.md). |
 
 Everything else (accounts, categories, item catalog, bookings,
 statement, budget) is reached from the dashboard's cards.

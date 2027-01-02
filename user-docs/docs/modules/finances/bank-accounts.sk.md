@@ -90,7 +90,7 @@ vás to isté tlačidlo vráti na zápisy účtu bez importovania čohokoľvek.
 | **Hľadať** | Nájde zápisy, ktorých referencia, popis alebo odosielateľ/príjemca obsahuje tento text. |
 | **Od** / **Do** | Len zápisy v tento deň alebo medzi týmito dátumami. |
 | **Suma od** / **Suma do** | Len zápisy so sumou v tomto rozsahu. Pamätajte, že odchádzajúce peniaze sú záporné: ak chcete nájsť výdavky od 100 vyššie, nastavte **Suma do** na `-100`. |
-| **Priradenie** | **Všetky**, **Priradené k faktúre** (platby faktúr) alebo **Nepriradené** (iné zápisy). Šikovné na nájdenie bankových riadkov, ktoré treba ešte skontrolovať. |
+| **Priradenie** | **Všetky**, **Priradené** (platby faktúr) alebo **Nepriradené** (iné zápisy). Šikovné na nájdenie bankových riadkov, ktoré treba ešte skontrolovať. Platby kaucií na tomto účte sa počítajú ako priradené; so zapnutým modulom **Kaucie** sa ponúkajú aj kaucie. Pozri [Kaucie](deposits.md). |
 | **Filtrovať** / **Zrušiť filter** | Použije filter / zruší ho. |
 | **Export CSV** | Stiahne zápisy zodpovedajúce aktuálnemu filtru ako súbor CSV (oddelený bodkočiarkou: dátum, suma, referencia, popis, protistrana). Stačí oprávnenie na čítanie. |
 | **Import CSV** | Otvorí dialóg importu, pozri [Import bankového výpisu](#importing-a-bank-statement). Potrebuje oprávnenie na zápis. |
@@ -110,9 +110,8 @@ vás to isté tlačidlo vráti na zápisy účtu bez importovania čohokoľvek.
 Ak účet nemá žiadne zápisy: „Zatiaľ žiadne zápisy.“
 
 Po importe alebo priradení vám zelené hlásenie hore povie, čo sa stalo,
-napr. „Importovaných 12, preskočených 1.“, „3 platieb priradených k
-existujúcej faktúre.“, „Z importu bolo doplnené IBAN pre 2 členov.“
-alebo po jednom zápise „Zaznamenané ako platba k priradenej faktúre.“
+napr. „Importovaných 12, preskočených 1.“, „Priradených platieb: 3.“, „Z importu bolo doplnené IBAN pre 2 členov.“
+alebo po jednom zápise „Zaznamenané ako platba.“
 
 ## Ručné pridanie zápisu {#adding-a-booking-by-hand}
 

@@ -339,6 +339,8 @@ Jedna kaucja dla wszystkich dzierżawców działki łącznie. Parcella oblicza j
 
 Przekazanie działki zapisuje kaucję samo; przy obecnych dzierżawcach wpisz uzgodnioną kwotę i kliknij **Zapisz**. Zapisana kwota nie zmienia się wraz ze stawkami i kończy się ze zmianą dzierżawców.
 
+Z prawem odczytu **Finansów** widać tu także, czy kaucję zapłacono, zob. [Kaucje](finances/deposits.md).
+
 ### Byli dzierżawcy {#former-tenants}
 
 Widoczne tylko, jeśli działka miała wcześniej dzierżawców. Pokazuje

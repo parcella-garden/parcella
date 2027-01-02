@@ -97,7 +97,7 @@ même bouton vous ramène aux écritures du compte sans rien importer.
 | **Rechercher** | Trouve les écritures dont la référence, la description ou l'expéditeur/destinataire contient ce texte. |
 | **Du** / **Au** | Seulement les écritures à ces dates ou entre elles. |
 | **Montant min.** / **Montant max.** | Seulement les écritures dont le montant est dans cette plage. N'oubliez pas que l'argent sortant est négatif : pour trouver les dépenses de 100 ou plus, réglez **Montant max.** sur `-100`. |
-| **Association** | **Toutes**, **Associée à une facture** (paiements de factures) ou **Non associée** (autres écritures). Pratique pour trouver les lignes bancaires à vérifier. |
+| **Association** | **Toutes**, **Associée** (paiements de factures) ou **Non associée** (autres écritures). Pratique pour trouver les lignes bancaires à vérifier. Les paiements de cautions sur ce compte comptent comme associés ; si le module **Cautions** est activé, des cautions sont aussi proposées. Voir [Cautions](deposits.md). |
 | **Filtrer** / **Réinitialiser** | Applique le filtre / l'efface. |
 | **Exporter CSV** | Télécharge les écritures correspondant au filtre actuel sous forme de fichier CSV (séparé par des points-virgules : date, montant, référence, description, contrepartie). Nécessite seulement le droit de lecture. |
 | **Importer CSV** | Ouvre la boîte de dialogue d'import, voir [Importer un relevé bancaire](#importing-a-bank-statement). Nécessite le droit d'écriture. |
@@ -118,9 +118,9 @@ Si le compte n'a aucune écriture : « Aucune écriture pour l'instant. »
 
 Après un import ou une association, un message vert en haut vous indique
 ce qui s'est passé, par ex. « 12 importées, 1 ignorées. »,
-« 3 écriture(s) associée(s) à une facture existante. », « IBAN renseigné
+« 3 écriture(s) associée(s). », « IBAN renseigné
 pour 2 membre(s) à partir de l'import. » ou, après une écriture unique,
-« Enregistré comme paiement pour la facture associée. »
+« Enregistré comme paiement. »
 
 ## Ajouter une écriture à la main {#adding-a-booking-by-hand}
 

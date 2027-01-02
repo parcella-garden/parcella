@@ -91,7 +91,7 @@ Kontos, ohne etwas zu importieren.
 | **Suche** | Findet Buchungen, deren Referenz, Beschreibung oder Absender/Empfänger diesen Text enthält. |
 | **Von** / **Bis** | Nur Buchungen an oder zwischen diesen Daten. |
 | **Betrag von** / **Betrag bis** | Nur Buchungen mit einem Betrag in diesem Bereich. Denk daran, dass ausgehendes Geld negativ ist: Um Ausgaben ab 100 zu finden, setz **Betrag bis** auf `-100`. |
-| **Zuordnung** | **Alle**, **Einer Rechnung zugeordnet** (Rechnungszahlungen) oder **Nicht zugeordnet** (andere Buchungen). Praktisch, um Bankzeilen zu finden, die noch geprüft werden müssen. |
+| **Zuordnung** | **Alle**, **Zugeordnet** (Rechnungszahlungen) oder **Nicht zugeordnet** (andere Buchungen). Praktisch, um Bankzeilen zu finden, die noch geprüft werden müssen. Kautionszahlungen auf diesem Konto gelten als zugeordnet und führen zur Parzelle; ist das Modul **Kautionen** an, schlägt die Zuordnung auch Kautionen vor. Siehe [Kautionen](deposits.md). |
 | **Filtern** / **Zurücksetzen** | Wendet den Filter an / setzt ihn zurück. |
 | **CSV exportieren** | Lädt die Buchungen, die zum aktuellen Filter passen, als CSV-Datei herunter (mit Semikolons: Datum, Betrag, Referenz, Beschreibung, Gegenseite). Braucht nur Leserecht. |
 | **CSV importieren** | Öffnet den Importdialog, siehe [Einen Kontoauszug importieren](#importing-a-bank-statement). Braucht Schreibrecht. |
@@ -111,10 +111,8 @@ Kontos, ohne etwas zu importieren.
 Hat das Konto keine Buchungen: „Noch keine Buchungen.“
 
 Nach einem Import oder einer Zuordnung sagt dir eine grüne Meldung oben, was
-passiert ist, z. B. „12 importiert, 1 übersprungen.“, „3 Buchung(en) einer
-bestehenden Rechnung zugeordnet.“, „2 Mitglieds-IBAN(s) aus dem Import
-übernommen.“ oder, nach einer einzelnen Buchung, „Als Zahlung gegen die
-zugeordnete Rechnung erfasst.“
+passiert ist, z. B. „12 importiert, 1 übersprungen.“, „3 Buchung(en) zugeordnet.“, „2 Mitglieds-IBAN(s) aus dem Import
+übernommen.“ oder, nach einer einzelnen Buchung, „Als Zahlung erfasst.“
 
 ## Eine Buchung von Hand hinzufügen {#adding-a-booking-by-hand}
 

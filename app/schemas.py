@@ -12,6 +12,7 @@ from decimal import Decimal
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator
 
 from app.models import (
+    DepositPaymentKind,
     ApplicantSource, ApplicantStatus, ExternalContactKind, InsurancePricingMode, ParcelStatus, UserRole, TaskPriority,
     TASK_TAG_COLORS, TASK_TAG_DEFAULT_COLOR,
 )
@@ -335,6 +336,21 @@ class ParcelDepositOut(BaseModel):
     amount: Decimal
     valid_from: date
     ended_on: Optional[date] = None
+
+
+class DepositPaymentIn(BaseModel):
+    """Money for a deposit (ADR 0166): received, paid back or kept back."""
+    kind: DepositPaymentKind
+    amount: Decimal
+    paid_on: date
+    note: Optional[str] = None  # the reason, required for KEPT
+    account_id: Optional[str] = None
+
+
+class DepositPaymentOut(DepositPaymentIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    deposit_id: str
 
 
 class ParcelDetailOut(ParcelOut):

@@ -45,7 +45,8 @@ from app.models import CustomFieldTarget
 from app.paging import page_of, paginate, with_page
 from app.services.external_contacts import contact_person_links
 from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
-from app.services.parcel_deposits import calculated_deposit, deposits_for, get_deposit, save_deposit, tenancy_start
+from app.services.finances import active_accounts
+from app.services.parcel_deposits import calculated_deposit, deposit_states, get_deposit, save_deposit, tenancy_start
 from app.services.parcels import (
     filtered_parcels_query,
     create_parcel, update_parcel, assign_member, update_assignment,
@@ -309,7 +310,8 @@ async def parcel_detail(
             "agreements": await agreements_for(db, [parcel.id]),
             "agreement_error": error if (error := request.query_params.get("agreement_error") or "").startswith(
                 "parcels.agreements.errors.") else None,
-            "deposits": await deposits_for(db, parcel.id),
+            "deposits": await deposit_states(db, parcel_id=parcel.id),
+            "deposit_accounts": await active_accounts(db) if request.state.module_flags["finances"] else [],
             "calculated_deposit": await calculated_deposit(db, parcel.id),
             "tenancy_start": await tenancy_start(db, parcel.id),
             "deposit_error": error if (error := request.query_params.get("deposit_error") or "").startswith(

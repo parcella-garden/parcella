@@ -29,6 +29,7 @@ from app.models import (
 from app.permissions import require_permission
 from app.l10n import parse_decimal
 from app.invoice_matching import best_match_option, find_matching_invoices
+from app.services.parcel_deposits import deposit_states
 from app.templating import templates
 from app.services.finances import (
     account_booking_counts,
@@ -176,6 +177,14 @@ async def account_delete(account_id: str, request: Request, db: AsyncSession = D
 BOOKINGS_PAGE_SIZE = 50
 
 
+def _booking_reference(request: Request, row) -> str:
+    return f"{t_for(request, 'parcels.deposit.title')} {row.reference}" if row.deposit_parcel_id else row.reference
+
+
+async def _deposits_to_match(request: Request, db: AsyncSession) -> list:
+    return await deposit_states(db) if request.state.module_flags["deposits"] else []
+
+
 def _bookings_filter_params(request: Request) -> dict:
     q = request.query_params
     return {
@@ -229,12 +238,13 @@ async def account_bookings_json(
                 "id": r.id,
                 "booking_date": r.booking_date.strftime("%d.%m.%Y"),
                 "amount": float(r.amount),
-                "reference": r.reference,
+                "reference": _booking_reference(request, r),
                 "description": r.description,
                 "counterparty": r.counterparty,
                 "invoice_url": (
                     f"/finances/invoices/{r.invoice_id}" if r.invoice_id
                     else f"/finances/incoming-invoices/{r.incoming_invoice_id}" if r.incoming_invoice_id
+                    else f"/parcels/{r.deposit_parcel_id}#deposit" if r.deposit_parcel_id
                     else None
                 ),
             }
@@ -264,7 +274,7 @@ async def account_bookings_export_csv(account_id: str, request: Request, db: Asy
     for r in rows:
         writer.writerow([
             r.booking_date.strftime("%Y-%m-%d"), f"{float(r.amount):.2f}",
-            csv_safe(r.reference or ""), csv_safe(r.description or ""), csv_safe(r.counterparty or ""),
+            csv_safe(_booking_reference(request, r) or ""), csv_safe(r.description or ""), csv_safe(r.counterparty or ""),
         ])
 
     filename = f"{account.name.replace(' ', '_')}_bookings.csv"
@@ -363,9 +373,11 @@ async def account_bookings_import_match(
     parsed_rows = parse_finances_mapped_rows(csv_content_b64, delimiter, column_mapping)
 
     duplicates = duplicate_flags(parsed_rows, await existing_booking_keys(db, account_id))
+    deposits = await _deposits_to_match(request, db)
     row_matches = []
     for row, duplicate in zip(parsed_rows, duplicates):
-        matches = await find_matching_invoices(db, row["amount"], row["counterparty"]) if row["valid"] else []
+        matches = await find_matching_invoices(
+            db, row["amount"], row["counterparty"], row["description"], deposits) if row["valid"] else []
         row_matches.append({
             "row": row, "matches": matches, "duplicate": duplicate,
             # Issue #356: a row that's already on the account is preset to "skip".
@@ -440,7 +452,7 @@ async def account_bookings_import_finalize(
         if match_choice == "skip":  # "Don't import" on a row that isn't a duplicate
             skipped += 1
             continue
-        if await invoice_choice_settled(db, match_choice):
+        if await invoice_choice_settled(db, match_choice, row["amount"]):
             already_paid += 1
             continue
         did_match = await create_matched_or_generic_transaction(
@@ -487,7 +499,8 @@ async def account_bookings_manual_preview(
     if parsed_date is None or parsed_amount is None:
         raise HTTPException(status_code=400)
 
-    matches = await find_matching_invoices(db, parsed_amount, counterparty)
+    matches = await find_matching_invoices(
+        db, parsed_amount, counterparty, description, await _deposits_to_match(request, db))
 
     return templates.TemplateResponse(request, "finances/account_bookings_manual_match.html", {
         "request": request, "user": user, "account": account, "matches": matches,

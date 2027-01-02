@@ -77,7 +77,8 @@
     "calendar_custom": "Gérer les calendriers",
     "processes": "Procédures",
     "custom_fields": "Champs personnalisés",
-    "inspections": "Inspections"
+    "inspections": "Inspections",
+    "deposits": "Cautions"
   },
   "errors": {
     "user_not_found": "Utilisateur non trouvé",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Saisissez un montant valide.",
         "ended_before_start": "La fin ne peut pas précéder le début.",
         "exists": "Cette parcelle a déjà une caution. Modifiez plutôt celle-ci.",
-        "not_found": "Cette caution n'existe pas."
+        "not_found": "Cette caution n'existe pas.",
+        "date_invalid": "Saisissez une date valide qui n'est pas dans le futur.",
+        "more_than_held": "C'est plus que ce que l'association détient pour cette caution.",
+        "reason_missing": "Indiquez la raison pour laquelle l'argent est retenu.",
+        "account_not_found": "Ce compte n'existe pas.",
+        "payment_not_found": "Ce paiement n'existe pas.",
+        "already_paid_back": "Cet argent a déjà été remboursé ou retenu. Supprimez d'abord cette écriture.",
+        "nothing_outstanding": "Il ne reste rien à payer pour cette caution.",
+        "no_leaseholders": "Cette caution n'a pas encore de locataires.",
+        "no_bank_account": "Saisissez d'abord le compte bancaire de l'association dans les paramètres."
+      },
+      "reference": "Caution parcelle {plot_number}",
+      "plot": "Parcelle",
+      "leaseholders": "Locataires",
+      "record": "Enregistrer un paiement",
+      "kind": "Type",
+      "paid_on": "Date",
+      "account": "Compte",
+      "note": "Note",
+      "note_help": "Si de l'argent est retenu, indiquez la raison ici.",
+      "delete": "Supprimer",
+      "delete_confirm": "Supprimer ce paiement ? Seulement s'il a été enregistré par erreur.",
+      "outstanding": "Reste à payer",
+      "held": "Détenu",
+      "request_button": "Demande de paiement",
+      "no_payment_help": "Aucun paiement n'a jamais été enregistré pour cette caution. Si elle a été payée, enregistrez-le maintenant. Sinon, mettez le montant à 0.",
+      "status_label": "Statut",
+      "list_help": "Les cautions ne sont pas des recettes : elles n'apparaissent pas dans le relevé comptable.",
+      "list_empty": "Aucune caution.",
+      "kinds": {
+        "RECEIVED": "Reçu",
+        "PAID_BACK": "Remboursé",
+        "KEPT": "Retenu"
+      },
+      "status": {
+        "open": "Toutes les ouvertes",
+        "unpaid": "Pas encore payée",
+        "partly_paid": "Partiellement payée",
+        "held": "Payée",
+        "pay_back": "À rembourser",
+        "no_payment": "Aucun paiement enregistré",
+        "settled": "Réglée"
+      },
+      "totals": {
+        "held": "Cautions détenues",
+        "outstanding": "Encore dû par les locataires",
+        "pay_back": "À rembourser"
+      },
+      "request": {
+        "title": "Demande de paiement : caution pour la parcelle {plot_number}",
+        "intro": "La parcelle {plot_number} a été louée. Une caution a été convenue.",
+        "agreed": "Caution convenue",
+        "received": "Déjà reçu",
+        "due": "Montant à payer",
+        "transfer": "Merci de virer le montant sur ce compte avec la référence de paiement ci-dessous :",
+        "account_holder": "Titulaire du compte",
+        "bank": "Banque",
+        "reference": "Référence de paiement",
+        "closing": "La caution vaut pour tous les locataires de la parcelle ensemble et n'est à payer qu'une seule fois. Elle est remboursée après la fin de la location, comme convenu dans le bail."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "Pour chaque ligne, choisissez une facture ouverte correspondante pour l'enregistrer comme un vrai paiement, ou laissez-la comme écriture générique.",
       "col_match": "Correspondance",
       "invalid_row": "Ligne invalide — sera ignorée",
-      "matched_result": "{n} écriture(s) associée(s) à une facture existante.",
+      "matched_result": "{n} écriture(s) associée(s).",
       "match_skip": "Ne pas importer",
       "duplicate_badge": "Déjà importé",
       "duplicates_result": "{n} ligne(s) figuraient déjà sur ce compte et ont été ignorées.",
-      "already_paid_result": "{n} ligne(s) non enregistrée(s) : la facture était déjà payée.",
-      "single_match_result": "Enregistré comme paiement pour la facture associée.",
+      "already_paid_result": "{n} ligne(s) non enregistrée(s) : déjà payé.",
+      "single_match_result": "Enregistré comme paiement.",
       "label_assigned": "Association",
       "assigned_all": "Toutes",
-      "assigned_yes": "Associée à une facture",
+      "assigned_yes": "Associée",
       "assigned_no": "Non associée"
     },
     "item_template_list": {

@@ -58,3 +58,7 @@
 - name: finances/budget
   url: /finances/budget
   full_page: true
+
+# Needs the Deposits module and a few deposits in different states.
+- name: finances/deposits
+  url: /deposits

@@ -1,0 +1,70 @@
+{#- Money received and paid back for a deposit (issue #571). Expects `s`
+    (DepositState) and `deposit_accounts`. -#}
+{% set d = s.deposit %}
+<div class="mt-2">
+    {% include "deposits/_status.html" %}
+    {% if s.outstanding %}<span class="small">{{ t('parcels.deposit.outstanding') }}: {{ s.outstanding|money }}</span>{% endif %}
+    {% if s.held %}<span class="small">{{ t('parcels.deposit.held') }}: {{ s.held|money }}</span>{% endif %}
+    {% if s.outstanding %}<a class="btn btn-sm btn-outline-secondary ms-2" href="/deposits/{{ d.id }}/request.pdf"><i class="bi bi-file-earmark-pdf me-1"></i>{{ t('parcels.deposit.request_button') }}</a>{% endif %}
+</div>
+{% if s.status == 'no_payment' %}<div class="form-text">{{ t('parcels.deposit.no_payment_help') }}</div>{% endif %}
+{% if s.payments %}
+<ul class="list-unstyled small mb-0 mt-2">
+    {% for p in s.payments %}
+    <li class="d-flex flex-wrap align-items-center gap-2">
+        <span>{{ p.paid_on.strftime('%d.%m.%Y') }}</span>
+        <span>{{ t('parcels.deposit.kinds.' ~ p.kind.name) }}</span>
+        <span class="fw-semibold">{{ p.amount|money }}</span>
+        {% if p.note %}<span class="text-muted text-break">{{ p.note }}</span>{% endif %}
+        {% if has_perm(request, 'finances', 'delete') %}
+        <form method="post" action="/deposits/{{ d.id }}/payments/{{ p.id }}/delete">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-sm btn-outline-danger border-0 py-0" aria-label="{{ t('parcels.deposit.delete') }}"
+                    onclick="return confirm({{ t('parcels.deposit.delete_confirm')|tojson|forceescape }})"><i class="bi bi-trash"></i></button>
+        </form>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% if has_perm(request, 'finances', 'write') %}
+<details class="small mt-1"><summary>{{ t('parcels.deposit.record') }}</summary>
+<form method="post" action="/deposits/{{ d.id }}/payments" class="row g-2 mt-1">
+    {{ csrf_field() }}
+    {% set refund = s.held and not s.outstanding %}
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="pay-kind-{{ d.id }}">{{ t('parcels.deposit.kind') }}</label>
+        <select name="kind" id="pay-kind-{{ d.id }}" class="form-select form-select-sm">
+            {% for kind in ('RECEIVED', 'PAID_BACK', 'KEPT') %}
+            <option value="{{ kind }}"{% if kind == ('PAID_BACK' if refund else 'RECEIVED') %} selected{% endif %}>{{ t('parcels.deposit.kinds.' ~ kind) }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="pay-amount-{{ d.id }}">{{ t('parcels.deposit.amount') }} ({{ currency_symbol() }})</label>
+        <input type="number" step="0.01" min="0.01" name="amount" id="pay-amount-{{ d.id }}" class="form-control form-control-sm" required
+               value="{{ s.outstanding or s.held or d.amount or '' }}">
+    </div>
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="pay-date-{{ d.id }}">{{ t('parcels.deposit.paid_on') }}</label>
+        <input type="date" name="paid_on" id="pay-date-{{ d.id }}" class="form-control form-control-sm" required
+               max="{{ today.isoformat() }}" value="{{ today.isoformat() }}">
+    </div>
+    {% if deposit_accounts %}
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="pay-account-{{ d.id }}">{{ t('parcels.deposit.account') }}</label>
+        <select name="account_id" id="pay-account-{{ d.id }}" class="form-select form-select-sm">
+            <option value="">—</option>
+            {% for account in deposit_accounts %}<option value="{{ account.id }}">{{ account.name }}</option>{% endfor %}
+        </select>
+    </div>
+    {% endif %}
+    <div class="col-sm">
+        <label class="form-label mb-1" for="pay-note-{{ d.id }}">{{ t('parcels.deposit.note') }}</label>
+        <input type="text" name="note" id="pay-note-{{ d.id }}" maxlength="255" class="form-control form-control-sm">
+        <div class="form-text">{{ t('parcels.deposit.note_help') }}</div>
+    </div>
+    <div class="col-12"><button type="submit" class="btn btn-sm btn-primary">{{ t('common.save') }}</button></div>
+</form>
+</details>
+{% endif %}

@@ -107,6 +107,7 @@ plugins:
             Invoices, payments and reminders: Rechnungen, Zahlungen und Mahnungen
             Bank accounts and bookings: Konten und Buchungen
             Incoming invoices: Eingangsrechnungen
+            Deposits: Kautionen
             Categories, budget and statement: Kategorien, Haushaltsplan und Übersicht
             Purchase requests: Einkaufswünsche
             Calendar: Kalender
@@ -166,6 +167,7 @@ plugins:
             Invoices, payments and reminders: Faktury, płatności i upomnienia
             Bank accounts and bookings: Rachunki bankowe i księgowania
             Incoming invoices: Faktury przychodzące
+            Deposits: Kaucje
             Categories, budget and statement: Kategorie, budżet i zestawienie
             Purchase requests: Wnioski zakupowe
             Calendar: Kalendarz
@@ -225,6 +227,7 @@ plugins:
             Invoices, payments and reminders: Faktury, platby a upomínky
             Bank accounts and bookings: Bankovní účty a zaúčtování
             Incoming invoices: Přijaté faktury
+            Deposits: Kauce
             Categories, budget and statement: Kategorie, rozpočet a přehled
             Purchase requests: Žádosti o nákup
             Calendar: Kalendář
@@ -284,6 +287,7 @@ plugins:
             Invoices, payments and reminders: Faktúry, platby a upomienky
             Bank accounts and bookings: Bankové účty a zaúčtovania
             Incoming invoices: Prijaté faktúry
+            Deposits: Kaucie
             Categories, budget and statement: Kategórie, rozpočet a prehľad
             Purchase requests: Žiadosti o nákup
             Calendar: Kalendár
@@ -343,6 +347,7 @@ plugins:
             Invoices, payments and reminders: Factures, paiements et relances
             Bank accounts and bookings: Comptes bancaires et écritures
             Incoming invoices: Factures reçues
+            Deposits: Cautions
             Categories, budget and statement: Catégories, budget et synthèse
             Purchase requests: Demandes d'achat
             Calendar: Calendrier
@@ -402,6 +407,7 @@ plugins:
             Invoices, payments and reminders: Facturen, betalingen en herinneringen
             Bank accounts and bookings: Bankrekeningen en boekingen
             Incoming invoices: Inkomende facturen
+            Deposits: Waarborgsommen
             Categories, budget and statement: Categorieën, begroting en overzicht
             Purchase requests: Aankoopaanvragen
             Calendar: Kalender
@@ -468,6 +474,7 @@ nav:
           - Invoices, payments and reminders: modules/finances/invoices.md
           - Bank accounts and bookings: modules/finances/bank-accounts.md
           - Incoming invoices: modules/finances/incoming-invoices.md
+          - Deposits: modules/finances/deposits.md
           - Categories, budget and statement: modules/finances/bookkeeping.md
       - Purchase requests: modules/purchase-requests.md
       - Calendar: modules/calendar.md

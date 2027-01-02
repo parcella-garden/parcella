@@ -45,6 +45,7 @@ Keď je modul zapnutý a smiete ho čítať, bočný panel ukazuje skupinu
 | **Vydané faktúry** | Zoznam vyúčtovaní, pozri [Vyúčtovania](invoice-runs.md). |
 | **Upomienky** | Zoznam faktúr po splatnosti, pozri [Faktúry, platby a upomienky](invoices.md#reminders). |
 | **Prijaté faktúry** | Faktúry, ktoré spolok dostal, pozri [Prijaté faktúry](incoming-invoices.md). |
+| **Kaucie** | Len s modulom **Kaucie**: kaucie, ktoré má spolok v úschove, pozri [Kaucie](deposits.md). |
 
 Všetko ostatné (účty, kategórie, katalóg položiek, zaúčtovania, prehľad,
 rozpočet) otvoríte z kariet prehľadu.
