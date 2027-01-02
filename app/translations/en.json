@@ -4378,6 +4378,8 @@
       "no_board_email": "There's no board email address (Settings → club data).",
       "slots_in_personal": "{{#leaseholders}} belongs in leases only.",
       "no_slots_in_lease": "A lease needs a {{#leaseholders}} … {{/leaseholders}} block.",
+      "slots_in_table": "{{#leaseholders}} doesn't work inside a table: put the whole table inside the block instead.",
+      "slots_indented": "The text in {{#leaseholders}} is indented and would be printed as code: start every line at the left edge.",
       "board_signature_missing": "“The board signs too” is ticked, but the note has no {{board_signature}}.",
       "board_not_signing": "The note has board placeholders, but “The board signs too” isn't ticked.",
       "signature_missing": "The note has no {{signature}}.",

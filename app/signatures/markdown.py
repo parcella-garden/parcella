@@ -29,6 +29,7 @@ from typing import List, Optional
 from weasyprint import HTML
 
 from app.announcement_utils import render_markdown_to_html
+from app.i18n import translate
 from app.pdf_chrome import OrgFooterContext, org_footer_html, wrap_document
 from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
@@ -49,6 +50,7 @@ HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
 _WORD_SPAN = re.compile(r'<span id="lbl-\d+-\d+-w\d+">([^<]*)</span>')
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
+_BLOCK_MARKER = re.compile(r"(\{\{\s*[#/]leaseholders\s*\}\})")
 _BOARD_KEY = re.compile(r"(board_signature|board_date|board_name)(?:_([2-9]))?")
 
 
@@ -111,11 +113,12 @@ class _LabelWrapper(HTMLParser):
     """Wraps every visible text run of a leaseholder slot in a span with an
     id, so its position is known and it can be placed as read-only text for
     the slots actually used. Every word gets one too: an anchor only covers a
-    run's first line, so wrapped text is put together again per line."""
+    run's first line, so wrapped text is put together again per line.
+    `first`: labels this slot already has from earlier blocks."""
 
-    def __init__(self, slot: int):
+    def __init__(self, slot: int, first: int):
         super().__init__(convert_charrefs=True)
-        self.slot, self.out, self.labels = slot, [], []
+        self.slot, self.first, self.out, self.labels = slot, first, [], []
 
     def handle_starttag(self, tag, attrs):
         self.out.append(self.get_starttag_text())
@@ -131,7 +134,7 @@ class _LabelWrapper(HTMLParser):
         if not text:
             self.out.append(escape(data))
             return
-        label_id = f"lbl-{self.slot}-{len(self.labels)}"
+        label_id = f"lbl-{self.slot}-{self.first + len(self.labels)}"
         self.labels.append({"id": label_id, "text": text, "data": data})
         words = (part if part.isspace() else f'<span id="{label_id}-w{i}">{escape(part)}</span>'
                  for i, part in enumerate(re.split(r"(\s+)", data)) if part)
@@ -151,15 +154,18 @@ def _label_lines(label: dict, anchors: dict) -> List[dict]:
             lines[-1].append(word)
         else:
             lines.append([word])
-    if len(lines) < 2:
+    # A run starting with a line break has its anchor at the end of the line before.
+    if not lines or len(lines) == 1 and lines[0][0][0]["y"] == box["y"]:
         return [{"text": label["text"], **box}]
     return [{"text": " ".join(word for _, word in line), **line[0][0],
              "w": round(line[-1][0]["x"] + line[-1][0]["w"] - line[0][0]["x"], 5)} for line in lines]
 
 
-def _body_html(markdown: str, slots: int, problems: List[str]) -> tuple[str, dict, list]:
+def _body_html(markdown: str, slots: int, problems: List[str], language: str) -> tuple[str, dict, list]:
     counter = [0]
-    parts = re.split(r"(\{\{\s*[#/]leaseholders\s*\}\})", markdown)
+    if any("|" in line and _BLOCK_MARKER.search(line) for line in markdown.splitlines()):
+        problems.append(translate("signatures.errors.slots_in_table", language))
+    parts = _BLOCK_MARKER.split(markdown)
     html_parts, tokens, labels, inside = [], {}, [], False
     for part in parts:
         marker = _PLACEHOLDER.fullmatch(part.strip()) if part.strip().startswith("{{") else None
@@ -183,9 +189,11 @@ def _body_html(markdown: str, slots: int, problems: List[str]) -> tuple[str, dic
             if info["key"] not in PERSON_KEYS:
                 problems.append(f"{{{{{info['key']}}}}} doesn't belong inside {{{{#leaseholders}}}}")
         slot_html = render_markdown_to_html(text, allow_tables=True)
+        if "<pre" in slot_html:
+            problems.append(translate("signatures.errors.slots_indented", language))
         for slot in range(1, slots + 1):
             # Fields first, then wrap the remaining text runs (the labels).
-            wrapper = _LabelWrapper(slot)
+            wrapper = _LabelWrapper(slot, sum(label["slot"] == slot for label in labels))
             wrapper.feed(_spans(slot_html, found, f"-{slot}"))
             labels.extend({**label, "slot": slot} for label in wrapper.labels)
             html_parts.append(f'<div class="slot" id="slot-{slot}">{"".join(wrapper.out)}</div>')
@@ -203,7 +211,7 @@ def render_template(
     """The master PDF, where every field goes (`layout`), and a fingerprint
     that changes when the form would look or work differently."""
     problems: List[str] = []
-    body, tokens, labels = _body_html(markdown, max(0, slots), problems)
+    body, tokens, labels = _body_html(markdown, max(0, slots), problems, language)
     if "<h1" not in body:
         body = f"<h1>{escape(title)}</h1>{body}"
     html_doc = wrap_document(body, footer_context.club_name, logo_path, org_footer_html(footer_context, language),

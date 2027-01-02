@@ -4378,6 +4378,8 @@
       "no_board_email": "Chybí e-mail výboru (Nastavení → údaje spolku).",
       "slots_in_personal": "{{#leaseholders}} patří jen do nájemních smluv.",
       "no_slots_in_lease": "Nájemní smlouva potřebuje blok {{#leaseholders}} … {{/leaseholders}}.",
+      "slots_in_table": "{{#leaseholders}} v tabulce nefunguje: vložte místo toho celou tabulku do bloku.",
+      "slots_indented": "Text v {{#leaseholders}} je odsazený a vytiskl by se jako kód: začínejte každý řádek u levého okraje.",
       "board_signature_missing": "„Podepisuje i výbor“ je zaškrtnuto, ale poznámka nemá {{board_signature}}.",
       "board_not_signing": "Poznámka má symboly výboru, ale „Podepisuje i výbor“ není zaškrtnuto.",
       "signature_missing": "Poznámka nemá {{signature}}.",

@@ -185,6 +185,26 @@ The PDF reserves **Leaseholder slots** for this block (default 6), invisible
 on paper. Each sending fills exactly as many slots as there are leaseholders;
 the rest stays blank.
 
+You can use the block more than once, for example for everyone's details at
+the top and for the signatures at the end:
+
+```
+{{#leaseholders}}
+
+| Leaseholder | Date | Signature |
+|---|---|---|
+| {{full_name:5cm}} | {{date:2.5cm}} | {{signature:6cm}} |
+
+{{/leaseholders}}
+```
+
+- **Tables:** put the whole table inside the block, never the block inside a
+  table.
+- **No indentation:** start every line at the left edge. Lines indented by
+  four or more spaces are printed as code.
+
+The form's page reports both mistakes.
+
 Outside that block, a lease can also print data of the plot. The signers
 can't change it:
 

@@ -4378,6 +4378,8 @@
       "no_board_email": "Es gibt keine Vorstands-E-Mail (Einstellungen → Vereinsdaten).",
       "slots_in_personal": "{{#leaseholders}} gehört nur in Pachtverträge.",
       "no_slots_in_lease": "Ein Pachtvertrag braucht einen Block {{#leaseholders}} … {{/leaseholders}}.",
+      "slots_in_table": "{{#leaseholders}} funktioniert nicht in einer Tabelle: Setz stattdessen die ganze Tabelle in den Block.",
+      "slots_indented": "Der Text in {{#leaseholders}} ist eingerückt und würde als Code gedruckt: Fang jede Zeile am linken Rand an.",
       "board_signature_missing": "„Der Vorstand unterschreibt mit“ ist angehakt, aber die Notiz hat kein {{board_signature}}.",
       "board_not_signing": "Die Notiz hat Vorstands-Platzhalter, aber „Der Vorstand unterschreibt mit“ ist nicht angehakt.",
       "signature_missing": "Die Notiz hat kein {{signature}}.",

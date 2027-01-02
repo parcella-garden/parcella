@@ -4378,6 +4378,8 @@
       "no_board_email": "Il n'y a pas d'e-mail du bureau (Paramètres → données de l'association).",
       "slots_in_personal": "{{#leaseholders}} ne va que dans les baux.",
       "no_slots_in_lease": "Un bail a besoin d'un bloc {{#leaseholders}} … {{/leaseholders}}.",
+      "slots_in_table": "{{#leaseholders}} ne fonctionne pas dans un tableau : placez plutôt tout le tableau dans le bloc.",
+      "slots_indented": "Le texte dans {{#leaseholders}} est en retrait et serait imprimé comme du code : commencez chaque ligne au bord gauche.",
       "board_signature_missing": "« Le bureau signe aussi » est coché, mais la note n'a pas de {{board_signature}}.",
       "board_not_signing": "La note a des espaces réservés du bureau, mais « Le bureau signe aussi » n'est pas coché.",
       "signature_missing": "La note n'a pas de {{signature}}.",
