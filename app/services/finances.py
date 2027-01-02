@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import String, cast, func, literal, or_, select, union_all
+from sqlalchemy import String, case, cast, func, literal, or_, select, union_all
 from sqlalchemy.orm import selectinload
 from app.database import active_member_filter
 from app.csv_utils import parse_mapped_csv_rows
@@ -17,6 +17,9 @@ from app.i18n import load_current_language
 from app.models import (
     AccountTransaction,
     ClubSetting,
+    DepositPayment,
+    DepositPaymentKind,
+    FinanceAccount,
     IncomingInvoice,
     IncomingInvoicePayment,
     Invoice,
@@ -24,10 +27,13 @@ from app.models import (
     InvoicePayment,
     Member,
     Parcel,
+    ParcelDeposit,
     ParcelStatus,
 )
 from app.branding import load_branding
 from app.pdf_chrome import load_org_footer_context
+from app.services.parcel_deposits import add_payment, deposit_states
+from app.services.errors import ServiceError
 from app.l10n import load_current_currency, load_current_region, parse_decimal
 
 
@@ -56,6 +62,11 @@ async def list_active_members(db: AsyncSession) -> list:
         select(Member).where(active_member_filter()).order_by(Member.last_name, Member.first_name)
     )
     return list(result.scalars().all())
+
+
+async def active_accounts(db: AsyncSession) -> list:
+    return list((await db.scalars(
+        select(FinanceAccount).where(FinanceAccount.is_active.is_(True)).order_by(FinanceAccount.name))).all())
 
 
 async def pdf_context(db: AsyncSession) -> dict:
@@ -122,6 +133,7 @@ async def account_booking_counts(db: AsyncSession, account_id: Optional[str] = N
         (AccountTransaction, AccountTransaction.account_id),
         (InvoicePayment, InvoicePayment.account_id),
         (IncomingInvoicePayment, IncomingInvoicePayment.account_id),
+        (DepositPayment, DepositPayment.account_id),
     ):
         query = select(column, func.count()).where(column.is_not(None)).group_by(column)
         if account_id is not None:
@@ -129,7 +141,7 @@ async def account_booking_counts(db: AsyncSession, account_id: Optional[str] = N
         for key, count in (await db.execute(query)).all():
             counts[key] = counts.get(key, 0) + count
     return counts
-ASSIGNED_SOURCES = ("invoice_payment", "incoming_invoice_payment")
+ASSIGNED_SOURCES = ("invoice_payment", "incoming_invoice_payment", "deposit_payment")
 UNASSIGNED_SOURCES = ("manual", "csv_import")
 
 
@@ -145,6 +157,7 @@ def account_bookings_base(account_id: str):
             Invoice.recipient_names.label("counterparty"),
             Invoice.id.label("invoice_id"),
             cast(literal(None), String(36)).label("incoming_invoice_id"),
+            cast(literal(None), String(36)).label("deposit_parcel_id"),
         )
         .join(Invoice, Invoice.id == InvoicePayment.invoice_id)
         .where(InvoicePayment.account_id == account_id)
@@ -160,6 +173,7 @@ def account_bookings_base(account_id: str):
             IncomingInvoice.sender.label("counterparty"),
             cast(literal(None), String(36)).label("invoice_id"),
             IncomingInvoice.id.label("incoming_invoice_id"),
+            cast(literal(None), String(36)).label("deposit_parcel_id"),
         )
         .join(IncomingInvoice, IncomingInvoice.id == IncomingInvoicePayment.incoming_invoice_id)
         .where(IncomingInvoicePayment.account_id == account_id)
@@ -175,10 +189,30 @@ def account_bookings_base(account_id: str):
             AccountTransaction.counterparty.label("counterparty"),
             cast(literal(None), String(36)).label("invoice_id"),
             cast(literal(None), String(36)).label("incoming_invoice_id"),
+            cast(literal(None), String(36)).label("deposit_parcel_id"),
         )
         .where(AccountTransaction.account_id == account_id)
     )
-    return union_all(payments_q, incoming_payments_q, transactions_q).subquery("bookings")
+    # reference is only the plot number here, the views put "Deposit" before it
+    deposits_q = (
+        select(
+            DepositPayment.id.label("id"),
+            DepositPayment.paid_on.label("booking_date"),
+            case((DepositPayment.kind == DepositPaymentKind.RECEIVED, DepositPayment.amount),
+                 else_=-DepositPayment.amount).label("amount"),
+            Parcel.plot_number.label("reference"),
+            DepositPayment.note.label("description"),
+            cast(literal("deposit_payment"), String(30)).label("source"),
+            cast(literal(None), String(255)).label("counterparty"),
+            cast(literal(None), String(36)).label("invoice_id"),
+            cast(literal(None), String(36)).label("incoming_invoice_id"),
+            Parcel.id.label("deposit_parcel_id"),
+        )
+        .join(ParcelDeposit, ParcelDeposit.id == DepositPayment.deposit_id)
+        .join(Parcel, Parcel.id == ParcelDeposit.parcel_id)
+        .where(DepositPayment.account_id == account_id)
+    )
+    return union_all(payments_q, incoming_payments_q, transactions_q, deposits_q).subquery("bookings")
 
 
 def account_bookings_filtered(
@@ -276,6 +310,8 @@ async def existing_booking_keys(db: AsyncSession, account_id: str) -> Counter:
         keys[booking_key(p.paid_on, p.amount, p.note)] += 1
     for p in (await db.execute(select(IncomingInvoicePayment).where(IncomingInvoicePayment.account_id == account_id))).scalars():
         keys[booking_key(p.paid_on, -Decimal(str(p.amount)), p.note)] += 1
+    for p in (await db.execute(select(DepositPayment).where(DepositPayment.account_id == account_id))).scalars():
+        keys[booking_key(p.paid_on, p.amount if p.kind == DepositPaymentKind.RECEIVED else -p.amount, p.note)] += 1
     return keys
 
 
@@ -294,10 +330,13 @@ def duplicate_flags(parsed_rows: list, existing: Counter) -> list:
     return flags
 
 
-async def invoice_choice_settled(db: AsyncSession, match_choice: str) -> bool:
-    """True when the row should become a payment for an invoice that has
-    been fully paid in the meantime (issue #356: a stale import form
-    recorded a second payment)."""
+async def invoice_choice_settled(db: AsyncSession, match_choice: str, amount: Decimal) -> bool:
+    """True when the row should become a payment for an invoice (or a
+    deposit) that has been fully paid in the meantime (issue #356: a stale
+    import form recorded a second payment)."""
+    if match_choice.startswith("deposit:"):
+        state = next(iter(await deposit_states(db, deposit_id=match_choice.removeprefix("deposit:"))), None)
+        return state is not None and abs(amount) > (state.outstanding if amount >= 0 else state.held)
     if match_choice.startswith("invoice:"):
         invoice = (await db.execute(
             select(Invoice).options(selectinload(Invoice.payments), selectinload(Invoice.reminders))
@@ -320,8 +359,9 @@ async def create_matched_or_generic_transaction(
 ) -> bool:
     """Creates either a real InvoicePayment/IncomingInvoicePayment
     against the invoice named in match_choice ("invoice:<id>" /
-    "incoming_invoice:<id>"), or a generic AccountTransaction when
-    match_choice is "none"/unrecognized (issue #188). Returns True if
+    "incoming_invoice:<id>"), a DepositPayment ("deposit:<id>"), or a
+    generic AccountTransaction when match_choice is "none"/unrecognized
+    (issue #188) or the deposit can't take the payment any more. Returns True if
     a match was applied."""
     if match_choice.startswith("invoice:"):
         invoice_id = match_choice.removeprefix("invoice:")
@@ -341,6 +381,16 @@ async def create_matched_or_generic_transaction(
                 note=description or None, account_id=account_id, recorded_by_id=user_id,
             ))
             return True
+    elif match_choice.startswith("deposit:") and not await invoice_choice_settled(db, match_choice, parsed_amount):
+        try:
+            await add_payment(
+                db, match_choice.removeprefix("deposit:"), amount=abs(parsed_amount), paid_on=parsed_date,
+                kind=DepositPaymentKind.RECEIVED if parsed_amount >= 0 else DepositPaymentKind.PAID_BACK,
+                note=description, account_id=account_id, user_id=user_id,
+            )
+            return True
+        except ServiceError:
+            pass
 
     db.add(AccountTransaction(
         account_id=account_id, booking_date=parsed_date, amount=parsed_amount,

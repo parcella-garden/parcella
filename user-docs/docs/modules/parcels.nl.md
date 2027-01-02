@@ -345,6 +345,8 @@ Eén waarborgsom voor alle huurders van het perceel samen. Parcella berekent die
 
 De overdracht van een perceel legt de waarborgsom vanzelf vast; bij huidige huurders vul je het afgesproken bedrag in en klik je op **Opslaan**. Het opgeslagen bedrag verandert niet mee met de tarieven en eindigt als de huurders wisselen.
 
+Met leesrecht voor **Financiën** zie je hier ook of de waarborgsom betaald is, zie [Waarborgsommen](finances/deposits.md).
+
 ### Voormalige huurders {#former-tenants}
 
 Alleen zichtbaar als het perceel eerder huurders had. Toont elke

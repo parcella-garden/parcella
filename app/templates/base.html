@@ -506,7 +506,7 @@
         {% endmacro %}
 
         {% macro nav_finances(request) %}
-        {% if request.state.module_flags.finances and has_perm(request, 'finances') %}
+        {% if (request.state.module_flags.finances or request.state.module_flags.deposits) and has_perm(request, 'finances') %}
         <div class="nav-group" data-group="finances">
             <button class="nav-group-toggle" type="button" data-bs-toggle="collapse"
                     data-bs-target="#nav-group-finances">
@@ -515,10 +515,15 @@
                 <i class="bi bi-chevron-down nav-group-chevron"></i>
             </button>
             <div class="collapse nav-group-body" id="nav-group-finances" data-bs-parent="#nav-accordion">
+                {% if request.state.module_flags.finances %}
                 <a href="/finances/" class="{% if request.url.path == '/finances/' %}aktiv{% endif %}">{{ t('nav.overview') }}</a>
                 <a href="/finances/runs" class="{% if '/finances/runs' in request.url.path or '/finances/invoices' in request.url.path %}aktiv{% endif %}">{{ t('nav.finances_outgoing_invoices') }}</a>
                 <a href="/finances/reminders" class="{% if '/finances/reminders' in request.url.path %}aktiv{% endif %}">{{ t('nav.finances_reminders') }}</a>
                 <a href="/finances/incoming-invoices" class="{% if '/finances/incoming-invoices' in request.url.path %}aktiv{% endif %}">{{ t('nav.finances_incoming_invoices') }}</a>
+                {% endif %}
+                {% if request.state.module_flags.deposits %}
+                <a href="/deposits" class="{% if request.url.path == '/deposits' %}aktiv{% endif %}">{{ t('nav.deposits') }}</a>
+                {% endif %}
             </div>
         </div>
         {% endif %}

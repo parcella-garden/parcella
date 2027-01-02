@@ -77,7 +77,8 @@
     "calendar_custom": "Manage calendars",
     "processes": "Processes",
     "custom_fields": "Custom fields",
-    "inspections": "Inspections"
+    "inspections": "Inspections",
+    "deposits": "Deposits"
   },
   "errors": {
     "user_not_found": "User not found",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Enter a valid amount.",
         "ended_before_start": "The end can't be before the start.",
         "exists": "This plot already has a deposit. Change that one instead.",
-        "not_found": "This deposit doesn't exist."
+        "not_found": "This deposit doesn't exist.",
+        "date_invalid": "Enter a valid date that isn't in the future.",
+        "more_than_held": "That is more than the club holds for this deposit.",
+        "reason_missing": "Enter the reason why the money is kept back.",
+        "account_not_found": "This account doesn't exist.",
+        "payment_not_found": "This payment doesn't exist.",
+        "already_paid_back": "This money has already been paid or kept back. Delete that entry first.",
+        "nothing_outstanding": "Nothing is outstanding for this deposit.",
+        "no_leaseholders": "This deposit has no leaseholders yet.",
+        "no_bank_account": "Enter the club's bank account in the settings first."
+      },
+      "reference": "Deposit plot {plot_number}",
+      "plot": "Plot",
+      "leaseholders": "Leaseholders",
+      "record": "Record a payment",
+      "kind": "Type",
+      "paid_on": "Date",
+      "account": "Account",
+      "note": "Note",
+      "note_help": "If money is kept back, enter the reason here.",
+      "delete": "Delete",
+      "delete_confirm": "Delete this payment? Only do this if it was recorded by mistake.",
+      "outstanding": "Outstanding",
+      "held": "Held",
+      "request_button": "Payment request",
+      "no_payment_help": "No payment was ever recorded for this deposit. If it was paid, record that now. If not, set the amount to 0.",
+      "status_label": "Status",
+      "list_help": "Deposits aren't income: they don't appear in the accounting statement.",
+      "list_empty": "No deposits.",
+      "kinds": {
+        "RECEIVED": "Received",
+        "PAID_BACK": "Paid back",
+        "KEPT": "Kept back"
+      },
+      "status": {
+        "open": "All open ones",
+        "unpaid": "Not paid yet",
+        "partly_paid": "Partly paid",
+        "held": "Paid",
+        "pay_back": "To be paid back",
+        "no_payment": "No payment recorded",
+        "settled": "Settled"
+      },
+      "totals": {
+        "held": "Deposits held",
+        "outstanding": "Still to be paid by leaseholders",
+        "pay_back": "To be paid back"
+      },
+      "request": {
+        "title": "Payment request: deposit for plot {plot_number}",
+        "intro": "You have leased plot {plot_number}. A deposit was agreed for it.",
+        "agreed": "Agreed deposit",
+        "received": "Already received",
+        "due": "Amount to pay",
+        "transfer": "Please transfer the amount to this account and use the payment reference below:",
+        "account_holder": "Account holder",
+        "bank": "Bank",
+        "reference": "Payment reference",
+        "closing": "The deposit is for all leaseholders of the plot together and only has to be paid once. It is paid back after the end of the tenancy as agreed in the lease."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "For each row, pick a matching open invoice to record it as a real payment, or leave it as a generic booking.",
       "col_match": "Match",
       "invalid_row": "Invalid row — will be skipped",
-      "matched_result": "{n} booking(s) matched to an existing invoice.",
+      "matched_result": "{n} booking(s) matched.",
       "match_skip": "Don't import",
       "duplicate_badge": "Already imported",
       "duplicates_result": "{n} row(s) were already on this account and were skipped.",
-      "already_paid_result": "{n} row(s) not recorded: the invoice was already paid.",
-      "single_match_result": "Recorded as a payment against the matched invoice.",
+      "already_paid_result": "{n} row(s) not recorded: already paid.",
+      "single_match_result": "Recorded as a payment.",
       "label_assigned": "Assigned",
       "assigned_all": "All",
-      "assigned_yes": "Assigned to an invoice",
+      "assigned_yes": "Assigned",
       "assigned_no": "Not assigned"
     },
     "item_template_list": {

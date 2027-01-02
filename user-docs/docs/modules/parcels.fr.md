@@ -359,6 +359,8 @@ Une seule caution pour tous les locataires de la parcelle ensemble. Parcella la 
 
 La remise d'une parcelle enregistre la caution d'elle-même ; pour les locataires actuels, saisissez le montant convenu et cliquez sur **Enregistrer**. Le montant enregistré ne change pas avec les tarifs et prend fin quand les locataires changent.
 
+Avec le droit de lecture sur **Finances**, vous voyez aussi ici si la caution est payée, voir [Cautions](finances/deposits.md).
+
 ### Anciens locataires {#former-tenants}
 
 Affiché seulement si la parcelle a eu des locataires auparavant. Liste

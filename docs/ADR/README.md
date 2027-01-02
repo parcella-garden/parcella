@@ -169,3 +169,4 @@ in chronological order.
 163. [The settings API follows the admin panel, and request bodies are capped](./0163-settings-api-follows-the-admin-panel.md)
 164. [Special agreements belong to the parcel, and end with the tenancy](./0164-special-agreements-belong-to-the-parcel.md)
 165. [The deposit is calculated once and then kept with the tenancy](./0165-deposit-is-calculated-once-and-kept-with-the-tenancy.md)
+166. [Deposits are money held for the leaseholders, not income](./0166-deposits-are-money-held-not-income.md)

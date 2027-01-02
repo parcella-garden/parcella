@@ -90,7 +90,7 @@ stejné tlačítko vrátí na zápisy účtu, aniž by se cokoli importovalo.
 | **Hledat** | Najde zápisy, jejichž reference, popis nebo odesílatel/příjemce obsahuje tento text. |
 | **Od** / **Do** | Jen zápisy v těchto dnech nebo mezi nimi. |
 | **Částka od** / **Částka do** | Jen zápisy s částkou v tomto rozmezí. Pamatujte, že odchozí peníze jsou záporné: chcete-li najít výdaje 100 a více, nastavte **Částka do** na `-100`. |
-| **Přiřazení** | **Vše**, **Přiřazeno k faktuře** (platby faktur) nebo **Nepřiřazeno** (jiné zápisy). Hodí se k nalezení bankovních řádků, které je ještě třeba zkontrolovat. |
+| **Přiřazení** | **Vše**, **Přiřazeno** (platby faktur) nebo **Nepřiřazeno** (jiné zápisy). Hodí se k nalezení bankovních řádků, které je ještě třeba zkontrolovat. Platby kaucí na tomto účtu se počítají jako přiřazené; se zapnutým modulem **Kauce** se nabízejí i kauce. Viz [Kauce](deposits.md). |
 | **Filtrovat** / **Zrušit filtr** | Použije filtr / zruší ho. |
 | **Export CSV** | Stáhne zápisy odpovídající aktuálnímu filtru jako soubor CSV (oddělený středníky: datum, částka, reference, popis, protistrana). Stačí oprávnění ke čtení. |
 | **Import CSV** | Otevře dialog importu, viz [Import bankovního výpisu](#importing-a-bank-statement). Vyžaduje oprávnění k zápisu. |
@@ -110,9 +110,8 @@ stejné tlačítko vrátí na zápisy účtu, aniž by se cokoli importovalo.
 Pokud účet nemá žádné zápisy: „Zatím žádné zápisy.“
 
 Po importu nebo přiřazení vám zelená zpráva nahoře řekne, co se stalo,
-např. „Importováno 12, přeskočeno 1.“, „3 plateb přiřazeno k existující
-faktuře.“, „2 IBAN členů doplněny z importu.“ nebo po jednotlivém zápisu
-„Zaznamenáno jako platba k přiřazené faktuře.“
+např. „Importováno 12, přeskočeno 1.“, „Přiřazených plateb: 3.“, „2 IBAN členů doplněny z importu.“ nebo po jednotlivém zápisu
+„Zaznamenáno jako platba.“
 
 ## Ruční přidání zápisu {#adding-a-booking-by-hand}
 

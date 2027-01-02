@@ -95,11 +95,11 @@ class ComputedInvoice:
     parcel: Optional[Parcel] = None
     member: Optional[Member] = None
     # Parcel invoices: one entry per address (issue #396), see
-    # _group_recipients. None for member invoices.
+    # group_recipients. None for member invoices.
     copies: Optional[List[dict]] = None
 
 
-def _group_recipients(members: list, region: str) -> List[dict]:
+def group_recipients(members: list, region: str) -> List[dict]:
     """Groups a parcel's invoice-address members by shared postal
     address (issue #396): one invoice copy per address, each naming
     the people who live there, sorted by name. Largest group first,
@@ -464,7 +464,7 @@ async def compute_invoices_for_run(db: AsyncSession, run: InvoiceRun) -> List[Co
             a.member for a in parcel.member_assignments if a.is_current and a.is_invoice_address
         ]
 
-        copies = _group_recipients(invoice_address_members, region)
+        copies = group_recipients(invoice_address_members, region)
         names = "\n".join(c["names"] for c in copies)
         recipient_address = copies[0]["address"] if copies else ""
 

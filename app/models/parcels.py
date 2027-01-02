@@ -290,3 +290,33 @@ class ParcelDeposit(_TenancyTerm, Base):
     __tablename__ = "parcel_deposits"
 
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+
+
+class DepositPaymentKind(str, enum.Enum):
+    RECEIVED = "RECEIVED"
+    PAID_BACK = "PAID_BACK"
+    KEPT = "KEPT"  # not paid back, e.g. set off against an open invoice; note is the reason
+
+
+class DepositPayment(Base):
+    """Money that came in or went out for a deposit, or was kept back (issue
+    #571, ADR 0166). Not an InvoicePayment: a deposit is never income."""
+    __tablename__ = "deposit_payments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    deposit_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("parcel_deposits.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    kind: Mapped[DepositPaymentKind] = mapped_column(SAEnum(DepositPaymentKind), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)  # always positive
+    paid_on: Mapped[date] = mapped_column(Date, nullable=False)
+    note: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    account_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("finance_accounts.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    recorded_by_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

@@ -77,7 +77,8 @@
     "calendar_custom": "Zarządzanie kalendarzami",
     "processes": "Procesy",
     "custom_fields": "Własne pola",
-    "inspections": "Inspekcje"
+    "inspections": "Inspekcje",
+    "deposits": "Kaucje"
   },
   "errors": {
     "user_not_found": "Nie znaleziono użytkownika",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Wpisz prawidłową kwotę.",
         "ended_before_start": "Koniec nie może być przed początkiem.",
         "exists": "Ta działka ma już kaucję. Zmień tamtą.",
-        "not_found": "Ta kaucja nie istnieje."
+        "not_found": "Ta kaucja nie istnieje.",
+        "date_invalid": "Podaj prawidłową datę, która nie leży w przyszłości.",
+        "more_than_held": "To więcej, niż stowarzyszenie przechowuje dla tej kaucji.",
+        "reason_missing": "Podaj powód zatrzymania pieniędzy.",
+        "account_not_found": "To konto nie istnieje.",
+        "payment_not_found": "Ta płatność nie istnieje.",
+        "already_paid_back": "Te pieniądze już zwrócono lub zatrzymano. Najpierw usuń tamten wpis.",
+        "nothing_outstanding": "Dla tej kaucji nie ma nic do zapłaty.",
+        "no_leaseholders": "Ta kaucja nie ma jeszcze dzierżawców.",
+        "no_bank_account": "Najpierw podaj konto bankowe stowarzyszenia w ustawieniach."
+      },
+      "reference": "Kaucja działka {plot_number}",
+      "plot": "Działka",
+      "leaseholders": "Dzierżawcy",
+      "record": "Zapisz płatność",
+      "kind": "Rodzaj",
+      "paid_on": "Data",
+      "account": "Konto",
+      "note": "Uwaga",
+      "note_help": "Jeśli pieniądze są zatrzymywane, podaj tu powód.",
+      "delete": "Usuń",
+      "delete_confirm": "Usunąć tę płatność? Tylko jeśli została zapisana przez pomyłkę.",
+      "outstanding": "Do zapłaty",
+      "held": "Przechowywane",
+      "request_button": "Wezwanie do zapłaty",
+      "no_payment_help": "Dla tej kaucji nigdy nie zapisano płatności. Jeśli ją wpłacono, zapisz to teraz. Jeśli nie, ustaw kwotę na 0.",
+      "status_label": "Status",
+      "list_help": "Kaucje nie są przychodem: nie pojawiają się w zestawieniu księgowym.",
+      "list_empty": "Brak kaucji.",
+      "kinds": {
+        "RECEIVED": "Otrzymano",
+        "PAID_BACK": "Zwrócono",
+        "KEPT": "Zatrzymano"
+      },
+      "status": {
+        "open": "Wszystkie otwarte",
+        "unpaid": "Jeszcze nie zapłacona",
+        "partly_paid": "Częściowo zapłacona",
+        "held": "Zapłacona",
+        "pay_back": "Do zwrotu",
+        "no_payment": "Nie zapisano płatności",
+        "settled": "Rozliczona"
+      },
+      "totals": {
+        "held": "Przechowywane kaucje",
+        "outstanding": "Do zapłaty przez dzierżawców",
+        "pay_back": "Do zwrotu"
+      },
+      "request": {
+        "title": "Wezwanie do zapłaty: kaucja za działkę {plot_number}",
+        "intro": "Działka {plot_number} została wydzierżawiona. Uzgodniono za nią kaucję.",
+        "agreed": "Uzgodniona kaucja",
+        "received": "Już otrzymano",
+        "due": "Kwota do zapłaty",
+        "transfer": "Prosimy o przelanie kwoty na to konto z podanym tytułem przelewu:",
+        "account_holder": "Właściciel konta",
+        "bank": "Bank",
+        "reference": "Tytuł przelewu",
+        "closing": "Kaucja dotyczy wszystkich dzierżawców działki łącznie i płaci się ją tylko raz. Zostanie zwrócona po zakończeniu dzierżawy zgodnie z umową."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "Dla każdego wiersza wybierz pasującą otwartą fakturę, aby zarejestrować rzeczywistą płatność, lub pozostaw jako zwykłe księgowanie.",
       "col_match": "Dopasowanie",
       "invalid_row": "Nieprawidłowy wiersz — zostanie pominięty",
-      "matched_result": "Dopasowano {n} księgowań do istniejącej faktury.",
+      "matched_result": "Dopasowano księgowań: {n}.",
       "match_skip": "Nie importuj",
       "duplicate_badge": "Już zaimportowano",
       "duplicates_result": "{n} wiersz(y) było już na tym koncie i zostało pominiętych.",
-      "already_paid_result": "{n} wiersz(y) nie zapisano: faktura była już opłacona.",
-      "single_match_result": "Zarejestrowano jako płatność do dopasowanej faktury.",
+      "already_paid_result": "{n} wiersz(y) nie zapisano: już opłacono.",
+      "single_match_result": "Zarejestrowano jako płatność.",
       "label_assigned": "Przypisanie",
       "assigned_all": "Wszystkie",
-      "assigned_yes": "Przypisane do faktury",
+      "assigned_yes": "Przypisane",
       "assigned_no": "Nieprzypisane"
     },
     "item_template_list": {

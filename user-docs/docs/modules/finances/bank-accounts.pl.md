@@ -92,7 +92,7 @@ powrotem do księgowań konta, niczego nie importując.
 | **Szukaj** | Znajduje księgowania, których referencja, opis lub nadawca/odbiorca zawiera ten tekst. |
 | **Od** / **Do** | Tylko księgowania w tym dniu lub pomiędzy tymi datami. |
 | **Kwota od** / **Kwota do** | Tylko księgowania z kwotą w tym zakresie. Pamiętaj, że pieniądze wychodzące są ujemne: aby znaleźć wydatki 100 lub więcej, ustaw **Kwota do** na `-100`. |
-| **Przypisanie** | **Wszystkie**, **Przypisane do faktury** (płatności faktur) lub **Nieprzypisane** (inne księgowania). Przydatne, aby znaleźć wiersze bankowe, które trzeba jeszcze sprawdzić. |
+| **Przypisanie** | **Wszystkie**, **Przypisane** (płatności faktur) lub **Nieprzypisane** (inne księgowania). Przydatne, aby znaleźć wiersze bankowe, które trzeba jeszcze sprawdzić. Płatności kaucji na tym koncie liczą się jako przypisane; przy włączonym module **Kaucje** proponowane są też kaucje. Zob. [Kaucje](deposits.md). |
 | **Filtruj** / **Wyczyść** | Stosuje filtr / czyści go. |
 | **Eksportuj CSV** | Pobiera księgowania pasujące do bieżącego filtra jako plik CSV (rozdzielany średnikami: data, kwota, referencja, opis, kontrahent). Wymaga tylko prawa odczytu. |
 | **Importuj CSV** | Otwiera okno importu, zob. [Import wyciągu bankowego](#importing-a-bank-statement). Wymaga prawa zapisu. |
@@ -112,10 +112,8 @@ powrotem do księgowań konta, niczego nie importując.
 Jeśli konto nie ma księgowań: „Brak księgowań.”
 
 Po imporcie lub dopasowaniu zielony komunikat na górze mówi, co się
-stało, np. „Zaimportowano 12, pominięto 1.”, „Dopasowano 3 księgowań do
-istniejącej faktury.”, „Uzupełniono IBAN dla 2 członków z importu.”
-albo, po pojedynczym księgowaniu, „Zarejestrowano jako płatność do
-dopasowanej faktury.”
+stało, np. „Zaimportowano 12, pominięto 1.”, „Dopasowano księgowań: 3.”, „Uzupełniono IBAN dla 2 członków z importu.”
+albo, po pojedynczym księgowaniu, „Zarejestrowano jako płatność.”
 
 ## Ręczne dodanie księgowania {#adding-a-booking-by-hand}
 

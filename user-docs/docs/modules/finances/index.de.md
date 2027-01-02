@@ -42,6 +42,7 @@ Ist das Modul an und darfst du es lesen, zeigt die Seitenleiste eine Gruppe
 | **Ausgangsrechnungen** | Die Liste der Rechnungsläufe, siehe [Rechnungsläufe](invoice-runs.md). |
 | **Mahnungen** | Die Liste der überfälligen Rechnungen, siehe [Rechnungen, Zahlungen und Mahnungen](invoices.md#reminders). |
 | **Eingangsrechnungen** | Rechnungen, die der Verein bekommen hat, siehe [Eingangsrechnungen](incoming-invoices.md). |
+| **Kautionen** | Nur mit dem Modul **Kautionen**: die Kautionen, die der Verein verwahrt, siehe [Kautionen](deposits.md). |
 
 Alles andere (Konten, Kategorien, Artikelkatalog, Buchungen, Übersicht,
 Haushaltsplan) erreichst du über die Karten des Dashboards.

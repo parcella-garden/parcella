@@ -77,7 +77,8 @@
     "calendar_custom": "Kalender verwalten",
     "processes": "Vorgänge",
     "custom_fields": "Eigene Felder",
-    "inspections": "Begehungen"
+    "inspections": "Begehungen",
+    "deposits": "Kautionen"
   },
   "errors": {
     "user_not_found": "Benutzer nicht gefunden",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Gib einen gültigen Betrag ein.",
         "ended_before_start": "Das Ende kann nicht vor dem Beginn liegen.",
         "exists": "Diese Parzelle hat schon eine Kaution. Ändere stattdessen diese.",
-        "not_found": "Diese Kaution gibt es nicht."
+        "not_found": "Diese Kaution gibt es nicht.",
+        "date_invalid": "Gib ein gültiges Datum ein, das nicht in der Zukunft liegt.",
+        "more_than_held": "Das ist mehr, als der Verein für diese Kaution verwahrt.",
+        "reason_missing": "Gib den Grund an, warum das Geld einbehalten wird.",
+        "account_not_found": "Dieses Konto gibt es nicht.",
+        "payment_not_found": "Diese Zahlung gibt es nicht.",
+        "already_paid_back": "Dieses Geld wurde schon zurückgezahlt oder einbehalten. Lösch zuerst diesen Eintrag.",
+        "nothing_outstanding": "Für diese Kaution ist nichts offen.",
+        "no_leaseholders": "Diese Kaution hat noch keine Pächter.",
+        "no_bank_account": "Trag zuerst das Bankkonto des Vereins in den Einstellungen ein."
+      },
+      "reference": "Kaution Parzelle {plot_number}",
+      "plot": "Parzelle",
+      "leaseholders": "Pächter",
+      "record": "Zahlung eintragen",
+      "kind": "Art",
+      "paid_on": "Datum",
+      "account": "Konto",
+      "note": "Notiz",
+      "note_help": "Wird Geld einbehalten, trag hier den Grund ein.",
+      "delete": "Löschen",
+      "delete_confirm": "Diese Zahlung löschen? Nur, wenn sie versehentlich eingetragen wurde.",
+      "outstanding": "Offen",
+      "held": "Verwahrt",
+      "request_button": "Zahlungsaufforderung",
+      "no_payment_help": "Für diese Kaution wurde nie eine Zahlung eingetragen. Wurde sie bezahlt, trag das jetzt nach. Wenn nicht, setze den Betrag auf 0.",
+      "status_label": "Status",
+      "list_help": "Kautionen sind keine Einnahmen: Sie erscheinen nicht in der Buchhaltungsübersicht.",
+      "list_empty": "Keine Kautionen.",
+      "kinds": {
+        "RECEIVED": "Erhalten",
+        "PAID_BACK": "Zurückgezahlt",
+        "KEPT": "Einbehalten"
+      },
+      "status": {
+        "open": "Alle offenen",
+        "unpaid": "Noch nicht bezahlt",
+        "partly_paid": "Teilweise bezahlt",
+        "held": "Bezahlt",
+        "pay_back": "Zurückzuzahlen",
+        "no_payment": "Keine Zahlung eingetragen",
+        "settled": "Erledigt"
+      },
+      "totals": {
+        "held": "Verwahrte Kautionen",
+        "outstanding": "Von Pächtern noch zu zahlen",
+        "pay_back": "Zurückzuzahlen"
+      },
+      "request": {
+        "title": "Zahlungsaufforderung: Kaution für Parzelle {plot_number}",
+        "intro": "Parzelle {plot_number} wurde gepachtet. Dafür wurde eine Kaution vereinbart.",
+        "agreed": "Vereinbarte Kaution",
+        "received": "Bereits erhalten",
+        "due": "Zu zahlen",
+        "transfer": "Bitte den Betrag mit dem folgenden Verwendungszweck auf dieses Konto überweisen:",
+        "account_holder": "Kontoinhaber",
+        "bank": "Bank",
+        "reference": "Verwendungszweck",
+        "closing": "Die Kaution gilt für alle Pächter der Parzelle gemeinsam und ist nur einmal zu zahlen. Sie wird nach dem Ende der Pacht zurückgezahlt, wie im Pachtvertrag vereinbart."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "Wähle für jede Zeile eine passende offene Rechnung aus, um sie als echte Zahlung zu erfassen, oder belass sie als allgemeine Buchung.",
       "col_match": "Zuordnung",
       "invalid_row": "Ungültige Zeile — wird übersprungen",
-      "matched_result": "{n} Buchung(en) einer bestehenden Rechnung zugeordnet.",
+      "matched_result": "{n} Buchung(en) zugeordnet.",
       "match_skip": "Nicht importieren",
       "duplicate_badge": "Bereits importiert",
       "duplicates_result": "{n} Zeile(n) waren schon auf diesem Konto und wurden übersprungen.",
-      "already_paid_result": "{n} Zeile(n) nicht erfasst: Die Rechnung war bereits bezahlt.",
-      "single_match_result": "Als Zahlung gegen die zugeordnete Rechnung erfasst.",
+      "already_paid_result": "{n} Zeile(n) nicht erfasst: schon bezahlt.",
+      "single_match_result": "Als Zahlung erfasst.",
       "label_assigned": "Zuordnung",
       "assigned_all": "Alle",
-      "assigned_yes": "Einer Rechnung zugeordnet",
+      "assigned_yes": "Zugeordnet",
       "assigned_no": "Nicht zugeordnet"
     },
     "item_template_list": {

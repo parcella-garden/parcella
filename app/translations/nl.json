@@ -77,7 +77,8 @@
     "calendar_custom": "Agenda's beheren",
     "processes": "Processen",
     "custom_fields": "Eigen velden",
-    "inspections": "Inspecties"
+    "inspections": "Inspecties",
+    "deposits": "Waarborgsommen"
   },
   "errors": {
     "user_not_found": "Gebruiker niet gevonden",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Vul een geldig bedrag in.",
         "ended_before_start": "Het einde kan niet voor het begin liggen.",
         "exists": "Dit perceel heeft al een waarborgsom. Wijzig die in plaats daarvan.",
-        "not_found": "Deze waarborgsom bestaat niet."
+        "not_found": "Deze waarborgsom bestaat niet.",
+        "date_invalid": "Vul een geldige datum in die niet in de toekomst ligt.",
+        "more_than_held": "Dat is meer dan de vereniging voor deze waarborgsom in bewaring heeft.",
+        "reason_missing": "Vul de reden in waarom het geld wordt ingehouden.",
+        "account_not_found": "Deze rekening bestaat niet.",
+        "payment_not_found": "Deze betaling bestaat niet.",
+        "already_paid_back": "Dit geld is al terugbetaald of ingehouden. Verwijder eerst die registratie.",
+        "nothing_outstanding": "Voor deze waarborgsom staat niets open.",
+        "no_leaseholders": "Deze waarborgsom heeft nog geen huurders.",
+        "no_bank_account": "Vul eerst de bankrekening van de vereniging in bij de instellingen."
+      },
+      "reference": "Waarborgsom perceel {plot_number}",
+      "plot": "Perceel",
+      "leaseholders": "Huurders",
+      "record": "Betaling registreren",
+      "kind": "Soort",
+      "paid_on": "Datum",
+      "account": "Rekening",
+      "note": "Notitie",
+      "note_help": "Vul hier de reden in als er geld wordt ingehouden.",
+      "delete": "Verwijderen",
+      "delete_confirm": "Deze betaling verwijderen? Alleen als ze per ongeluk is geregistreerd.",
+      "outstanding": "Nog te betalen",
+      "held": "In bewaring",
+      "request_button": "Betalingsverzoek",
+      "no_payment_help": "Voor deze waarborgsom is nooit een betaling geregistreerd. Is ze betaald, registreer dat dan nu. Zo niet, zet het bedrag op 0.",
+      "status_label": "Status",
+      "list_help": "Waarborgsommen zijn geen inkomsten: ze staan niet in het boekhoudkundig overzicht.",
+      "list_empty": "Geen waarborgsommen.",
+      "kinds": {
+        "RECEIVED": "Ontvangen",
+        "PAID_BACK": "Terugbetaald",
+        "KEPT": "Ingehouden"
+      },
+      "status": {
+        "open": "Alle openstaande",
+        "unpaid": "Nog niet betaald",
+        "partly_paid": "Gedeeltelijk betaald",
+        "held": "Betaald",
+        "pay_back": "Terug te betalen",
+        "no_payment": "Geen betaling geregistreerd",
+        "settled": "Afgehandeld"
+      },
+      "totals": {
+        "held": "Waarborgsommen in bewaring",
+        "outstanding": "Nog te betalen door huurders",
+        "pay_back": "Terug te betalen"
+      },
+      "request": {
+        "title": "Betalingsverzoek: waarborgsom voor perceel {plot_number}",
+        "intro": "Perceel {plot_number} is verhuurd. Daarvoor is een waarborgsom afgesproken.",
+        "agreed": "Afgesproken waarborgsom",
+        "received": "Al ontvangen",
+        "due": "Te betalen",
+        "transfer": "Maak het bedrag over naar deze rekening met het onderstaande betalingskenmerk:",
+        "account_holder": "Rekeninghouder",
+        "bank": "Bank",
+        "reference": "Betalingskenmerk",
+        "closing": "De waarborgsom geldt voor alle huurders van het perceel samen en hoeft maar één keer te worden betaald. Ze wordt na het einde van de huur terugbetaald, zoals afgesproken in het huurcontract."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "Kies voor elke rij een overeenkomende openstaande factuur om als echte betaling te registreren, of laat de rij als gewone boeking.",
       "col_match": "Koppeling",
       "invalid_row": "Ongeldige rij — wordt overgeslagen",
-      "matched_result": "{n} boeking(en) gekoppeld aan een bestaande factuur.",
+      "matched_result": "{n} boeking(en) gekoppeld.",
       "match_skip": "Niet importeren",
       "duplicate_badge": "Al geïmporteerd",
       "duplicates_result": "{n} rij(en) stonden al op deze rekening en zijn overgeslagen.",
-      "already_paid_result": "{n} rij(en) niet geboekt: de factuur was al betaald.",
-      "single_match_result": "Geregistreerd als betaling voor de gekoppelde factuur.",
+      "already_paid_result": "{n} rij(en) niet geboekt: al betaald.",
+      "single_match_result": "Geregistreerd als betaling.",
       "label_assigned": "Koppeling",
       "assigned_all": "Alle",
-      "assigned_yes": "Gekoppeld aan een factuur",
+      "assigned_yes": "Gekoppeld",
       "assigned_no": "Niet gekoppeld"
     },
     "item_template_list": {

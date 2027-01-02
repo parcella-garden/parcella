@@ -330,6 +330,8 @@ Jedna kauce pro všechny nájemce parcely společně. Parcella ji vypočítá ze
 
 Předání parcely zapíše kauci samo; u stávajících nájemců zadejte dohodnutou částku a klikněte na **Uložit**. Uložená částka se se sazbami nemění a končí, když se nájemci změní.
 
+S právem číst **Finance** zde vidíte i to, zda je kauce zaplacená, viz [Kauce](finances/deposits.md).
+
 ### Bývalí nájemci {#former-tenants}
 
 Zobrazí se, jen pokud parcela dříve měla nájemce. Vypisuje každý

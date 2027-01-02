@@ -77,7 +77,8 @@
     "calendar_custom": "Správa kalendárov",
     "processes": "Procesy",
     "custom_fields": "Vlastné polia",
-    "inspections": "Kontroly"
+    "inspections": "Kontroly",
+    "deposits": "Kaucie"
   },
   "errors": {
     "user_not_found": "Používateľ nebol nájdený",
@@ -1063,7 +1064,65 @@
         "amount_invalid": "Zadajte platnú sumu.",
         "ended_before_start": "Koniec nemôže byť pred začiatkom.",
         "exists": "Táto parcela už kauciu má. Upravte ju.",
-        "not_found": "Táto kaucia neexistuje."
+        "not_found": "Táto kaucia neexistuje.",
+        "date_invalid": "Zadajte platný dátum, ktorý nie je v budúcnosti.",
+        "more_than_held": "To je viac, než má spolok pre túto kauciu v úschove.",
+        "reason_missing": "Uveďte dôvod, prečo sa peniaze zadržiavajú.",
+        "account_not_found": "Tento účet neexistuje.",
+        "payment_not_found": "Táto platba neexistuje.",
+        "already_paid_back": "Tieto peniaze už boli vrátené alebo zadržané. Najprv vymažte tamten záznam.",
+        "nothing_outstanding": "Pri tejto kaucii nezostáva nič zaplatiť.",
+        "no_leaseholders": "Táto kaucia zatiaľ nemá nájomcov.",
+        "no_bank_account": "Najprv zadajte bankový účet spolku v nastaveniach."
+      },
+      "reference": "Kaucia parcela {plot_number}",
+      "plot": "Parcela",
+      "leaseholders": "Nájomcovia",
+      "record": "Zaznamenať platbu",
+      "kind": "Druh",
+      "paid_on": "Dátum",
+      "account": "Účet",
+      "note": "Poznámka",
+      "note_help": "Ak sa peniaze zadržiavajú, uveďte tu dôvod.",
+      "delete": "Vymazať",
+      "delete_confirm": "Vymazať túto platbu? Len ak bola zaznamenaná omylom.",
+      "outstanding": "Zostáva zaplatiť",
+      "held": "V úschove",
+      "request_button": "Výzva na platbu",
+      "no_payment_help": "Pri tejto kaucii nebola nikdy zaznamenaná platba. Ak bola zaplatená, zaznamenajte to teraz. Ak nie, nastavte sumu na 0.",
+      "status_label": "Stav",
+      "list_help": "Kaucie nie sú príjem: v účtovnom prehľade sa neobjavujú.",
+      "list_empty": "Žiadne kaucie.",
+      "kinds": {
+        "RECEIVED": "Prijaté",
+        "PAID_BACK": "Vrátené",
+        "KEPT": "Zadržané"
+      },
+      "status": {
+        "open": "Všetky otvorené",
+        "unpaid": "Zatiaľ nezaplatená",
+        "partly_paid": "Čiastočne zaplatená",
+        "held": "Zaplatená",
+        "pay_back": "Na vrátenie",
+        "no_payment": "Platba nezaznamenaná",
+        "settled": "Vybavená"
+      },
+      "totals": {
+        "held": "Kaucie v úschove",
+        "outstanding": "Nájomcovia majú ešte zaplatiť",
+        "pay_back": "Na vrátenie"
+      },
+      "request": {
+        "title": "Výzva na platbu: kaucia za parcelu {plot_number}",
+        "intro": "Parcela {plot_number} bola prenajatá. Bola za ňu dohodnutá kaucia.",
+        "agreed": "Dohodnutá kaucia",
+        "received": "Už prijaté",
+        "due": "Suma na úhradu",
+        "transfer": "Preveďte prosím sumu na tento účet s uvedeným účelom platby:",
+        "account_holder": "Majiteľ účtu",
+        "bank": "Banka",
+        "reference": "Účel platby",
+        "closing": "Kaucia platí pre všetkých nájomcov parcely spoločne a platí sa len raz. Po skončení nájmu sa vracia podľa nájomnej zmluvy."
       }
     }
   },
@@ -3019,15 +3078,15 @@
       "import_match_help": "Pre každý riadok vyberte zodpovedajúcu otvorenú faktúru na zaznamenanie skutočnej platby, alebo ho ponechajte ako všeobecnú platbu.",
       "col_match": "Zhoda",
       "invalid_row": "Neplatný riadok — bude preskočený",
-      "matched_result": "{n} platieb priradených k existujúcej faktúre.",
+      "matched_result": "Priradených platieb: {n}.",
       "match_skip": "Neimportovať",
       "duplicate_badge": "Už importované",
       "duplicates_result": "{n} riadok/riadkov už na tomto účte bolo a boli preskočené.",
-      "already_paid_result": "{n} riadok/riadkov nezaznamenaných: faktúra už bola zaplatená.",
-      "single_match_result": "Zaznamenané ako platba k priradenej faktúre.",
+      "already_paid_result": "{n} riadok/riadkov nezaznamenaných: už zaplatené.",
+      "single_match_result": "Zaznamenané ako platba.",
       "label_assigned": "Priradenie",
       "assigned_all": "Všetky",
-      "assigned_yes": "Priradené k faktúre",
+      "assigned_yes": "Priradené",
       "assigned_no": "Nepriradené"
     },
     "item_template_list": {

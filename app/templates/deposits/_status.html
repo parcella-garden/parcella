@@ -1,0 +1,2 @@
+{#- Expects `s` (DepositState). -#}
+<span class="badge text-bg-{{ {'unpaid': 'warning', 'partly_paid': 'warning', 'held': 'success', 'pay_back': 'danger', 'no_payment': 'warning'}.get(s.status, 'secondary') }}">{{ t('parcels.deposit.status.' ~ s.status) }}</span>

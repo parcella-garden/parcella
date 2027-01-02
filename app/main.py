@@ -50,7 +50,7 @@ from app.helpdesk import get_helpdesk, load_helpdesk_web_url
 from app.helpdesk.sync import sync_helpdesk_conversations
 from app.deck_sync import sync_deck_tasks
 from app.parcel_cloud_folders import apply_scheduled_folder_switches
-from app.routers import auth, members, parcels, admin as admin_router, admin_groups as admin_groups_router, work_hours, insurance, support as support_router, purchase_requests, calendar as calendar_router, announcements as announcements_router, inventory as inventory_router, tasks as tasks_router, finances as finances_router
+from app.routers import auth, deposits, members, parcels, admin as admin_router, admin_groups as admin_groups_router, work_hours, insurance, support as support_router, purchase_requests, calendar as calendar_router, announcements as announcements_router, inventory as inventory_router, tasks as tasks_router, finances as finances_router
 from app.routers.metering import create_metering_router
 from app.models import MeteringMedium
 from app.routers import api_auth, api_members, api_parcels, api_club_settings, api_stats, api_custom_fields
@@ -462,6 +462,7 @@ async def security_headers_middleware(request: Request, call_next):
 app.include_router(auth.router)
 app.include_router(members.router)
 app.include_router(parcels.router)
+app.include_router(deposits.router)
 app.include_router(admin_router.router)
 app.include_router(admin_groups_router.router)
 app.include_router(work_hours.router)

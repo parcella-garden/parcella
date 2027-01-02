@@ -1,4 +1,5 @@
-{#- The leaseholders' deposit (issue #570, ADR 0165). Expects `deposits`,
+{#- The leaseholders' deposit (issue #570, ADR 0165) and, for whoever may see
+    finances, its payments (issue #571, ADR 0166). Expects `deposits` (DepositState), `deposit_accounts`,
     `calculated_deposit`, `tenancy_start`, `parcel`; `deposit_error` is a translation key. -#}
 {% set can_write = has_perm(request, 'members_parcels', 'write') %}
 {% macro deposit_form(d=None) %}
@@ -28,13 +29,15 @@
     </div>
 </form>
 {% endmacro %}
-{% macro deposit_entry(d) %}
+{% macro deposit_entry(s) %}
+{% set d = s.deposit %}
 <li class="list-group-item">
     <span class="fw-semibold">{{ d.amount|money }}</span>
     <span class="text-muted small">{{ t('parcels.agreements.from', date=d.valid_from.strftime('%d.%m.%Y')) }}{% if d.ended_on %} · {{ t('parcels.agreements.until', date=d.ended_on.strftime('%d.%m.%Y')) }}{% endif %}</span>
     {% if can_write %}
     <details class="small"><summary>{{ t('parcels.agreements.edit') }}</summary>{{ deposit_form(d) }}</details>
     {% endif %}
+    {% if has_perm(request, 'finances') %}{% include "deposits/_payments.html" %}{% endif %}
 </li>
 {% endmacro %}
 <div class="card" id="deposit">
@@ -42,14 +45,14 @@
     {% if deposit_error %}<div class="alert alert-danger m-3 mb-0 py-2">{{ t(deposit_error) }}</div>{% endif %}
     <div class="card-body pb-2 text-muted small">{{ t('parcels.deposit.intro') }}
         {% if calculated_deposit %}<div>{% include "parcels/_deposit_parts.html" %}</div>{% endif %}</div>
-    {% set open = deposits|rejectattr('is_former')|list %}
+    {% set open = deposits|rejectattr('deposit.is_former')|list %}
     <ul class="list-group list-group-flush">
         {% for d in open %}{{ deposit_entry(d) }}{% else %}
         <li class="list-group-item text-muted">{{ t('parcels.deposit.none') }}</li>{% endfor %}
     </ul>
-    {% set former = deposits|selectattr('is_former')|list %}
+    {% set former = deposits|selectattr('deposit.is_former')|list %}
     {% if former %}
-    <details class="card-body border-top py-2"><summary class="text-muted small">{{ t('parcels.deposit.former') }} ({{ former|length }})</summary>
+    <details class="card-body border-top py-2"{% if former|rejectattr('status', 'equalto', 'settled')|list and has_perm(request, 'finances') %} open{% endif %}><summary class="text-muted small">{{ t('parcels.deposit.former') }} ({{ former|length }})</summary>
         <ul class="list-group list-group-flush">{% for d in former %}{{ deposit_entry(d) }}{% endfor %}</ul>
     </details>
     {% endif %}

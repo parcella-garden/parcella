@@ -365,6 +365,10 @@ under **Former deposits**.
 To print it in the lease, use `{{deposit}}` in the form, see
 [Signatures](../administration/signatures.md#leases).
 
+Anyone with read permission for **Finances** also sees here whether the
+deposit was paid, and can record payments with write permission, see
+[Deposits](finances/deposits.md).
+
 ### Former tenants
 
 Only shown if the parcel had tenants before. Lists every tenancy that

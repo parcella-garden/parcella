@@ -95,7 +95,7 @@ de boekingen van de rekening zonder iets te importeren.
 | **Zoeken** | Vindt boekingen waarvan referentie, omschrijving of afzender/ontvanger deze tekst bevat. |
 | **Van** / **Tot** | Alleen boekingen op of tussen deze datums. |
 | **Bedrag vanaf** / **Bedrag tot** | Alleen boekingen met een bedrag in dit bereik. Let op: uitgaand geld is negatief; om uitgaven van 100 of meer te vinden, zet u **Bedrag tot** op `-100`. |
-| **Koppeling** | **Alle**, **Gekoppeld aan een factuur** (factuurbetalingen) of **Niet gekoppeld** (andere boekingen). Handig om bankregels te vinden die nog moeten worden gecontroleerd. |
+| **Koppeling** | **Alle**, **Gekoppeld** (factuurbetalingen) of **Niet gekoppeld** (andere boekingen). Handig om bankregels te vinden die nog moeten worden gecontroleerd. Betalingen van waarborgsommen op deze rekening gelden als gekoppeld; met de module **Waarborgsommen** aan worden ook waarborgsommen voorgesteld. Zie [Waarborgsommen](deposits.md). |
 | **Filteren** / **Resetten** | Past het filter toe / wist het. |
 | **CSV exporteren** | Downloadt de boekingen die bij het huidige filter passen als CSV-bestand (gescheiden door puntkomma's: datum, bedrag, referentie, omschrijving, tegenpartij). Vraagt alleen leesrecht. |
 | **CSV importeren** | Opent het importvenster, zie [Een bankafschrift importeren](#importing-a-bank-statement). Vraagt schrijfrecht. |
@@ -115,10 +115,8 @@ de boekingen van de rekening zonder iets te importeren.
 Heeft de rekening geen boekingen: „Nog geen boekingen.“
 
 Na een import of koppeling vertelt een groene melding bovenaan wat er is
-gebeurd, bijv. „12 geïmporteerd, 1 overgeslagen.“, „3 boeking(en)
-gekoppeld aan een bestaande factuur.“, „IBAN ingevuld voor 2 lid/leden
-vanuit de import.“ of, na een enkele boeking, „Geregistreerd als betaling
-voor de gekoppelde factuur.“
+gebeurd, bijv. „12 geïmporteerd, 1 overgeslagen.“, „3 boeking(en) gekoppeld.“, „IBAN ingevuld voor 2 lid/leden
+vanuit de import.“ of, na een enkele boeking, „Geregistreerd als betaling.“
 
 ## Een boeking met de hand toevoegen {#adding-a-booking-by-hand}
 

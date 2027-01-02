@@ -45,6 +45,7 @@ Gdy moduł jest włączony i możesz go czytać, pasek boczny pokazuje grupę
 | **Faktury wychodzące** | Listę serii faktur, zob. [Serie faktur](invoice-runs.md). |
 | **Upomnienia** | Listę zaległych faktur, zob. [Faktury, płatności i upomnienia](invoices.md#reminders). |
 | **Faktury przychodzące** | Rachunki otrzymane przez stowarzyszenie, zob. [Faktury przychodzące](incoming-invoices.md). |
+| **Kaucje** | Tylko z modułem **Kaucje**: kaucje przechowywane przez stowarzyszenie, zob. [Kaucje](deposits.md). |
 
 Wszystko inne (konta, kategorie, katalog pozycji, księgowania,
 zestawienie, budżet) otwiera się z kart panelu.
