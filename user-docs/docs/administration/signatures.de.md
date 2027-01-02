@@ -105,6 +105,10 @@ nur das fertige PDF in DocuSeal hoch: Felder setzt du dort nie.
     Nach einem Doppelpunkt geht eine Breite: `{{street:9cm}}`. Daten werden als
     `02.01.2027` gedruckt.
 
+    Im Pächterblock eines Pachtvertrags schließen sich die Lücken nach kurzen
+    Angaben beim Senden. Überall sonst bleibt die Breite, wie sie ist: Nimm
+    eine kleine, wo die Angabe kurz ist, zum Beispiel `{{plot_number:1cm}}`.
+
 3. Klick unter **Integrationen → Unterschriften → Dokumente** auf
    **Formular aus einer Markdown-Datei**. Die Seite nummeriert ihre
    Schritte: Lade die Datei hoch (Schritt 1; überspring ihn, wenn sie schon

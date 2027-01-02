@@ -99,6 +99,10 @@ place a field there.
     A width can follow a colon: `{{street:9cm}}`. Dates are printed as
     `02.01.2027`.
 
+    In the leaseholder block of a lease, the gaps after short values close
+    when the lease is sent. Everywhere else the width stays as it is: choose
+    a small one where the value is short, for example `{{plot_number:1cm}}`.
+
 3. Under **Integrations → Signatures → Documents**, click
    **Form from a Markdown file**. The page numbers its steps: upload the
    file (step 1; skip it if the file is already in the folder), then choose

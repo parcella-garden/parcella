@@ -30,7 +30,7 @@ from weasyprint import HTML
 
 from app.announcement_utils import render_markdown_to_html
 from app.i18n import translate
-from app.pdf_chrome import OrgFooterContext, org_footer_html, wrap_document
+from app.pdf_chrome import OrgFooterContext, org_footer_html, page_css, wrap_document
 from app.pdf_utils import data_uri_only_fetcher
 from app.signatures.fields import SOURCE_KEYS
 
@@ -47,9 +47,14 @@ DEFAULT_WIDTH = {"confirm": "0.45cm", "signature": "7cm", "board_signature": "7c
                  "plot_area": "2.5cm", "lease_start": "3.5cm"}
 HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm"}
 
+# DocuSeal's font against ours, measured: values 6 % narrower to 1.4 % wider, bold text 5 to 20 % narrower.
+_FONT_RATIO, _BOLD_RATIO = 1.005, 0.95
+_MARGIN = 0.002  # of the page's width: DocuSeal starts a value a little inside its box
+_BOX_SLACK = 0.006  # of the page's width: room in a value's box, so that it never wraps
+
 _PLACEHOLDER = re.compile(r"\{\{\s*([#/]?[a-z0-9_]+)\s*(?::\s*(\d+(?:\.\d+)?\s*(?:cm|mm)))?\s*\}\}")
-_WORD_SPAN = re.compile(r'<span id="lbl-\d+-\d+-w\d+">([^<]*)</span>')
 _BOLD_TAGS = ("strong", "b", "th", "h1", "h2", "h3", "h4", "h5", "h6")
+_INLINE_TAGS = ("span", "strong", "b", "em", "i", "u", "s", "del", "a", "code", "sub", "sup")
 _BLOCK_OPEN, _BLOCK_CLOSE = "#leaseholders", "/leaseholders"
 _BLOCK_MARKER = re.compile(r"(\{\{\s*[#/]leaseholders\s*\}\})")
 _BOARD_KEY = re.compile(r"(board_signature|board_date|board_name)(?:_([2-9]))?")
@@ -115,21 +120,32 @@ class _LabelWrapper(HTMLParser):
     id, so its position is known and it can be placed as read-only text for
     the slots actually used. Every word gets one too: an anchor only covers a
     run's first line, so wrapped text is put together again per line.
-    `first`: labels this slot already has from earlier blocks."""
+    `first`: labels this slot already has from earlier blocks. `runs`: the
+    ids of fields and labels that follow each other in one paragraph or cell."""
 
     def __init__(self, slot: int, first: int):
         super().__init__(convert_charrefs=True)
         self.slot, self.first, self.out, self.labels = slot, first, [], []
         self.bold = 0  # open tags that print bold
+        self.runs: List[List[str]] = [[]]
+
+    def _end_run(self, tag):
+        if tag not in _INLINE_TAGS:
+            self.runs.append([])
 
     def handle_starttag(self, tag, attrs):
+        self._end_run(tag)
         self.bold += tag in _BOLD_TAGS
+        if (field_id := dict(attrs).get("id") or "").startswith("ph-"):
+            self.runs[-1].append(field_id)
         self.out.append(self.get_starttag_text())
 
     def handle_startendtag(self, tag, attrs):
+        self._end_run(tag)
         self.out.append(self.get_starttag_text())
 
     def handle_endtag(self, tag):
+        self._end_run(tag)
         self.bold -= tag in _BOLD_TAGS
         self.out.append(f"</{tag}>")
 
@@ -140,6 +156,7 @@ class _LabelWrapper(HTMLParser):
             return
         label_id = f"lbl-{self.slot}-{self.first + len(self.labels)}"
         self.labels.append({"id": label_id, "text": text, "data": data, "bold": bool(self.bold)})
+        self.runs[-1].append(label_id)
         words = (part if part.isspace() else f'<span id="{label_id}-w{i}">{escape(part)}</span>'
                  for i, part in enumerate(re.split(r"(\s+)", data)) if part)
         self.out.append(f'<span id="{label_id}">{"".join(words)}</span>')
@@ -147,9 +164,6 @@ class _LabelWrapper(HTMLParser):
 
 def _label_lines(label: dict, anchors: dict) -> List[dict]:
     """A label as it was laid out: one entry per line."""
-    box = anchors.get(label["id"])
-    if box is None:
-        return []
     words = [(anchors[key], word) for i, word in enumerate(re.split(r"(\s+)", label["data"]))
              if (key := f"{label['id']}-w{i}") in anchors]
     lines: List[list] = []
@@ -158,19 +172,64 @@ def _label_lines(label: dict, anchors: dict) -> List[dict]:
             lines[-1].append(word)
         else:
             lines.append([word])
-    # A run starting with a line break has its anchor at the end of the line before.
-    if not lines or len(lines) == 1 and lines[0][0][0]["y"] == box["y"]:
-        return [{"text": label["text"], **box}]
     return [{"text": " ".join(word for _, word in line), **line[0][0],
              "w": round(line[-1][0]["x"] + line[-1][0]["w"] - line[0][0]["x"], 5)} for line in lines]
 
 
-def _body_html(markdown: str, slots: int, problems: List[str], language: str) -> tuple[str, dict, list]:
+def _number_lines(runs: List[List[str]], placed: dict) -> None:
+    """Marks what was printed on one line of a paragraph or cell, for close_gaps()."""
+    number = 0
+    for run in runs:
+        number, previous = number + 1, None
+        for item in (item for item_id in run for item in placed.get(item_id, [])):
+            if previous and (item["page"] != previous["page"] or item["x"] <= previous["x"]):
+                number += 1
+            item["line"], previous = number, item
+
+
+def _text_widths(texts: List[str]) -> List[float]:
+    """Printed widths as a share of the page's width."""
+    rows = "".join(f'<div><span id="t{i}" style="white-space:nowrap">{escape(text)}</span></div>'
+                   for i, text in enumerate(texts))
+    html_doc = f"<style>{page_css('en')}</style>{rows}"
+    return [(box[2] - box[0]) / page.width
+            for page in HTML(string=html_doc, url_fetcher=data_uri_only_fetcher()).render().pages
+            for _, box in sorted(page.anchors.items(), key=lambda anchor: int(anchor[0][1:]))]
+
+
+def close_gaps(items: List[dict], values: dict) -> List[dict]:
+    """One slot's layout with every known value ({key: text}) as wide as its
+    text, and what follows on the same line moved up to it. The last one on a
+    line keeps its width, as do signatures, checkboxes and empty fields."""
+    known = {key: "00.00.0000" if FIELD_TYPES.get(key) == "date" else text for key, text in values.items()
+             if text and key not in HEIGHT}
+    widths = dict(zip(known, _text_widths(list(known.values()))))
+    lines: dict = {}
+    for item in (items := [dict(item) for item in items]):
+        if "line" in item:  # not in forms uploaded before 7.4.0
+            lines.setdefault(item["line"], []).append(item)
+    for line in lines.values():
+        line.sort(key=lambda item: item["x"])
+        shift = 0.0
+        for item in line:
+            item["x"] = round(item["x"] - shift, 5)
+            if item is line[-1]:
+                break
+            width = item["w"]
+            if item["key"] in widths:
+                shift += max(0.0, width - widths[item["key"]] * _FONT_RATIO - _MARGIN)
+                item["w"] = round(min(width, widths[item["key"]] * 1.02 + _BOX_SLACK), 5)
+            elif item.get("bold"):
+                shift += width * (1 - _BOLD_RATIO)
+    return items
+
+
+def _body_html(markdown: str, slots: int, problems: List[str], language: str) -> tuple[str, dict, list, list]:
     counter = [0]
     if any("|" in line and _BLOCK_MARKER.search(line) for line in markdown.splitlines()):
         problems.append(translate("signatures.errors.slots_in_table", language))
     parts = _BLOCK_MARKER.split(markdown)
-    html_parts, tokens, labels, inside = [], {}, [], False
+    html_parts, tokens, labels, runs, inside = [], {}, [], [], False
     for part in parts:
         marker = _PLACEHOLDER.fullmatch(part.strip()) if part.strip().startswith("{{") else None
         if marker and marker.group(1) == _BLOCK_OPEN:
@@ -200,12 +259,13 @@ def _body_html(markdown: str, slots: int, problems: List[str], language: str) ->
             wrapper = _LabelWrapper(slot, sum(label["slot"] == slot for label in labels))
             wrapper.feed(_spans(slot_html, found, f"-{slot}"))
             labels.extend({**label, "slot": slot} for label in wrapper.labels)
+            runs.extend(wrapper.runs)
             html_parts.append(f'<div class="slot" id="slot-{slot}">{"".join(wrapper.out)}</div>')
             for token, info in found.items():
                 tokens[f"{token}-{slot}"] = {**info, "slot": slot}
     if inside:
         problems.append("{{#leaseholders}} isn't closed")
-    return "".join(html_parts), tokens, labels
+    return "".join(html_parts), tokens, labels, runs
 
 
 def render_template(
@@ -215,7 +275,7 @@ def render_template(
     """The master PDF, where every field goes (`layout`), and a fingerprint
     that changes when the form would look or work differently."""
     problems: List[str] = []
-    body, tokens, labels = _body_html(markdown, max(0, slots), problems, language)
+    body, tokens, labels, runs = _body_html(markdown, max(0, slots), problems, language)
     if "<h1" not in body:
         body = f"<h1>{escape(title)}</h1>{body}"
     html_doc = wrap_document(body, footer_context.club_name, logo_path, org_footer_html(footer_context, language),
@@ -227,19 +287,20 @@ def render_template(
         for anchor_id, (x1, y1, x2, y2) in page.anchors.items():
             anchors[anchor_id] = {"page": index, "x": round(x1 / page.width, 5), "y": round(y1 / page.height, 5),
                                   "w": round((x2 - x1) / page.width, 5), "h": round((y2 - y1) / page.height, 5)}
-    layout = []
+    placed = {}
     for token, info in tokens.items():
         position = anchors.get(f"ph-{token}")  # slot tokens already carry their "-<slot>" suffix
         if position:
-            layout.append({"key": info["key"], "type": FIELD_TYPES.get(_base(info["key"]), "text"),
-                           "slot": info.get("slot"), **position})
+            placed[f"ph-{token}"] = [{"key": info["key"], "type": FIELD_TYPES.get(_base(info["key"]), "text"),
+                                      "slot": info.get("slot"), **position}]
     for label in labels:
         bold = {"bold": True} if label["bold"] else {}
-        layout.extend({"key": "label", "type": "text", "slot": label["slot"], **bold, **line}
-                      for line in _label_lines(label, anchors))
+        placed[label["id"]] = [{"key": "label", "type": "text", "slot": label["slot"], **bold, **line}
+                               for line in _label_lines(label, anchors)]
+    _number_lines(runs, placed)
+    layout = [item for items in placed.values() for item in items]
     layout.sort(key=lambda f: (f["slot"] or 0, f["page"], f["y"], f["x"]))
-    # Without the word spans: they only measure, so forms uploaded before they existed stay up to date.
-    digest = hashlib.sha256((_WORD_SPAN.sub(r"\1", html_doc) + json.dumps(layout, sort_keys=True)).encode()).hexdigest()
+    digest = hashlib.sha256((html_doc + json.dumps(layout, sort_keys=True)).encode()).hexdigest()
     return Rendered(pdf=document.write_pdf(), layout=layout, fingerprint=digest, problems=problems)
 
 
