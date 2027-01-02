@@ -183,11 +183,16 @@ checkbox (leases: only inside the slot block, else `master_for()` reports
 it); `{{phone}}` is required in leases; `send_lease()` refuses two people
 with the same address. Slot text that wraps is placed line by line: an
 anchor covers only the first line of a run, so every word has a measuring
-span (`_label_lines()`), left out of the fingerprint. The block may be used
+span (`_label_lines()`). The block may be used
 more than once; label ids count on across blocks (#562). A block inside a
 table or with indented text (Markdown code) is reported as a problem.
 These texts go to DocuSeal with a fixed size (#564): without one it shrinks
 text slightly higher than its box. Markdown bold and table headings stay bold.
+`send_lease()` closes the gaps after short values (#566): `render_template()`
+numbers what was printed on one line of a paragraph or cell (`line`), and
+`close_gaps()` measures the values and moves the rest of the line up. The
+fields stay editable, so the last one on a line keeps its width. Outside the
+block the text is part of the PDF and can't move.
 `configure_template()` fixes the date format to DD.MM.YYYY; otherwise
 DocuSeal picks it by its account's language.
 

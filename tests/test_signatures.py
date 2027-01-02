@@ -618,6 +618,26 @@ async def test_slot_text_keeps_bold():
         "Telefon:": True, "oder so": False, "Pächter": True}
 
 
+async def test_gaps_after_short_values_are_closed():
+    """Issue #566: every value kept the full width reserved in the form."""
+    note = ("{{#leaseholders}}\n\n{{full_name}}, **geb. am** {{date_of_birth}} in {{city:4cm}}\n\n"
+            "{{street}} und {{phone}}\n\n| {{full_name:5cm}} | {{signature}} |\n|---|---|\n| a | b |\n\n{{/leaseholders}}\n")
+    layout = M.render_template("L", note, _footer(), None, "en", slots=1).layout
+    values = {"full_name": "Anna Neu", "date_of_birth": "1980-03-04", "city": "Leipzig", "street": None, "signature": None}
+    closed = M.close_gaps(layout, values)
+    assert [f["key"] for f in closed] == [f["key"] for f in layout]
+    first = sorted((f for f in closed if f["line"] == min(f["line"] for f in closed)), key=lambda f: f["x"])
+    assert [f.get("text") or f["key"] for f in first] == ["full_name", ",", "geb. am", "date_of_birth", "in", "city"]
+    for left, right in zip(first, first[1:]):
+        assert -0.015 < right["x"] - left["x"] - left["w"] < 0.01  # next to each other
+    assert 0.05 < first[0]["w"] < 0.12 and first[-1]["w"] > 0.18  # the last one keeps its room
+    # Empty values keep their room, columns their place.
+    before, after = ([f for f in items if f["line"] > first[0]["line"]] for items in (layout, closed))
+    assert before == after
+    assert M.close_gaps([{k: v for k, v in f.items() if k != "line"} for f in layout], values) == [
+        {k: v for k, v in f.items() if k != "line"} for f in layout]  # a form uploaded earlier
+
+
 async def test_slot_text_after_a_line_break_stays_on_its_line():
     note = "{{#leaseholders}}\n{{street:9cm}} {{city:8cm}}\nTelefon: {{phone}}\n{{signature}}\n{{/leaseholders}}\n"
     layout = M.render_template("L", note, _footer(), None, "en", slots=1).layout

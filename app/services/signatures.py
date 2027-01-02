@@ -8,6 +8,7 @@ consent if the document says so, and takes the signer's values back:
 empty member fields are filled, differing ones are offered to the board
 ("Apply" / "Ignore"), and an applicant's values wait for "Assign a parcel".
 """
+import asyncio
 import logging
 import re
 import shutil
@@ -335,10 +336,13 @@ async def send_lease(
             document.template_id, f"{document.name} · {parcel.plot_number} · {request.id[:8]}")
         fields, values = [], {position: {} for position in range(1, len(people) + 1)}
         labels: dict = {}
-        for item in document.layout:
+        layout = [item for item in document.layout if not item.get("slot")]
+        for slot, (person, email) in enumerate(zip(people, emails), start=1):  # unused slots: blank paper
+            items = [item for item in document.layout if item.get("slot") == slot]
+            known = {key: _person_value(key, person, email) for key in {item["key"] for item in items} - {"label"}}
+            layout += await asyncio.to_thread(M.close_gaps, items, known)
+        for item in layout:
             slot = item.get("slot")
-            if slot and slot > len(people):
-                continue  # unused slot: blank paper
             role = _board_role(place) if (place := M.board_place(item["key"])) else f"Leaseholder {slot or 1}"
             if item["key"] == "label":
                 labels[slot] = labels.get(slot, 0) + 1
