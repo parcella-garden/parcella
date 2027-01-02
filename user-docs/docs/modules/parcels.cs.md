@@ -326,7 +326,7 @@ Když odejde poslední nájemce nebo se parcela předá, ujednání sama skonč�
 
 ### Kauce {#deposit}
 
-Jedna kauce pro všechny nájemce parcely společně. Parcella ji vypočítá ze [sazeb spolku](../administration/settings.md#deposit-for-plots): za parcelu a příplatky za vodu a elektřinu, pokud má parcela měřicí místo. Dočasně vypnutá přípojka se počítá také. Bez sazeb se karta nezobrazí.
+Jedna kauce pro všechny nájemce parcely společně. Parcella ji vypočítá ze [sazeb spolku](../administration/settings.md#deposit-for-plots): za parcelu a příplatky za vodu a elektřinu, pokud má parcela měřicí místo. Dočasně vypnutá přípojka se počítá také. Karta se zobrazí jen se zapnutým modulem **Kauce**.
 
 Předání parcely zapíše kauci samo; u stávajících nájemců zadejte dohodnutou částku a klikněte na **Uložit**. Uložená částka se se sazbami nemění a končí, když se nájemci změní.
 

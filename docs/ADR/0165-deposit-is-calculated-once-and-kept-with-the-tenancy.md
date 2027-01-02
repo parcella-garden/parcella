@@ -5,9 +5,13 @@ a water and an electricity connection, and the lease has to name the amount.
 
 **Decision:**
 
+- **Its own module, `deposits`, off by default**: many clubs take no deposit,
+  and hiding it behind empty amounts would be a switch nobody finds. While it
+  is off, nothing is shown, recorded or printed; recorded deposits stay, and
+  still end with the tenancy.
 - **Three club settings** (`deposit_per_parcel`, `deposit_water`,
-  `deposit_electricity`), no amounts in code. All empty: the club takes no
-  deposit, and no card shows up.
+  `deposit_electricity`), no amounts in code. Without
+  them nothing is calculated, and an amount can still be entered by hand.
 - **The surcharges follow the parcel's metering points.** One that is switched
   off for now still counts, because the connection is still there; several
   for the same medium count once.

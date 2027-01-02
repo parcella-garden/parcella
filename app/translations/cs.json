@@ -358,7 +358,9 @@
         "signatures_name": "Podpisy",
         "signatures_desc": "Posílejte dokumenty k elektronickému podpisu přes podpisovou službu (DocuSeal) a ukládejte podepsané PDF. Otevírá webhook pro službu; nastavení v Integracích.",
         "inspections_name": "Kontroly parcel",
-        "inspections_desc": "Zaznamenávejte pravidelné kontroly parcel výborem: kola, nastavitelný kontrolní seznam s hodnocením červená/žlutá/zelená a srovnání s předchozí kontrolou."
+        "inspections_desc": "Zaznamenávejte pravidelné kontroly parcel výborem: kola, nastavitelný kontrolní seznam s hodnocením červená/žlutá/zelená a srovnání s předchozí kontrolou.",
+        "deposits_name": "Kauce",
+        "deposits_desc": "Noví nájemci platí za parcelu kauci vypočtenou z vašich sazeb za parcelu, vodu a elektřinu. Po uložení zadejte sazby na kartě „Kauce za parcely“."
       },
       "region_header": "Region",
       "region_help": "Určuje formát čísel a adresy (např. oddělovač tisíců, pořadí PSČ a města). Nezávisle na jazyce rozhraní.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Půl roku za rok pořízení",
       "board_signing_email_help": "Více adres oddělte čárkami: je-li adres víc než míst pro výbor ve formuláři, při odeslání se vybere, kdo podepíše.",
       "deposit_header": "Kauce za parcely",
-      "deposit_help": "Kolik noví nájemci platí jako kauci. Parcella připočte příplatky, pokud má parcela měřicí místo pro vodu nebo elektřinu. Změny neovlivní už dohodnuté kauce. Pokud spolek kauci nevybírá, nechte všechna tři pole prázdná."
+      "deposit_help": "Kolik noví nájemci platí jako kauci. Parcella připočte příplatky, pokud má parcela měřicí místo pro vodu nebo elektřinu. Změny neovlivní už dohodnuté kauce."
     },
     "integrations": {
       "title": "Integrace",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Formulář tiskne začátek nájmu, ale data „Od“ nájemců na stránce parcely chybí nebo se liší.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit a agreements patří jen do nájemních smluv.",
       "agreements_too_long": "Zvláštní ujednání se nevejdou do místa ve smlouvě (asi osm řádků). Zkraťte je, nebo je dejte do přílohy.",
-      "no_deposit": "Formulář tiskne kauci, ale žádná není zapsána. Uložte ji na stránce parcely na kartě „Kauce“. Pokud karta chybí, zadejte nejdřív sazby v nastavení spolku."
+      "no_deposit": "Formulář tiskne kauci, ale žádná není zapsána. Uložte ji na stránce parcely na kartě „Kauce“. Pokud karta chybí, zapněte nejdřív modul „Kauce“."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

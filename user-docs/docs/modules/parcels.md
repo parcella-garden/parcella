@@ -345,11 +345,11 @@ To print them in the lease, see
 
 ### Deposit
 
-Only shown if your club has entered rates for the deposit in the
-[club settings](../administration/settings.md#deposit-for-plots). There is one
+Only shown while the module **Deposits** is switched on. There is one
 deposit for all leaseholders of the parcel together.
 
-Parcella calculates the amount: the rate per plot, plus the surcharges for
+Parcella calculates the amount from the
+[rates](../administration/settings.md#deposit-for-plots): the rate per plot, plus the surcharges for
 water and electricity if the parcel has a metering point for them. A
 connection that is switched off for now still counts.
 

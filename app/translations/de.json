@@ -358,7 +358,9 @@
         "signatures_name": "Unterschriften",
         "signatures_desc": "Dokumente über einen Signaturdienst (DocuSeal) zur elektronischen Unterschrift senden und die unterschriebene PDF ablegen. Öffnet einen Webhook für den Dienst; Einrichtung unter Integrationen.",
         "inspections_name": "Parzellenbegehungen",
-        "inspections_desc": "Halte die regelmäßigen Begehungen der Parzellen durch den Vorstand fest: Runden, eine anpassbare Checkliste mit Rot/Gelb/Grün-Bewertung und den Vergleich mit der letzten Begehung."
+        "inspections_desc": "Halte die regelmäßigen Begehungen der Parzellen durch den Vorstand fest: Runden, eine anpassbare Checkliste mit Rot/Gelb/Grün-Bewertung und den Vergleich mit der letzten Begehung.",
+        "deposits_name": "Kautionen",
+        "deposits_desc": "Neue Pächter zahlen eine Kaution für ihre Parzelle, berechnet aus euren Sätzen für Parzelle, Wasser und Strom. Trag die Sätze nach dem Speichern in der Karte „Kaution für Parzellen“ ein."
       },
       "region_header": "Region",
       "region_help": "Bestimmt Zahlen- und Adressformat (z.B. Tausendertrennzeichen, Reihenfolge von PLZ und Ort). Unabhängig von der Oberflächensprache.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Ein halbes Jahr für das Anschaffungsjahr",
       "board_signing_email_help": "Mehrere Adressen mit Komma trennen: Gibt es mehr Adressen, als das Formular Vorstandsplätze hat, wird beim Senden ausgewählt, wer unterschreibt.",
       "deposit_header": "Kaution für Parzellen",
-      "deposit_help": "Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus. Lass alle drei Felder leer, wenn dein Verein keine Kaution nimmt."
+      "deposit_help": "Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus."
     },
     "integrations": {
       "title": "Integrationen",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Das Formular druckt den Pachtbeginn, aber die „Seit“-Daten der Pächter auf der Seite der Parzelle fehlen oder sind verschieden.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit und agreements gehören nur in Pachtverträge.",
       "agreements_too_long": "Die individuellen Vereinbarungen passen nicht in den Platz im Vertrag (etwa acht Zeilen). Kürze sie oder leg sie in eine Anlage.",
-      "no_deposit": "Das Formular druckt die Kaution, aber es ist keine eingetragen. Speichere sie auf der Seite der Parzelle in der Karte „Kaution“. Fehlt die Karte, trag zuerst die Sätze in den Vereinseinstellungen ein."
+      "no_deposit": "Das Formular druckt die Kaution, aber es ist keine eingetragen. Speichere sie auf der Seite der Parzelle in der Karte „Kaution“. Fehlt die Karte, schalte zuerst das Modul „Kautionen“ ein."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

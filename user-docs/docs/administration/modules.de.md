@@ -56,6 +56,7 @@ Sie stehen in dieser Reihenfolge auf der Karte.
 | **Mitteilungen** | Vereinsnachrichten einmal schreiben und für Website, Mitglieder-E-Mail und einen druckbaren Aushang vorbereiten. Siehe [Mitteilungen](../modules/announcements.md). | Nein |
 | **Cloud-Speicher** | Ein Cloud-Ordner je Parzelle für Pachtverträge und Unterlagen; außerdem nötig für Anhänge von Eingangsrechnungen, Dokumente von Kontakten, Notizdateien und Cloud-Sicherungen. Wähl den Speicher vorher unter [Integrationen](integrations.md#cloud-storage). | Nein |
 | **Finanzen** | Jahresrechnungen je Parzelle, Zahlungen und Buchhaltung. Füll vorher die [Finanzeinstellungen](settings.md#finance-settings) aus. Siehe [Finanzen](../modules/finances/index.md). | Nein |
+| **Kautionen** | Berechnet die Kaution für neue Pächter, bewahrt sie bei der Parzelle auf und druckt sie in den Pachtvertrag. Trag nach dem Einschalten die [Sätze](settings.md#deposit-for-plots) ein. Siehe [Kaution](../modules/parcels.md#deposit). | Nein |
 | **Nextcloud-Deck-Synchronisierung** | Kopiert die Karten eines Nextcloud-Deck-Boards auf das Aufgabenboard und hält sie automatisch aktuell. Richte die Verbindung vorher unter [Integrationen](integrations.md#nextcloud-deck) ein. | Nein |
 
 **Mitglieder** und **Parzellen** haben keinen Schalter: Sie sind der Kern von
@@ -65,6 +66,7 @@ Parcella und immer an.
 
 Die Schalter, die in einer neuen Installation aus sind, tun eins davon:
 
+- **Nicht jeder Verein braucht sie:** Kautionen.
 - **Sie öffnen eine Tür zum öffentlichen Internet.** Die drei Schalter
   *Öffentliche … API* lassen jeden, der eure Website besucht, Daten an
   Parcella schicken. Schalte einen nur ein, wenn eure Website das passende

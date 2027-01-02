@@ -1139,7 +1139,7 @@ async def test_lease_prints_the_agreed_deposit(client, admin_user, fake_docuseal
     parcel_id, _ = await _plot_with_tenants(2)
     url = f"/signatures/parcels/{parcel_id}/lease"
     async with AsyncSessionLocal() as db:
-        db.add(ClubSetting(key="deposit_per_parcel", value="200.00"))
+        db.add_all([ClubSetting(key="deposit_per_parcel", value="200.00"), ClubSetting(key="modul_deposits", value="true")])
         await db.commit()
     assert "signatures.errors.no_deposit" in (await client.post(url, data={"document_id": document_id})).headers["location"]
     assert not await _requests()

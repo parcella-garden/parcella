@@ -18,6 +18,7 @@ from app.database import get_db
 from app.models import Parcel, ParcelStatus, MemberParcel, Member, User
 from app.api_auth import require_api_permission
 from app.i18n import t_for
+from app.module_flags import require_module
 from app.parcel_cloud_folders import deactivate_if_vacant
 from app.services.errors import ServiceError
 from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
@@ -285,7 +286,8 @@ async def agreement_update(
     return agreement
 
 
-@router.get("/{parcel_id}/deposits", response_model=List[ParcelDepositOut], summary="List a parcel's deposits, former ones included")
+@router.get("/{parcel_id}/deposits", dependencies=[Depends(require_module("deposits"))],
+            response_model=List[ParcelDepositOut], summary="List a parcel's deposits, former ones included")
 async def deposits_list(
     parcel_id: str, db: AsyncSession = Depends(get_db),
     user: User = Depends(require_api_permission("members_parcels", "read")),
@@ -294,7 +296,8 @@ async def deposits_list(
     return await deposits_for(db, parcel_id)
 
 
-@router.post("/{parcel_id}/deposits", response_model=ParcelDepositOut, status_code=status.HTTP_201_CREATED,
+@router.post("/{parcel_id}/deposits", dependencies=[Depends(require_module("deposits"))],
+            response_model=ParcelDepositOut, status_code=status.HTTP_201_CREATED,
              summary="Record the deposit agreed with the leaseholders",
              description="Without an amount, it is worked out from the club's rates and the parcel's connections.")
 async def deposit_create(
@@ -313,7 +316,8 @@ async def deposit_create(
     return deposit
 
 
-@router.put("/{parcel_id}/deposits/{deposit_id}", response_model=ParcelDepositOut,
+@router.put("/{parcel_id}/deposits/{deposit_id}", dependencies=[Depends(require_module("deposits"))],
+            response_model=ParcelDepositOut,
             summary="Change or end a deposit", description="Only the fields provided are changed.")
 async def deposit_update(
     parcel_id: str, deposit_id: str, data: ParcelDepositUpdate, request: Request, db: AsyncSession = Depends(get_db),

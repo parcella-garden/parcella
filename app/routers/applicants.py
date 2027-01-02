@@ -434,6 +434,6 @@ async def applicant_assign_parcel_agreement(applicant_id: str, request: Request,
     return await _save_for_new_leaseholders(applicant_id, request, db, "agreements")
 
 
-@router.post("/{applicant_id}/assign-parcel/deposit")
+@router.post("/{applicant_id}/assign-parcel/deposit", dependencies=[Depends(require_module("deposits"))])
 async def applicant_assign_parcel_deposit(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
     return await _save_for_new_leaseholders(applicant_id, request, db, "deposit")

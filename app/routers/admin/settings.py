@@ -86,6 +86,7 @@ MODULE_FIELDS = [
     ("modul_announcements", "admin.settings.modules.announcements_name", "admin.settings.modules.announcements_desc"),
     ("modul_cloud_storage", "admin.settings.modules.cloud_storage_name", "admin.settings.modules.cloud_storage_desc"),
     ("modul_finances", "admin.settings.modules.finances_name", "admin.settings.modules.finances_desc"),
+    ("modul_deposits", "admin.settings.modules.deposits_name", "admin.settings.modules.deposits_desc"),
     ("modul_deck_sync", "admin.settings.modules.deck_sync_name", "admin.settings.modules.deck_sync_desc"),
 ]
 

@@ -154,7 +154,9 @@ het aandeel van elk perceel in de gemeenschappelijke oppervlakte.
 
 ## Waarborgsom voor percelen {#deposit-for-plots}
 
-Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen. Laat alle drie de velden leeg als je vereniging geen waarborgsom vraagt.
+Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen.
+
+De kaart verschijnt alleen als de module **Waarborgsommen** is ingeschakeld.
 
 - **Per perceel**
 - **Toeslag voor water**

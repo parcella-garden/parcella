@@ -159,7 +159,9 @@ commune.
 
 ## Caution des parcelles {#deposit-for-plots}
 
-Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues. Laissez les trois champs vides si votre association ne demande pas de caution.
+Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues.
+
+La carte n'apparaît que si le module **Cautions** est activé.
 
 - **Par parcelle**
 - **Supplément pour l'eau**

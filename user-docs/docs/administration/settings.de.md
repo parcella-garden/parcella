@@ -152,7 +152,9 @@ jeder Parzelle an der Gemeinschaftsfläche aufteilt.
 
 ## Kaution für Parzellen {#deposit-for-plots}
 
-Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus. Lass alle drei Felder leer, wenn dein Verein keine Kaution nimmt.
+Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus.
+
+Die Karte erscheint nur, wenn das Modul **Kautionen** eingeschaltet ist.
 
 - **Je Parzelle**
 - **Zuschlag für Wasser**

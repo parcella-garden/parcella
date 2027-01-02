@@ -419,6 +419,7 @@
         </div>
     </div>
 
+    {% if request.state.module_flags.deposits %}
     <div class="col-12">
         <div class="card">
             <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"
@@ -440,6 +441,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <div class="col-12">
         <div class="card">

@@ -358,7 +358,9 @@
         "signatures_name": "Handtekeningen",
         "signatures_desc": "Verstuur documenten voor een elektronische handtekening via een ondertekeningsdienst (DocuSeal) en sla de ondertekende pdf op. Opent een webhook voor de dienst; instellen onder Integraties.",
         "inspections_name": "Perceelinspecties",
-        "inspections_desc": "Leg de regelmatige controles van de percelen door het bestuur vast: rondes, een instelbare checklist met rood/geel/groen-beoordeling en een vergelijking met de vorige controle."
+        "inspections_desc": "Leg de regelmatige controles van de percelen door het bestuur vast: rondes, een instelbare checklist met rood/geel/groen-beoordeling en een vergelijking met de vorige controle.",
+        "deposits_name": "Waarborgsommen",
+        "deposits_desc": "Nieuwe huurders betalen een waarborgsom voor hun perceel, berekend uit jullie tarieven voor perceel, water en elektriciteit. Vul de tarieven na het opslaan in op de kaart „Waarborgsom voor percelen”."
       },
       "region_header": "Regio",
       "region_help": "Bepaalt het getal- en adresformaat (bijv. duizendtalscheidingsteken, volgorde van postcode en plaats). Onafhankelijk van de interfacetaal.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Een half jaar voor het aankoopjaar",
       "board_signing_email_help": "Scheid meerdere adressen met komma's: zijn er meer adressen dan bestuursplaatsen in het formulier, dan kiest de verzender wie tekent.",
       "deposit_header": "Waarborgsom voor percelen",
-      "deposit_help": "Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen. Laat alle drie de velden leeg als je vereniging geen waarborgsom vraagt."
+      "deposit_help": "Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen."
     },
     "integrations": {
       "title": "Integraties",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Het formulier drukt het begin van de huur af, maar de datums bij \"Sinds\" van de huurders op de pagina van het perceel ontbreken of verschillen.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit en agreements horen alleen in huurovereenkomsten.",
       "agreements_too_long": "De bijzondere afspraken passen niet in de ruimte in de overeenkomst (ongeveer acht regels). Kort ze in of zet ze in een bijlage.",
-      "no_deposit": "Het formulier drukt de waarborgsom af, maar er is er geen vastgelegd. Sla die op de pagina van het perceel op, op de kaart „Waarborgsom”. Ontbreekt de kaart, vul dan eerst de tarieven in bij de verenigingsinstellingen."
+      "no_deposit": "Het formulier drukt de waarborgsom af, maar er is er geen vastgelegd. Sla die op de pagina van het perceel op, op de kaart „Waarborgsom”. Ontbreekt de kaart, schakel dan eerst de module „Waarborgsommen” in."
     },
     "admin": {
       "edit_title": "Document: {name}",

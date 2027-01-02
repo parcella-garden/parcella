@@ -358,7 +358,9 @@
         "signatures_name": "Podpisy",
         "signatures_desc": "Posielajte dokumenty na elektronický podpis cez podpisovú službu (DocuSeal) a ukladajte podpísané PDF. Otvára webhook pre službu; nastavenie v Integráciách.",
         "inspections_name": "Kontroly parciel",
-        "inspections_desc": "Zaznamenávajte pravidelné kontroly parciel výborom: kolá, nastaviteľný kontrolný zoznam s hodnotením červená/žltá/zelená a porovnanie s predchádzajúcou kontrolou."
+        "inspections_desc": "Zaznamenávajte pravidelné kontroly parciel výborom: kolá, nastaviteľný kontrolný zoznam s hodnotením červená/žltá/zelená a porovnanie s predchádzajúcou kontrolou.",
+        "deposits_name": "Kaucie",
+        "deposits_desc": "Noví nájomcovia platia za parcelu kauciu vypočítanú z vašich sadzieb za parcelu, vodu a elektrinu. Po uložení zadajte sadzby na karte „Kaucia za parcely“."
       },
       "region_header": "Región",
       "region_help": "Určuje formát čísel a adresy (napr. oddeľovač tisícov, poradie PSČ a mesta). Nezávisle od jazyka rozhrania.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Pol roka za rok obstarania",
       "board_signing_email_help": "Viac adries oddeľte čiarkami: ak je adries viac ako miest pre výbor vo formulári, pri odoslaní sa vyberie, kto podpíše.",
       "deposit_header": "Kaucia za parcely",
-      "deposit_help": "Koľko noví nájomcovia platia ako kauciu. Parcella pripočíta príplatky, ak má parcela meracie miesto pre vodu alebo elektrinu. Zmeny neovplyvnia už dohodnuté kaucie. Ak spolok kauciu nevyberá, nechajte všetky tri polia prázdne."
+      "deposit_help": "Koľko noví nájomcovia platia ako kauciu. Parcella pripočíta príplatky, ak má parcela meracie miesto pre vodu alebo elektrinu. Zmeny neovplyvnia už dohodnuté kaucie."
     },
     "integrations": {
       "title": "Integrácie",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Formulár tlačí začiatok nájmu, ale dátumy „Od“ nájomcov na stránke parcely chýbajú alebo sa líšia.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit a agreements patria len do nájomných zmlúv.",
       "agreements_too_long": "Osobitné dojednania sa nezmestia do miesta v zmluve (asi osem riadkov). Skráťte ich alebo ich dajte do prílohy.",
-      "no_deposit": "Formulár tlačí kauciu, ale žiadna nie je zapísaná. Uložte ju na stránke parcely na karte „Kaucia“. Ak karta chýba, zadajte najprv sadzby v nastaveniach spolku."
+      "no_deposit": "Formulár tlačí kauciu, ale žiadna nie je zapísaná. Uložte ju na stránke parcely na karte „Kaucia“. Ak karta chýba, zapnite najprv modul „Kaucie“."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

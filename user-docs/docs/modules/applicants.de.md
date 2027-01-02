@@ -337,7 +337,7 @@ Danach landest du auf der Parzellenseite.
     **Darf per E-Mail Informationen erhalten** ist angehakt, wie bei jedem
     neuen Mitglied; entferne das Häkchen, wenn es nur Papier möchte.
 
-Nimmt dein Verein eine Kaution, zeigt die Karte **Kaution der neuen Pächter**
+Ist das Modul **Kautionen** eingeschaltet, zeigt die Karte **Kaution der neuen Pächter**
 den berechneten Betrag. Die Übergabe trägt ihn ein; habt ihr einen anderen
 vereinbart, trag ihn dort ein und klick zuerst auf **Speichern**. Siehe
 [Kaution](parcels.md#deposit).

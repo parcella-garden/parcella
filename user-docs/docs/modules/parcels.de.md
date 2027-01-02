@@ -351,12 +351,11 @@ Wie sie in den Pachtvertrag kommen, steht unter
 
 ### Kaution {#deposit}
 
-Erscheint nur, wenn dein Verein in den
-[Vereinseinstellungen](../administration/settings.md#deposit-for-plots) Sätze
-für die Kaution eingetragen hat. Es gibt eine Kaution für alle Pächter der
+Erscheint nur, wenn das Modul **Kautionen** eingeschaltet ist. Es gibt eine Kaution für alle Pächter der
 Parzelle gemeinsam.
 
-Parcella berechnet den Betrag: den Satz je Parzelle plus die Zuschläge für
+Parcella berechnet den Betrag aus den
+[Sätzen](../administration/settings.md#deposit-for-plots): den Satz je Parzelle plus die Zuschläge für
 Wasser und Strom, wenn die Parzelle dafür eine Messstelle hat. Ein Anschluss,
 der nur vorübergehend abgeschaltet ist, zählt mit.
 

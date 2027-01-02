@@ -209,7 +209,7 @@
             </form>
         </div>
     </div>
-    {% if calculated_deposit or new_deposit %}
+    {% if request.state.module_flags.deposits %}
     <div class="card mt-3" id="deposit">
         <div class="card-header"><i class="bi bi-safe me-2"></i>{{ t('parcels.deposit.handover_title') }}</div>
         <div class="card-body">
@@ -225,7 +225,7 @@
                 <div class="col-auto">
                     <label class="form-label" for="deposit-amount">{{ t('parcels.deposit.amount') }} ({{ currency_symbol() }})</label>
                     <input type="number" step="0.01" min="0" name="amount" id="deposit-amount" class="form-control form-control-sm" required
-                           value="{{ new_deposit.amount if new_deposit else calculated_deposit.total }}">
+                           value="{{ new_deposit.amount if new_deposit else (calculated_deposit.total if calculated_deposit else '') }}">
                 </div>
                 <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary">{{ t('common.save') }}</button></div>
             </form>

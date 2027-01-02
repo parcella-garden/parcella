@@ -358,7 +358,9 @@
         "signatures_name": "Signatures",
         "signatures_desc": "Send documents for an electronic signature through a signing service (DocuSeal) and file the signed PDF. Opens a webhook for the service; set it up under Integrations.",
         "inspections_name": "Parcel inspections",
-        "inspections_desc": "Record the board's regular check-ups of the plots: rounds, a configurable checklist with red/yellow/green ratings, and a comparison with the previous check-up."
+        "inspections_desc": "Record the board's regular check-ups of the plots: rounds, a configurable checklist with red/yellow/green ratings, and a comparison with the previous check-up.",
+        "deposits_name": "Deposits",
+        "deposits_desc": "New leaseholders pay a deposit for their plot, worked out from your rates for the plot, water and electricity. Enter the rates in the card \"Deposit for plots\" after saving."
       },
       "region_header": "Region",
       "region_help": "Determines number and address format (e.g. thousands separator, order of postal code and city). Independent of the interface language.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Half a year for the year of purchase",
       "board_signing_email_help": "Several addresses, separated by commas: whoever sends a document chooses who signs, if there are more addresses than the form has board places.",
       "deposit_header": "Deposit for plots",
-      "deposit_help": "What new leaseholders pay as a deposit. Parcella adds the surcharges if the plot has a metering point for water or electricity. Changes don't affect deposits already agreed. Leave all three empty if your club takes no deposit."
+      "deposit_help": "What new leaseholders pay as a deposit. Parcella adds the surcharges if the plot has a metering point for water or electricity. Changes don't affect deposits already agreed."
     },
     "integrations": {
       "title": "Integrations",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "The form prints the start of the lease, but the leaseholders' \"Since\" dates on the plot's page are missing or differ.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit and agreements belong in leases only.",
       "agreements_too_long": "The special agreements don't fit into the space in the contract (about eight lines). Shorten them, or put them in an annex.",
-      "no_deposit": "The form prints the deposit, but none is recorded. Save it on the plot's page in the card \"Deposit\". If the card is missing, enter the rates in the club settings first."
+      "no_deposit": "The form prints the deposit, but none is recorded. Save it on the plot's page in the card \"Deposit\". If the card is missing, switch on the \"Deposits\" module first."
     },
     "admin": {
       "edit_title": "Document: {name}",

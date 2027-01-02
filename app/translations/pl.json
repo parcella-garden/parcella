@@ -358,7 +358,9 @@
         "signatures_name": "Podpisy",
         "signatures_desc": "Wysyłaj dokumenty do podpisu elektronicznego przez usługę podpisu (DocuSeal) i zapisuj podpisany PDF. Otwiera webhook dla usługi; konfiguracja w Integracjach.",
         "inspections_name": "Inspekcje działek",
-        "inspections_desc": "Zapisuj regularne kontrole działek przez zarząd: rundy, konfigurowalna lista kontrolna z ocenami czerwony/żółty/zielony i porównanie z poprzednią kontrolą."
+        "inspections_desc": "Zapisuj regularne kontrole działek przez zarząd: rundy, konfigurowalna lista kontrolna z ocenami czerwony/żółty/zielony i porównanie z poprzednią kontrolą.",
+        "deposits_name": "Kaucje",
+        "deposits_desc": "Nowi dzierżawcy płacą kaucję za działkę, obliczaną ze stawek za działkę, wodę i prąd. Po zapisaniu wpisz stawki na karcie „Kaucja za działki”."
       },
       "region_header": "Region",
       "region_help": "Określa format liczb i adresu (np. separator tysięcy, kolejność kodu pocztowego i miejscowości). Niezależnie od języka interfejsu.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Pół roku za rok zakupu",
       "board_signing_email_help": "Kilka adresów rozdziel przecinkami: jeśli adresów jest więcej niż miejsc dla zarządu w formularzu, osoba wysyłająca wybiera, kto podpisuje.",
       "deposit_header": "Kaucja za działki",
-      "deposit_help": "Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji. Pozostaw wszystkie trzy pola puste, jeśli stowarzyszenie nie pobiera kaucji."
+      "deposit_help": "Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji."
     },
     "integrations": {
       "title": "Integracje",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Formularz drukuje początek dzierżawy, ale daty „Od” dzierżawców na stronie działki są puste lub różne.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit i agreements należą tylko do umów dzierżawy.",
       "agreements_too_long": "Ustalenia indywidualne nie mieszczą się w miejscu przewidzianym w umowie (około ośmiu wierszy). Skróć je albo umieść w załączniku.",
-      "no_deposit": "Formularz drukuje kaucję, ale żadna nie jest zapisana. Zapisz ją na stronie działki na karcie „Kaucja”. Jeśli karty nie ma, najpierw wpisz stawki w ustawieniach stowarzyszenia."
+      "no_deposit": "Formularz drukuje kaucję, ale żadna nie jest zapisana. Zapisz ją na stronie działki na karcie „Kaucja”. Jeśli karty nie ma, najpierw włącz moduł „Kaucje”."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

@@ -16,7 +16,14 @@ from tests.test_applicant_parcel_handover import _setup, web_login
 from tests.test_parcel_agreements import TODAY, _plot
 
 
+async def _switch_on() -> None:
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="modul_deposits", value="true"))
+        await db.commit()
+
+
 async def _rates(**rates) -> None:
+    await _switch_on()
     async with AsyncSessionLocal() as db:
         db.add_all(ClubSetting(key=f"deposit_{k}", value=v) for k, v in rates.items())
         await db.commit()
@@ -55,8 +62,10 @@ async def test_calculation(client):
 
 async def test_settings_page_stores_the_rates(client, admin_user):
     await web_login(client, "admin@example.com")
-    await client.post("/admin/settings", data={"deposit_per_parcel": "200", "deposit_water": "50,5", "deposit_electricity": ""})
-    await client.post("/admin/settings", data={"deposit_per_parcel": "-1", "deposit_water": "abc"})  # left alone
+    assert 'name="deposit_water"' not in (await client.get("/admin/settings")).text  # off by default
+    await client.post("/admin/settings", data={"modul_deposits": "true"})
+    await client.post("/admin/settings", data={"modul_deposits": "true", "deposit_per_parcel": "200", "deposit_water": "50,5", "deposit_electricity": ""})
+    await client.post("/admin/settings", data={"modul_deposits": "true", "deposit_per_parcel": "-1", "deposit_water": "abc"})  # left alone
     async with AsyncSessionLocal() as db:
         stored = dict((await db.execute(select(ClubSetting.key, ClubSetting.value).where(ClubSetting.key.like("deposit%")))).all())
     assert stored == {"deposit_per_parcel": "200.00", "deposit_water": "50.50", "deposit_electricity": None}
@@ -67,7 +76,7 @@ async def test_card_on_the_parcel_page(client, admin_user):
     parcel_id, _ = await _plot((TODAY - timedelta(days=9), None))
     await web_login(client, "admin@example.com")
     url = f"/parcels/{parcel_id}"
-    assert 'id="deposit"' not in (await client.get(url)).text  # no rates: no card
+    assert 'id="deposit"' not in (await client.get(url)).text  # switched off: no card
     await _rates(per_parcel="200.00", water="50.00")
     await _connect(parcel_id, MeteringMedium.WATER)
     page = (await client.get(url)).text
@@ -94,10 +103,12 @@ async def test_api_works_the_amount_out(client, admin_user):
     parcel_id, _ = await _plot((None, None))
     other_id = (await _setup())["parcel"]
     url = f"/api/v1/parcels/{parcel_id}/deposits"
-    assert (await client.get(url)).status_code == 401
     headers = auth_header(await login(client, "admin@example.com"))
+    await _switch_on()
     assert (await client.post(url, json={}, headers=headers)).status_code == 400  # no rates, no amount
-    await _rates(per_parcel="200.00")
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="deposit_per_parcel", value="200.00"))
+        await db.commit()
     created = await client.post(url, json={}, headers=headers)
     assert created.status_code == 201 and Decimal(created.json()["amount"]) == 200
     deposit_id = created.json()["id"]
@@ -155,11 +166,32 @@ async def test_handover_today_doesnt_pass_on_a_deposit_recorded_today(client, ad
     assert await _deposits(ids["parcel"]) == [(80, date(2010, 1, 1), TODAY), (200, TODAY, None)]
 
 
-async def test_handover_without_rates_records_nothing(client, admin_user):
+async def test_switched_off_nothing_is_shown_recorded_or_printed(client, admin_user):
     ids = await _setup()
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="deposit_per_parcel", value="200.00"))
+        await db.commit()
+        assert await lease_deposit(db, ids["parcel"], TODAY) is None
     await web_login(client, "admin@example.com")
     data = {"parcel_id": ids["parcel"], "handover_date": TODAY.isoformat()}
     url = f"/applicants/{ids['xaver']}/assign-parcel"
     assert 'id="deposit"' not in (await client.get(url, params=data)).text
+    headers = auth_header(await login(client, "admin@example.com"))
+    assert (await client.get(f"/api/v1/parcels/{ids['parcel']}/deposits", headers=headers)).status_code in (403, 404)
+    for path in (f"/parcels/{ids['parcel']}/deposits", f"{url}/deposit"):
+        assert (await client.post(path, data={**data, "amount": "5"})).status_code in (403, 404)
     await client.post(url, data=data)
     assert await _deposits(ids["parcel"]) == []
+
+
+async def test_without_rates_an_amount_can_be_entered(client, admin_user):
+    ids = await _setup()
+    await _switch_on()
+    await web_login(client, "admin@example.com")
+    data = {"parcel_id": ids["parcel"], "handover_date": TODAY.isoformat()}
+    url = f"/applicants/{ids['xaver']}/assign-parcel"
+    assert 'id="deposit-amount"' in (await client.get(url, params=data)).text
+    assert "No deposit recorded yet." in (await client.get(f"/parcels/{ids['parcel']}")).text
+    await client.post(f"{url}/deposit", data={**data, "amount": "75"})
+    await client.post(url, data=data)
+    assert await _deposits(ids["parcel"]) == [(75, TODAY, None)]

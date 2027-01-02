@@ -645,8 +645,8 @@ async def parcel_agreement_save(
     return RedirectResponse(f"/parcels/{parcel_id}#agreements", status_code=303)
 
 
-@router.post("/{parcel_id}/deposits")
-@router.post("/{parcel_id}/deposits/{deposit_id}")
+@router.post("/{parcel_id}/deposits", dependencies=[Depends(require_module("deposits"))])
+@router.post("/{parcel_id}/deposits/{deposit_id}", dependencies=[Depends(require_module("deposits"))])
 async def parcel_deposit_save(
     parcel_id: str, request: Request, deposit_id: str = "", amount: str = Form(""),
     valid_from: str = Form(""), ended_on: str = Form(""), db: AsyncSession = Depends(get_db),

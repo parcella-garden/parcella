@@ -341,7 +341,7 @@ Als de laatste huurder vertrekt of het perceel wordt overgedragen, eindigen de a
 
 ### Waarborgsom {#deposit}
 
-Eén waarborgsom voor alle huurders van het perceel samen. Parcella berekent die uit de [tarieven van de vereniging](../administration/settings.md#deposit-for-plots): per perceel, plus de toeslagen voor water en elektriciteit als het perceel een meetpunt heeft. Een tijdelijk afgesloten aansluiting telt ook mee. Zonder tarieven verschijnt de kaart niet.
+Eén waarborgsom voor alle huurders van het perceel samen. Parcella berekent die uit de [tarieven van de vereniging](../administration/settings.md#deposit-for-plots): per perceel, plus de toeslagen voor water en elektriciteit als het perceel een meetpunt heeft. Een tijdelijk afgesloten aansluiting telt ook mee. De kaart verschijnt alleen als de module **Waarborgsommen** is ingeschakeld.
 
 De overdracht van een perceel legt de waarborgsom vanzelf vast; bij huidige huurders vul je het afgesproken bedrag in en klik je op **Opslaan**. Het opgeslagen bedrag verandert niet mee met de tarieven en eindigt als de huurders wisselen.
 

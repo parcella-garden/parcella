@@ -153,7 +153,9 @@ dzieli koszty według udziału każdej działki w powierzchni wspólnej.
 
 ## Kaucja za działki {#deposit-for-plots}
 
-Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji. Pozostaw wszystkie trzy pola puste, jeśli stowarzyszenie nie pobiera kaucji.
+Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji.
+
+Karta pojawia się tylko przy włączonym module **Kaucje**.
 
 - **Za działkę**
 - **Dopłata za wodę**

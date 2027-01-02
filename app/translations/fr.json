@@ -358,7 +358,9 @@
         "signatures_name": "Signatures",
         "signatures_desc": "Envoyez des documents pour une signature électronique via un service de signature (DocuSeal) et classez le PDF signé. Ouvre un webhook pour le service ; configuration dans Intégrations.",
         "inspections_name": "Inspections des parcelles",
-        "inspections_desc": "Enregistrez les contrôles réguliers des parcelles par le bureau : tournées, liste de contrôle configurable avec notes rouge/jaune/vert et comparaison avec le contrôle précédent."
+        "inspections_desc": "Enregistrez les contrôles réguliers des parcelles par le bureau : tournées, liste de contrôle configurable avec notes rouge/jaune/vert et comparaison avec le contrôle précédent.",
+        "deposits_name": "Cautions",
+        "deposits_desc": "Les nouveaux locataires versent une caution pour leur parcelle, calculée à partir de vos tarifs pour la parcelle, l'eau et l'électricité. Après l'enregistrement, saisissez les tarifs dans la carte « Caution des parcelles »."
       },
       "region_header": "Région",
       "region_help": "Détermine le format des nombres et de l'adresse (par ex. séparateur de milliers, ordre du code postal et de la ville). Indépendant de la langue de l'interface.",
@@ -391,7 +393,7 @@
       "depreciation_method_calendar_half": "Une demi-année pour l'année d'achat",
       "board_signing_email_help": "Séparez plusieurs adresses par des virgules : s'il y a plus d'adresses que de places pour le bureau dans le formulaire, la personne qui envoie choisit qui signe.",
       "deposit_header": "Caution des parcelles",
-      "deposit_help": "Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues. Laissez les trois champs vides si votre association ne demande pas de caution."
+      "deposit_help": "Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues."
     },
     "integrations": {
       "title": "Intégrations",
@@ -4449,7 +4451,7 @@
       "no_lease_start": "Le formulaire imprime le début du bail, mais les dates « Depuis » des locataires sur la page de la parcelle manquent ou diffèrent.",
       "plot_in_personal": "plot_number, plot_area, lease_start, deposit et agreements ne vont que dans les baux.",
       "agreements_too_long": "Les accords particuliers ne tiennent pas dans l'espace prévu dans le contrat (environ huit lignes). Raccourcissez-les ou mettez-les en annexe.",
-      "no_deposit": "Le formulaire imprime la caution, mais aucune n'est enregistrée. Enregistrez-la sur la page de la parcelle, dans la carte « Caution ». Si la carte manque, saisissez d'abord les tarifs dans les paramètres de l'association."
+      "no_deposit": "Le formulaire imprime la caution, mais aucune n'est enregistrée. Enregistrez-la sur la page de la parcelle, dans la carte « Caution ». Si la carte manque, activez d'abord le module « Cautions »."
     },
     "admin": {
       "edit_title": "Document : {name}",

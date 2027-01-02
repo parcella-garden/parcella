@@ -54,6 +54,7 @@ They appear on the card in this order.
 | **Announcements** | Write club news once and prepare it for the website, member e-mail and a printable notice. See [Announcements](../modules/announcements.md). | No |
 | **Cloud storage** | A cloud folder per parcel for lease agreements and paperwork; also needed for incoming invoice attachments, contact documents, note files and cloud backups. Choose the storage under [Integrations](integrations.md#cloud-storage) first. | No |
 | **Finances** | Annual invoices per parcel, payments and bookkeeping. Fill in the [finance settings](settings.md#finance-settings) first. See [Finances](../modules/finances/index.md). | No |
+| **Deposits** | Works out the deposit for new leaseholders, keeps it with the plot and prints it in the lease. Enter the [rates](settings.md#deposit-for-plots) after switching it on. See [Deposit](../modules/parcels.md#deposit). | No |
 | **Nextcloud Deck Sync** | Copies the cards of one Nextcloud Deck board onto the task board, kept up to date automatically. Set up the connection under [Integrations](integrations.md#nextcloud-deck) first. | No |
 
 **Members** and **Parcels** have no switch: they are the core of
@@ -63,6 +64,7 @@ Parcella and always on.
 
 The switches that are off on a new installation do one of these:
 
+- **Not every club needs them:** deposits.
 - **They open a door to the public internet.** The three *Public ...
   API* switches let anybody who visits your website send data into
   Parcella. Turn one on only when your website really has the matching

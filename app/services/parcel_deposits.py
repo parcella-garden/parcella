@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.l10n import parse_decimal
 from app.models import ClubSetting, MemberParcel, MeteringMedium, MeteringPoint, MeteringPointType, ParcelDeposit
+from app.module_flags import load_module_flags
 from app.services.errors import ServiceError
 from app.services.parcel_agreements import describe, log_change
 
@@ -91,6 +92,8 @@ async def handover_deposit(db: AsyncSession, parcel_id: str, day: date) -> Optio
 
 async def agree_handover_deposit(db: AsyncSession, parcel_id: str, day: date, *, user_id: Optional[str]) -> None:
     """A handover fixes the calculated amount, unless one was entered."""
+    if not (await load_module_flags(db))["deposits"]:
+        return
     if await handover_deposit(db, parcel_id, day) is None and (calculated := await calculated_deposit(db, parcel_id)):
         await save_deposit(db, parcel_id, amount=calculated["total"], valid_from=day, user_id=user_id, handover=True)
 
@@ -98,6 +101,8 @@ async def agree_handover_deposit(db: AsyncSession, parcel_id: str, day: date, *,
 async def lease_deposit(db: AsyncSession, parcel_id: str, handover_date: Optional[date] = None) -> Optional[Decimal]:
     """What a lease prints. Before a handover the entered or calculated
     amount; for an existing tenancy only the agreed one, never a guess."""
+    if not (await load_module_flags(db))["deposits"]:
+        return None
     if handover_date:
         if deposit := await handover_deposit(db, parcel_id, handover_date):
             return deposit.amount

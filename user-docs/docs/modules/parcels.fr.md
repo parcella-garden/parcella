@@ -355,7 +355,7 @@ Quand le dernier locataire part ou que la parcelle est remise, les accords prenn
 
 ### Caution {#deposit}
 
-Une seule caution pour tous les locataires de la parcelle ensemble. Parcella la calcule à partir des [tarifs de l'association](../administration/settings.md#deposit-for-plots) : par parcelle, plus les suppléments pour l'eau et l'électricité si la parcelle a un point de comptage. Un raccordement coupé temporairement compte aussi. Sans tarifs, la carte n'apparaît pas.
+Une seule caution pour tous les locataires de la parcelle ensemble. Parcella la calcule à partir des [tarifs de l'association](../administration/settings.md#deposit-for-plots) : par parcelle, plus les suppléments pour l'eau et l'électricité si la parcelle a un point de comptage. Un raccordement coupé temporairement compte aussi. La carte n'apparaît que si le module **Cautions** est activé.
 
 La remise d'une parcelle enregistre la caution d'elle-même ; pour les locataires actuels, saisissez le montant convenu et cliquez sur **Enregistrer**. Le montant enregistré ne change pas avec les tarifs et prend fin quand les locataires changent.
 

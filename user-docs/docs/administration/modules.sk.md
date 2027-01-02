@@ -57,6 +57,7 @@ Na karte sú v tomto poradí.
 | **Oznamy** | Novinky spolku napíšete raz a pripravíte ich pre web, e-mail členom a oznam na vytlačenie. Pozri [Oznamy](../modules/announcements.md). | Nie |
 | **Cloudové úložisko** | Cloudový priečinok pre každú parcelu na nájomné zmluvy a dokumenty; potrebný aj pre prílohy prijatých faktúr, dokumenty kontaktov, súbory poznámok a zálohy v cloude. Najprv vyberte úložisko v časti [Integrácie](integrations.md#cloud-storage). | Nie |
 | **Financie** | Ročné faktúry za parcely, platby a účtovníctvo. Najprv vyplňte [finančné nastavenia](settings.md#finance-settings). Pozri [Financie](../modules/finances/index.md). | Nie |
+| **Kaucie** | Vypočíta kauciu nových nájomcov, uchová ju pri parcele a vytlačí ju do nájomnej zmluvy. Po zapnutí zadajte [sadzby](settings.md#deposit-for-plots). Pozri [Kaucia](../modules/parcels.md#deposit). | Nie |
 | **Synchronizácia Nextcloud Deck** | Kopíruje karty jednej nástenky Nextcloud Deck na nástenku úloh, automaticky udržiavané aktuálne. Najprv nastavte pripojenie v časti [Integrácie](integrations.md#nextcloud-deck). | Nie |
 
 **Členovia** a **Parcely** nemajú prepínač: sú jadrom Parcelly a sú
@@ -66,6 +67,7 @@ vždy zapnuté.
 
 Prepínače, ktoré sú v novej inštalácii vypnuté, robia jedno z tohto:
 
+- **Nie každý spolok ich potrebuje:** kaucie.
 - **Otvárajú dvere do verejného internetu.** Tri prepínače *Verejné
   API ...* umožňujú komukoľvek, kto navštívi váš web, posielať dáta do
   Parcelly. Zapnite niektorý, len keď váš web naozaj má príslušný
