@@ -1081,11 +1081,21 @@ async def test_lease_start_is_the_handover_date(client, admin_user, fake_docusea
 
 
 async def test_signature_stays_on_the_page_of_its_name():
-    """Issue #568: a table row was split between two pages."""
-    table = "\n\n| Name | Vorstand |\n|---|---|\n| {{board_name}} | {{board_signature}} |\n"
-    for lines in range(25, 40):
+    """Issue #568: a table row was split between two pages. Issue #574: so was
+    the table, with one board member on each page."""
+    table = ("\n\n| Name | Vorstand |\n|---|---|\n| {{board_name}} | {{board_signature}} |\n"
+             "| {{board_name_2}} | {{board_signature_2}} |\n")
+    for lines in range(20, 40):
         layout = M.render_template("L", "Zeile\n\n" * lines + table, _footer(), None, "en", slots=1).layout
-        assert len({f["page"] for f in layout}) == 1, lines
+        assert len(layout) == 4 and len({f["page"] for f in layout}) == 1, lines
+
+
+async def test_heading_and_introduction_stay_with_their_text():
+    """Issue #574: § 11 and its first sentence stood alone at the end of a page."""
+    section = "\n\n## § 11 {{plot_number}}\n\nVereinbart wird {{lease_start}}:\n\n{{agreements}}\n"
+    for lines in range(20, 40):
+        layout = M.render_template("L", "Zeile\n\n" * lines + section, _footer(), None, "en", slots=1).layout
+        assert len(layout) == 3 and len({f["page"] for f in layout}) == 1, lines
 
 
 async def test_lease_prints_the_plots_agreements(client, admin_user, fake_docuseal):
