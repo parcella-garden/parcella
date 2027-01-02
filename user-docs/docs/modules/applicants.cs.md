@@ -323,6 +323,8 @@ Poté se ocitnete na stránce parcely.
     dostávat informace e-mailem** je zaškrtnuté, jako u každého nového
     člena; odškrtněte ho, pokud chce jen papír.
 
+Pod náhledem lze na kartě **Zvláštní ujednání s novými nájemci** zadat, co platí jen pro ně. Viz [zvláštní ujednání](parcels.md#special-agreements).
+
 ## Přihlášky z vašeho webu {#applications-from-your-website}
 
 Většina přihlášek přichází přes formulář na webu vašeho spolku. Jakmile

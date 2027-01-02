@@ -328,6 +328,10 @@ Listet die dem Mitglied zugeordneten Parzellen.
 | **Rechnungsadresse** | Ob die Adresse dieses Mitglieds für die Rechnungen der Parzelle verwendet wird. |
 | **Seit** | Der Beginn der Pacht. |
 
+Unter der Tabelle stehen die
+[individuellen Vereinbarungen](parcels.md#special-agreements), die für die
+Parzellen des Mitglieds gelten. Ändern kannst du sie auf der Parzellenseite.
+
 Um dem Mitglied eine Parzelle zu geben (braucht Schreibrecht):
 
 | Feld / Schaltfläche | Was es bewirkt |

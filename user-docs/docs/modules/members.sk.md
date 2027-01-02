@@ -342,6 +342,8 @@ Nájom začína bez dátumu. Ak chcete nastaviť dátum začiatku alebo nájom
 ukončiť, použite stránku parcely -- pozri
 [Súčasní nájomcovia](parcels.md#current-tenants).
 
+Pod tabuľkou sú [osobitné dojednania](parcels.md#special-agreements) platné pre parcely člena. Menia sa na stránke parcely.
+
 ### Procesy {#processes}
 
 Ak je zapnutý modul [Procesy](processes.md) a smiete vidieť procesy,

@@ -113,6 +113,9 @@ async def deactivate_if_vacant(db: AsyncSession, parcel_id: str) -> None:
     (assigned_until IS NULL or still in the future -- an upcoming tenant
     moving in later counts too, ADR 0102), its active cloud folder (if
     any) is deactivated -- see module docstring."""
+    from app.services.parcel_agreements import end_agreements_if_vacant
+    await end_agreements_if_vacant(db, parcel_id)  # what was agreed with them ends too (ADR 0164)
+    await db.commit()
     result = await db.execute(
         select(MemberParcel.id).where(
             MemberParcel.parcel_id == parcel_id, current_or_upcoming_tenant_filter(),

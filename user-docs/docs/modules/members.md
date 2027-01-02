@@ -321,6 +321,10 @@ Lists the parcels assigned to the member.
 
 <!-- TODO(verify): this table lists every assignment of the member, including ended tenancies, and has no "until" column -- confirm whether former parcels are meant to appear here. Also, a communal parcel would show as "deleted" here because the badge only knows active/terminated. -->
 
+Below the table you see the
+[special agreements](parcels.md#special-agreements) that apply to the
+member's parcels. You change them on the parcel page.
+
 To give the member a parcel (needs write permission):
 
 | Field / button | What it does |

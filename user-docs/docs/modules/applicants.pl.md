@@ -333,6 +333,8 @@ Potem trafiasz na stronę działki.
     otrzymywać informacje e-mailem** jest zaznaczone, jak u każdego
     nowego członka; odznacz, jeśli chce tylko papieru.
 
+Pod podglądem, na karcie **Ustalenia indywidualne z nowymi dzierżawcami**, można wpisać, co dotyczy tylko nich. Zob. [ustalenia indywidualne](parcels.md#special-agreements).
+
 ## Zgłoszenia z Twojej strony internetowej {#applications-from-your-website}
 
 Większość zgłoszeń przychodzi przez formularz na stronie internetowej

@@ -293,6 +293,28 @@ class ParcelOut(ParcelBase):
     updated_at: datetime
 
 
+class ParcelAgreementIn(BaseModel):
+    """A special agreement with the parcel's leaseholders (ADR 0164)."""
+    text: str = Field(..., max_length=2000)
+    valid_from: Optional[date] = None  # default: today
+    ended_on: Optional[date] = None
+
+
+class ParcelAgreementUpdate(BaseModel):
+    text: Optional[str] = Field(None, max_length=2000)
+    valid_from: Optional[date] = None
+    ended_on: Optional[date] = None
+
+
+class ParcelAgreementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    parcel_id: str
+    text: str
+    valid_from: date
+    ended_on: Optional[date] = None
+
+
 class ParcelDetailOut(ParcelOut):
     members: List[ParcelAssignmentBrief] = []
 

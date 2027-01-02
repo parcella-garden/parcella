@@ -16,6 +16,8 @@ import urllib.parse
 from datetime import date
 from typing import List, Optional
 
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Request, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +34,7 @@ from app.templating import templates
 from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
 from app.routers.signatures import lease_panel, signature_panel
+from app.services.parcel_agreements import agreements_for, save_agreement
 from app.services.signatures import takeover_preview as signature_takeover
 from app.services import custom_fields as cf
 from app.services.errors import ServiceError
@@ -336,9 +339,13 @@ async def _handover_context(
         "parcel_id": parcel_id, "handover_date": handover_date, "co_applicant_ids": co_applicant_ids,
         "can_manage_folders": can_manage_folders, "new_folder_path": new_folder_path, "picker": picker,
         "plan": plan, "error": error,
+        "agreement_error": key if (key := request.query_params.get("agreement_error") or "").startswith(
+            "parcels.agreements.errors.") else None,
         # The lease for this handover (issue #282 part 3): sent before the
         # handover to the applicant + co-applicants and the board.
-        "lease": await lease_panel(request, db, parcel_id) if plan else None,
+        "lease": await lease_panel(request, db, parcel_id, plan.handover_date) if plan else None,
+        # ADR 0164: those starting on the handover date or later are the new leaseholders'.
+        "open_agreements": [a for a in await agreements_for(db, [parcel_id]) if not a.is_former] if plan else [],
         # Values from signed documents that go into the new members (ADR 0149).
         "takeover": {
             t.applicant.id: await signature_takeover(db, t.applicant.id) for t in (plan.incoming if plan else [])
@@ -391,3 +398,26 @@ async def applicant_assign_parcel(applicant_id: str, request: Request, db: Async
         )
     await hand_over_parcel(db, plan, acting_user=user)
     return RedirectResponse(url=f"/parcels/{parcel_id}", status_code=303)
+
+
+@router.post("/{applicant_id}/assign-parcel/agreement")
+async def applicant_assign_parcel_agreement(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """From the preview: a special agreement with the new leaseholders, kept
+    on the parcel from the handover date on (ADR 0164)."""
+    user = await _handover_permission(request, db)
+    await _get_or_404(db, applicant_id)
+    form = await request.form()
+    parcel_id = str(form.get("parcel_id") or "")
+    handover_date = _parse_handover_date(form.get("handover_date"))
+    co_applicant_ids = [str(i) for i in form.getlist("co_applicant_ids")]
+    query = [("parcel_id", parcel_id), ("handover_date", handover_date.isoformat()),
+             ("new_folder_path", str(form.get("new_folder_path") or "")), *(("co_applicant_ids", i) for i in co_applicant_ids)]
+    try:
+        await plan_handover(db, parcel_id=parcel_id, applicant_ids=[applicant_id, *co_applicant_ids],
+                            handover_date=handover_date)
+        await save_agreement(db, parcel_id, text=str(form.get("text") or ""), valid_from=handover_date, user_id=user.id)
+        await db.commit()
+    except ServiceError as e:
+        await db.rollback()
+        query.append(("agreement_error", e.key))
+    return RedirectResponse(f"/applicants/{applicant_id}/assign-parcel?{urlencode(query)}#agreements", status_code=303)

@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Parcel not found",
       "assignment_not_found": "Assignment not found"
+    },
+    "agreements": {
+      "title": "Special agreements",
+      "intro": "They apply to all leaseholders of this plot together and end when the leaseholders change.",
+      "none": "No special agreements.",
+      "text": "Agreement",
+      "valid_from": "Applies from",
+      "ended_on": "Ended on",
+      "ended_on_help": "Leave empty as long as it applies.",
+      "add": "Add agreement",
+      "edit": "Edit",
+      "from": "from {date}",
+      "until": "until {date}",
+      "former": "Former agreements",
+      "handover_title": "Special agreements with the new leaseholders",
+      "handover_help": "They apply from the handover date. Agreements with the previous leaseholders end then.",
+      "errors": {
+        "text_missing": "Enter the text of the agreement.",
+        "too_long": "The agreement is too long (2,000 characters at most).",
+        "ended_before_start": "The end can't be before the start.",
+        "not_found": "This agreement doesn't exist."
+      },
+      "handover_ending": "These end on the handover date. If one is meant for the new leaseholders, correct its start on the parcel page:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Number the board's places without gaps, each with its own signature: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "The form prints the plot's area, but the plot has none. Enter it on the plot's page.",
       "no_lease_start": "The form prints the start of the lease, but the leaseholders' \"Since\" dates on the plot's page are missing or differ.",
-      "plot_in_personal": "plot_number, plot_area and lease_start belong in leases only."
+      "plot_in_personal": "plot_number, plot_area, lease_start and agreements belong in leases only.",
+      "agreements_too_long": "The special agreements don't fit into the space in the contract (about eight lines). Shorten them, or put them in an annex."
     },
     "admin": {
       "edit_title": "Document: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "No lease from a Markdown file uploaded yet (Integrations → Signatures).",
       "board": "Board",
       "plot": "Plot {plot}",
-      "applicant": "An applicant"
+      "applicant": "An applicant",
+      "no_agreements": "None.",
+      "agreements_unprinted": "These forms don't print the special agreements: {names}"
     }
   },
   "inspections": {

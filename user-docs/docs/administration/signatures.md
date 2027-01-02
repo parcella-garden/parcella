@@ -217,6 +217,7 @@ can't change it:
 | `{{plot_number}}` | the plot's number |
 | `{{plot_area}}` | the plot's area, just the number: write `{{plot_area}} m²` |
 | `{{lease_start}}` | the start of the lease: the handover date, or for an existing tenancy the leaseholders' **Since** date on the plot's page |
+| `{{agreements}}` | the special agreements for this one lease (see [Special agreements](#special-agreements)) |
 
 If the form prints the area or the start and Parcella doesn't have it, the
 lease isn't sent and Parcella says why. That includes leaseholders whose
@@ -244,6 +245,23 @@ All leaseholders sign at the same time; the board only gets the email once
 all of them have signed. What each leaseholder fills in goes into **their
 own** member record (for applicants: at Assign a parcel), and the signed
 contract is filed once, in the plot's folder for the new tenants.
+
+### Special agreements
+
+Something only applies to this one lease, for example a tree that may stay or
+a deposit? Enter it on the plot's page in the card **Special agreements** (see
+[Parcels](../modules/parcels.md#special-agreements)), for a handover in the
+preview of **Assign a parcel**. Then send the lease:
+
+- `{{agreements}}` prints what applies when the lease starts, so everyone
+  reads it before signing. An agreement with an end date gets that date added.
+- Without agreements, the contract says "None."
+- There is room for about eight lines. If the agreements don't fit, Parcella
+  doesn't send the lease and says so: shorten them, or put them in an annex.
+- If the form doesn't contain `{{agreements}}` but the plot has agreements,
+  the card **Lease** warns you.
+
+In the form, put the placeholder on a line of its own.
 
 ## Sending a document
 

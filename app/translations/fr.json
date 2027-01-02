@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Parcelle introuvable",
       "assignment_not_found": "Affectation introuvable"
+    },
+    "agreements": {
+      "title": "Accords particuliers",
+      "intro": "Ils valent pour tous les locataires de cette parcelle ensemble et prennent fin quand les locataires changent.",
+      "none": "Aucun accord particulier.",
+      "text": "Accord",
+      "valid_from": "Valable à partir du",
+      "ended_on": "Terminé le",
+      "ended_on_help": "Laissez vide tant qu'il s'applique.",
+      "add": "Ajouter un accord",
+      "edit": "Modifier",
+      "from": "à partir du {date}",
+      "until": "jusqu'au {date}",
+      "former": "Anciens accords",
+      "handover_title": "Accords particuliers avec les nouveaux locataires",
+      "handover_help": "Ils valent à partir de la date de remise. Les accords avec les anciens locataires prennent alors fin.",
+      "errors": {
+        "text_missing": "Saisissez le texte de l'accord.",
+        "too_long": "L'accord est trop long (2 000 caractères au maximum).",
+        "ended_before_start": "La fin ne peut pas précéder le début.",
+        "not_found": "Cet accord n'existe pas."
+      },
+      "handover_ending": "Ceux-ci prennent fin à la date de remise. Si l'un d'eux concerne les nouveaux locataires, corrigez son début sur la page de la parcelle :"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Numérotez les places du bureau sans interruption, chacune avec sa propre signature : board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Le formulaire imprime la superficie de la parcelle, mais elle n'est pas renseignée. Saisissez-la sur la page de la parcelle.",
       "no_lease_start": "Le formulaire imprime le début du bail, mais les dates « Depuis » des locataires sur la page de la parcelle manquent ou diffèrent.",
-      "plot_in_personal": "plot_number, plot_area et lease_start ne vont que dans les baux."
+      "plot_in_personal": "plot_number, plot_area, lease_start et agreements ne vont que dans les baux.",
+      "agreements_too_long": "Les accords particuliers ne tiennent pas dans l'espace prévu dans le contrat (environ huit lignes). Raccourcissez-les ou mettez-les en annexe."
     },
     "admin": {
       "edit_title": "Document : {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Aucun bail issu d'un fichier Markdown n'a encore été téléversé (Intégrations → Signatures).",
       "board": "Bureau",
       "plot": "Parcelle {plot}",
-      "applicant": "Un candidat"
+      "applicant": "Un candidat",
+      "no_agreements": "Aucun.",
+      "agreements_unprinted": "Ces formulaires n'impriment pas les accords particuliers : {names}"
     }
   },
   "inspections": {

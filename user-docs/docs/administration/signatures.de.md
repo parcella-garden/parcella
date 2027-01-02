@@ -230,6 +230,7 @@ Die Unterzeichnenden können sie nicht ändern:
 | `{{plot_number}}` | die Parzellennummer |
 | `{{plot_area}}` | die Fläche der Parzelle, nur die Zahl: schreib `{{plot_area}} m²` |
 | `{{lease_start}}` | den Pachtbeginn: das Übergabedatum oder bei einer bestehenden Pacht das **Seit**-Datum der Pächter auf der Seite der Parzelle |
+| `{{agreements}}` | die individuellen Vereinbarungen für diesen einen Vertrag (siehe [Individuelle Vereinbarungen](#special-agreements)) |
 
 Druckt das Formular die Fläche oder den Pachtbeginn und Parcella hat den Wert
 nicht, wird der Vertrag nicht gesendet und Parcella sagt, warum. Das gilt auch,
@@ -260,6 +261,25 @@ erst, wenn alle unterschrieben haben. Was jeder Pächter einträgt, geht in
 **seinen eigenen** Mitgliedsdatensatz (bei Bewerbern: bei Parzelle zuweisen),
 und der unterschriebene Vertrag wird einmal abgelegt, im Ordner der Parzelle
 für die neuen Pächter.
+
+### Individuelle Vereinbarungen {#special-agreements}
+
+Etwas gilt nur für diesen einen Pachtvertrag, zum Beispiel ein Baum, der
+bleiben darf, oder eine Kaution? Trag es auf der Seite der Parzelle in der
+Karte **Individuelle Vereinbarungen** ein (siehe
+[Parzellen](../modules/parcels.md#special-agreements)), bei einer Übergabe in
+der Vorschau von **Parzelle zuweisen**. Danach sendest du den Pachtvertrag:
+
+- `{{agreements}}` druckt, was zu Beginn der Pacht gilt, alle lesen es also
+  vor dem Unterschreiben. Hat eine Vereinbarung ein Enddatum, steht es dabei.
+- Ohne Vereinbarungen steht im Vertrag „Keine.“
+- Platz ist für etwa acht Zeilen. Passen die Vereinbarungen nicht, sendet
+  Parcella den Vertrag nicht und sagt es dir: Kürze sie oder leg sie in eine
+  Anlage.
+- Fehlt `{{agreements}}` im Formular, obwohl die Parzelle Vereinbarungen hat,
+  warnt dich die Karte **Pachtvertrag**.
+
+Im Formular gehört der Platzhalter in eine eigene Zeile.
 
 ## Ein Dokument senden {#sending-a-document}
 

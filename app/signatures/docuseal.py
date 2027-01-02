@@ -140,6 +140,8 @@ class DocuSealProvider(SignatureProvider):
         if f.get("label"):
             # Without a size DocuSeal shrinks text that is a little higher than its box.
             return {"font_size": LABEL_FONT_SIZE, **({"font_type": "bold"} if f.get("bold") else {})}
+        if f.get("multiline"):
+            return {"font_size": LABEL_FONT_SIZE, "valign": "top"}
         return {}
 
     async def configure_template(self, template_id: str, roles: List[tuple], fields: List[dict]) -> None:

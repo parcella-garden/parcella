@@ -347,6 +347,12 @@ contacts. Vous les ajoutez et les retirez sur la page du membre. Quand un
 locataire part, ses personnes de contact disparaissent aussi de la
 parcelle.
 
+### Accords particuliers {#special-agreements}
+
+Ce qui a été convenu avec les locataires de cette parcelle seulement, par exemple qu'un arbre peut rester. Un accord vaut pour tous les locataires ensemble et figure aussi sur la page de chacun d'eux. **Ajouter un accord** enregistre une nouvelle entrée, **Modifier** permet de corriger le texte et la date ou de mettre fin à l'accord (**Terminé le**). Les accords ne sont jamais supprimés : ceux qui sont terminés restent sous **Anciens accords**.
+
+Quand le dernier locataire part ou que la parcelle est remise, les accords prennent fin d'eux-mêmes ; les locataires suivants ne les reprennent donc pas. Les accords avec les nouveaux locataires se saisissent dans l'aperçu de [l'attribution d'une parcelle](applicants.md#step-2-check-the-preview).
+
 ### Anciens locataires {#former-tenants}
 
 Affiché seulement si la parcelle a eu des locataires auparavant. Liste

@@ -320,6 +320,19 @@
                     </table>
                 </div>
             </div>
+            {% if agreements %}
+            <div class="card-body border-top" id="agreements">
+                <div class="fw-semibold small mb-1">{{ t('parcels.agreements.title') }}</div>
+                <ul class="mb-0 small">
+                    {% for a in agreements %}
+                    {% set z = member.parcel_assignments|selectattr('parcel_id', 'equalto', a.parcel_id)|first %}
+                    <li><a href="/parcels/{{ a.parcel_id }}#agreements">{{ z.parcel.plot_number }}</a>:
+                        <span style="white-space: pre-line;">{{ a.text }}</span>
+                        <span class="text-muted">({{ t('parcels.agreements.from', date=a.valid_from.strftime('%d.%m.%Y')) }}{% if a.ended_on %}, {{ t('parcels.agreements.until', date=a.ended_on.strftime('%d.%m.%Y')) }}{% endif %})</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
             {% if has_perm(request, 'members_parcels', 'write') %}
             <div class="card-footer">
                 <form method="post" action="/parcels/PLACEHOLDER/member/assign"

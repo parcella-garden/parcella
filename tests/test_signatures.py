@@ -9,15 +9,17 @@ import hashlib
 import hmac
 import json
 import time
-from datetime import date
+from datetime import date, timedelta
+from html import unescape
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
 from app.database import AsyncSessionLocal
 from app.models import (
+    ParcelAgreement,
     Applicant, ClubSetting, Member, MemberEmail, MemberParcel, Parcel, ParcelStatus, SignatureAudience,
     SignatureDocument, SignatureRequest, SignatureRequestStatus as S,
 )
@@ -1078,12 +1080,63 @@ async def test_lease_start_is_the_handover_date(client, admin_user, fake_docusea
     assert _plot_fields(fake_docuseal) == {"plot_number": "7", "plot_area": "300", "lease_start": "01.05.2030"}
 
 
+async def test_signature_stays_on_the_page_of_its_name():
+    """Issue #568: a table row was split between two pages."""
+    table = "\n\n| Name | Vorstand |\n|---|---|\n| {{board_name}} | {{board_signature}} |\n"
+    for lines in range(25, 40):
+        layout = M.render_template("L", "Zeile\n\n" * lines + table, _footer(), None, "en", slots=1).layout
+        assert len({f["page"] for f in layout}) == 1, lines
+
+
+async def test_lease_prints_the_plots_agreements(client, admin_user, fake_docuseal):
+    """Issue #568: they live on the plot; a lease only prints them."""
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client)
+    parcel_id, _ = await _plot_with_tenants(2)
+    url = f"/signatures/parcels/{parcel_id}/lease"
+
+    async def agree(text, **dates):
+        async with AsyncSessionLocal() as db:
+            await db.execute(delete(ParcelAgreement))
+            db.add(ParcelAgreement(parcel_id=parcel_id, text=text, **{"valid_from": date.today(), **dates}))
+            await db.commit()
+
+    await agree("x")
+    assert "don't print the special agreements" in unescape((await client.get(f"/parcels/{parcel_id}")).text)
+    async with AsyncSessionLocal() as db:
+        document = await db.get(SignatureDocument, document_id)
+        document.layout = [*document.layout, *(
+            f for f in M.render_template("L", "- {{agreements}}", _footer(), None, "en").layout)]
+        await db.commit()
+    assert "don't print the special agreements" not in unescape((await client.get(f"/parcels/{parcel_id}")).text)
+    for too_long in ("\n".join(["Zeile"] * 9), "Der Kirschbaum darf bleiben. " * 40, "x" * 200):
+        await agree(too_long)
+        refused = await client.post(url, data={"document_id": document_id})
+        assert "signatures.errors.agreements_too_long" in refused.headers["location"]
+    assert not await _requests() and not any("clone" in x for x in fake_docuseal)
+
+    await agree("Der <b>Kirschbaum</b> darf bleiben.\n\nKaution:\t 200 € ")
+    assert "signature_sent=1" in (await client.post(url, data={"document_id": document_id})).headers["location"]
+    (field,) = [f for f in fake_docuseal[-2]["fields"] if f["name"] == "agreements"]
+    assert field["readonly"] and field["multiline"]
+    assert field["default_value"] == "Der <b>Kirschbaum</b> darf bleiben.\n\nKaution: 200 €"
+
+    end = date.today() + timedelta(days=90)
+    await agree("Bis zum Frühjahr.", ended_on=end)
+    await client.post(url, data={"document_id": document_id})
+    assert _plot_fields(fake_docuseal)["agreements"] == f"Bis zum Frühjahr. (– {end:%d.%m.%Y})"
+    await agree("Vorbei.", valid_from=date.today() - timedelta(days=9), ended_on=date.today())
+    await client.post(url, data={"document_id": document_id})
+    assert _plot_fields(fake_docuseal)["agreements"] == "None."
+
+
 async def test_plot_placeholders_are_reported_in_a_personal_form(client, admin_user, fake_docuseal):
     await _enable()
     await web_login(client)
     document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n{{lease_start}}\n"))
     page = await client.get(f"/admin/signatures/documents/{document_id}")
-    assert "plot_number, plot_area and lease_start belong in leases only." in page.text
+    assert "plot_number, plot_area, lease_start and agreements belong in leases only." in page.text
 
 
 async def test_lease_refuses_more_leaseholders_than_slots(client, admin_user, fake_docuseal):
@@ -1417,14 +1470,16 @@ async def test_docuseal_requires_checkboxes_and_what_it_is_told_to(monkeypatch):
         {"name": "confirm", "type": "checkbox", **spot}, {"name": "signature", "type": "signature", **spot},
         {"name": "phone", "type": "text", "required": True, **spot}, {"name": "city", "type": "text", **spot},
         {"name": "date", "type": "date", **spot},
+        {"name": "agreements", "type": "text", "multiline": True, "readonly": True, "required": False, **spot},
         {"name": "label 1.1", "type": "text", "label": True, "bold": True, "readonly": True, "required": False, **spot},
         {"name": "label 1.2", "type": "text", "label": True, "bold": False, "readonly": True, "required": False, **spot}])
     await provider.aclose()
     assert {f["name"]: f["required"] for f in sent["template"]["fields"]} == {
         "confirm": True, "signature": True, "phone": True, "city": False, "date": False,
-        "label 1.1": False, "label 1.2": False}
+        "label 1.1": False, "label 1.2": False, "agreements": False}
     assert {f["name"]: f["preferences"] for f in sent["template"]["fields"] if "preferences" in f} == {
-        "date": {"format": "DD.MM.YYYY"}, "label 1.1": {"font_size": 11, "font_type": "bold"}, "label 1.2": {"font_size": 11}}
+        "date": {"format": "DD.MM.YYYY"}, "agreements": {"font_size": 11, "valign": "top"},
+        "label 1.1": {"font_size": 11, "font_type": "bold"}, "label 1.2": {"font_size": 11}}
 
 
 async def test_lease_needs_phone_confirmation_and_an_address_per_person(client, admin_user, fake_docuseal):

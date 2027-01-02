@@ -1013,6 +1013,29 @@
     "errors": {
       "parcel_not_found": "Zahrádka nenalezena",
       "assignment_not_found": "Přiřazení nenalezeno"
+    },
+    "agreements": {
+      "title": "Zvláštní ujednání",
+      "intro": "Platí pro všechny nájemce této parcely společně a končí, když se nájemci změní.",
+      "none": "Žádná zvláštní ujednání.",
+      "text": "Ujednání",
+      "valid_from": "Platí od",
+      "ended_on": "Ukončeno dne",
+      "ended_on_help": "Nechte prázdné, dokud platí.",
+      "add": "Přidat ujednání",
+      "edit": "Upravit",
+      "from": "od {date}",
+      "until": "do {date}",
+      "former": "Dřívější ujednání",
+      "handover_title": "Zvláštní ujednání s novými nájemci",
+      "handover_help": "Platí od data předání. Ujednání s dosavadními nájemci tím končí.",
+      "errors": {
+        "text_missing": "Zadejte text ujednání.",
+        "too_long": "Ujednání je příliš dlouhé (nejvýše 2000 znaků).",
+        "ended_before_start": "Konec nemůže být před začátkem.",
+        "not_found": "Toto ujednání neexistuje."
+      },
+      "handover_ending": "Tato končí dnem předání. Pokud je některé určeno novým nájemcům, opravte jeho začátek na stránce parcely:"
     }
   },
   "parcels_assignment_form": {
@@ -4397,7 +4420,8 @@
       "board_places": "Očíslujte místa výboru bez mezer, každé s vlastním podpisem: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formulář tiskne rozlohu parcely, ale u parcely žádná není. Zadejte ji na stránce parcely.",
       "no_lease_start": "Formulář tiskne začátek nájmu, ale data „Od“ nájemců na stránce parcely chybí nebo se liší.",
-      "plot_in_personal": "plot_number, plot_area a lease_start patří jen do nájemních smluv."
+      "plot_in_personal": "plot_number, plot_area, lease_start a agreements patří jen do nájemních smluv.",
+      "agreements_too_long": "Zvláštní ujednání se nevejdou do místa ve smlouvě (asi osm řádků). Zkraťte je, nebo je dejte do přílohy."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
@@ -4505,7 +4529,9 @@
       "no_documents": "Zatím nebyla nahrána žádná nájemní smlouva ze souboru Markdown (Integrace → Podpisy).",
       "board": "Výbor",
       "plot": "Parcela {plot}",
-      "applicant": "Uchazeč"
+      "applicant": "Uchazeč",
+      "no_agreements": "Žádná.",
+      "agreements_unprinted": "Tyto formuláře zvláštní ujednání netisknou: {names}"
     }
   },
   "inspections": {

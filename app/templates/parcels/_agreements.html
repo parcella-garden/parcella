@@ -1,0 +1,54 @@
+{#- Special agreements with the leaseholders (issue #568, ADR 0164). Expects
+    `agreements` and `parcel`; `agreement_error` is a translation key. -#}
+{% set can_write = has_perm(request, 'members_parcels', 'write') %}
+{% macro entry_form(a=None) %}
+<form method="post" action="/parcels/{{ parcel.id }}/agreements{{ '/' ~ a.id if a else '' }}" class="row g-2 mt-1">
+    {{ csrf_field() }}
+    {% set key = a.id if a else 'new' %}
+    <div class="col-12">
+        <label class="form-label mb-1" for="agreement-text-{{ key }}">{{ t('parcels.agreements.text') }}</label>
+        <textarea name="text" id="agreement-text-{{ key }}" class="form-control form-control-sm" rows="3" maxlength="2000" required>{{ a.text if a else '' }}</textarea>
+    </div>
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="agreement-from-{{ key }}">{{ t('parcels.agreements.valid_from') }}</label>
+        <input type="date" name="valid_from" id="agreement-from-{{ key }}" class="form-control form-control-sm" required
+               value="{{ (a.valid_from if a else today).isoformat() }}"{% if a %} oninput="this.form.ended_on.min = this.value"{% endif %}>
+    </div>
+    {% if a %}
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="agreement-end-{{ key }}">{{ t('parcels.agreements.ended_on') }}</label>
+        <input type="date" name="ended_on" id="agreement-end-{{ key }}" class="form-control form-control-sm"
+               min="{{ a.valid_from.isoformat() }}" value="{{ a.ended_on.isoformat() if a.ended_on else '' }}">
+        <div class="form-text">{{ t('parcels.agreements.ended_on_help') }}</div>
+    </div>
+    {% endif %}
+    <div class="col-12">
+        <button type="submit" class="btn btn-sm btn-primary">{{ t('common.save') if a else t('parcels.agreements.add') }}</button>
+    </div>
+</form>
+{% endmacro %}
+{% macro entry(a) %}
+<li class="list-group-item">
+    <div style="white-space: pre-line;">{{ a.text }}</div>
+    <div class="text-muted small">{{ t('parcels.agreements.from', date=a.valid_from.strftime('%d.%m.%Y')) }}{% if a.ended_on %} · {{ t('parcels.agreements.until', date=a.ended_on.strftime('%d.%m.%Y')) }}{% endif %}</div>
+    {% if can_write %}
+    <details class="small"><summary>{{ t('parcels.agreements.edit') }}</summary>{{ entry_form(a) }}</details>
+    {% endif %}
+</li>
+{% endmacro %}
+<div class="card" id="agreements">
+    <div class="card-header"><i class="bi bi-pencil-square me-2"></i>{{ t('parcels.agreements.title') }}</div>
+    {% if agreement_error %}<div class="alert alert-danger m-3 mb-0 py-2">{{ t(agreement_error) }}</div>{% endif %}
+    <div class="card-body pb-2 text-muted small">{{ t('parcels.agreements.intro') }}</div>
+    <ul class="list-group list-group-flush">
+        {% for a in agreements|rejectattr('is_former') %}{{ entry(a) }}{% else %}
+        <li class="list-group-item text-muted">{{ t('parcels.agreements.none') }}</li>{% endfor %}
+    </ul>
+    {% set former = agreements|selectattr('is_former')|list %}
+    {% if former %}
+    <details class="card-body border-top py-2"><summary class="text-muted small">{{ t('parcels.agreements.former') }} ({{ former|length }})</summary>
+        <ul class="list-group list-group-flush">{% for a in former %}{{ entry(a) }}{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {% if can_write %}<div class="card-footer">{{ entry_form() }}</div>{% endif %}
+</div>

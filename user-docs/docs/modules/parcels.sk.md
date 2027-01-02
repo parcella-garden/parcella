@@ -322,6 +322,12 @@ externých kontaktov a smiete čítať kontakty. Pridávate a odoberáte ich na
 stránke člena. Keď nájomca odíde, zmiznú z parcely aj jeho kontaktné
 osoby.
 
+### Osobitné dojednania {#special-agreements}
+
+Čo bolo dohodnuté len s nájomcami tejto parcely, napríklad že strom môže zostať. Dojednanie platí pre všetkých nájomcov spoločne a vidno ho aj na stránke každého z nich. **Pridať dojednanie** uloží nový záznam, **Upraviť** umožní opraviť text a dátum alebo dojednanie ukončiť (**Ukončené dňa**). Dojednania sa nikdy nemažú: ukončené zostávajú pod **Skoršie dojednania**.
+
+Keď odíde posledný nájomca alebo sa parcela odovzdá, dojednania sa skončia samy, takže ich ďalší nájomcovia neprevezmú. Dojednania s novými nájomcami sa zadávajú v náhľade [pridelenia parcely](applicants.md#step-2-check-the-preview).
+
 ### Bývalí nájomcovia {#former-tenants}
 
 Zobrazí sa len vtedy, ak parcela mala predtým nájomcov. Uvádza každý

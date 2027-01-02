@@ -32,6 +32,7 @@ from app.models import Member, MemberPhone, MemberEmail, MemberParcel, MemberTag
 from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
 from app.routers.signatures import signature_panel
+from app.services.parcel_agreements import agreements_for
 from app.services.errors import ServiceError
 from app.services import custom_fields as cf
 from app.models import CustomFieldTarget
@@ -409,10 +410,15 @@ async def member_detail(
             "contact_person_tag": await contact_person_tag(db),
         }
 
+    tenancies = [a for a in member.parcel_assignments if not a.is_former]
+    agreements = [a for a in await agreements_for(db, [t.parcel_id for t in tenancies])
+                  if not a.is_former and any(a.concerns(t) for t in tenancies)]
+
     return templates.TemplateResponse(
         request, "members/detail.html",
         {
             **contacts_ctx,
+            "agreements": agreements,
             "request": request,
             "user": user,
             "member": member,

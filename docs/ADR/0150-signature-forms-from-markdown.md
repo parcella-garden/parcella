@@ -48,6 +48,8 @@ and fields (type, position as page fractions, default, read-only) via
   by only some, and would have to be changed and terminated in step. What a
   contract per person was meant to ensure is done inside the one lease: own
   email address, required phone, a confirmation to tick.
+- **Special agreements** (issue #568): kept on the parcel, not here; a lease
+  only prints them, see [ADR 0164](./0164-special-agreements-belong-to-the-parcel.md).
 
 Rejected: forms as notes in a top folder of the notes folder (the first
 version, replaced 2026-12-01). It tied the forms to the notes module and

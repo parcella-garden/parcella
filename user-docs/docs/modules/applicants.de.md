@@ -305,6 +305,14 @@ was passieren wird:
   und welcher übernimmt. Kannst du Ordner nicht selbst verwalten, sagt ein
   Hinweis, dass jemand mit vollem Zugriff den neuen Ordner später setzt.
 
+Unter der Vorschau kannst du in der Karte **Individuelle Vereinbarungen mit
+den neuen Pächtern** eintragen, was nur für sie gilt. Es steht dann bei der
+Parzelle und gilt ab dem Übergabedatum; Vereinbarungen mit den bisherigen
+Pächtern enden dann, die Karte zählt sie auf. Verschiebst du die Übergabe
+danach auf später, korrigiere auf der Parzellenseite auch den Beginn der schon
+eingetragenen Vereinbarungen. Siehe
+[Individuelle Vereinbarungen](parcels.md#special-agreements).
+
 Stimmt etwas nicht -- die Parzelle ist nicht gekündigt, die Bewerbung eines
 Bewerbers ist schon abgeschlossen oder hat keinen Namen --, erklärt es eine
 Fehlermeldung, und nichts passiert.
