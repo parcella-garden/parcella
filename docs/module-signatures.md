@@ -183,8 +183,9 @@ reports these keys in a PERSONAL form, which has no plot.
 "None." in the club's language). The box is fixed (`HEIGHT`, eight of
 DocuSeal's 15 pt lines); `agreements_fit()` lays the text out in our font and
 `send_lease()` refuses one that doesn't fit. The Lease card warns when a form
-lacks the placeholder while the plot has agreements. Table rows of a lease
-never split between pages (`LEASE_CSS`).
+lacks the placeholder while the plot has agreements. `LEASE_CSS` keeps
+table rows and whole signature tables of a lease on one page, and a heading
+and the paragraph after it with the text that follows.
 
 **Deposit (#570).** `{{deposit}}` prints `lease_deposit()` from
 `app/services/parcel_deposits.py` (ADR 0165) as money in the club's region and

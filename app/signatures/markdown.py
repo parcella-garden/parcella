@@ -79,7 +79,10 @@ EXTRA_CSS = """
 .slot { visibility: hidden; margin-bottom: 0.4cm; page-break-inside: avoid; }
 """
 # Leases only: any change here makes every form that has it "upload needed".
-LEASE_CSS = "tr { page-break-inside: avoid; }"  # a signature stays on the page of its name
+LEASE_CSS = """
+tr, table:has(.ph-signature) { page-break-inside: avoid; }
+h1 + p, h2 + p, h3 + p, h4 + p { page-break-after: avoid; }
+"""  # a signature stays with its name and the others', an introduction with its text
 
 
 @dataclass
