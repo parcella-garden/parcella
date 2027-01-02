@@ -338,6 +338,8 @@ Daarna komt u op de perceelpagina.
 
 Onder het voorbeeld kun je op de kaart **Bijzondere afspraken met de nieuwe huurders** invullen wat alleen voor hen geldt. Zie [bijzondere afspraken](parcels.md#special-agreements).
 
+De kaart **Waarborgsom van de nieuwe huurders** toont het berekende bedrag dat de overdracht vastlegt. Sla een ander bedrag daar vooraf op. Zie [waarborgsom](parcels.md#deposit).
+
 ## Aanmeldingen via uw website {#applications-from-your-website}
 
 De meeste aanmeldingen komen via een formulier op de website van uw

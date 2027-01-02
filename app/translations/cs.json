@@ -305,7 +305,10 @@
         "invoice_number_start": "Další číslo faktury (přepsat)",
         "invoice_number_format": "Formát čísla faktury",
         "bank_account_owner": "Majitel účtu",
-        "board_signing_email": "E-mail výboru (pro podpisy)"
+        "board_signing_email": "E-mail výboru (pro podpisy)",
+        "deposit_per_parcel": "Za parcelu",
+        "deposit_water": "Příplatek za vodu",
+        "deposit_electricity": "Příplatek za elektřinu"
       },
       "modules": {
         "work_hours_name": "Správa pracovních hodin",
@@ -386,7 +389,9 @@
       "depreciation_method_anniversary": "Celé roky od data nákupu",
       "depreciation_method_calendar_full": "Celý rok za rok pořízení",
       "depreciation_method_calendar_half": "Půl roku za rok pořízení",
-      "board_signing_email_help": "Více adres oddělte čárkami: je-li adres víc než míst pro výbor ve formuláři, při odeslání se vybere, kdo podepíše."
+      "board_signing_email_help": "Více adres oddělte čárkami: je-li adres víc než míst pro výbor ve formuláři, při odeslání se vybere, kdo podepíše.",
+      "deposit_header": "Kauce za parcely",
+      "deposit_help": "Kolik noví nájemci platí jako kauci. Parcella připočte příplatky, pokud má parcela měřicí místo pro vodu nebo elektřinu. Změny neovlivní už dohodnuté kauce. Pokud spolek kauci nevybírá, nechte všechna tři pole prázdná."
     },
     "integrations": {
       "title": "Integrace",
@@ -1036,6 +1041,28 @@
         "not_found": "Toto ujednání neexistuje."
       },
       "handover_ending": "Tato končí dnem předání. Pokud je některé určeno novým nájemcům, opravte jeho začátek na stránce parcely:"
+    },
+    "deposit": {
+      "title": "Kauce",
+      "intro": "Jedna kauce pro všechny nájemce této parcely společně. Zůstává podle dohody, i když spolek sazby později změní.",
+      "none": "Zatím není zapsána žádná kauce.",
+      "amount": "Částka",
+      "former": "Dřívější kauce",
+      "ended_on_help": "Nechte prázdné, dokud nájem trvá.",
+      "calculated": "Vypočteno",
+      "handover_title": "Kauce nových nájemců",
+      "handover_help": "Předání zapíše tuto částku. Pokud jste se dohodli na jiné, uložte ji.",
+      "parts": {
+        "deposit_per_parcel": "Parcela",
+        "deposit_water": "Voda",
+        "deposit_electricity": "Elektřina"
+      },
+      "errors": {
+        "amount_invalid": "Zadejte platnou částku.",
+        "ended_before_start": "Konec nemůže být před začátkem.",
+        "exists": "Tato parcela už kauci má. Upravte ji.",
+        "not_found": "Tato kauce neexistuje."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4447,9 @@
       "board_places": "Očíslujte místa výboru bez mezer, každé s vlastním podpisem: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formulář tiskne rozlohu parcely, ale u parcely žádná není. Zadejte ji na stránce parcely.",
       "no_lease_start": "Formulář tiskne začátek nájmu, ale data „Od“ nájemců na stránce parcely chybí nebo se liší.",
-      "plot_in_personal": "plot_number, plot_area, lease_start a agreements patří jen do nájemních smluv.",
-      "agreements_too_long": "Zvláštní ujednání se nevejdou do místa ve smlouvě (asi osm řádků). Zkraťte je, nebo je dejte do přílohy."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit a agreements patří jen do nájemních smluv.",
+      "agreements_too_long": "Zvláštní ujednání se nevejdou do místa ve smlouvě (asi osm řádků). Zkraťte je, nebo je dejte do přílohy.",
+      "no_deposit": "Formulář tiskne kauci, ale žádná není zapsána. Uložte ji na stránce parcely na kartě „Kauce“. Pokud karta chybí, zadejte nejdřív sazby v nastavení spolku."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

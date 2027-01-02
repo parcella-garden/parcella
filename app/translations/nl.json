@@ -305,7 +305,10 @@
         "invoice_number_start": "Volgend factuurnummer (overschrijven)",
         "invoice_number_format": "Factuurnummerformaat",
         "bank_account_owner": "Rekeninghouder",
-        "board_signing_email": "E-mailadres bestuur (voor handtekeningen)"
+        "board_signing_email": "E-mailadres bestuur (voor handtekeningen)",
+        "deposit_per_parcel": "Per perceel",
+        "deposit_water": "Toeslag voor water",
+        "deposit_electricity": "Toeslag voor elektriciteit"
       },
       "modules": {
         "work_hours_name": "Werktijdenbeheer",
@@ -386,7 +389,9 @@
       "depreciation_method_anniversary": "Volle jaren sinds de aankoopdatum",
       "depreciation_method_calendar_full": "Een vol jaar voor het aankoopjaar",
       "depreciation_method_calendar_half": "Een half jaar voor het aankoopjaar",
-      "board_signing_email_help": "Scheid meerdere adressen met komma's: zijn er meer adressen dan bestuursplaatsen in het formulier, dan kiest de verzender wie tekent."
+      "board_signing_email_help": "Scheid meerdere adressen met komma's: zijn er meer adressen dan bestuursplaatsen in het formulier, dan kiest de verzender wie tekent.",
+      "deposit_header": "Waarborgsom voor percelen",
+      "deposit_help": "Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen. Laat alle drie de velden leeg als je vereniging geen waarborgsom vraagt."
     },
     "integrations": {
       "title": "Integraties",
@@ -1036,6 +1041,28 @@
         "not_found": "Deze afspraak bestaat niet."
       },
       "handover_ending": "Deze eindigen op de overdrachtsdatum. Is er een voor de nieuwe huurders bedoeld, verbeter dan het begin op de pagina van het perceel:"
+    },
+    "deposit": {
+      "title": "Waarborgsom",
+      "intro": "Eén waarborgsom voor alle huurders van dit perceel samen. Die blijft zoals afgesproken, ook als de vereniging haar tarieven later wijzigt.",
+      "none": "Nog geen waarborgsom vastgelegd.",
+      "amount": "Bedrag",
+      "former": "Vroegere waarborgsommen",
+      "ended_on_help": "Leeg laten zolang de huur loopt.",
+      "calculated": "Berekend",
+      "handover_title": "Waarborgsom van de nieuwe huurders",
+      "handover_help": "De overdracht legt dit bedrag vast. Sla een ander bedrag op als dat is afgesproken.",
+      "parts": {
+        "deposit_per_parcel": "Perceel",
+        "deposit_water": "Water",
+        "deposit_electricity": "Elektriciteit"
+      },
+      "errors": {
+        "amount_invalid": "Vul een geldig bedrag in.",
+        "ended_before_start": "Het einde kan niet voor het begin liggen.",
+        "exists": "Dit perceel heeft al een waarborgsom. Wijzig die in plaats daarvan.",
+        "not_found": "Deze waarborgsom bestaat niet."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4447,9 @@
       "board_places": "Nummer de bestuursplaatsen zonder gaten, elk met een eigen handtekening: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Het formulier drukt de oppervlakte van het perceel af, maar die is niet ingevuld. Vul die in op de pagina van het perceel.",
       "no_lease_start": "Het formulier drukt het begin van de huur af, maar de datums bij \"Sinds\" van de huurders op de pagina van het perceel ontbreken of verschillen.",
-      "plot_in_personal": "plot_number, plot_area, lease_start en agreements horen alleen in huurovereenkomsten.",
-      "agreements_too_long": "De bijzondere afspraken passen niet in de ruimte in de overeenkomst (ongeveer acht regels). Kort ze in of zet ze in een bijlage."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit en agreements horen alleen in huurovereenkomsten.",
+      "agreements_too_long": "De bijzondere afspraken passen niet in de ruimte in de overeenkomst (ongeveer acht regels). Kort ze in of zet ze in een bijlage.",
+      "no_deposit": "Het formulier drukt de waarborgsom af, maar er is er geen vastgelegd. Sla die op de pagina van het perceel op, op de kaart „Waarborgsom”. Ontbreekt de kaart, vul dan eerst de tarieven in bij de verenigingsinstellingen."
     },
     "admin": {
       "edit_title": "Document: {name}",

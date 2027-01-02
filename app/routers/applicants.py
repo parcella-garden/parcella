@@ -35,6 +35,7 @@ from app.models import ProcessSubjectKind
 from app.routers.processes import subject_processes
 from app.routers.signatures import lease_panel, signature_panel
 from app.services.parcel_agreements import agreements_for, save_agreement
+from app.services.parcel_deposits import calculated_deposit, handover_deposit, save_deposit
 from app.services.signatures import takeover_preview as signature_takeover
 from app.services import custom_fields as cf
 from app.services.errors import ServiceError
@@ -339,13 +340,15 @@ async def _handover_context(
         "parcel_id": parcel_id, "handover_date": handover_date, "co_applicant_ids": co_applicant_ids,
         "can_manage_folders": can_manage_folders, "new_folder_path": new_folder_path, "picker": picker,
         "plan": plan, "error": error,
-        "agreement_error": key if (key := request.query_params.get("agreement_error") or "").startswith(
-            "parcels.agreements.errors.") else None,
+        "term_error": key if (key := request.query_params.get("term_error") or "").startswith(
+            ("parcels.agreements.errors.", "parcels.deposit.errors.")) else "",
         # The lease for this handover (issue #282 part 3): sent before the
         # handover to the applicant + co-applicants and the board.
         "lease": await lease_panel(request, db, parcel_id, plan.handover_date) if plan else None,
         # ADR 0164: those starting on the handover date or later are the new leaseholders'.
         "open_agreements": [a for a in await agreements_for(db, [parcel_id]) if not a.is_former] if plan else [],
+        "calculated_deposit": await calculated_deposit(db, parcel_id) if plan else None,
+        "new_deposit": await handover_deposit(db, parcel_id, plan.handover_date) if plan else None,
         # Values from signed documents that go into the new members (ADR 0149).
         "takeover": {
             t.applicant.id: await signature_takeover(db, t.applicant.id) for t in (plan.incoming if plan else [])
@@ -400,10 +403,9 @@ async def applicant_assign_parcel(applicant_id: str, request: Request, db: Async
     return RedirectResponse(url=f"/parcels/{parcel_id}", status_code=303)
 
 
-@router.post("/{applicant_id}/assign-parcel/agreement")
-async def applicant_assign_parcel_agreement(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
-    """From the preview: a special agreement with the new leaseholders, kept
-    on the parcel from the handover date on (ADR 0164)."""
+async def _save_for_new_leaseholders(applicant_id: str, request: Request, db: AsyncSession, anchor: str) -> RedirectResponse:
+    """From the preview: something agreed with the new leaseholders, kept on
+    the parcel from the handover date on (ADR 0164, 0165)."""
     user = await _handover_permission(request, db)
     await _get_or_404(db, applicant_id)
     form = await request.form()
@@ -415,9 +417,23 @@ async def applicant_assign_parcel_agreement(applicant_id: str, request: Request,
     try:
         await plan_handover(db, parcel_id=parcel_id, applicant_ids=[applicant_id, *co_applicant_ids],
                             handover_date=handover_date)
-        await save_agreement(db, parcel_id, text=str(form.get("text") or ""), valid_from=handover_date, user_id=user.id)
+        if anchor == "deposit":
+            await save_deposit(db, parcel_id, amount=form.get("amount"), valid_from=handover_date, user_id=user.id,
+                               deposit=await handover_deposit(db, parcel_id, handover_date), handover=True)
+        else:
+            await save_agreement(db, parcel_id, text=str(form.get("text") or ""), valid_from=handover_date, user_id=user.id)
         await db.commit()
     except ServiceError as e:
         await db.rollback()
-        query.append(("agreement_error", e.key))
-    return RedirectResponse(f"/applicants/{applicant_id}/assign-parcel?{urlencode(query)}#agreements", status_code=303)
+        query.append(("term_error", e.key))
+    return RedirectResponse(f"/applicants/{applicant_id}/assign-parcel?{urlencode(query)}#{anchor}", status_code=303)
+
+
+@router.post("/{applicant_id}/assign-parcel/agreement")
+async def applicant_assign_parcel_agreement(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    return await _save_for_new_leaseholders(applicant_id, request, db, "agreements")
+
+
+@router.post("/{applicant_id}/assign-parcel/deposit")
+async def applicant_assign_parcel_deposit(applicant_id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    return await _save_for_new_leaseholders(applicant_id, request, db, "deposit")

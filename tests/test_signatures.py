@@ -1131,12 +1131,29 @@ async def test_lease_prints_the_plots_agreements(client, admin_user, fake_docuse
     assert _plot_fields(fake_docuseal)["agreements"] == "None."
 
 
+async def test_lease_prints_the_agreed_deposit(client, admin_user, fake_docuseal):
+    """Issue #570: for an existing tenancy only the recorded amount, never a calculated guess."""
+    await _enable()
+    await web_login(client)
+    document_id = await _lease_document(client, note=LEASE_NOTE + "\nKaution: {{deposit}}\n")
+    parcel_id, _ = await _plot_with_tenants(2)
+    url = f"/signatures/parcels/{parcel_id}/lease"
+    async with AsyncSessionLocal() as db:
+        db.add(ClubSetting(key="deposit_per_parcel", value="200.00"))
+        await db.commit()
+    assert "signatures.errors.no_deposit" in (await client.post(url, data={"document_id": document_id})).headers["location"]
+    assert not await _requests()
+    await client.post(f"/parcels/{parcel_id}/deposits", data={"amount": "1250"})
+    assert "signature_sent=1" in (await client.post(url, data={"document_id": document_id})).headers["location"]
+    assert _plot_fields(fake_docuseal)["deposit"] == "1.250,00\xa0€"
+
+
 async def test_plot_placeholders_are_reported_in_a_personal_form(client, admin_user, fake_docuseal):
     await _enable()
     await web_login(client)
     document_id = await _markdown_document(client, _template_file(CONSENT_MD + "\n{{lease_start}}\n"))
     page = await client.get(f"/admin/signatures/documents/{document_id}")
-    assert "plot_number, plot_area, lease_start and agreements belong in leases only." in page.text
+    assert "plot_number, plot_area, lease_start, deposit and agreements belong in leases only." in page.text
 
 
 async def test_lease_refuses_more_leaseholders_than_slots(client, admin_user, fake_docuseal):

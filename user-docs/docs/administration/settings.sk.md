@@ -150,6 +150,14 @@ zvyčajne vykazujú.
 Tieto čísla sa používajú, keď [vyúčtovanie](../modules/finances/invoice-runs.md)
 rozdeľuje náklady podľa podielu každej parcely na spoločnej ploche.
 
+## Kaucia za parcely {#deposit-for-plots}
+
+Koľko noví nájomcovia platia ako kauciu. Parcella pripočíta príplatky, ak má parcela meracie miesto pre vodu alebo elektrinu. Zmeny neovplyvnia už dohodnuté kaucie. Ak spolok kauciu nevyberá, nechajte všetky tri polia prázdne.
+
+- **Za parcelu**
+- **Príplatok za vodu**
+- **Príplatok za elektrinu**
+
 ## Finančné nastavenia {#finance-settings}
 
 Používa ich modul [Financie](../modules/finances/index.md).

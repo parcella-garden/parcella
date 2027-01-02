@@ -305,7 +305,10 @@
         "invoice_number_start": "Nächste Rechnungsnummer (überschreiben)",
         "invoice_number_format": "Format der Rechnungsnummer",
         "bank_account_owner": "Kontoinhaber",
-        "board_signing_email": "Vorstands-E-Mail (für Unterschriften)"
+        "board_signing_email": "Vorstands-E-Mail (für Unterschriften)",
+        "deposit_per_parcel": "Je Parzelle",
+        "deposit_water": "Zuschlag für Wasser",
+        "deposit_electricity": "Zuschlag für Strom"
       },
       "modules": {
         "work_hours_name": "Pflichtstunden-Verwaltung",
@@ -386,7 +389,9 @@
       "depreciation_method_anniversary": "Volle Jahre seit dem Kaufdatum",
       "depreciation_method_calendar_full": "Ein volles Jahr für das Anschaffungsjahr",
       "depreciation_method_calendar_half": "Ein halbes Jahr für das Anschaffungsjahr",
-      "board_signing_email_help": "Mehrere Adressen mit Komma trennen: Gibt es mehr Adressen, als das Formular Vorstandsplätze hat, wird beim Senden ausgewählt, wer unterschreibt."
+      "board_signing_email_help": "Mehrere Adressen mit Komma trennen: Gibt es mehr Adressen, als das Formular Vorstandsplätze hat, wird beim Senden ausgewählt, wer unterschreibt.",
+      "deposit_header": "Kaution für Parzellen",
+      "deposit_help": "Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus. Lass alle drei Felder leer, wenn dein Verein keine Kaution nimmt."
     },
     "integrations": {
       "title": "Integrationen",
@@ -1036,6 +1041,28 @@
         "not_found": "Diese Vereinbarung gibt es nicht."
       },
       "handover_ending": "Diese enden am Übergabedatum. Ist eine für die neuen Pächter gedacht, korrigiere ihren Beginn auf der Parzellenseite:"
+    },
+    "deposit": {
+      "title": "Kaution",
+      "intro": "Eine Kaution für alle Pächter dieser Parzelle gemeinsam. Sie bleibt wie vereinbart, auch wenn der Verein seine Sätze später ändert.",
+      "none": "Noch keine Kaution eingetragen.",
+      "amount": "Betrag",
+      "former": "Frühere Kautionen",
+      "ended_on_help": "Leer lassen, solange die Pacht läuft.",
+      "calculated": "Berechnet",
+      "handover_title": "Kaution der neuen Pächter",
+      "handover_help": "Die Übergabe trägt diesen Betrag ein. Speichere einen anderen, wenn ihr ihn vereinbart habt.",
+      "parts": {
+        "deposit_per_parcel": "Parzelle",
+        "deposit_water": "Wasser",
+        "deposit_electricity": "Strom"
+      },
+      "errors": {
+        "amount_invalid": "Gib einen gültigen Betrag ein.",
+        "ended_before_start": "Das Ende kann nicht vor dem Beginn liegen.",
+        "exists": "Diese Parzelle hat schon eine Kaution. Ändere stattdessen diese.",
+        "not_found": "Diese Kaution gibt es nicht."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4447,9 @@
       "board_places": "Nummerier die Vorstandsplätze lückenlos, jeden mit eigener Unterschrift: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Das Formular druckt die Fläche der Parzelle, aber bei der Parzelle ist keine eingetragen. Trag sie auf der Seite der Parzelle ein.",
       "no_lease_start": "Das Formular druckt den Pachtbeginn, aber die „Seit“-Daten der Pächter auf der Seite der Parzelle fehlen oder sind verschieden.",
-      "plot_in_personal": "plot_number, plot_area, lease_start und agreements gehören nur in Pachtverträge.",
-      "agreements_too_long": "Die individuellen Vereinbarungen passen nicht in den Platz im Vertrag (etwa acht Zeilen). Kürze sie oder leg sie in eine Anlage."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit und agreements gehören nur in Pachtverträge.",
+      "agreements_too_long": "Die individuellen Vereinbarungen passen nicht in den Platz im Vertrag (etwa acht Zeilen). Kürze sie oder leg sie in eine Anlage.",
+      "no_deposit": "Das Formular druckt die Kaution, aber es ist keine eingetragen. Speichere sie auf der Seite der Parzelle in der Karte „Kaution“. Fehlt die Karte, trag zuerst die Sätze in den Vereinseinstellungen ein."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

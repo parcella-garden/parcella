@@ -315,6 +315,28 @@ class ParcelAgreementOut(BaseModel):
     ended_on: Optional[date] = None
 
 
+class ParcelDepositIn(BaseModel):
+    """The deposit agreed with the parcel's leaseholders (ADR 0165)."""
+    amount: Optional[Decimal] = None  # default: worked out from the club's rates
+    valid_from: Optional[date] = None  # default: when the tenancy began
+    ended_on: Optional[date] = None
+
+
+class ParcelDepositUpdate(BaseModel):
+    amount: Optional[Decimal] = None
+    valid_from: Optional[date] = None
+    ended_on: Optional[date] = None
+
+
+class ParcelDepositOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    parcel_id: str
+    amount: Decimal
+    valid_from: date
+    ended_on: Optional[date] = None
+
+
 class ParcelDetailOut(ParcelOut):
     members: List[ParcelAssignmentBrief] = []
 

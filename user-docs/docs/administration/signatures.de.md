@@ -230,6 +230,7 @@ Die Unterzeichnenden können sie nicht ändern:
 | `{{plot_number}}` | die Parzellennummer |
 | `{{plot_area}}` | die Fläche der Parzelle, nur die Zahl: schreib `{{plot_area}} m²` |
 | `{{lease_start}}` | den Pachtbeginn: das Übergabedatum oder bei einer bestehenden Pacht das **Seit**-Datum der Pächter auf der Seite der Parzelle |
+| `{{deposit}}` | die Kaution mit Währung, z. B. 250,00 € (siehe [Kaution](../modules/parcels.md#deposit)) |
 | `{{agreements}}` | die individuellen Vereinbarungen für diesen einen Vertrag (siehe [Individuelle Vereinbarungen](#special-agreements)) |
 
 Druckt das Formular die Fläche oder den Pachtbeginn und Parcella hat den Wert

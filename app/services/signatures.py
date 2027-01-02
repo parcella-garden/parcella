@@ -15,6 +15,7 @@ import shutil
 from dataclasses import dataclass
 import unicodedata
 import uuid
+from decimal import Decimal
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import List, Optional, Sequence
@@ -36,7 +37,7 @@ from app.parcel_cloud_folders import (
 )
 from app.branding import load_branding
 from app.i18n import load_current_language, translate
-from app.l10n import format_number, load_current_region
+from app.l10n import format_money, format_number, load_current_currency, load_current_region
 from app.pdf_chrome import load_org_footer_context
 from app.services.errors import ServiceError
 from app.services.processes import cloud_folder_for, tick_signed
@@ -270,7 +271,7 @@ def _person_value(key: str, person, email: str) -> Optional[str]:
 
 
 async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Parcel,
-                       lease_start: Optional[date], agreements: str) -> dict:
+                       lease_start: Optional[date], agreements: str, deposit: Optional[Decimal]) -> dict:
     """What a lease prints for M.PLOT_KEYS. A value the form needs but the
     plot doesn't have stops the sending: no contract with a blank."""
     used = {item["key"] for item in document.layout}
@@ -284,6 +285,10 @@ async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Pa
         if not lease_start:
             raise ServiceError(_ERR + "no_lease_start")
         values["lease_start"] = lease_start.strftime("%d.%m.%Y")
+    if "deposit" in used:
+        if deposit is None:
+            raise ServiceError(_ERR + "no_deposit")
+        values["deposit"] = format_money(deposit, await load_current_region(db), await load_current_currency(db))
     if "agreements" in used:
         width = min(item["w"] for item in document.layout if item["key"] == "agreements")
         if len(agreements) > 2000 or not await asyncio.to_thread(M.agreements_fit, agreements, width):
@@ -295,7 +300,7 @@ async def _plot_values(db: AsyncSession, document: SignatureDocument, parcel: Pa
 async def send_lease(
     db: AsyncSession, provider: SignatureProvider, document: SignatureDocument, *, parcel: Parcel,
     people: list, user: Optional[User], board_emails: Sequence[str] = (), lease_start: Optional[date] = None,
-    agreements: str = "",
+    agreements: str = "", deposit: Optional[Decimal] = None,
 ) -> SignatureRequest:
     """One lease for all leaseholders of a plot (members, or applicants at a
     handover), then the board (leasehold law, ADR 0150): a copy of the
@@ -317,7 +322,7 @@ async def send_lease(
     if len({email.lower() for email in emails}) < len(emails):
         raise ServiceError(_ERR + "shared_email")
     agreements = "\n".join(" ".join(line.split()) for line in agreements.splitlines()).strip()
-    plot_values = await _plot_values(db, document, parcel, lease_start, agreements)
+    plot_values = await _plot_values(db, document, parcel, lease_start, agreements, deposit)
     board = await board_signers(db, document, board_emails)
     board_names = await _board_names(db, board)
 

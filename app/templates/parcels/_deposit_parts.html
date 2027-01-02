@@ -1,0 +1,1 @@
+{{ t('parcels.deposit.calculated') }}: {% for key, amount in calculated_deposit.parts %}{{ t('parcels.deposit.parts.' ~ key) }} {{ amount|money }}{% if not loop.last %} + {% endif %}{% endfor %}{% if calculated_deposit.parts|length != 1 %} = {{ calculated_deposit.total|money }}{% endif %}

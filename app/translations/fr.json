@@ -305,7 +305,10 @@
         "invoice_number_start": "Prochain numéro de facture (remplacer)",
         "invoice_number_format": "Format du numéro de facture",
         "bank_account_owner": "Titulaire du compte",
-        "board_signing_email": "E-mail du bureau (pour les signatures)"
+        "board_signing_email": "E-mail du bureau (pour les signatures)",
+        "deposit_per_parcel": "Par parcelle",
+        "deposit_water": "Supplément pour l'eau",
+        "deposit_electricity": "Supplément pour l'électricité"
       },
       "modules": {
         "work_hours_name": "Gestion des heures de travail",
@@ -386,7 +389,9 @@
       "depreciation_method_anniversary": "Années complètes depuis la date d'achat",
       "depreciation_method_calendar_full": "Une année entière pour l'année d'achat",
       "depreciation_method_calendar_half": "Une demi-année pour l'année d'achat",
-      "board_signing_email_help": "Séparez plusieurs adresses par des virgules : s'il y a plus d'adresses que de places pour le bureau dans le formulaire, la personne qui envoie choisit qui signe."
+      "board_signing_email_help": "Séparez plusieurs adresses par des virgules : s'il y a plus d'adresses que de places pour le bureau dans le formulaire, la personne qui envoie choisit qui signe.",
+      "deposit_header": "Caution des parcelles",
+      "deposit_help": "Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues. Laissez les trois champs vides si votre association ne demande pas de caution."
     },
     "integrations": {
       "title": "Intégrations",
@@ -1036,6 +1041,28 @@
         "not_found": "Cet accord n'existe pas."
       },
       "handover_ending": "Ceux-ci prennent fin à la date de remise. Si l'un d'eux concerne les nouveaux locataires, corrigez son début sur la page de la parcelle :"
+    },
+    "deposit": {
+      "title": "Caution",
+      "intro": "Une seule caution pour tous les locataires de cette parcelle ensemble. Elle reste telle que convenue, même si l'association change ses tarifs plus tard.",
+      "none": "Aucune caution enregistrée pour l'instant.",
+      "amount": "Montant",
+      "former": "Anciennes cautions",
+      "ended_on_help": "Laissez vide tant que le bail court.",
+      "calculated": "Calcul",
+      "handover_title": "Caution des nouveaux locataires",
+      "handover_help": "La remise enregistre ce montant. Enregistrez-en un autre si vous en avez convenu.",
+      "parts": {
+        "deposit_per_parcel": "Parcelle",
+        "deposit_water": "Eau",
+        "deposit_electricity": "Électricité"
+      },
+      "errors": {
+        "amount_invalid": "Saisissez un montant valide.",
+        "ended_before_start": "La fin ne peut pas précéder le début.",
+        "exists": "Cette parcelle a déjà une caution. Modifiez plutôt celle-ci.",
+        "not_found": "Cette caution n'existe pas."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4447,9 @@
       "board_places": "Numérotez les places du bureau sans interruption, chacune avec sa propre signature : board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Le formulaire imprime la superficie de la parcelle, mais elle n'est pas renseignée. Saisissez-la sur la page de la parcelle.",
       "no_lease_start": "Le formulaire imprime le début du bail, mais les dates « Depuis » des locataires sur la page de la parcelle manquent ou diffèrent.",
-      "plot_in_personal": "plot_number, plot_area, lease_start et agreements ne vont que dans les baux.",
-      "agreements_too_long": "Les accords particuliers ne tiennent pas dans l'espace prévu dans le contrat (environ huit lignes). Raccourcissez-les ou mettez-les en annexe."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit et agreements ne vont que dans les baux.",
+      "agreements_too_long": "Les accords particuliers ne tiennent pas dans l'espace prévu dans le contrat (environ huit lignes). Raccourcissez-les ou mettez-les en annexe.",
+      "no_deposit": "Le formulaire imprime la caution, mais aucune n'est enregistrée. Enregistrez-la sur la page de la parcelle, dans la carte « Caution ». Si la carte manque, saisissez d'abord les tarifs dans les paramètres de l'association."
     },
     "admin": {
       "edit_title": "Document : {name}",

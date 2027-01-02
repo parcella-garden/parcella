@@ -19,6 +19,7 @@ from app.models.parcels import (  # noqa: F401
     MemberParcel,
     ParcelAgreement,
     ParcelCloudFolder,
+    ParcelDeposit,
 )
 from app.models.users import (  # noqa: F401
     UserRole,

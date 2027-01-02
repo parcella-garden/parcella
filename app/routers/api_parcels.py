@@ -21,10 +21,12 @@ from app.i18n import t_for
 from app.parcel_cloud_folders import deactivate_if_vacant
 from app.services.errors import ServiceError
 from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
+from app.services.parcel_deposits import calculated_deposit, deposits_for, get_deposit, save_deposit
 from app.services.parcels import create_parcel, update_parcel, assign_member, remove_assignment
 from app.schemas import (
     ParcelOut, ParcelDetailOut, ParcelCreate, ParcelUpdate, ParcelAssignmentBrief,
     AssignmentCreate, AssignmentOut, ParcelAgreementIn, ParcelAgreementOut, ParcelAgreementUpdate,
+    ParcelDepositIn, ParcelDepositOut, ParcelDepositUpdate,
 )
 
 router = APIRouter(prefix="/api/v1/parcels", tags=["API: Parcels"])
@@ -234,10 +236,10 @@ async def assignment_remove(
 
 
 # ---------------------------------------------------------------------------
-# Special agreements (ADR 0164)
+# Special agreements (ADR 0164) and deposits (ADR 0165)
 # ---------------------------------------------------------------------------
 
-def _agreement_error(request: Request, e: ServiceError) -> HTTPException:
+def _term_error(request: Request, e: ServiceError) -> HTTPException:
     return HTTPException(status_code=e.http_status, detail=t_for(request, e.key, **e.params))
 
 
@@ -260,7 +262,7 @@ async def agreement_create(
     try:
         agreement = await save_agreement(db, parcel_id, **data.model_dump(), user_id=user.id)
     except ServiceError as e:
-        raise _agreement_error(request, e)
+        raise _term_error(request, e)
     await db.commit()
     return agreement
 
@@ -278,6 +280,51 @@ async def agreement_update(
         values["text"] = values["text"] or ""
         agreement = await save_agreement(db, parcel_id, **values, user_id=user.id, agreement=agreement)
     except ServiceError as e:
-        raise _agreement_error(request, e)
+        raise _term_error(request, e)
     await db.commit()
     return agreement
+
+
+@router.get("/{parcel_id}/deposits", response_model=List[ParcelDepositOut], summary="List a parcel's deposits, former ones included")
+async def deposits_list(
+    parcel_id: str, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "read")),
+):
+    await _get_parcel_or_404(db, parcel_id)
+    return await deposits_for(db, parcel_id)
+
+
+@router.post("/{parcel_id}/deposits", response_model=ParcelDepositOut, status_code=status.HTTP_201_CREATED,
+             summary="Record the deposit agreed with the leaseholders",
+             description="Without an amount, it is worked out from the club's rates and the parcel's connections.")
+async def deposit_create(
+    parcel_id: str, data: ParcelDepositIn, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    await _get_parcel_or_404(db, parcel_id)
+    values = data.model_dump()
+    if values["amount"] is None and (calculated := await calculated_deposit(db, parcel_id)):
+        values["amount"] = calculated["total"]
+    try:
+        deposit = await save_deposit(db, parcel_id, **values, user_id=user.id)
+    except ServiceError as e:
+        raise _term_error(request, e)
+    await db.commit()
+    return deposit
+
+
+@router.put("/{parcel_id}/deposits/{deposit_id}", response_model=ParcelDepositOut,
+            summary="Change or end a deposit", description="Only the fields provided are changed.")
+async def deposit_update(
+    parcel_id: str, deposit_id: str, data: ParcelDepositUpdate, request: Request, db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_api_permission("members_parcels", "write")),
+):
+    try:
+        deposit = await get_deposit(db, parcel_id, deposit_id)
+        values = {"amount": deposit.amount, "valid_from": deposit.valid_from, "ended_on": deposit.ended_on,
+                  **data.model_dump(exclude_unset=True)}
+        deposit = await save_deposit(db, parcel_id, **values, user_id=user.id, deposit=deposit)
+    except ServiceError as e:
+        raise _term_error(request, e)
+    await db.commit()
+    return deposit

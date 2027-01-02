@@ -157,6 +157,14 @@ Ces chiffres sont utilisés quand une [série de factures](../modules/finances/i
 répartit des coûts selon la part de chaque parcelle dans la superficie
 commune.
 
+## Caution des parcelles {#deposit-for-plots}
+
+Ce que les nouveaux locataires versent comme caution. Parcella ajoute les suppléments si la parcelle a un point de comptage d'eau ou d'électricité. Les changements ne touchent pas les cautions déjà convenues. Laissez les trois champs vides si votre association ne demande pas de caution.
+
+- **Par parcelle**
+- **Supplément pour l'eau**
+- **Supplément pour l'électricité**
+
 ## Paramètres financiers {#finance-settings}
 
 Utilisés par le module [Finances](../modules/finances/index.md).

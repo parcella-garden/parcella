@@ -152,6 +152,14 @@ Deze cijfers worden gebruikt wanneer een
 [factuurronde](../modules/finances/invoice-runs.md) kosten verdeelt naar
 het aandeel van elk perceel in de gemeenschappelijke oppervlakte.
 
+## Waarborgsom voor percelen {#deposit-for-plots}
+
+Wat nieuwe huurders als waarborgsom betalen. Parcella telt de toeslagen erbij op als het perceel een meetpunt voor water of elektriciteit heeft. Wijzigingen gelden niet voor al afgesproken waarborgsommen. Laat alle drie de velden leeg als je vereniging geen waarborgsom vraagt.
+
+- **Per perceel**
+- **Toeslag voor water**
+- **Toeslag voor elektriciteit**
+
 ## Financiële instellingen {#finance-settings}
 
 Gebruikt door de module [Financiën](../modules/finances/index.md).

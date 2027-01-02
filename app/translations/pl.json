@@ -305,7 +305,10 @@
         "invoice_number_start": "Następny numer faktury (nadpisanie)",
         "invoice_number_format": "Format numeru faktury",
         "bank_account_owner": "Posiadacz konta",
-        "board_signing_email": "E-mail zarządu (do podpisów)"
+        "board_signing_email": "E-mail zarządu (do podpisów)",
+        "deposit_per_parcel": "Za działkę",
+        "deposit_water": "Dopłata za wodę",
+        "deposit_electricity": "Dopłata za prąd"
       },
       "modules": {
         "work_hours_name": "Zarządzanie pracami społecznymi",
@@ -386,7 +389,9 @@
       "depreciation_method_anniversary": "Pełne lata od daty zakupu",
       "depreciation_method_calendar_full": "Pełny rok za rok zakupu",
       "depreciation_method_calendar_half": "Pół roku za rok zakupu",
-      "board_signing_email_help": "Kilka adresów rozdziel przecinkami: jeśli adresów jest więcej niż miejsc dla zarządu w formularzu, osoba wysyłająca wybiera, kto podpisuje."
+      "board_signing_email_help": "Kilka adresów rozdziel przecinkami: jeśli adresów jest więcej niż miejsc dla zarządu w formularzu, osoba wysyłająca wybiera, kto podpisuje.",
+      "deposit_header": "Kaucja za działki",
+      "deposit_help": "Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji. Pozostaw wszystkie trzy pola puste, jeśli stowarzyszenie nie pobiera kaucji."
     },
     "integrations": {
       "title": "Integracje",
@@ -1036,6 +1041,28 @@
         "not_found": "To ustalenie nie istnieje."
       },
       "handover_ending": "Te kończą się w dniu przekazania. Jeśli któreś dotyczy nowych dzierżawców, popraw jego początek na stronie działki:"
+    },
+    "deposit": {
+      "title": "Kaucja",
+      "intro": "Jedna kaucja dla wszystkich dzierżawców tej działki łącznie. Pozostaje w uzgodnionej wysokości, nawet jeśli stowarzyszenie zmieni później stawki.",
+      "none": "Nie zapisano jeszcze kaucji.",
+      "amount": "Kwota",
+      "former": "Wcześniejsze kaucje",
+      "ended_on_help": "Pozostaw puste, dopóki trwa dzierżawa.",
+      "calculated": "Obliczono",
+      "handover_title": "Kaucja nowych dzierżawców",
+      "handover_help": "Przekazanie zapisuje tę kwotę. Zapisz inną, jeśli tak uzgodniono.",
+      "parts": {
+        "deposit_per_parcel": "Działka",
+        "deposit_water": "Woda",
+        "deposit_electricity": "Prąd"
+      },
+      "errors": {
+        "amount_invalid": "Wpisz prawidłową kwotę.",
+        "ended_before_start": "Koniec nie może być przed początkiem.",
+        "exists": "Ta działka ma już kaucję. Zmień tamtą.",
+        "not_found": "Ta kaucja nie istnieje."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4447,9 @@
       "board_places": "Ponumeruj miejsca zarządu bez przerw, każde z własnym podpisem: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formularz drukuje powierzchnię działki, ale działka jej nie ma. Wpisz ją na stronie działki.",
       "no_lease_start": "Formularz drukuje początek dzierżawy, ale daty „Od” dzierżawców na stronie działki są puste lub różne.",
-      "plot_in_personal": "plot_number, plot_area, lease_start i agreements należą tylko do umów dzierżawy.",
-      "agreements_too_long": "Ustalenia indywidualne nie mieszczą się w miejscu przewidzianym w umowie (około ośmiu wierszy). Skróć je albo umieść w załączniku."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit i agreements należą tylko do umów dzierżawy.",
+      "agreements_too_long": "Ustalenia indywidualne nie mieszczą się w miejscu przewidzianym w umowie (około ośmiu wierszy). Skróć je albo umieść w załączniku.",
+      "no_deposit": "Formularz drukuje kaucję, ale żadna nie jest zapisana. Zapisz ją na stronie działki na karcie „Kaucja”. Jeśli karty nie ma, najpierw wpisz stawki w ustawieniach stowarzyszenia."
     },
     "admin": {
       "edit_title": "Dokument: {name}",
