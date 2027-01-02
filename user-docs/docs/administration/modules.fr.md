@@ -61,6 +61,7 @@ Ils apparaissent sur la carte dans cet ordre.
 | **Annonces** | Rédiger une fois les nouvelles de l'association et les préparer pour le site web, l'e-mail aux membres et un avis imprimable. Voir [Annonces](../modules/announcements.md). | Non |
 | **Stockage cloud** | Un dossier cloud par parcelle pour les contrats de bail et les documents ; nécessaire aussi pour les pièces jointes des factures reçues, les documents des contacts, les fichiers de notes et les sauvegardes cloud. Choisissez d'abord le stockage sous [Intégrations](integrations.md#cloud-storage). | Non |
 | **Finances** | Factures annuelles par parcelle, paiements et comptabilité. Remplissez d'abord les [paramètres financiers](settings.md#finance-settings). Voir [Finances](../modules/finances/index.md). | Non |
+| **Cautions** | Calcule la caution des nouveaux locataires, la conserve avec la parcelle et l'imprime dans le bail. Après l'activation, saisissez les [tarifs](settings.md#deposit-for-plots). Voir [Caution](../modules/parcels.md#deposit). | Non |
 | **Synchronisation Nextcloud Deck** | Copie les cartes d'un tableau Nextcloud Deck sur le tableau des tâches, tenues à jour automatiquement. Configurez d'abord la connexion sous [Intégrations](integrations.md#nextcloud-deck). | Non |
 
 **Membres** et **Parcelles** n'ont pas d'interrupteur : ils sont le cœur
@@ -71,6 +72,7 @@ de Parcella et toujours actifs.
 Les interrupteurs désactivés sur une nouvelle installation font l'une de
 ces choses :
 
+- **Toutes les associations n'en ont pas besoin :** cautions.
 - **Ils ouvrent une porte sur l'internet public.** Les trois
   interrupteurs *API publique ...* permettent à n'importe quel visiteur
   de votre site web d'envoyer des données dans Parcella. N'en activez un

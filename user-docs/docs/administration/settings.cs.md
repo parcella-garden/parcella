@@ -150,6 +150,16 @@ zahrádkářské spolky.
 Tyto údaje se používají, když [vyúčtování](../modules/finances/invoice-runs.md)
 rozděluje náklady podle podílu každé parcely na společné ploše.
 
+## Kauce za parcely {#deposit-for-plots}
+
+Kolik noví nájemci platí jako kauci. Parcella připočte příplatky, pokud má parcela měřicí místo pro vodu nebo elektřinu. Změny neovlivní už dohodnuté kauce.
+
+Karta se zobrazí jen se zapnutým modulem **Kauce**.
+
+- **Za parcelu**
+- **Příplatek za vodu**
+- **Příplatek za elektřinu**
+
 ## Finanční nastavení {#finance-settings}
 
 Používá je modul [Finance](../modules/finances/index.md).

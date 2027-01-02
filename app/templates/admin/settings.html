@@ -419,6 +419,30 @@
         </div>
     </div>
 
+    {% if request.state.module_flags.deposits %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"
+                 data-bs-target="#settings-card-deposit" aria-expanded="false">
+                <span><i class="bi bi-safe me-2"></i>{{ t('admin.settings.deposit_header') }}</span>
+                <i class="bi bi-chevron-down settings-card-chevron"></i>
+            </div>
+            <div class="collapse" id="settings-card-deposit" data-bs-parent="#settings-accordion">
+            <div class="card-body">
+                <p class="text-muted mb-3" style="font-size: 0.82rem;">{{ t('admin.settings.deposit_help') }}</p>
+                {% for key, label in deposit_fields %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="{{ key }}">{{ label }} ({{ currency_symbol() }})</label>
+                    <input type="number" step="0.01" min="0" name="{{ key }}" id="{{ key }}" class="form-control" style="max-width: 200px;"
+                           value="{{ settings_map.get(key, '') or '' }}">
+                </div>
+                {% endfor %}
+            </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="col-12">
         <div class="card">
             <div class="card-header settings-card-toggle collapsed" role="button" data-bs-toggle="collapse"

@@ -59,6 +59,7 @@ Ze staan in deze volgorde op de kaart.
 | **Mededelingen** | Schrijf verenigingsnieuws één keer en bereid het voor op de website, de e-mail aan leden en een afdrukbare mededeling. Zie [Mededelingen](../modules/announcements.md). | Nee |
 | **Cloudopslag** | Een cloudmap per perceel voor huurcontracten en papierwerk; ook nodig voor bijlagen van inkomende facturen, documenten van contacten, notitiebestanden en back-ups in de cloud. Kies de opslag eerst onder [Integraties](integrations.md#cloud-storage). | Nee |
 | **Financiën** | Jaarfacturen per perceel, betalingen en boekhouding. Vul eerst de [financiële instellingen](settings.md#finance-settings) in. Zie [Financiën](../modules/finances/index.md). | Nee |
+| **Waarborgsommen** | Berekent de waarborgsom van nieuwe huurders, bewaart die bij het perceel en drukt die af in het huurcontract. Vul na het inschakelen de [tarieven](settings.md#deposit-for-plots) in. Zie [Waarborgsom](../modules/parcels.md#deposit). | Nee |
 | **Nextcloud Deck-synchronisatie** | Kopieert de kaarten van één Nextcloud Deck-bord naar het takenbord, automatisch actueel gehouden. Richt de verbinding eerst in onder [Integraties](integrations.md#nextcloud-deck). | Nee |
 
 **Leden** en **Percelen** hebben geen schakelaar: ze zijn de kern van
@@ -69,6 +70,7 @@ Parcella en staan altijd aan.
 De schakelaars die op een nieuwe installatie uit staan, doen een van
 deze dingen:
 
+- **Niet elke vereniging heeft ze nodig:** waarborgsommen.
 - **Ze openen een deur naar het openbare internet.** De drie
   *Publieke/Openbare ... API*-schakelaars laten iedereen die uw website
   bezoekt gegevens naar Parcella sturen. Zet er een aan als uw website

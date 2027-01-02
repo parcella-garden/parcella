@@ -148,6 +148,16 @@ report it.
 These figures are used when an [invoice run](../modules/finances/invoice-runs.md)
 splits costs by each parcel's share of the communal area.
 
+## Deposit for plots
+
+What new leaseholders pay as a deposit. Parcella adds the surcharges if the plot has a metering point for water or electricity. Changes don't affect deposits already agreed.
+
+Only shown while the module **Deposits** is switched on.
+
+- **Per plot**
+- **Surcharge for water**
+- **Surcharge for electricity**
+
 ## Finance settings
 
 Used by the [Finances](../modules/finances/index.md) module.

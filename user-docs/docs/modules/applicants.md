@@ -334,6 +334,11 @@ You land on the parcel page afterwards.
     **May receive information by email** is ticked, like for any new
     member; untick it if they want paper only.
 
+With the module **Deposits** switched on, the card **Deposit of the new leaseholders**
+shows the calculated amount. The handover records it; if you agreed on a
+different one, enter it there and click **Save** first. See
+[Deposit](parcels.md#deposit).
+
 ## Applications from your website
 
 Most applications come through a form on your club's website. Once

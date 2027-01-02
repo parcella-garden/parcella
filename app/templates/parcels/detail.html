@@ -311,6 +311,7 @@
     </script>
 
     <div class="col-12">{% include "parcels/_agreements.html" %}</div>
+    {% if request.state.module_flags.deposits %}<div class="col-12">{% include "parcels/_deposit.html" %}</div>{% endif %}
 
     <!-- Pächter-Historie -->
     {% if lease %}

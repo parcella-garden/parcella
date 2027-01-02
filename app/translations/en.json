@@ -305,7 +305,10 @@
         "invoice_number_start": "Next invoice number (override)",
         "invoice_number_format": "Invoice number format",
         "bank_account_owner": "Account holder",
-        "board_signing_email": "Board email (for signatures)"
+        "board_signing_email": "Board email (for signatures)",
+        "deposit_per_parcel": "Per plot",
+        "deposit_water": "Surcharge for water",
+        "deposit_electricity": "Surcharge for electricity"
       },
       "modules": {
         "work_hours_name": "Work-hours management",
@@ -355,7 +358,9 @@
         "signatures_name": "Signatures",
         "signatures_desc": "Send documents for an electronic signature through a signing service (DocuSeal) and file the signed PDF. Opens a webhook for the service; set it up under Integrations.",
         "inspections_name": "Parcel inspections",
-        "inspections_desc": "Record the board's regular check-ups of the plots: rounds, a configurable checklist with red/yellow/green ratings, and a comparison with the previous check-up."
+        "inspections_desc": "Record the board's regular check-ups of the plots: rounds, a configurable checklist with red/yellow/green ratings, and a comparison with the previous check-up.",
+        "deposits_name": "Deposits",
+        "deposits_desc": "New leaseholders pay a deposit for their plot, worked out from your rates for the plot, water and electricity. Enter the rates in the card \"Deposit for plots\" after saving."
       },
       "region_header": "Region",
       "region_help": "Determines number and address format (e.g. thousands separator, order of postal code and city). Independent of the interface language.",
@@ -386,7 +391,9 @@
       "depreciation_method_anniversary": "Full years since the purchase date",
       "depreciation_method_calendar_full": "A full year for the year of purchase",
       "depreciation_method_calendar_half": "Half a year for the year of purchase",
-      "board_signing_email_help": "Several addresses, separated by commas: whoever sends a document chooses who signs, if there are more addresses than the form has board places."
+      "board_signing_email_help": "Several addresses, separated by commas: whoever sends a document chooses who signs, if there are more addresses than the form has board places.",
+      "deposit_header": "Deposit for plots",
+      "deposit_help": "What new leaseholders pay as a deposit. Parcella adds the surcharges if the plot has a metering point for water or electricity. Changes don't affect deposits already agreed."
     },
     "integrations": {
       "title": "Integrations",
@@ -1036,6 +1043,28 @@
         "not_found": "This agreement doesn't exist."
       },
       "handover_ending": "These end on the handover date. If one is meant for the new leaseholders, correct its start on the parcel page:"
+    },
+    "deposit": {
+      "title": "Deposit",
+      "intro": "One deposit for all leaseholders of this plot together. It stays as agreed, even if the club's rates change later.",
+      "none": "No deposit recorded yet.",
+      "amount": "Amount",
+      "former": "Former deposits",
+      "ended_on_help": "Leave empty while the tenancy runs.",
+      "calculated": "Calculated",
+      "handover_title": "Deposit of the new leaseholders",
+      "handover_help": "The handover records this amount. Save a different one if you agreed on it.",
+      "parts": {
+        "deposit_per_parcel": "Plot",
+        "deposit_water": "Water",
+        "deposit_electricity": "Electricity"
+      },
+      "errors": {
+        "amount_invalid": "Enter a valid amount.",
+        "ended_before_start": "The end can't be before the start.",
+        "exists": "This plot already has a deposit. Change that one instead.",
+        "not_found": "This deposit doesn't exist."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4449,9 @@
       "board_places": "Number the board's places without gaps, each with its own signature: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "The form prints the plot's area, but the plot has none. Enter it on the plot's page.",
       "no_lease_start": "The form prints the start of the lease, but the leaseholders' \"Since\" dates on the plot's page are missing or differ.",
-      "plot_in_personal": "plot_number, plot_area, lease_start and agreements belong in leases only.",
-      "agreements_too_long": "The special agreements don't fit into the space in the contract (about eight lines). Shorten them, or put them in an annex."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit and agreements belong in leases only.",
+      "agreements_too_long": "The special agreements don't fit into the space in the contract (about eight lines). Shorten them, or put them in an annex.",
+      "no_deposit": "The form prints the deposit, but none is recorded. Save it on the plot's page in the card \"Deposit\". If the card is missing, switch on the \"Deposits\" module first."
     },
     "admin": {
       "edit_title": "Document: {name}",

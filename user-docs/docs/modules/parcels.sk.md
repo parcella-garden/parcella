@@ -328,6 +328,12 @@ osoby.
 
 Keď odíde posledný nájomca alebo sa parcela odovzdá, dojednania sa skončia samy, takže ich ďalší nájomcovia neprevezmú. Dojednania s novými nájomcami sa zadávajú v náhľade [pridelenia parcely](applicants.md#step-2-check-the-preview).
 
+### Kaucia {#deposit}
+
+Jedna kaucia pre všetkých nájomcov parcely spoločne. Parcella ju vypočíta zo [sadzieb spolku](../administration/settings.md#deposit-for-plots): za parcelu a príplatky za vodu a elektrinu, ak má parcela meracie miesto. Dočasne vypnutá prípojka sa počíta tiež. Karta sa zobrazí len so zapnutým modulom **Kaucie**.
+
+Odovzdanie parcely zapíše kauciu samo; pri súčasných nájomcoch zadajte dohodnutú sumu a kliknite na **Uložiť**. Uložená suma sa so sadzbami nemení a končí sa, keď sa nájomcovia zmenia.
+
 ### Bývalí nájomcovia {#former-tenants}
 
 Zobrazí sa len vtedy, ak parcela mala predtým nájomcov. Uvádza každý

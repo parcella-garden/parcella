@@ -343,6 +343,28 @@ leaseholders, enter them in the preview of
 To print them in the lease, see
 [Signatures](../administration/signatures.md#special-agreements).
 
+### Deposit
+
+Only shown while the module **Deposits** is switched on. There is one
+deposit for all leaseholders of the parcel together.
+
+Parcella calculates the amount from the
+[rates](../administration/settings.md#deposit-for-plots): the rate per plot, plus the surcharges for
+water and electricity if the parcel has a metering point for them. A
+connection that is switched off for now still counts.
+
+- **New leaseholders:** [Assign a parcel](applicants.md#step-2-check-the-preview)
+  records the deposit by itself.
+- **Existing leaseholders:** the card suggests the calculated amount. Change it
+  to what was really agreed and click **Save**.
+
+The saved amount stays, even if the rates change later. With **Edit** you
+correct it. When the leaseholders change, the deposit ends by itself and stays
+under **Former deposits**.
+
+To print it in the lease, use `{{deposit}}` in the form, see
+[Signatures](../administration/signatures.md#leases).
+
 ### Former tenants
 
 Only shown if the parcel had tenants before. Lists every tenancy that

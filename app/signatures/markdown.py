@@ -36,7 +36,7 @@ from app.signatures.fields import SOURCE_KEYS
 
 PERSON_KEYS = tuple(k for k in SOURCE_KEYS if k != "plot_numbers") + ("signature", "date", "confirm")
 BOARD_KEYS = ("board_signature", "board_date", "board_name")  # + "_2" ... "_9", see board_place()
-PLOT_KEYS = ("plot_number", "plot_area", "lease_start", "agreements")  # leases only, read-only
+PLOT_KEYS = ("plot_number", "plot_area", "lease_start", "deposit", "agreements")  # leases only, read-only
 ALL_KEYS = PERSON_KEYS + BOARD_KEYS + PLOT_KEYS
 FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature": "signature",
                "date": "date", "board_date": "date",
@@ -44,7 +44,7 @@ FIELD_TYPES = {"confirm": "checkbox", "signature": "signature", "board_signature
 DEFAULT_WIDTH = {"confirm": "0.45cm", "signature": "7cm", "board_signature": "7cm",
                  "date": "3.5cm", "board_date": "3.5cm",
                  "postal_code": "2.5cm", "date_of_birth": "3.5cm", "plot_number": "2.5cm",
-                 "plot_area": "2.5cm", "lease_start": "3.5cm", "agreements": "100%"}
+                 "plot_area": "2.5cm", "lease_start": "3.5cm", "deposit": "2.2cm", "agreements": "100%"}
 HEIGHT = {"signature": "2cm", "board_signature": "2cm", "confirm": "0.45cm", "agreements": "4.35cm"}
 AGREEMENT_LINES = 8  # what fits into that height: DocuSeal's lines are 15 pt high
 

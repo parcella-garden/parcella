@@ -2,6 +2,7 @@
 
 import enum
 from datetime import datetime, date
+from decimal import Decimal
 from typing import Optional, List
 from sqlalchemy import String, Boolean, Date, DateTime, Text, Numeric, ForeignKey, Enum as SAEnum, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -248,17 +249,14 @@ class ParcelCloudFolder(Base):
     )
 
 
-class ParcelAgreement(Base):
-    """A special agreement with the leaseholders of a parcel (issue #568, ADR
-    0164). On the parcel like ParcelCloudFolder: one lease, several people.
-    Ends with their tenancy (app.services.parcel_agreements), never inherited."""
-    __tablename__ = "parcel_agreements"
-
+class _TenancyTerm:
+    """Something agreed with the leaseholders of a parcel. On the parcel like
+    ParcelCloudFolder: one lease, several people. Ends with their tenancy
+    (app.services.parcel_agreements), never inherited."""
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     parcel_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("parcels.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    text: Mapped[str] = mapped_column(Text, nullable=False)
     valid_from: Mapped[date] = mapped_column(Date, nullable=False)
     # Same strict boundary as MemberParcel.assigned_until: over from that day on.
     ended_on: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
@@ -278,3 +276,17 @@ class ParcelAgreement(Base):
             and (tenancy.assigned_until is None or self.valid_from < tenancy.assigned_until)
             and (self.ended_on is None or tenancy.assigned_from is None or self.ended_on > tenancy.assigned_from)
         )
+
+
+class ParcelAgreement(_TenancyTerm, Base):
+    """A special agreement with the leaseholders (issue #568, ADR 0164)."""
+    __tablename__ = "parcel_agreements"
+
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class ParcelDeposit(_TenancyTerm, Base):
+    """The deposit agreed with the leaseholders (issue #570, ADR 0165)."""
+    __tablename__ = "parcel_deposits"
+
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)

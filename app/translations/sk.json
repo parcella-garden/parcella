@@ -305,7 +305,10 @@
         "invoice_number_start": "Ďalšie číslo faktúry (prepísať)",
         "invoice_number_format": "Formát čísla faktúry",
         "bank_account_owner": "Majiteľ účtu",
-        "board_signing_email": "E-mail výboru (na podpisy)"
+        "board_signing_email": "E-mail výboru (na podpisy)",
+        "deposit_per_parcel": "Za parcelu",
+        "deposit_water": "Príplatok za vodu",
+        "deposit_electricity": "Príplatok za elektrinu"
       },
       "modules": {
         "work_hours_name": "Správa pracovných hodín",
@@ -355,7 +358,9 @@
         "signatures_name": "Podpisy",
         "signatures_desc": "Posielajte dokumenty na elektronický podpis cez podpisovú službu (DocuSeal) a ukladajte podpísané PDF. Otvára webhook pre službu; nastavenie v Integráciách.",
         "inspections_name": "Kontroly parciel",
-        "inspections_desc": "Zaznamenávajte pravidelné kontroly parciel výborom: kolá, nastaviteľný kontrolný zoznam s hodnotením červená/žltá/zelená a porovnanie s predchádzajúcou kontrolou."
+        "inspections_desc": "Zaznamenávajte pravidelné kontroly parciel výborom: kolá, nastaviteľný kontrolný zoznam s hodnotením červená/žltá/zelená a porovnanie s predchádzajúcou kontrolou.",
+        "deposits_name": "Kaucie",
+        "deposits_desc": "Noví nájomcovia platia za parcelu kauciu vypočítanú z vašich sadzieb za parcelu, vodu a elektrinu. Po uložení zadajte sadzby na karte „Kaucia za parcely“."
       },
       "region_header": "Región",
       "region_help": "Určuje formát čísel a adresy (napr. oddeľovač tisícov, poradie PSČ a mesta). Nezávisle od jazyka rozhrania.",
@@ -386,7 +391,9 @@
       "depreciation_method_anniversary": "Celé roky od dátumu nákupu",
       "depreciation_method_calendar_full": "Celý rok za rok obstarania",
       "depreciation_method_calendar_half": "Pol roka za rok obstarania",
-      "board_signing_email_help": "Viac adries oddeľte čiarkami: ak je adries viac ako miest pre výbor vo formulári, pri odoslaní sa vyberie, kto podpíše."
+      "board_signing_email_help": "Viac adries oddeľte čiarkami: ak je adries viac ako miest pre výbor vo formulári, pri odoslaní sa vyberie, kto podpíše.",
+      "deposit_header": "Kaucia za parcely",
+      "deposit_help": "Koľko noví nájomcovia platia ako kauciu. Parcella pripočíta príplatky, ak má parcela meracie miesto pre vodu alebo elektrinu. Zmeny neovplyvnia už dohodnuté kaucie."
     },
     "integrations": {
       "title": "Integrácie",
@@ -1036,6 +1043,28 @@
         "not_found": "Toto dojednanie neexistuje."
       },
       "handover_ending": "Tieto sa končia dňom odovzdania. Ak je niektoré určené novým nájomcom, opravte jeho začiatok na stránke parcely:"
+    },
+    "deposit": {
+      "title": "Kaucia",
+      "intro": "Jedna kaucia pre všetkých nájomcov tejto parcely spoločne. Zostáva podľa dohody, aj keď spolok sadzby neskôr zmení.",
+      "none": "Zatiaľ nie je zapísaná žiadna kaucia.",
+      "amount": "Suma",
+      "former": "Skoršie kaucie",
+      "ended_on_help": "Nechajte prázdne, kým nájom trvá.",
+      "calculated": "Vypočítané",
+      "handover_title": "Kaucia nových nájomcov",
+      "handover_help": "Odovzdanie zapíše túto sumu. Ak ste sa dohodli na inej, uložte ju.",
+      "parts": {
+        "deposit_per_parcel": "Parcela",
+        "deposit_water": "Voda",
+        "deposit_electricity": "Elektrina"
+      },
+      "errors": {
+        "amount_invalid": "Zadajte platnú sumu.",
+        "ended_before_start": "Koniec nemôže byť pred začiatkom.",
+        "exists": "Táto parcela už kauciu má. Upravte ju.",
+        "not_found": "Táto kaucia neexistuje."
+      }
     }
   },
   "parcels_assignment_form": {
@@ -4420,8 +4449,9 @@
       "board_places": "Očíslujte miesta výboru bez medzier, každé s vlastným podpisom: board_signature, board_signature_2, board_signature_3.",
       "no_plot_area": "Formulár tlačí rozlohu parcely, ale parcela žiadnu nemá. Zadajte ju na stránke parcely.",
       "no_lease_start": "Formulár tlačí začiatok nájmu, ale dátumy „Od“ nájomcov na stránke parcely chýbajú alebo sa líšia.",
-      "plot_in_personal": "plot_number, plot_area, lease_start a agreements patria len do nájomných zmlúv.",
-      "agreements_too_long": "Osobitné dojednania sa nezmestia do miesta v zmluve (asi osem riadkov). Skráťte ich alebo ich dajte do prílohy."
+      "plot_in_personal": "plot_number, plot_area, lease_start, deposit a agreements patria len do nájomných zmlúv.",
+      "agreements_too_long": "Osobitné dojednania sa nezmestia do miesta v zmluve (asi osem riadkov). Skráťte ich alebo ich dajte do prílohy.",
+      "no_deposit": "Formulár tlačí kauciu, ale žiadna nie je zapísaná. Uložte ju na stránke parcely na karte „Kaucia“. Ak karta chýba, zapnite najprv modul „Kaucie“."
     },
     "admin": {
       "edit_title": "Dokument: {name}",

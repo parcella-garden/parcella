@@ -325,6 +325,8 @@ Poté se ocitnete na stránce parcely.
 
 Pod náhledem lze na kartě **Zvláštní ujednání s novými nájemci** zadat, co platí jen pro ně. Viz [zvláštní ujednání](parcels.md#special-agreements).
 
+Karta **Kauce nových nájemců** ukazuje vypočtenou částku, kterou předání zapíše. Jinou částku tam uložte předem. Viz [kauce](parcels.md#deposit).
+
 ## Přihlášky z vašeho webu {#applications-from-your-website}
 
 Většina přihlášek přichází přes formulář na webu vašeho spolku. Jakmile

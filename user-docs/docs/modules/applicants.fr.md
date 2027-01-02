@@ -348,6 +348,8 @@ Vous arrivez ensuite sur la page de la parcelle.
 
 Sous l'aperçu, la carte **Accords particuliers avec les nouveaux locataires** permet de saisir ce qui ne vaut que pour eux. Voir [accords particuliers](parcels.md#special-agreements).
 
+La carte **Caution des nouveaux locataires** montre le montant calculé que la remise enregistrera. Enregistrez-y d'abord un autre montant si besoin. Voir [caution](parcels.md#deposit).
+
 ## Candidatures depuis votre site web {#applications-from-your-website}
 
 La plupart des candidatures arrivent par un formulaire sur le site web

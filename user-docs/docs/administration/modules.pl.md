@@ -58,6 +58,7 @@ Pojawiają się na karcie w tej kolejności.
 | **Ogłoszenia** | Napisz wiadomość stowarzyszenia raz i przygotuj ją na stronę internetową, e-mail do członków i ogłoszenie do wydruku. Zob. [Ogłoszenia](../modules/announcements.md). | Nie |
 | **Magazyn w chmurze** | Folder w chmurze dla każdej działki na umowy dzierżawy i dokumenty; potrzebny też do załączników faktur przychodzących, dokumentów kontaktów, plików notatek i kopii zapasowych w chmurze. Najpierw wybierz magazyn w [Integracjach](integrations.md#cloud-storage). | Nie |
 | **Finanse** | Roczne faktury dla każdej działki, płatności i księgowość. Najpierw wypełnij [ustawienia finansowe](settings.md#finance-settings). Zob. [Finanse](../modules/finances/index.md). | Nie |
+| **Kaucje** | Oblicza kaucję nowych dzierżawców, przechowuje ją przy działce i drukuje w umowie dzierżawy. Po włączeniu wpisz [stawki](settings.md#deposit-for-plots). Zob. [Kaucja](../modules/parcels.md#deposit). | Nie |
 | **Synchronizacja Nextcloud Deck** | Kopiuje karty jednej tablicy Nextcloud Deck na tablicę zadań i automatycznie je aktualizuje. Najpierw skonfiguruj połączenie w [Integracjach](integrations.md#nextcloud-deck). | Nie |
 
 **Członkowie** i **Działki** nie mają przełącznika: są rdzeniem Parcelli
@@ -67,6 +68,7 @@ i zawsze są włączone.
 
 Przełączniki wyłączone w nowej instalacji robią jedną z tych rzeczy:
 
+- **Nie każde stowarzyszenie ich potrzebuje:** kaucje.
 - **Otwierają drzwi do publicznego internetu.** Trzy przełączniki
   *Publiczne API ...* pozwalają każdemu, kto odwiedza Twoją stronę
   internetową, wysyłać dane do Parcelli. Włącz jeden z nich tylko

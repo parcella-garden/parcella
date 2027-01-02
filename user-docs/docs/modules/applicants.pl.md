@@ -335,6 +335,8 @@ Potem trafiasz na stronę działki.
 
 Pod podglądem, na karcie **Ustalenia indywidualne z nowymi dzierżawcami**, można wpisać, co dotyczy tylko nich. Zob. [ustalenia indywidualne](parcels.md#special-agreements).
 
+Karta **Kaucja nowych dzierżawców** pokazuje obliczoną kwotę, którą zapisze przekazanie. Inną kwotę zapisz tam wcześniej. Zob. [kaucja](parcels.md#deposit).
+
 ## Zgłoszenia z Twojej strony internetowej {#applications-from-your-website}
 
 Większość zgłoszeń przychodzi przez formularz na stronie internetowej

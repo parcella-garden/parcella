@@ -150,6 +150,16 @@ Diese Zahlen werden genutzt, wenn ein
 [Rechnungslauf](../modules/finances/invoice-runs.md) Kosten nach dem Anteil
 jeder Parzelle an der Gemeinschaftsfläche aufteilt.
 
+## Kaution für Parzellen {#deposit-for-plots}
+
+Was neue Pächter als Kaution zahlen. Parcella rechnet die Zuschläge dazu, wenn die Parzelle eine Messstelle für Wasser oder Strom hat. Änderungen wirken sich nicht auf schon vereinbarte Kautionen aus.
+
+Die Karte erscheint nur, wenn das Modul **Kautionen** eingeschaltet ist.
+
+- **Je Parzelle**
+- **Zuschlag für Wasser**
+- **Zuschlag für Strom**
+
 ## Finanzeinstellungen {#finance-settings}
 
 Werden vom Modul [Finanzen](../modules/finances/index.md) genutzt.

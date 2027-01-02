@@ -217,6 +217,7 @@ can't change it:
 | `{{plot_number}}` | the plot's number |
 | `{{plot_area}}` | the plot's area, just the number: write `{{plot_area}} m²` |
 | `{{lease_start}}` | the start of the lease: the handover date, or for an existing tenancy the leaseholders' **Since** date on the plot's page |
+| `{{deposit}}` | the deposit with the currency, e.g. 250,00 € (see [Deposit](../modules/parcels.md#deposit)) |
 | `{{agreements}}` | the special agreements for this one lease (see [Special agreements](#special-agreements)) |
 
 If the form prints the area or the start and Parcella doesn't have it, the

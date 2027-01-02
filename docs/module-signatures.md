@@ -186,6 +186,10 @@ DocuSeal's 15 pt lines); `agreements_fit()` lays the text out in our font and
 lacks the placeholder while the plot has agreements. Table rows of a lease
 never split between pages (`LEASE_CSS`).
 
+**Deposit (#570).** `{{deposit}}` prints `lease_deposit()` from
+`app/services/parcel_deposits.py` (ADR 0165) as money in the club's region and
+currency; without a recorded amount the sending is refused.
+
 **Each leaseholder for themselves (#558).** `{{confirm}}` is a required
 checkbox (leases: only inside the slot block, else `master_for()` reports
 it); `{{phone}}` is required in leases; `send_lease()` refuses two people

@@ -1,0 +1,57 @@
+{#- The leaseholders' deposit (issue #570, ADR 0165). Expects `deposits`,
+    `calculated_deposit`, `tenancy_start`, `parcel`; `deposit_error` is a translation key. -#}
+{% set can_write = has_perm(request, 'members_parcels', 'write') %}
+{% macro deposit_form(d=None) %}
+<form method="post" action="/parcels/{{ parcel.id }}/deposits{{ '/' ~ d.id if d else '' }}" class="row g-2 mt-1">
+    {{ csrf_field() }}
+    {% set key = d.id if d else 'new' %}
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="deposit-amount-{{ key }}">{{ t('parcels.deposit.amount') }} ({{ currency_symbol() }})</label>
+        <input type="number" step="0.01" min="0" name="amount" id="deposit-amount-{{ key }}" class="form-control form-control-sm" required
+               value="{{ d.amount if d else (calculated_deposit.total if calculated_deposit else '') }}">
+    </div>
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="deposit-from-{{ key }}">{{ t('parcels.agreements.valid_from') }}</label>
+        <input type="date" name="valid_from" id="deposit-from-{{ key }}" class="form-control form-control-sm" required
+               value="{{ (d.valid_from if d else tenancy_start).isoformat() }}"{% if d %} oninput="this.form.ended_on.min = this.value"{% endif %}>
+    </div>
+    {% if d %}
+    <div class="col-sm-auto">
+        <label class="form-label mb-1" for="deposit-end-{{ key }}">{{ t('parcels.agreements.ended_on') }}</label>
+        <input type="date" name="ended_on" id="deposit-end-{{ key }}" class="form-control form-control-sm"
+               min="{{ d.valid_from.isoformat() }}" value="{{ d.ended_on.isoformat() if d.ended_on else '' }}">
+        <div class="form-text">{{ t('parcels.deposit.ended_on_help') }}</div>
+    </div>
+    {% endif %}
+    <div class="col-12">
+        <button type="submit" class="btn btn-sm btn-primary">{{ t('common.save') }}</button>
+    </div>
+</form>
+{% endmacro %}
+{% macro deposit_entry(d) %}
+<li class="list-group-item">
+    <span class="fw-semibold">{{ d.amount|money }}</span>
+    <span class="text-muted small">{{ t('parcels.agreements.from', date=d.valid_from.strftime('%d.%m.%Y')) }}{% if d.ended_on %} · {{ t('parcels.agreements.until', date=d.ended_on.strftime('%d.%m.%Y')) }}{% endif %}</span>
+    {% if can_write %}
+    <details class="small"><summary>{{ t('parcels.agreements.edit') }}</summary>{{ deposit_form(d) }}</details>
+    {% endif %}
+</li>
+{% endmacro %}
+<div class="card" id="deposit">
+    <div class="card-header"><i class="bi bi-safe me-2"></i>{{ t('parcels.deposit.title') }}</div>
+    {% if deposit_error %}<div class="alert alert-danger m-3 mb-0 py-2">{{ t(deposit_error) }}</div>{% endif %}
+    <div class="card-body pb-2 text-muted small">{{ t('parcels.deposit.intro') }}
+        {% if calculated_deposit %}<div>{% include "parcels/_deposit_parts.html" %}</div>{% endif %}</div>
+    {% set open = deposits|rejectattr('is_former')|list %}
+    <ul class="list-group list-group-flush">
+        {% for d in open %}{{ deposit_entry(d) }}{% else %}
+        <li class="list-group-item text-muted">{{ t('parcels.deposit.none') }}</li>{% endfor %}
+    </ul>
+    {% set former = deposits|selectattr('is_former')|list %}
+    {% if former %}
+    <details class="card-body border-top py-2"><summary class="text-muted small">{{ t('parcels.deposit.former') }} ({{ former|length }})</summary>
+        <ul class="list-group list-group-flush">{% for d in former %}{{ deposit_entry(d) }}{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {% if can_write and not open %}<div class="card-footer">{{ deposit_form() }}</div>{% endif %}
+</div>

@@ -12,6 +12,7 @@ member_emails          – n email addresses per member
 parcels                – garden parcels
 member_parcels          – m:n member <-> parcel assignment
 parcel_agreements       – special agreements with a parcel's leaseholders (ADR 0164)
+parcel_deposits         – the deposit agreed with them (ADR 0165)
 member_tags             – free-form labels (issue #241, see below)
 member_tag_links        – m:n member <-> tag
 member_contacts         – contact persons who aren't members (see module-external-contacts.md)

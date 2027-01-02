@@ -353,6 +353,12 @@ Ce qui a été convenu avec les locataires de cette parcelle seulement, par exem
 
 Quand le dernier locataire part ou que la parcelle est remise, les accords prennent fin d'eux-mêmes ; les locataires suivants ne les reprennent donc pas. Les accords avec les nouveaux locataires se saisissent dans l'aperçu de [l'attribution d'une parcelle](applicants.md#step-2-check-the-preview).
 
+### Caution {#deposit}
+
+Une seule caution pour tous les locataires de la parcelle ensemble. Parcella la calcule à partir des [tarifs de l'association](../administration/settings.md#deposit-for-plots) : par parcelle, plus les suppléments pour l'eau et l'électricité si la parcelle a un point de comptage. Un raccordement coupé temporairement compte aussi. La carte n'apparaît que si le module **Cautions** est activé.
+
+La remise d'une parcelle enregistre la caution d'elle-même ; pour les locataires actuels, saisissez le montant convenu et cliquez sur **Enregistrer**. Le montant enregistré ne change pas avec les tarifs et prend fin quand les locataires changent.
+
 ### Anciens locataires {#former-tenants}
 
 Affiché seulement si la parcelle a eu des locataires auparavant. Liste

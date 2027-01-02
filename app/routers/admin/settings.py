@@ -31,6 +31,7 @@ from app.services.applicants import (
 )
 from app.templating import templates
 from app.services.admin import upsert_club_setting
+from app.services.parcel_deposits import RATES as DEPOSIT_RATES, valid_amount
 from app.services.inventory import DEPRECIATION_METHOD_SETTING, DEPRECIATION_METHODS, DEFAULT_DEPRECIATION_METHOD
 
 router = APIRouter()
@@ -85,6 +86,7 @@ MODULE_FIELDS = [
     ("modul_announcements", "admin.settings.modules.announcements_name", "admin.settings.modules.announcements_desc"),
     ("modul_cloud_storage", "admin.settings.modules.cloud_storage_name", "admin.settings.modules.cloud_storage_desc"),
     ("modul_finances", "admin.settings.modules.finances_name", "admin.settings.modules.finances_desc"),
+    ("modul_deposits", "admin.settings.modules.deposits_name", "admin.settings.modules.deposits_desc"),
     ("modul_deck_sync", "admin.settings.modules.deck_sync_name", "admin.settings.modules.deck_sync_desc"),
 ]
 
@@ -97,6 +99,9 @@ MODULE_FIELDS = [
 # Rendered as their own card on the settings page, same pattern as
 # SETTINGS_FIELDS above -- invoice_number_format is special-cased to a
 # free-text input with a datalist of examples in admin/settings.html.
+# The deposit's rates (issue #570, ADR 0165), see app/services/parcel_deposits.py.
+DEPOSIT_FIELDS = [(key, f"admin.settings.fields.{key}") for key in DEPOSIT_RATES]
+
 FINANCE_SETTINGS_FIELDS = [
     ("bank_name", "admin.settings.fields.bank_name"),
     ("bank_iban", "admin.settings.fields.bank_iban"),
@@ -204,6 +209,7 @@ async def settings_page(request: Request, db: AsyncSession = Depends(get_db)):
             "depreciation_methods": DEPRECIATION_METHODS,
             "depreciation_method": settings_map.get(DEPRECIATION_METHOD_SETTING) or DEFAULT_DEPRECIATION_METHOD,
             "fields": resolved_fields,
+            "deposit_fields": [(key, t_for(request, label_key)) for key, label_key in DEPOSIT_FIELDS],
             "finance_fields": resolved_finance_fields,
             "invoice_number_format_examples": INVOICE_NUMBER_FORMAT_EXAMPLES,
             "effective_invoice_number_format": effective_invoice_number_format,
@@ -281,6 +287,12 @@ async def settings_save(
                 value=value,
                 description=description,
             ))
+
+    # Blank = no such part; an invalid amount leaves the stored one alone.
+    for key, label_key in DEPOSIT_FIELDS:
+        raw = str(form.get(key, "")).strip()
+        if key in form and (not raw or valid_amount(raw) is not None):
+            await upsert_club_setting(db, key, str(valid_amount(raw)) if raw else None, label_key)
 
     # Module toggles: an unchecked checkbox sends no value at all in the
     # form, hence explicit "true"/"false" instead of just form.get(...).

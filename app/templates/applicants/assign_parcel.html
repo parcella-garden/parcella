@@ -185,7 +185,7 @@
     <div class="card mt-3" id="agreements">
         <div class="card-header"><i class="bi bi-pencil-square me-2"></i>{{ t('parcels.agreements.handover_title') }}</div>
         <div class="card-body">
-            {% if agreement_error %}<div class="alert alert-danger py-2">{{ t(agreement_error) }}</div>{% endif %}
+            {% if term_error.startswith('parcels.agreements') %}<div class="alert alert-danger py-2">{{ t(term_error) }}</div>{% endif %}
             <p class="text-muted small">{{ t('parcels.agreements.handover_help') }}</p>
             {% set new_agreements = open_agreements|selectattr('valid_from', 'ge', plan.handover_date)|list %}
             {% set ending = open_agreements|selectattr('valid_from', 'lt', plan.handover_date)|list %}
@@ -209,6 +209,29 @@
             </form>
         </div>
     </div>
+    {% if request.state.module_flags.deposits %}
+    <div class="card mt-3" id="deposit">
+        <div class="card-header"><i class="bi bi-safe me-2"></i>{{ t('parcels.deposit.handover_title') }}</div>
+        <div class="card-body">
+            {% if term_error.startswith('parcels.deposit') %}<div class="alert alert-danger py-2">{{ t(term_error) }}</div>{% endif %}
+            <p class="text-muted small">{{ t('parcels.deposit.handover_help') }}
+                {% if calculated_deposit %}<br>{% include "parcels/_deposit_parts.html" %}{% endif %}</p>
+            <form method="post" action="/applicants/{{ applicant.id }}/assign-parcel/deposit" class="row g-2 align-items-end">
+                {{ csrf_field() }}
+                <input type="hidden" name="parcel_id" value="{{ plan.parcel.id }}">
+                <input type="hidden" name="handover_date" value="{{ plan.handover_date.isoformat() }}">
+                <input type="hidden" name="new_folder_path" value="{{ plan.new_folder_path or '' }}">
+                {% for incoming in plan.incoming[1:] %}<input type="hidden" name="co_applicant_ids" value="{{ incoming.applicant.id }}">{% endfor %}
+                <div class="col-auto">
+                    <label class="form-label" for="deposit-amount">{{ t('parcels.deposit.amount') }} ({{ currency_symbol() }})</label>
+                    <input type="number" step="0.01" min="0" name="amount" id="deposit-amount" class="form-control form-control-sm" required
+                           value="{{ new_deposit.amount if new_deposit else (calculated_deposit.total if calculated_deposit else '') }}">
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary">{{ t('common.save') }}</button></div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
     {#- The lease, before the handover: to the applicants above and the board. -#}
     {% set lease_action = "/signatures/handover/" ~ applicant.id ~ "/lease" %}
     {% set ns = namespace(hidden=[("parcel_id", plan.parcel.id), ("handover_date", plan.handover_date.isoformat())]) %}

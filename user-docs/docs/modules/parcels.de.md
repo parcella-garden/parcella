@@ -349,6 +349,28 @@ neue Pächter trägst du sie in der Vorschau von
 Wie sie in den Pachtvertrag kommen, steht unter
 [Unterschriften](../administration/signatures.md#special-agreements).
 
+### Kaution {#deposit}
+
+Erscheint nur, wenn das Modul **Kautionen** eingeschaltet ist. Es gibt eine Kaution für alle Pächter der
+Parzelle gemeinsam.
+
+Parcella berechnet den Betrag aus den
+[Sätzen](../administration/settings.md#deposit-for-plots): den Satz je Parzelle plus die Zuschläge für
+Wasser und Strom, wenn die Parzelle dafür eine Messstelle hat. Ein Anschluss,
+der nur vorübergehend abgeschaltet ist, zählt mit.
+
+- **Neue Pächter:** [Parzelle zuweisen](applicants.md#step-2-check-the-preview)
+  trägt die Kaution von selbst ein.
+- **Bestehende Pächter:** Die Karte schlägt den berechneten Betrag vor. Ändere
+  ihn auf das, was wirklich vereinbart wurde, und klick auf **Speichern**.
+
+Der gespeicherte Betrag bleibt, auch wenn sich die Sätze später ändern. Mit
+**Bearbeiten** korrigierst du ihn. Wechseln die Pächter, endet die Kaution von
+selbst und bleibt unter **Frühere Kautionen** stehen.
+
+Im Pachtvertrag druckst du sie mit `{{deposit}}`, siehe
+[Unterschriften](../administration/signatures.md#leases).
+
 ### Frühere Pächter {#former-tenants}
 
 Erscheint nur, wenn die Parzelle früher Pächter hatte. Listet jede beendete

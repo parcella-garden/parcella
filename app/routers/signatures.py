@@ -29,6 +29,7 @@ from app.permissions import require_permission
 from app.security_headers import content_disposition
 from app.services import processes as process_svc
 from app.services.parcel_agreements import lease_text
+from app.services.parcel_deposits import lease_deposit
 from app.services.parcel_handover import plan_handover
 from app.services import signatures as svc
 from app.services.errors import ServiceError
@@ -264,7 +265,8 @@ async def _send_lease(db: AsyncSession, user: User, base: str, document_id: str,
         document = await svc.get_document(db, document_id)
         await svc.send_lease(db, provider, document, parcel=parcel, people=people, user=user,
                              board_emails=board_emails, lease_start=lease_start,
-                             agreements=await lease_text(db, parcel.id, handover_date))
+                             agreements=await lease_text(db, parcel.id, handover_date),
+                             deposit=await lease_deposit(db, parcel.id, handover_date))
     except ServiceError as e:
         await db.rollback()
         return _back(base, error=e, anchor="lease")

@@ -151,6 +151,16 @@ stowarzyszenia ogrodów działkowych.
 Te liczby są używane, gdy [fakturowanie](../modules/finances/invoice-runs.md)
 dzieli koszty według udziału każdej działki w powierzchni wspólnej.
 
+## Kaucja za działki {#deposit-for-plots}
+
+Ile nowi dzierżawcy płacą kaucji. Parcella dolicza dopłaty, jeśli działka ma punkt pomiarowy wody lub prądu. Zmiany nie dotyczą już uzgodnionych kaucji.
+
+Karta pojawia się tylko przy włączonym module **Kaucje**.
+
+- **Za działkę**
+- **Dopłata za wodę**
+- **Dopłata za prąd**
+
 ## Ustawienia finansowe {#finance-settings}
 
 Używane przez moduł [Finanse](../modules/finances/index.md).

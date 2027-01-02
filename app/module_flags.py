@@ -106,6 +106,9 @@ MODULE_DEFAULTS: Dict[str, bool] = {
     # DocuSeal (issue #282, ADR 0149). Off by default: it stores outbound
     # credentials and opens a public webhook the service calls back on.
     "signatures": False,
+    # Deposits of a parcel's leaseholders (issue #570, ADR 0165). Off by
+    # default: many clubs don't take one (kermie, 2027-01-02).
+    "deposits": False,
 }
 
 

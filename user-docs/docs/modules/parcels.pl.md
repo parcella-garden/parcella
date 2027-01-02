@@ -333,6 +333,12 @@ Co uzgodniono tylko z dzierżawcami tej działki, na przykład że drzewo może 
 
 Gdy odejdzie ostatni dzierżawca albo działka zostanie przekazana, ustalenia kończą się same, więc następni dzierżawcy ich nie przejmują. Ustalenia z nowymi dzierżawcami wpisuje się w podglądzie [przydzielania działki](applicants.md#step-2-check-the-preview).
 
+### Kaucja {#deposit}
+
+Jedna kaucja dla wszystkich dzierżawców działki łącznie. Parcella oblicza ją ze [stawek stowarzyszenia](../administration/settings.md#deposit-for-plots): za działkę oraz dopłaty za wodę i prąd, jeśli działka ma punkt pomiarowy. Czasowo wyłączone przyłącze też się liczy. Karta pojawia się tylko przy włączonym module **Kaucje**.
+
+Przekazanie działki zapisuje kaucję samo; przy obecnych dzierżawcach wpisz uzgodnioną kwotę i kliknij **Zapisz**. Zapisana kwota nie zmienia się wraz ze stawkami i kończy się ze zmianą dzierżawców.
+
 ### Byli dzierżawcy {#former-tenants}
 
 Widoczne tylko, jeśli działka miała wcześniej dzierżawców. Pokazuje

@@ -45,6 +45,7 @@ from app.models import CustomFieldTarget
 from app.paging import page_of, paginate, with_page
 from app.services.external_contacts import contact_person_links
 from app.services.parcel_agreements import agreements_for, get_agreement, save_agreement
+from app.services.parcel_deposits import calculated_deposit, deposits_for, get_deposit, save_deposit, tenancy_start
 from app.services.parcels import (
     filtered_parcels_query,
     create_parcel, update_parcel, assign_member, update_assignment,
@@ -308,6 +309,11 @@ async def parcel_detail(
             "agreements": await agreements_for(db, [parcel.id]),
             "agreement_error": error if (error := request.query_params.get("agreement_error") or "").startswith(
                 "parcels.agreements.errors.") else None,
+            "deposits": await deposits_for(db, parcel.id),
+            "calculated_deposit": await calculated_deposit(db, parcel.id),
+            "tenancy_start": await tenancy_start(db, parcel.id),
+            "deposit_error": error if (error := request.query_params.get("deposit_error") or "").startswith(
+                "parcels.deposit.errors.") else None,
             "today": date.today(),
             "request": request,
             "user": user,
@@ -637,6 +643,26 @@ async def parcel_agreement_save(
         return RedirectResponse(f"/parcels/{parcel_id}?agreement_error={e.key}#agreements", status_code=303)
     await db.commit()
     return RedirectResponse(f"/parcels/{parcel_id}#agreements", status_code=303)
+
+
+@router.post("/{parcel_id}/deposits", dependencies=[Depends(require_module("deposits"))])
+@router.post("/{parcel_id}/deposits/{deposit_id}", dependencies=[Depends(require_module("deposits"))])
+async def parcel_deposit_save(
+    parcel_id: str, request: Request, deposit_id: str = "", amount: str = Form(""),
+    valid_from: str = Form(""), ended_on: str = Form(""), db: AsyncSession = Depends(get_db),
+):
+    """Records the deposit agreed with the leaseholders or changes it (ADR 0165)."""
+    user = await require_permission(request, db, "members_parcels", "write")
+    if await db.get(Parcel, parcel_id) is None:
+        raise HTTPException(status_code=404, detail=t_for(request, "parcels.errors.parcel_not_found"))
+    try:
+        deposit = await get_deposit(db, parcel_id, deposit_id) if deposit_id else None
+        await save_deposit(db, parcel_id, amount=amount, valid_from=_form_date(valid_from),
+                           ended_on=_form_date(ended_on), user_id=user.id, deposit=deposit)
+    except ServiceError as e:
+        return RedirectResponse(f"/parcels/{parcel_id}?deposit_error={e.key}#deposit", status_code=303)
+    await db.commit()
+    return RedirectResponse(f"/parcels/{parcel_id}#deposit", status_code=303)
 
 
 @router.post("/{parcel_id}/cloud-folder", dependencies=[Depends(require_module("cloud_storage"))])

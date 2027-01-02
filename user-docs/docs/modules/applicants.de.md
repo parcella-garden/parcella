@@ -337,6 +337,11 @@ Danach landest du auf der Parzellenseite.
     **Darf per E-Mail Informationen erhalten** ist angehakt, wie bei jedem
     neuen Mitglied; entferne das Häkchen, wenn es nur Papier möchte.
 
+Ist das Modul **Kautionen** eingeschaltet, zeigt die Karte **Kaution der neuen Pächter**
+den berechneten Betrag. Die Übergabe trägt ihn ein; habt ihr einen anderen
+vereinbart, trag ihn dort ein und klick zuerst auf **Speichern**. Siehe
+[Kaution](parcels.md#deposit).
+
 ## Bewerbungen von deiner Website {#applications-from-your-website}
 
 Die meisten Bewerbungen kommen über ein Formular auf der Website deines

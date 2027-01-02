@@ -8,21 +8,23 @@ from typing import Iterable, List, Optional
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import ChangeHistory, MemberParcel, ParcelAgreement
+from app.models import ChangeHistory, MemberParcel, ParcelAgreement, ParcelDeposit
 from app.services.errors import ServiceError
 
 MAX_LENGTH = 2000
 _ERR = "parcels.agreements.errors."
 
 
-def _describe(agreement: ParcelAgreement) -> str:
-    until = f" – {agreement.ended_on:%d.%m.%Y}" if agreement.ended_on else ""
-    return f"{agreement.text} ({agreement.valid_from:%d.%m.%Y}{until})"
+def describe(term) -> str:
+    until = f" – {term.ended_on:%d.%m.%Y}" if term.ended_on else ""
+    what = term.text if isinstance(term, ParcelAgreement) else f"{term.amount:.2f}"
+    return f"{what} ({term.valid_from:%d.%m.%Y}{until})"
 
 
-def _log(db: AsyncSession, agreement: ParcelAgreement, before: Optional[str], user_id: Optional[str]) -> None:
-    if before != (after := _describe(agreement)):
-        db.add(ChangeHistory(entity_type="Parcel", entity_id=agreement.parcel_id, field_name="agreement",
+def log_change(db: AsyncSession, term, before: Optional[str], user_id: Optional[str]) -> None:
+    if before != (after := describe(term)):
+        db.add(ChangeHistory(entity_type="Parcel", entity_id=term.parcel_id,
+                             field_name="agreement" if isinstance(term, ParcelAgreement) else "deposit",
                              old_value=before, new_value=after, changed_by_id=user_id))
 
 
@@ -53,26 +55,27 @@ async def save_agreement(
         raise ServiceError(_ERR + "too_long", http_status=400)
     if ended_on and ended_on < valid_from:
         raise ServiceError(_ERR + "ended_before_start", http_status=400)
-    before = _describe(agreement) if agreement else None
+    before = describe(agreement) if agreement else None
     if agreement is None:
         agreement = ParcelAgreement(parcel_id=parcel_id)
         db.add(agreement)
     agreement.text, agreement.valid_from, agreement.ended_on = text, valid_from, ended_on
     await db.flush()
-    _log(db, agreement, before, user_id)
+    log_change(db, agreement, before, user_id)
     return agreement
 
 
 async def end_agreements(db: AsyncSession, parcel_id: str, day: date, *, user_id: Optional[str] = None) -> None:
-    """The leaseholders change on `day`: what was agreed with the old ones
-    ends. Agreements that start on that day or later are the new ones'."""
-    for agreement in (await db.scalars(select(ParcelAgreement).where(
-        ParcelAgreement.parcel_id == parcel_id, ParcelAgreement.valid_from < day,
-        or_(ParcelAgreement.ended_on.is_(None), ParcelAgreement.ended_on > day),
-    ))).all():
-        before = _describe(agreement)
-        agreement.ended_on = day
-        _log(db, agreement, before, user_id)
+    """The leaseholders change on `day`: the agreements and the deposit of the
+    old ones end. What starts on that day or later is the new ones'."""
+    for model in (ParcelAgreement, ParcelDeposit):
+        for term in (await db.scalars(select(model).where(
+            model.parcel_id == parcel_id, model.valid_from < day,
+            or_(model.ended_on.is_(None), model.ended_on > day),
+        ))).all():
+            before = describe(term)
+            term.ended_on = day
+            log_change(db, term, before, user_id)
     await db.flush()
 
 

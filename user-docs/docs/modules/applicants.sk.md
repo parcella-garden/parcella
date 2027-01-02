@@ -328,6 +328,8 @@ Potom sa ocitnete na stránke parcely.
 
 Pod náhľadom možno na karte **Osobitné dojednania s novými nájomcami** zadať, čo platí len pre nich. Pozri [osobitné dojednania](parcels.md#special-agreements).
 
+Karta **Kaucia nových nájomcov** ukazuje vypočítanú sumu, ktorú odovzdanie zapíše. Inú sumu tam uložte vopred. Pozri [kaucia](parcels.md#deposit).
+
 ## Prihlášky z vášho webu {#applications-from-your-website}
 
 Väčšina prihlášok prichádza cez formulár na webe vášho spolku. Keď je
